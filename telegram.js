@@ -267,7 +267,7 @@ function createTelegram({ getMeta, setMeta, allData, livePrinters, appName: appN
     if (ev === 'running') return; // al arrancar el servidor con una impresión a medias no se avisa, solo se sigue su %
     lines.push(fill(t[ev], { name, pct: d.percent ?? (sm && sm.percent) ?? 0 }));
     if (ev !== 'offline' && ev !== 'online') lines.push(fileL(d.file || (sm && sm.file)));
-    if (ev === 'start' && (d.remaining != null || (sm && sm.remaining != null))) lines.push(fill(t.left, { t: fmtMin(d.remaining ?? sm.remaining) }) + (d.layers ? ' · ' + d.layers + (cfg.lang === 'en' ? ' layers' : ' capas') : ''));
+    if (ev === 'start' && ((d.remaining ?? (sm && sm.remaining)) > 0)) lines.push(fill(t.left, { t: fmtMin(d.remaining ?? sm.remaining) }) + (d.layers ? ' · ' + d.layers + (cfg.lang === 'en' ? ' layers' : ' capas') : ''));
     if (ev === 'finish' && d.mins != null) lines.push(fill(t.took, { t: fmtMin(d.mins) }));
     if (ev === 'fail' && d.percent != null) lines.push(fill(t.at, { pct: d.percent }));
     if (ev === 'offline' && d.error) lines.push(esc(d.error));

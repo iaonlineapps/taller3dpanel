@@ -220,9 +220,21 @@ function logEv(pid, ev, extra = {}) {
   { const l = links.get(pid); bot.printerEvent(ev, d, l ? l.link.summary() : null); }
 }
 const RUN = new Set(['RUNNING', 'PREPARE', 'SLICING']);
+const OFFLINE_GRACE = (+process.env.OFFLINE_GRACE_MIN || 5) * 60000; // minutos sin conexión antes de dar la impresora por apagada
 function track(id, link) {
   const sm = link.summary(), t = tracks.get(id) || { online: false, state: '', file: '', startAt: 0, first: true };
-  if (sm.online !== t.online) { logEv(id, sm.online ? 'online' : 'offline', sm.online ? {} : { error: sm.error || '' }); t.online = sm.online; }
+  // Sin conexión: solo se apunta (y se avisa por Telegram) si sigue así OFFLINE_GRACE seguidos. Un corte
+  // breve de la Wi-Fi o de la nube que se recupera solo no cuenta ni repite avisos.
+  if (sm.online) {
+    if (t.offTimer) { clearTimeout(t.offTimer); t.offTimer = null; }
+    if (!t.online) { logEv(id, 'online'); t.online = true; }
+  } else if (t.online && !t.offTimer) {
+    t.offTimer = setTimeout(() => {
+      t.offTimer = null; const l = links.get(id);
+      if (t.online && l && !l.link.summary().online && q.getDoc.get('farm', id)) { logEv(id, 'offline', { error: (l && l.link.summary().error) || sm.error || '' }); t.online = false; }
+    }, OFFLINE_GRACE);
+    t.offTimer.unref && t.offTimer.unref();
+  }
   const raw = ((link.state || {}).print || {}).gcode_state; // solo cuando la impresora ya ha dicho su estado
   const st = sm.online && raw ? raw : t.state;
   if (sm.online && st && st !== t.state) {

@@ -32,6 +32,20 @@ function deepMerge(a, b) {
   return a;
 }
 
+// Bambu manda el nombre del trabajo con entidades HTML (10&quot; Rack…): se pasa a texto normal
+const unent = t => String(t || '').replace(/&(quot|amp|lt|gt|#39|apos);/g, (_, e) => ({ quot: '"', amp: '&', lt: '<', gt: '>', '#39': "'", apos: "'" })[e]);
+/* Conexión viva: el «timeout» de tls.connect es de INACTIVIDAD. Con 10-15 s, una impresora que no
+ * manda nada un rato (la nube de Bambu puede estar más de 15 s sin enviar) cortaba la conexión cada
+ * pocos minutos aunque todo fuera bien. Ahora, una vez conectados, se quita ese límite y se mira si
+ * la conexión vive con el PING de MQTT: si en `dead` ms no llega nada (ni la respuesta al ping), se cierra. */
+function keepAlive(link, every, dead) {
+  link.sock.setTimeout(0); link.lastRx = Date.now();
+  clearInterval(link.ping);
+  link.ping = setInterval(() => {
+    if (Date.now() - link.lastRx > dead) { link.error = link.deadMsg; try { link.sock.destroy(); } catch { } return; }
+    try { link.sock.write(Buffer.from([0xC0, 0])); } catch { }
+  }, every);
+}
 function summarize(state, online, error) {
     const p = (state || {}).print || {};
     const amsUnits = (p.ams && Array.isArray(p.ams.ams)) ? p.ams.ams : [];
@@ -46,7 +60,7 @@ function summarize(state, online, error) {
     return {
       online, error,
       state: p.gcode_state || (online ? 'IDLE' : ''), percent: num(p.mc_percent), remaining: num(p.mc_remaining_time),
-      layer: num(p.layer_num), layers: num(p.total_layer_num), file: p.subtask_name || p.gcode_file || '',
+      layer: num(p.layer_num), layers: num(p.total_layer_num), file: unent(p.subtask_name || p.gcode_file || ''),
       nozzle: num(p.nozzle_temper), nozzleT: num(p.nozzle_target_temper), bed: num(p.bed_temper), bedT: num(p.bed_target_temper), chamber: num(p.chamber_temper),
       speed: num(p.spd_lvl), light: light ? light.mode === 'on' : null, trays, ams, wifi: p.wifi_signal || '', errors: Array.isArray(p.hms) ? p.hms.length : 0,
       nozzleDia: num(p.nozzle_diameter), nozzleType: p.nozzle_type || '',
@@ -81,6 +95,7 @@ class BambuLink extends EventEmitter {
     });
   }
   onData(d) {
+    this.lastRx = Date.now();
     this.buf = Buffer.concat([this.buf, d]);
     for (;;) {
       if (this.buf.length < 2) return;
@@ -95,7 +110,7 @@ class BambuLink extends EventEmitter {
         const topic = `device/${this.serial}/report`;
         this.sock.write(packet(0x82, Buffer.concat([Buffer.from([0, 1]), str(topic), Buffer.from([0])])));
         this.send({ pushing: { command: 'pushall', version: 1, push_target: 1 } });
-        this.ping = setInterval(() => { try { this.sock.write(Buffer.from([0xC0, 0])); } catch { } }, 20000);
+        this.deadMsg = 'La impresora no responde'; keepAlive(this, 20000, 70000);
         this.emit('update');
       } else if (type === 3) { // PUBLISH (QoS 0)
         const tl = body.readUInt16BE(0); const qos = (this.buf[0] >> 1) & 3;
@@ -203,6 +218,7 @@ class BambuCloudLink extends EventEmitter {
   }
   publish(sn, obj) { if (!this.online) return; const k = Object.keys(obj)[0]; obj[k].sequence_id = String(this.seq++); this.sock.write(packet(0x30, Buffer.concat([str(`device/${sn}/request`), Buffer.from(JSON.stringify(obj))]))); }
   onData(d) {
+    this.lastRx = Date.now();
     this.buf = Buffer.concat([this.buf, d]);
     for (;;) {
       if (this.buf.length < 2) return;
@@ -215,7 +231,7 @@ class BambuCloudLink extends EventEmitter {
         if (body[1] !== 0) { this.error = body[1] === 4 || body[1] === 5 ? 'La sesión de Bambu ha caducado: vuelve a entrar con tu cuenta' : 'La nube de Bambu rechazó la conexión (' + body[1] + ')'; this.closed = true; this.sock.destroy(); this.emit('authfail'); this.emit('update', null); return; }
         this.online = true; this.retry = 5000; this.error = '';
         for (const sn of this.serials) this.subscribe(sn);
-        this.ping = setInterval(() => { try { this.sock.write(Buffer.from([0xC0, 0])); } catch { } }, 45000);
+        this.deadMsg = 'La nube de Bambu no responde'; keepAlive(this, 30000, 100000);
         this.emit('update', null);
       } else if (type === 3) {
         const tl = body.readUInt16BE(0), qos = (head >> 1) & 3, topic = body.subarray(2, 2 + tl).toString();
