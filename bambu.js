@@ -187,7 +187,7 @@ class BambuCloudLink extends EventEmitter {
   constructor({ region, uid, token }) {
     super(); const r = regionOf(region);
     Object.assign(this, { host: r.mqtt, port: r.port, user: 'u_' + uid, token });
-    this.serials = new Set(); this.states = new Map(); this.online = false; this.error = ''; this.buf = Buffer.alloc(0);
+    this.serials = new Set(); this.states = new Map(); this.devOnline = new Map(); this.online = false; this.error = ''; this.buf = Buffer.alloc(0);
     this.seq = 1; this.closed = false; this.retry = 5000; this.sock = null; this.ping = null; this.subscribed = new Set(); this.connect();
   }
   setSerials(list) {
@@ -246,8 +246,10 @@ class BambuCloudLink extends EventEmitter {
 class CloudView {
   constructor(conn, serial) { this.conn = conn; this.serial = serial; this.readOnly = true; }
   get state() { return this.conn.states.get(this.serial) || {}; }
-  get online() { const p = this.state.print || {}; return this.conn.online && !!(p.gcode_state || Object.keys(p).length); }
-  get error() { return this.conn.error || (this.conn.online && !this.online ? 'Esperando datos de la impresora (¿está encendida?)' : ''); }
+  // La nube guarda lo último que mandó la impresora aunque luego se apague: por eso se mira también
+  // si Bambu la da por conectada (lista de impresoras de la cuenta, cada 2 minutos).
+  get online() { const p = this.state.print || {}; return this.conn.online && this.conn.devOnline.get(this.serial) !== false && !!(p.gcode_state || Object.keys(p).length); }
+  get error() { return this.conn.error || (this.conn.devOnline.get(this.serial) === false ? 'Bambu la da por apagada' : this.conn.online && !this.online ? 'No llegan datos de la impresora' : ''); }
   summary() { return summarize(this.state, this.online, this.error); }
   command() { return false; }
   close() { }

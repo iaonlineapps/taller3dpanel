@@ -272,6 +272,22 @@ function cloudEnsure(serials) {
   cloudConn.setSerials(serials);
   return cloudConn;
 }
+// Cada 2 minutos se pregunta a Bambu qué impresoras de la cuenta están encendidas (la nube no avisa
+// cuando una se apaga). Al encenderse se le pide el estado completo.
+async function cloudPowerCheck() {
+  const c = cloudCreds(); if (!cloudConn || !c || !c.token || cloudConn.closed) return;
+  try {
+    for (const d of await BambuCloud.devices(c.region, c.token)) {
+      const sn = String(d.serial).toUpperCase(), was = cloudConn.devOnline.get(sn);
+      cloudConn.devOnline.set(sn, !!d.online);
+      if (was !== undefined && was !== !!d.online) {
+        if (d.online) cloudConn.publish(sn, { pushing: { command: 'pushall', version: 1, push_target: 1 } });
+        cloudConn.emit('update', sn);
+      }
+    }
+  } catch { }
+}
+setInterval(cloudPowerCheck, 120000).unref(); setTimeout(cloudPowerCheck, 20000).unref();
 function farmSync() {
   if (!FARM_LAN) return;
   const want = new Map();
