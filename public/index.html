@@ -402,7 +402,7 @@ const ESTADOS={idea:'Por diseñar',diseno:'Diseñando',listo:'En catálogo'};
 const catalog=()=>S.products.filter(p=>(p.estado||'listo')==='listo'&&!p.off);
 /* Desactivadas: piezas o productos que por ahora no vas a hacer ni vender. No salen en Vender, ni en los avisos, ni en el bot; se ven con «Desactivadas» */
 const offAll=()=>S.products.filter(p=>(p.estado||'listo')==='listo'&&p.off);
-function offFiltered(kind){const q=S.q.toLowerCase();return offAll().filter(p=>(kind==='productos'?isRes(p):!isRes(p))&&(!q||[p.name,p.code,p.material,p.color,p.cat].some(v=>String(v||'').toLowerCase().includes(q)))).sort((a,b)=>a.name.localeCompare(b.name))}
+function offFiltered(kind){const q=S.q;return offAll().filter(p=>(kind==='productos'?isRes(p):!isRes(p))&&fzm(q,p.name,p.code,p.material,p.color,p.cat,p.oldCodes||[])).sort((a,b)=>a.name.localeCompare(b.name))}
 const offBtn=p=>`<span class="offb" data-toff="${esc(p.id)}" role="button" tabindex="0" title="${p.off?'Activar':'Desactivar'}">${p.off?'Activar':'Desactivar'}</span>`;
 const offCell=p=>`<td class="n"><button class="btn gh" data-toff="${esc(p.id)}" style="min-height:32px;padding:2px 10px;font-size:12px">${p.off?'Activar':'Desactivar'}</button></td>`;
 const offToggle=(kind,n)=>n||S.showOff?`<button class="btn ${S.showOff?'':'gh'}" data-showoff style="min-height:40px">${S.showOff?'← Volver a las activas':kind==='productos'?'Desactivados ('+n+')':'Desactivadas ('+n+')'}</button>`:'';
@@ -431,6 +431,9 @@ const nextRCode=()=>'R-'+String(Math.max(0,...S.products.map(p=>+(String(p.code|
 function resStats(from){let u=0,inc=0,gan=0;const by={};okSales().forEach(s=>{if(sDate(s)<from)return;(s.items||[]).forEach(i=>{if(!itemRes(i))return;const q=+i.qty||0,net=(+i.price||0)-(+i.commission||0);u+=q;inc+=q*net;gan+=q*(net-(+i.cost||0));const b=by[i.pid]=by[i.pid]||{u:0,gan:0};b.u+=q;b.gan+=q*(net-(+i.cost||0))})});return {u,inc,gan,by}}
 const photo=p=>{if(p&&p.photo&&/^data:image\/(jpeg|png|webp);base64,/.test(p.photo))return `<img src="${p.photo}" alt="" loading="lazy">`;
  const c=catColor(p&&p.cat);return `<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="${c}" opacity=".13"/><path d="M50 24 27 36.5v27L50 76l23-12.5v-27z" fill="${c}"/><path d="M50 49 27 36.5 50 24l23 12.5z" fill="#fff" opacity=".45"/><path d="M50 49v27l23-12.5v-27z" fill="#000" opacity=".16"/></svg>`};
+/* Productos con el mismo nombre (por ejemplo pilas iguales compradas de marcas distintas en fichas separadas): stock total sumado */
+function sameName(list){const g={};list.forEach(p=>{const k=ntxt(p.name);if(!k)return;(g[k]=g[k]||{n:0,u:0,l:[]}).n++;g[k].u+=+p.stock||0;g[k].l.push(p)});for(const k in g)if(g[k].n<2)delete g[k];return g}
+const sameTot=(g,p)=>{const x=g&&g[ntxt(p.name)];return x?`<button type="button" class="note" data-gq="${esc(p.name)}" title="${esc(T('Ver todas las que se llaman así'))}" style="display:block;padding:0;min-height:0;font-weight:700;color:var(--pri);text-align:inherit">Σ ${esc(T('Total {}: {} ud').replace('{}',x.n+' '+T('fichas')).replace('{}',num(x.u)))}</button>`:''};
 const stockTag=p=>{const s=+p.stock||0;return s<=0?'<em class="tag r">Agotado</em>':isLow(p)?`<em class="tag y">Quedan ${num(s)}</em>`:`<em class="tag g">${num(s)} en stock</em>`};
 /* Piezas que se venden en varios colores: cada color con su stock (p.variants=[{color,stock}]); p.stock es siempre la suma */
 const hasVars=p=>!!p&&Array.isArray(p.variants)&&p.variants.length>0;
@@ -451,6 +454,24 @@ const nextCode=()=>'P-'+String(Math.max(0,...S.products.map(p=>+(String(p.code||
 /* códigos por categoría: LLV-001, IMN-001… (prefijo editable en «Categorías») */
 const CAT_PRE=[[/^llaver/,'LLV'],[/^iman/,'IMN'],[/^figur|^copa|^trofeo/,'FIG'],[/^navid/,'NAV'],[/^pila/,'PIL'],[/^cable/,'CAB'],[/^cargad/,'CRG'],[/^bater/,'BAT'],[/^reloj/,'REL'],[/^mascot/,'MAS'],[/^decora/,'DEC'],[/^hogar/,'HOG'],[/^regalo/,'REG'],[/^escritor/,'ESC'],[/^repuest/,'REP'],[/^dise/,'DIS'],[/^otro/,'OTR'],[/^producto/,'PRD'],[/^impresi/,'IMP'],[/^foto/,'FOT']];
 const ntxt=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+/* Búsqueda aproximada (toda la app): sin tildes ni mayúsculas, palabra a palabra, en cualquier orden y con 1-2 letras de error.
+   «bolo inicial 2026» encuentra «Bola inicial 2026». Los números tienen que coincidir. */
+function lev(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const c=[i];let m=i;for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(c[j]<m)m=c[j]}if(m>max)return max+1;p=c}return p[b.length]}
+const fzW=s=>ntxt(s).split(/[^a-z0-9]+/).filter(Boolean);
+function fzScore(q,...vals){const qs=fzW(q);if(!qs.length)return 1;const txt=ntxt(vals.flat().filter(v=>v!=null).join(' ')),ws=fzW(txt);if(txt.includes(ntxt(q)))return 3;let s=0;
+ for(const w of qs){const k=/\d/.test(w)?0:w.length>=7?2:w.length>=4?1:0;let b=0;
+  for(const t of ws){if(t===w){b=2;break}if(t.startsWith(w)||(w.length>=3&&t.includes(w))){b=Math.max(b,1.6);continue}if(k&&b<1&&(lev(w,t,k)<=k||(t.length>w.length&&lev(w,t.slice(0,w.length),k)<=k)))b=1}
+  if(!b)return 0;s+=b}return s/qs.length}
+const fzm=(q,...vals)=>!String(q||'').trim()||fzScore(q,...vals)>0;
+/* Dos fotos por pieza o producto: p.photo (delante) y p.photo2 (detrás) */
+const isPh=s=>/^data:image\/(jpeg|png|webp);base64,/.test(s||'');
+const hasPh2=p=>!!p&&isPh(p.photo2);
+const photoB=p=>hasPh2(p)?`<img src="${p.photo2}" alt="" loading="lazy">`:photo(p);
+const ph2Tabs=p=>hasPh2(p)?`<div class="tabs ph2tabs" style="align-self:center"><button type="button" class="on" data-phs="0">Delante</button><button type="button" data-phs="1">Detrás</button></div>`:'';
+function bindPh2(p){const b=$('#dlg .ph2tabs'),box=$('#detph');if(!b||!box)return;b.onclick=e=>{const t=e.target.closest('[data-phs]');if(!t)return;b.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===t));const o=box.querySelector('img,svg'),n=document.createElement('div');n.innerHTML=t.dataset.phs==='1'?photoB(p):photo(p);if(o&&n.firstElementChild)o.replaceWith(n.firstElementChild)}}
+const ph2Box=(p,k)=>`<div style="display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center"><div class="ph2" id="${k}ph2" style="border-radius:14px">${hasPh2(p)?photoB(p):photo(p)}</div><div style="display:grid;gap:6px"><b style="font-size:13px">Foto de detrás</b><div class="btns"><span class="btn sf filebtn">${hasPh2(p)?'Cambiar foto':'Añadir foto'}<input type="file" accept="image/*" id="${k}file2"></span><button type="button" class="btn rd" id="${k}noph2" ${hasPh2(p)?'':'hidden'}>Quitar</button></div></div></div>`;
+function bindPh2Box(k,set,cat){$('#'+k+'file2').onchange=async e=>{const fl=e.target.files[0];if(!fl)return;try{const v=await shrink(fl);set(v);$('#'+k+'ph2').innerHTML=`<img src="${v}" alt="">`;$('#'+k+'noph2').hidden=false}catch(_){toast('No se pudo leer la foto')}};
+ $('#'+k+'noph2').onclick=()=>{set('');$('#'+k+'ph2').innerHTML=photo({cat:cat()});$('#'+k+'noph2').hidden=true}}
 function autoPre(cat){const n=ntxt(cat);for(const [r,p] of CAT_PRE)if(r.test(n))return p;const w=(n.match(/[a-z0-9]{2,}/)||['pza'])[0];return (w+'xx').slice(0,3).toUpperCase()}
 const cleanPre=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
 function catPre(cat,m=S.cfg.catPre||{}){const k=Object.keys(m).find(x=>ntxt(x)===ntxt(cat));return cleanPre(k?m[k]:'')||autoPre(cat||'Otros')}
@@ -515,8 +536,12 @@ async function handleScan(raw,mode=S.scanMode){
  if(S.view==='filamentos'||S.spools.some(s=>s.code&&s.code===code)){spoolFromQR(code);return}
  {const jb=S.jobs.find(j=>jnum(j.num)===code.toUpperCase());if(jb){beep();jobReceiptModal(jb.id);return}}
  const t=S.sales.find(s=>'T'+String(s.num).padStart(4,'0')===code.toUpperCase());if(t){beep();go('tickets');S.tksel=t.id;render();return}
- const p=findCode(code);
+ let p=findCode(code);
  if(!p){const o=parseSpoolQR(code);if(looksLikeSpool(o)){spoolFromQR(code);return}
+  const nm=/[a-z]/i.test(code)?catalog().filter(x=>fzm(code,x.name)):[];
+  if(nm.length>1){beep();if(!['vender','piezas','productos'].includes(S.view))go(nm.every(isRes)?'productos':'piezas');S.q=code;S.cat='Todas';render();toast(T('{} coinciden con «{}»: elige una').replace('{}',nm.length).replace('{}',code));return}
+  if(nm.length===1)p=nm[0]}
+ if(!p){
   beep(false);S.last={err:true,code};render();
   modal(`<h2>Código nuevo</h2><p style="margin:0">No tengo nada con el código <b>${esc(code)}</b>. ¿Qué es?</p><div class="btns"><button class="btn" id="nwp">Una pieza nueva</button><button class="btn sf" id="nws">Una bobina de filamento</button><button class="btn gh" data-close>Nada, cancelar</button></div>`);
   $('#nwp').onclick=()=>editProduct('',{code});$('#nws').onclick=()=>spoolFromQR(code);return}
@@ -702,7 +727,7 @@ function drawChart(){
 
 /* ======================= VENDER ======================= */
 const catChips=(src=catalog())=>`<div class="chips">${['Todas',...new Set(src.map(p=>p.cat||'Otros'))].map(c=>`<button class="chip ${c===S.cat?'on':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>`;
-function filtered(kind){const q=S.q.toLowerCase();return catalog().filter(p=>(kind!=='piezas'||!isRes(p))&&(S.cat==='Todas'||(p.cat||'Otros')===S.cat)&&(!S.lowOnly||isLow(p))&&(!q||[p.name,p.code,p.material,p.color,p.cat].some(v=>String(v||'').toLowerCase().includes(q)))).sort((a,b)=>a.name.localeCompare(b.name))}
+function filtered(kind){const q=S.q;return catalog().filter(p=>(kind!=='piezas'||!isRes(p))&&(S.cat==='Todas'||(p.cat||'Otros')===S.cat)&&(!S.lowOnly||isLow(p))&&fzm(q,p.name,p.code,p.material,p.color,p.cat,p.oldCodes||[])).sort((a,b)=>a.name.localeCompare(b.name))}
 function scanBox(){const l=S.last;return `<div class="scan">${ico('qr')}<input id="scan" placeholder="Escanea código QR / barras o escríbelo y pulsa Intro" autocomplete="off">
  <select id="smode" style="width:auto" aria-label="Qué hace el escaneo">${sel(S.scanMode,MODES)}</select>
  <span class="btn sf filebtn">Foto del QR<input type="file" accept="image/*" capture="environment" id="qrimg"></span>${camOK()?`<button class="btn sf" id="camscan">${ico('cam')}Cámara</button>`:''}</div>
@@ -783,7 +808,7 @@ function collabNote(s){if(!s.sellerId||s.status==='anulado'||(!(+s.commission>0)
  return box(`<span>Para ${n}</span>: <b>${money(s.commission)}</b> <span>(ya se lo ha quedado él)</span> · <span>para ti</span>: <b>${money(myPart(s))}</b> <span class="tag g">Ya cobrado</span>`)}
 function receiptModal(s,fresh){modal(`<div class="ch" style="margin:0"><h2>${fresh?(s.status==='pendiente'?'🕒 Venta guardada a deber':'✅ Venta cobrada'):'Ticket '+tnum(s.num)}</h2><button class="btn gh" data-close>${fresh?'Nueva venta':'Cerrar'}</button></div>${receipt(s)}${collabNote(s)}${receiptActions(s)}`);paintBarcodes($('#dlg'))}
 function vTickets(){
- const q=S.tkq.toLowerCase(),l=S.sales.filter(s=>(S.tkf!=='deber'||s.status==='pendiente')&&(!q||[tnum(s.num),s.customerName,s.method,s.sellerName,...(s.items||[]).map(i=>i.name)].some(v=>String(v||'').toLowerCase().includes(q))));const l2=sortL('tickets',l);l.length=0;l.push(...l2);
+ const q=S.tkq,l=S.sales.filter(s=>(S.tkf!=='deber'||s.status==='pendiente')&&fzm(q,tnum(s.num),s.customerName,s.method,s.sellerName,...(s.items||[]).map(i=>i.name)));const l2=sortL('tickets',l);l.length=0;l.push(...l2);
  const owed=owedSales(),owedT=owed.reduce((t,s)=>t+(+s.total||0),0);
  const cur=S.sales.find(s=>s.id===S.tksel)||l[0];const today=okSales().filter(s=>sDate(s)>=day0(Date.now()));
  return `<div class="ph"><div><h1>Tickets</h1><div class="sub">${S.sales.length} tickets · hoy ${today.length} por ${money(today.reduce((t,s)=>t+(+s.total||0),0))}${owed.length?` · <b class="dn">${money(owedT)} a deber</b>`:''}</div></div><button class="btn gh" id="csvs">${ico('down')}Exportar ventas (CSV)</button></div>
@@ -858,7 +883,7 @@ function showProduct(id){
  const p=S.products.find(x=>x.id===id);if(!p)return;if(isRes(p))return showResale(id);if((p.estado||'listo')!=='listo')return designCard(id);
  const sold=okSales().reduce((s,v)=>s+(v.items||[]).filter(i=>i.pid===id).reduce((a,i)=>a+i.qty,0),0),printed=S.prints.filter(x=>x.pid===id).reduce((s,x)=>s+(+x.qty||0),0);
  const mv=S.moves.filter(m=>m.pid===id).sort((a,b)=>b.date-a.date).slice(0,5);
- modal(`<div class="det"><div style="display:flex;flex-direction:column;gap:12px"><div class="ph2" style="border-radius:16px">${photo(p)}${stockTag(p)}<span class="tag ctag">${esc(p.cat||'Otros')}</span></div>
+ modal(`<div class="det"><div style="display:flex;flex-direction:column;gap:12px"><div class="ph2" id="detph" style="border-radius:16px">${photo(p)}${stockTag(p)}<span class="tag ctag">${esc(p.cat||'Otros')}</span></div>${ph2Tabs(p)}
   <div class="codes"><img src="${qrURL(p.code||p.id)}" alt="Código QR"><div style="flex:1"><b>${esc(p.code||'Sin código')}</b><svg class="bc" data-code="${esc(p.code||p.id)}" style="height:44px;width:100%"></svg></div></div></div>
   <div style="display:flex;flex-direction:column;gap:12px"><div><span class="tag ctag2">${esc(p.cat||'Otros')}</span><h2 style="font-size:24px;margin-top:8px">${esc(p.name)}${dots(p,1)}</h2></div>
   <div class="big">${money(p.price)}</div>
@@ -869,12 +894,13 @@ function showProduct(id){
   ${soldByColor(p)}
   ${mv.length?`<div><h3 style="margin-bottom:4px">Últimos movimientos</h3>${mv.map(m=>`<div class="note" style="display:flex;justify-content:space-between;gap:8px"><span>${fdate(m.date)} · ${esc(MVT[m.type]||m.type)}${m.color?' · '+esc(m.color):''}</span><b class="${m.qty>=0?'up':'dn'}">${m.qty>0?'+':''}${m.qty}</b></div>`).join('')}</div>`:''}
  </div></div>
- <div class="acts"><button class="btn gh" data-edit="${esc(id)}">Editar</button><button class="btn gh" data-dup="${esc(id)}">Duplicar</button><button class="btn gh" data-toff="${esc(id)}" style="margin-right:auto">${p.off?'Activar':'Desactivar'}</button><button class="btn gh" data-lab1="p:${esc(id)}">${ico('qr')}Etiqueta</button><button class="btn gh" data-adj="${esc(id)}">Ajustar stock</button><button class="btn gh" data-ig="${esc(id)}">${ico('ig')}Post Instagram</button><button class="btn sf" data-print="${esc(id)}">Registrar impresión</button><button class="btn" data-sell="${esc(id)}" ${(+p.stock||0)>0?'':'disabled'}>Vender</button></div>`,true);
- paintBarcodes($('#dlg'));
+ <div class="acts"><button class="btn gh" data-edit="${esc(id)}">Editar</button><button class="btn gh" data-dup="${esc(id)}">Duplicar</button><button class="btn gh" data-toff="${esc(id)}" style="margin-right:auto">${p.off?'Activar':'Desactivar'}</button><button class="btn gh" data-lab1="p:${esc(id)}">${ico('qr')}Etiqueta</button><button class="btn gh" data-adj="${esc(id)}">Ajustar stock</button><button class="btn gh" data-ig="${esc(id)}">${ico('ig')}Post Instagram · compartir</button><button class="btn sf" data-print="${esc(id)}">Registrar impresión</button><button class="btn" data-sell="${esc(id)}" ${(+p.stock||0)>0?'':'disabled'}>Vender</button></div>`,true);
+ paintBarcodes($('#dlg'));bindPh2(p);
 }
 /* ======================= PRODUCTOS DE REVENTA ======================= */
 function vProductos(){
- const offN=offAll().filter(isRes).length,all=resales(),q=S.q.toLowerCase(),list=sortL('productos',S.showOff?offFiltered('productos'):all.filter(p=>(!S.lowOnly||isLow(p))&&(!q||[p.name,p.code,p.cat].some(v=>String(v||'').toLowerCase().includes(q)))));
+ const offN=offAll().filter(isRes).length,all=resales(),q=S.q,list=sortL('productos',S.showOff?offFiltered('productos'):all.filter(p=>(!S.lowOnly||isLow(p))&&fzm(q,p.name,p.code,p.cat,p.oldCodes||[],hasVars(p)?p.variants.map(v=>v.color):[])));
+ const grp=sameName(all);
  const units=all.reduce((t,p)=>t+(+p.stock||0),0),val=all.reduce((t,p)=>t+(+p.cost||0)*(+p.stock||0),0),pv=all.reduce((t,p)=>t+(+p.price||0)*(+p.stock||0),0),low=all.filter(isLow).length,st=resStats(day0(Date.now())-29*D);
  const gpu=p=>(+p.price||0)-(+p.cost||0),pc=p=>+p.price>0?' · '+num(gpu(p)/(+p.price)*100)+' %':'';
  return `<div class="ph"><div><h1>Productos de reventa</h1><div class="sub">Lo que compras hecho para venderlo suelto (pilas, cables, cargadores…): coste por unidad del pack, precio de venta, ganancia y stock</div></div>
@@ -886,16 +912,16 @@ function vProductos(){
  ${all.length||offN?`<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><input id="q" placeholder="Buscar producto o código…" value="${esc(S.q)}" autocomplete="off" style="flex:1 1 240px">${offToggle('productos',offN)}</div>`:''}${offNote('productos')}
  ${!list.length?`<div class="card empty">${S.showOff?'No hay productos desactivados.':all.length?'Ningún producto coincide.':'Aún no tienes productos de reventa. Pulsa «+ Nuevo producto».<br><small class="note">Ejemplo: Pila AA · pack de 30 por 9,99 € → te cuesta 0,333 € cada una. La vendes a 2 € y ganas 1,67 € por pila.</small>'}</div>`:
  `<div class="card"><div class="scroll"><table class="stack"><thead><tr><th>Producto</th><th>Pack</th><th class="n">Coste / ud</th><th class="n">Precio</th><th class="n">Ganas / ud</th><th class="n">Vendidas 30 días</th><th class="n">Stock</th>${roOK('products')?'<th></th>':''}</tr></thead><tbody>
-  ${list.map(p=>{const b=st.by[p.id]||{u:0,gan:0};return `<tr class="ck" data-showr="${esc(p.id)}"><td><div class="pc"><span class="th">${photo(p)}</span><div><b>${esc(p.name)}</b><div class="note">${esc([p.cat,p.code].filter(Boolean).join(' · '))}</div>${hasVars(p)?`<div class="note">${esc(p.variants.map(v=>v.color).join(' · '))}</div>`:''}</div></div></td><td>${hasVars(p)?esc(num(p.variants.length)+' marcas'):+p.packUnits?esc(num(p.packUnits)+' ud · '+money(p.packPrice)):'—'}</td><td class="n">${money3(p.cost)}</td><td class="n"><b>${money(p.price)}</b></td><td class="n"><b class="${gpu(p)>=0?'up':'dn'}">${money3(gpu(p))}</b><span class="note">${pc(p)}</span></td><td class="n">${num(b.u)}${b.u?` <span class="note">(+${money(b.gan)})</span>`:''}</td><td class="n">${stockTag(p)}</td>${roOK('products')?offCell(p):''}</tr>`}).join('')}</tbody></table></div></div>`}`}
+  ${list.map(p=>{const b=st.by[p.id]||{u:0,gan:0};return `<tr class="ck" data-showr="${esc(p.id)}"><td><div class="pc"><span class="th">${photo(p)}</span><div><b>${esc(p.name)}</b><div class="note">${esc([p.cat,p.code].filter(Boolean).join(' · '))}</div>${hasVars(p)?`<div class="note">${esc(p.variants.map(v=>v.color).join(' · '))}</div>`:''}</div></div></td><td>${hasVars(p)?esc(num(p.variants.length)+' marcas'):+p.packUnits?esc(num(p.packUnits)+' ud · '+money(p.packPrice)):'—'}</td><td class="n">${money3(p.cost)}</td><td class="n"><b>${money(p.price)}</b></td><td class="n"><b class="${gpu(p)>=0?'up':'dn'}">${money3(gpu(p))}</b><span class="note">${pc(p)}</span></td><td class="n">${num(b.u)}${b.u?` <span class="note">(+${money(b.gan)})</span>`:''}</td><td class="n">${stockTag(p)}${sameTot(grp,p)}</td>${roOK('products')?offCell(p):''}</tr>`}).join('')}</tbody></table></div></div>`}`}
 function brandTable(p){if(!hasVars(p))return '';const by={};okSales().forEach(s=>(s.items||[]).forEach(i=>{if(i.pid!==p.id)return;const k=i.color||'',q=+i.qty||0,net=(+i.price||0)-(+i.commission||0),o=by[k]=by[k]||{u:0,gan:0};o.u+=q;o.gan+=q*(net-(+i.cost||0))}));
  return `<div><h3 style="margin-bottom:6px">Por marca</h3><div class="scroll"><table class="stack"><thead><tr><th>Marca</th><th class="n">Coste / ud</th><th class="n">Ganas / ud</th><th class="n">Vendidas</th><th class="n">Stock</th></tr></thead><tbody>${p.variants.map(v=>{const c=brandCost(p,v.color),g=(+p.price||0)-c,b=by[v.color]||{u:0,gan:0};return `<tr><td><b>${esc(v.color)}</b>${+v.packUnits?`<div class="note">${esc(num(v.packUnits)+' ud · '+money(v.packPrice))}</div>`:''}</td><td class="n">${money3(c)}</td><td class="n"><b class="${g>=0?'up':'dn'}">${money3(g)}</b>${+p.price>0?`<div class="note">${num(g/(+p.price)*100)} %</div>`:''}</td><td class="n">${num(b.u)}${b.u?`<div class="note">+${money(b.gan)}</div>`:''}</td><td class="n"><b>${num(v.stock)}</b></td></tr>`}).join('')}</tbody></table></div></div>`}
 function showResale(id){const p=S.products.find(x=>x.id===id);if(!p)return;
  const all=resStats(0),b=all.by[id]||{u:0,gan:0},g=(+p.price||0)-(+p.cost||0),mv=S.moves.filter(m=>m.pid===id).sort((a,b)=>b.date-a.date).slice(0,5);
- modal(`<div class="det"><div style="display:flex;flex-direction:column;gap:12px"><div class="ph2" style="border-radius:16px">${photo(p)}${stockTag(p)}<span class="tag ctag">${esc(p.cat||'Productos')}</span></div>
+ modal(`<div class="det"><div style="display:flex;flex-direction:column;gap:12px"><div class="ph2" id="detph" style="border-radius:16px">${photo(p)}${stockTag(p)}<span class="tag ctag">${esc(p.cat||'Productos')}</span></div>${ph2Tabs(p)}
   <div class="codes"><img src="${qrURL(p.code||p.id)}" alt="Código QR"><div style="flex:1"><b>${esc(p.code||'Sin código')}</b><svg class="bc" data-code="${esc(p.code||p.id)}" style="height:44px;width:100%"></svg></div></div></div>
   <div style="display:flex;flex-direction:column;gap:12px"><div><span class="tag g">Reventa</span> <span class="tag ctag2">${esc(p.cat||'Productos')}</span><h2 style="font-size:24px;margin-top:8px">${esc(p.name)}</h2></div>
   <div class="big">${money(p.price)}</div>
-  <dl class="specs"><dt>Stock</dt><dd>${num(p.stock)} ud${p.noRestock?' · no lo vas a reponer':' · aviso en '+num(p.min)}${hasVars(p)?`<div style="margin-top:4px">${varsLine(p)}</div>`:''}</dd>
+  <dl class="specs"><dt>Stock</dt><dd>${num(p.stock)} ud${p.noRestock?' · no lo vas a reponer':' · aviso en '+num(p.min)}${hasVars(p)?`<div style="margin-top:4px">${varsLine(p)}</div>`:''}</dd>${(()=>{const x=sameName(resales())[ntxt(p.name)];return x?`<dt>Total</dt><dd><b>${num(x.u)} ud</b> ${esc(T('entre las {} fichas que se llaman así')).replace('{}',x.n)}<div class="note">${x.l.map(o=>esc((o.notes||o.code||'—')+': '+num(o.stock))).join(' · ')}</div></dd>`:''})()}
   ${!hasVars(p)&&+p.packUnits?`<dt>Pack</dt><dd>${money(p.packPrice)} ÷ ${num(p.packUnits)} ud</dd>`:''}<dt>Coste</dt><dd>${money3(p.cost)} por unidad${hasVars(p)?' (media)':''}</dd>
   <dt>Ganas</dt><dd><b class="${g>=0?'up':'dn'}">${money3(g)}</b> por unidad${+p.price>0?' · '+num(g/(+p.price)*100)+' %':''}</dd>
   <dt>Histórico</dt><dd>${num(b.u)} vendidas · ${money(b.gan)} de ganancia</dd>${p.buy?`<dt>Dónde lo compras</dt><dd>${linkOrText(p.buy)}</dd>`:''}</dl>
@@ -903,14 +929,15 @@ function showResale(id){const p=S.products.find(x=>x.id===id);if(!p)return;
   ${brandTable(p)}
   ${mv.length?`<div><h3 style="margin-bottom:4px">Últimos movimientos</h3>${mv.map(m=>`<div class="note" style="display:flex;justify-content:space-between;gap:8px"><span>${fdate(m.date)} · ${esc(MVT[m.type]||m.type)}${m.color?' · '+esc(m.color):''}</span><b class="${m.qty>=0?'up':'dn'}">${m.qty>0?'+':''}${m.qty}</b></div>`).join('')}</div>`:''}
  </div></div>
- <div class="acts"><button class="btn gh" data-editr="${esc(id)}">Editar</button><button class="btn gh" data-toff="${esc(id)}" style="margin-right:auto">${p.off?'Activar':'Desactivar'}</button><button class="btn gh" data-lab1="p:${esc(id)}">${ico('qr')}Etiqueta</button><button class="btn gh" data-adj="${esc(id)}">Ajustar stock</button><button class="btn sf" data-packr="${esc(id)}">+ Compré otro pack</button><button class="btn" data-sell="${esc(id)}" ${(+p.stock||0)>0?'':'disabled'}>Vender</button></div>`,true);
- paintBarcodes($('#dlg'))}
+ <div class="acts"><button class="btn gh" data-editr="${esc(id)}">Editar</button><button class="btn gh" data-toff="${esc(id)}" style="margin-right:auto">${p.off?'Activar':'Desactivar'}</button><button class="btn gh" data-lab1="p:${esc(id)}">${ico('qr')}Etiqueta</button><button class="btn gh" data-adj="${esc(id)}">Ajustar stock</button><button class="btn gh" data-ig="${esc(id)}">${ico('ig')}Compartir</button><button class="btn sf" data-packr="${esc(id)}">+ Compré otro pack</button><button class="btn" data-sell="${esc(id)}" ${(+p.stock||0)>0?'':'disabled'}>Vender</button></div>`,true);
+ paintBarcodes($('#dlg'));bindPh2(p)}
 function editResale(id,pre={}){
  const p=Object.assign({name:'',cat:'Pilas',price:2,packPrice:'',packUnits:'',stock:'',min:5,code:'',noRestock:false,buy:'',notes:'',photo:''},S.products.find(x=>x.id===id)||{},pre);let ph=p.photo||'';
  const rcats=allRCats();
  modal(`<h2>${id?'Editar producto':'Nuevo producto de reventa'}</h2><p class="note" style="margin:-6px 0 0">Algo que compras hecho (por ejemplo un pack de pilas) y vendes suelto. El coste por unidad sale solo: precio del pack ÷ unidades.</p><form id="fr" style="display:grid;gap:12px">
  <div style="display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center"><div class="ph2" id="rph" style="border-radius:14px">${photo(p)}</div>
-  <div class="btns"><span class="btn sf filebtn">${p.photo?'Cambiar foto':'Añadir foto'}<input type="file" accept="image/*" id="rfile"></span>${p.photo?'<button type="button" class="btn rd" id="rnoph">Quitar</button>':''}</div></div>
+  <div style="display:grid;gap:6px"><b style="font-size:13px">Foto de delante</b><div class="btns"><span class="btn sf filebtn">${p.photo?'Cambiar foto':'Añadir foto'}<input type="file" accept="image/*" id="rfile"></span>${p.photo?'<button type="button" class="btn rd" id="rnoph">Quitar</button>':''}</div></div></div>
+ ${ph2Box(p,'r')}
  <div class="f2"><label>Nombre<input name="name" required value="${esc(p.name)}" placeholder="Pila AA, pila de botón CR2032…"></label><label>Categoría<input name="cat" list="rcats" value="${esc(p.cat)}"><datalist id="rcats">${rcats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label></div>
  <div class="f3"><label>Precio del pack (${esc(S.cfg.currency)})<input name="pp" type="number" step="0.01" min="0" inputmode="decimal" value="${esc(p.packPrice)}" placeholder="9,99"></label><label>Unidades del pack<input name="pu" type="number" step="1" min="1" inputmode="numeric" value="${esc(p.packUnits)}" placeholder="30"></label><label>Coste por unidad<input id="rcu" readonly tabindex="-1" style="background:var(--bg)"></label></div>
  <div class="f3"><label>Precio de venta (por unidad)<input name="price" type="number" step="0.01" min="0" inputmode="decimal" value="${esc(p.price)}" required></label><label>Ganas por unidad<input id="rgu" readonly tabindex="-1" style="background:var(--bg)"></label><label>Código QR / barras<input name="code" value="${esc(p.code)}" placeholder="Automático"></label></div><div class="note" style="margin-top:-6px">Si dejas el código vacío o pones 0, se pone solo según la categoría (por ejemplo PIL-001).</div>
@@ -935,10 +962,11 @@ function editResale(id,pre={}){
  f.pp.oninput=paint;f.pu.oninput=paint;f.price.oninput=paint;f.stock.oninput=()=>{stTouched=true};if(hasVars(p))bdraw();bsync();
  $('#rfile').onchange=async e=>{const fl=e.target.files[0];if(!fl)return;try{ph=await shrink(fl);$('#rph').innerHTML=`<img src="${ph}" alt="">`}catch(_){toast('No se pudo leer la foto')}};
  {const np=$('#rnoph');if(np)np.onclick=()=>{ph='';$('#rph').innerHTML=photo({cat:f.cat.value})}}
+ let ph2=p.photo2||'';bindPh2Box('r',v=>{ph2=v},()=>f.cat.value);
  f.onsubmit=async e=>{e.preventDefault();$('#saver').disabled=true;
   let code=f.code.value.trim();if(!code||code==='0')code=codeFor(f.cat.value.trim()||'Productos');if(S.products.some(x=>x.id!==id&&String(x.code).toLowerCase()===code.toLowerCase())){toast('Ese código ya lo usa otra pieza');$('#saver').disabled=false;return}
   const old=S.products.find(x=>x.id===id)||{},{id:_x,...keep}=old,pp=+(+f.pp.value||0).toFixed(2),pu=Math.max(0,Math.round(+f.pu.value||0)),ns=Math.max(0,Math.round(+f.stock.value||0));
-  const d={...keep,kind:'reventa',estado:'listo',name:f.name.value.trim(),cat:f.cat.value.trim()||'Productos',packPrice:pp,packUnits:pu,cost:pu?unitCost(pp,pu):(+old.cost||0),price:+(+f.price.value||0).toFixed(2),code,stock:id?(+old.stock||0):ns,min:Math.round(+f.min.value||0),noRestock:!!f.norestock.checked,buy:f.buy.value.trim(),notes:f.notes.value.trim(),photo:ph,created:old.created||Date.now(),fav:!!old.fav};
+  const d={...keep,kind:'reventa',estado:'listo',name:f.name.value.trim(),cat:f.cat.value.trim()||'Productos',packPrice:pp,packUnits:pu,cost:pu?unitCost(pp,pu):(+old.cost||0),price:+(+f.price.value||0).toFixed(2),code,stock:id?(+old.stock||0):ns,min:Math.round(+f.min.value||0),noRestock:!!f.norestock.checked,buy:f.buy.value.trim(),notes:f.notes.value.trim(),photo:ph,photo2:ph2,created:old.created||Date.now(),fav:!!old.fav};
   const bl=bOn()?brows.map(r=>({color:String(r.b||'').trim().slice(0,40),packPrice:+(+r.pp||0).toFixed(2),packUnits:Math.max(0,Math.round(+r.pu||0)),stock:Math.max(0,Math.round(+r.st||0))})).filter(r=>r.color):[];
   if(bOn()){if(!bl.length){toast('Escribe al menos una marca');$('#saver').disabled=false;return}if(new Set(bl.map(r=>r.color.toLowerCase())).size<bl.length){toast('Hay una marca repetida');$('#saver').disabled=false;return}}
   let vbase=null;
@@ -994,7 +1022,8 @@ function editProduct(id,pre={}){
  let mats=matsOf(p),manual=p.costManual!=null?!!p.costManual:!!(id&&+p.cost>0&&!Array.isArray(p.mats));
  modal(`<h2>${id?'Editar pieza':pre.dupOf?'Duplicar pieza':p.estado==='listo'?'Nueva pieza':'Nueva idea de diseño'}</h2>${pre.dupOf?'<p class="note" style="margin:-6px 0 0">Está todo copiado. Cambia lo que quieras (nombre, color…) y guarda.</p>':''}<form id="fp" style="display:grid;gap:12px">
  <div style="display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center"><div class="ph2" id="fph" style="border-radius:14px">${photo(p)}</div>
-  <div class="btns"><span class="btn sf filebtn">${p.photo?'Cambiar foto':'Añadir foto'}<input type="file" accept="image/*" id="pfile"></span>${p.photo?'<button type="button" class="btn rd" id="nophoto">Quitar</button>':''}</div></div>
+  <div style="display:grid;gap:6px"><b style="font-size:13px">Foto de delante</b><div class="btns"><span class="btn sf filebtn">${p.photo?'Cambiar foto':'Añadir foto'}<input type="file" accept="image/*" id="pfile"></span>${p.photo?'<button type="button" class="btn rd" id="nophoto">Quitar</button>':''}</div></div></div>
+ ${ph2Box(p,'p')}
  <label><span>Nombre <span id="pdots"></span></span><input name="name" required value="${esc(p.name)}"></label>
  <div class="f2"><label>Categoría<input name="cat" list="cats" value="${esc(p.cat)}" placeholder="Llaveros 3D, Navidad…"><datalist id="cats">${allCats().map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label><label>Estado<select name="estado">${sel(p.estado||'listo',Object.entries(ESTADOS))}</select></label></div>
  <div class="f3"><label>Precio (${esc(S.cfg.currency)})<input name="price" type="number" step="0.01" min="0" inputmode="decimal" value="${esc(p.price)}"></label><label>Coste<input name="cost" type="number" step="0.01" min="0" inputmode="decimal" value="${esc(p.cost)}"></label><label>Código QR / barras<input name="code" value="${esc(p.code)}" placeholder="Automático"></label></div><div class="note" style="margin-top:-6px">Si dejas el código vacío o pones 0, se pone solo según la categoría (por ejemplo LLV-001 para Llaveros).</div>
@@ -1048,6 +1077,7 @@ function editProduct(id,pre={}){
   st.textContent=how?'Gramos y horas rellenados ('+how+')':'Archivo guardado';if(!f.name.value.trim())f.name.value=fl.name.replace(/(\.gcode)?\.(stl|3mf|step|stp)$/i,'').replace(/[_-]+/g,' ')};
  $('#pfile').onchange=async e=>{const fl=e.target.files[0];if(!fl)return;try{ph=await shrink(fl);$('#fph').innerHTML=`<img src="${ph}" alt="">`}catch(_){toast('No se pudo leer la foto')}};
  const np=$('#nophoto');if(np)np.onclick=()=>{ph='';$('#fph').innerHTML=photo({cat:f.cat.value})};
+ let ph2=p.photo2||'';bindPh2Box('p',v=>{ph2=v},()=>f.cat.value);
  let vrows=hasVars(p)?p.variants.map(v=>({color:v.color,stock:+v.stock||0})):[];
  const vdraw=()=>{$('#vlist').innerHTML=vrows.map((v,k)=>`<div class="vrow"><input data-vcn="${k}" value="${esc(v.color)}" placeholder="Rojo, Azul, Blanco…" list="vcols"><input data-vcs="${k}" type="number" min="0" step="1" inputmode="numeric" value="${esc(v.stock)}" aria-label="Stock"><button type="button" class="btn rd" data-vcx="${k}" style="min-height:36px;padding:0" aria-label="Quitar">×</button></div>`).join('')+`<datalist id="vcols">${[...new Set(S.spools.map(x=>x.color).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('')}</datalist>`;f.stock.value=vrows.reduce((t,v)=>t+(+v.stock||0),0)};
  f.vars.onchange=()=>{const on=f.vars.checked;$('#vbox').hidden=!on;f.stock.disabled=on;if(on&&!vrows.length){vrows=[{color:'',stock:Math.max(0,Math.round(+f.stock.value||0))},{color:'',stock:0}]}if(on)vdraw()};
@@ -1059,7 +1089,7 @@ function editProduct(id,pre={}){
   const vOn=f.vars.checked,vl=[];if(vOn){for(const v of vrows){const c=String(v.color||'').trim();if(c&&!vl.some(x=>x.color.toLowerCase()===c.toLowerCase()))vl.push({color:c,stock:Math.max(0,Math.round(+v.stock||0))})}
    if(!vl.length){toast('Escribe al menos un color');$('#savep').disabled=false;return}}
   let code=f.code.value.trim();if(!code||code==='0')code=codeFor(f.cat.value.trim()||'Otros');if(S.products.some(x=>x.id!==id&&String(x.code).toLowerCase()===code.toLowerCase())){toast('Ese código ya lo usa otra pieza');$('#savep').disabled=false;return}
-  const d={...(p.off?{off:true}:{}),name:f.name.value.trim(),cat:f.cat.value.trim()||'Otros',estado:f.estado.value,price:+f.price.value||0,cost:+f.cost.value||0,code,stock:id?(+p.stock||0):Math.max(0,Math.round(+f.stock.value||0)),min:Math.round(+f.min.value||0),printer:f.printer.value,...matsSave(mats),noRestock:!!(f.norestock&&f.norestock.checked),costManual:manual,hours:+f.hours.value||0,file:f.file.value.trim(),fileId:pf&&pf.id||'',fileName:pf?pf.name:'',fileSize:pf?pf.size:0,notes:f.notes.value.trim(),photo:ph,created:p.created||Date.now(),fav:!!p.fav};
+  const d={...(p.off?{off:true}:{}),name:f.name.value.trim(),cat:f.cat.value.trim()||'Otros',estado:f.estado.value,price:+f.price.value||0,cost:+f.cost.value||0,code,stock:id?(+p.stock||0):Math.max(0,Math.round(+f.stock.value||0)),min:Math.round(+f.min.value||0),printer:f.printer.value,...matsSave(mats),noRestock:!!(f.norestock&&f.norestock.checked),costManual:manual,hours:+f.hours.value||0,file:f.file.value.trim(),fileId:pf&&pf.id||'',fileName:pf?pf.name:'',fileSize:pf?pf.size:0,notes:f.notes.value.trim(),photo:ph,photo2:ph2,created:p.created||Date.now(),fav:!!p.fav};
   let vbase=null;if(vOn){const old=id&&hasVars(p)?p.variants:[];
    if(id)for(const o of old)if((+o.stock||0)>0&&!vl.some(v=>v.color===o.color))await stockMove({...p,variants:old.map(x=>({...x}))},-(+o.stock||0),'ajuste','Color quitado',{color:o.color});
    vbase=vl.map((v,k)=>{const o=old.find(x=>x.color===v.color);return {color:v.color,stock:!id?0:o?(+o.stock||0):(!old.length&&k===0?(+p.stock||0):0)}});d.variants=vbase;d.stock=vbase.reduce((t,v)=>t+v.stock,0)}
@@ -1129,14 +1159,15 @@ function labelsSheet(){const ps=catalog().sort((a,b)=>a.name.localeCompare(b.nam
 
 /* ======================= POST PARA INSTAGRAM ======================= */
 function loadImg(src){return new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=src})}
-async function igCanvas(p){
+async function igCanvas(p,o={}){
  const W=1080,c=document.createElement('canvas');c.width=W;c.height=W;const x=c.getContext('2d');
  const g=x.createLinearGradient(0,0,W,W);g.addColorStop(0,'#1b1f3b');g.addColorStop(1,'#3a32c4');x.fillStyle=g;x.fillRect(0,0,W,W);
  x.globalAlpha=.08;x.strokeStyle='#fff';x.lineWidth=2;for(let i=-W;i<W*2;i+=36){x.beginPath();x.moveTo(i,0);x.lineTo(i+W,W);x.stroke()}x.globalAlpha=1;
  const rr=(X,Y,w,hh,r)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+hh,r);x.arcTo(X+w,Y+hh,X,Y+hh,r);x.arcTo(X,Y+hh,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()};
- let src=okImg(p.photo)?p.photo:URL.createObjectURL(new Blob([photo(p).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" ')],{type:'image/svg+xml'}));
- try{const im=await loadImg(src);x.save();rr(90,90,900,690,48);x.clip();const s=Math.max(900/im.width,690/im.height);x.drawImage(im,90+(900-im.width*s)/2,90+(690-im.height*s)/2,im.width*s,im.height*s);x.restore()}catch(e){}
- x.fillStyle='#ffc531';rr(760,690,250,110,55);x.fill();x.fillStyle='#1b1f3b';x.font='800 58px Inter,"Segoe UI",Roboto,sans-serif';x.textAlign='center';x.fillText(money(p.price),885,765);
+ const imgs=(o.side==='back'&&okImg(p.photo2)?[p.photo2]:o.side==='both'&&okImg(p.photo2)?[okImg(p.photo)?p.photo:null,p.photo2]:[okImg(p.photo)?p.photo:null]).map(v=>v||URL.createObjectURL(new Blob([photo(p).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" ')],{type:'image/svg+xml'})));
+ const gap=imgs.length>1?18:0,cw=(900-gap*(imgs.length-1))/imgs.length;
+ for(let k=0;k<imgs.length;k++){try{const im=await loadImg(imgs[k]),X=90+k*(cw+gap);x.save();rr(X,90,cw,690,48);x.clip();const s=Math.max(cw/im.width,690/im.height);x.drawImage(im,X+(cw-im.width*s)/2,90+(690-im.height*s)/2,im.width*s,im.height*s);x.restore()}catch(e){}}
+ if(o.price!==false){x.fillStyle='#ffc531';rr(760,690,250,110,55);x.fill();x.fillStyle='#1b1f3b';x.font='800 58px Inter,"Segoe UI",Roboto,sans-serif';x.textAlign='center';x.fillText(money(p.price),885,765)}
  x.textAlign='left';x.fillStyle='#fff';x.font='800 64px Inter,"Segoe UI",Roboto,sans-serif';
  let name=p.name;while(x.measureText(name).width>880&&name.length>4)name=name.slice(0,-2);if(name!==p.name)name=name.trim()+'…';x.fillText(name,90,880);
  x.fillStyle='#c9ccff';x.font='600 34px Inter,"Segoe UI",Roboto,sans-serif';x.fillText([p.cat,p.material,p.color].filter(Boolean).map(T).join(' · ')+'  ·  '+T('Impresión 3D'),90,935);
@@ -1144,18 +1175,39 @@ async function igCanvas(p){
  x.fillStyle='#fff';x.font='700 34px Inter,"Segoe UI",Roboto,sans-serif';x.fillText(S.cfg.name||'',lx,1012);
  x.textAlign='right';x.fillStyle='#ffc531';x.font='700 32px Inter,"Segoe UI",Roboto,sans-serif';x.fillText(T((+p.stock||0)>0?'Disponible · pídelo por mensaje':'Bajo pedido · escríbeme'),990,1012);
  return c}
-function igCaption(p){const tag=s=>'#'+String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w]/g,'').toLowerCase();
- return [`✨ ${p.name} ✨`,p.notes&&!/ejemplo|caja/i.test(p.notes)?p.notes:'',`💶 ${money(p.price)}${(+p.stock||0)>0?' · ¡disponible ya!':' · por encargo'}`,p.material||p.color?`🎨 ${[p.material,p.color].filter(Boolean).join(' · ')}`:'','📩 Pídelo por mensaje directo'+(S.cfg.phone?' o al '+S.cfg.phone:''),'',[tag(S.cfg.name),'#impresion3d','#3dprinting','#hechoamano',p.cat?tag(p.cat):'','#regalospersonalizados',(p.cat||'').toLowerCase().includes('navidad')?'#navidad':''].filter((t,i,arr)=>t&&t!=='#'&&arr.indexOf(t)===i).join(' ')].filter((l,i,a)=>l!==''||a[i-1]!=='').join('\n')}
+function igCaption(p,o={}){const tag=s=>'#'+String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w]/g,'').toLowerCase();
+ return [`✨ ${p.name} ✨`,p.notes&&!/ejemplo|caja/i.test(p.notes)?p.notes:'',(o.price!==false?`💶 ${money(p.price)}`+((+p.stock||0)>0?' · ¡disponible ya!':' · por encargo'):(+p.stock||0)>0?'✅ ¡Disponible ya!':'🛠️ Por encargo'),p.material||p.color?`🎨 ${[p.material,p.color].filter(Boolean).join(' · ')}`:'','📩 Pídelo por mensaje directo'+(S.cfg.phone?' o al '+S.cfg.phone:''),'',[tag(S.cfg.name),'#impresion3d','#3dprinting','#hechoamano',p.cat?tag(p.cat):'','#regalospersonalizados',(p.cat||'').toLowerCase().includes('navidad')?'#navidad':''].filter((t,i,arr)=>t&&t!=='#'&&arr.indexOf(t)===i).join(' ')].filter((l,i,a)=>l!==''||a[i-1]!=='').join('\n')}
+/* Mensaje para WhatsApp o Telegram (sin hashtags), con o sin precio */
+function shareMsg(p,o={}){const st=(+p.stock||0)>0;return [`*${p.name}*`,p.notes&&!/ejemplo|caja/i.test(p.notes)&&!isRes(p)?p.notes:'',o.price!==false?`💶 ${money(p.price)}`+(st?' · ¡disponible ya!':' · por encargo'):st?'✅ ¡Disponible ya!':'🛠️ Por encargo',!isRes(p)&&(p.material||p.color)?`🎨 ${[p.material,p.color].filter(Boolean).join(' · ')}`:'',S.cfg.name?`— ${S.cfg.name}`:''].filter(Boolean).join('\n')}
+let IGP=(()=>{try{return Object.assign({ig:false,wa:true,tg:true},JSON.parse(localStorage.getItem('t3d-igprice')||'{}'))}catch(e){return {ig:false,wa:true,tg:true}}})();
 async function igPost(id){const p=S.products.find(x=>x.id===id);if(!p)return;
- modal(`<div class="ch" style="margin:0"><h2>Post para Instagram</h2><button class="btn gh" data-close>Cerrar</button></div><div id="igbox" class="empty">Preparando la imagen…</div>`,true);
- const c=await igCanvas(p),url=c.toDataURL('image/jpeg',.9),cap=igCaption(p);
- $('#igbox').outerHTML=`<div class="det"><img src="${url}" alt="Imagen del post" style="width:100%;border-radius:16px"><div style="display:grid;gap:10px;align-content:start"><label>Texto del post<textarea id="igcap" rows="10">${esc(TL(cap))}</textarea></label>
- <div class="btns"><button class="btn" id="igdl">${ico('down')}Descargar imagen</button><button class="btn sf" id="igcp">Copiar texto</button>${navigator.canShare?'<button class="btn gh" id="igsh">Compartir…</button>':''}</div>
- <a class="note" href="https://www.instagram.com/" target="_blank" rel="noopener">Abrir Instagram ↗</a><p class="note" style="margin:0">Descarga la imagen, copia el texto y publícalo desde Instagram. La publicación automática necesita una cuenta profesional conectada a Meta: se puede añadir en la versión instalada.</p></div></div>`;
- const blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.9)),fname='instagram-'+(p.code||p.name).replace(/[^\w-]+/g,'-').toLowerCase()+'.jpg';
- $('#igdl').onclick=()=>saveFile(fname,blob,'image/jpeg');
- $('#igcp').onclick=()=>navigator.clipboard.writeText($('#igcap').value).then(()=>toast('Texto copiado'),()=>toast('No se pudo copiar'));
- const sh=$('#igsh');if(sh)sh.onclick=async()=>{const f=new File([blob],fname,{type:'image/jpeg'});try{if(navigator.canShare({files:[f]}))await navigator.share({files:[f],text:$('#igcap').value});else toast('Este navegador no deja compartir imágenes')}catch(e){}}}
+ const two=okImg(p.photo2);let to='ig',side='front',blob=null,fname='';
+ modal(`<div class="ch" style="margin:0"><h2>Post para Instagram · WhatsApp · Telegram</h2><button class="btn gh" data-close>Cerrar</button></div>
+ <div class="det"><div style="display:grid;gap:10px;align-content:start"><div id="igimgw" class="empty" style="aspect-ratio:1">Preparando la imagen…</div>${two?`<div class="tabs" id="igside" style="justify-self:center"><button type="button" class="on" data-sd="front">Delante</button><button type="button" data-sd="back">Detrás</button><button type="button" data-sd="both">Las dos</button></div>`:''}</div>
+ <div style="display:grid;gap:12px;align-content:start"><div class="tabs" id="igto"><button type="button" class="on" data-to="ig">Instagram</button><button type="button" data-to="wa">WhatsApp</button><button type="button" data-to="tg">Telegram</button></div>
+ <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="igpr" style="width:20px;height:20px;min-height:0"> <span>Mostrar el precio</span></label>
+ <label><span id="igcapl">Texto del post</span><textarea id="igcap" rows="9"></textarea></label>
+ <div class="btns" id="igbtns"></div><p class="note" id="ignote" style="margin:0"></p></div></div>`,true);
+ const cap=()=>$('#igcap').value,pr=()=>$('#igpr').checked;
+ const text=()=>TL(to==='ig'?igCaption(p,{price:pr()}):to==='tg'?shareMsg(p,{price:pr()}).replace(/^\*(.*)\*$/m,'$1'):shareMsg(p,{price:pr()}));
+ const draw=async()=>{const w=$('#igimgw');if(!w)return;const c=await igCanvas(p,{price:pr(),side});blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.9));fname=(to==='ig'?'instagram-':'foto-')+(p.code||p.name).replace(/[^\w-]+/g,'-').toLowerCase()+'.jpg';w.outerHTML=`<img id="igimgw" src="${c.toDataURL('image/jpeg',.9)}" alt="Imagen del post" style="width:100%;border-radius:16px">`};
+ const share=async()=>{const f=new File([blob],fname,{type:'image/jpeg'});try{if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],text:cap()});else toast('Este navegador no deja compartir imágenes: descárgala y adjúntala')}catch(e){}};
+ const links=()=>{const t=cap(),i=t.indexOf('\n'),a=$('#igwa'),b=$('#igtg');if(a)a.href='https://wa.me/?text='+encodeURIComponent(t);if(b)b.href='https://t.me/share/url?url='+encodeURIComponent(i>0?t.slice(0,i).replace(/\*/g,''):t)+'&text='+encodeURIComponent(i>0?t.slice(i+1):'')};
+ const btns=()=>{const sh=navigator.canShare?`<button type="button" class="btn gh" id="igsh">Compartir con la foto…</button>`:'';
+  $('#igcapl').textContent=T(to==='ig'?'Texto del post':'Mensaje');
+  $('#igbtns').innerHTML=to==='ig'?`<button type="button" class="btn" id="igdl">${ico('down')}Descargar imagen</button><button type="button" class="btn sf" id="igcp">Copiar texto</button>${sh}<a class="btn gh" href="https://www.instagram.com/" target="_blank" rel="noopener">Abrir Instagram ↗</a>`
+   :to==='wa'?`<a class="btn" id="igwa" target="_blank" rel="noopener" style="background:#25d366;border-color:#25d366;text-decoration:none">Enviar por WhatsApp</a>${sh}<button type="button" class="btn gh" id="igdl">${ico('down')}Descargar imagen</button><button type="button" class="btn sf" id="igcp">Copiar mensaje</button>`
+   :`<a class="btn" id="igtg" target="_blank" rel="noopener" style="background:#229ed9;border-color:#229ed9;text-decoration:none">Enviar por Telegram</a>${sh}<button type="button" class="btn gh" id="igdl">${ico('down')}Descargar imagen</button><button type="button" class="btn sf" id="igcp">Copiar mensaje</button>`;
+  $('#ignote').textContent=T(to==='ig'?'Descarga la imagen, copia el texto y publícalo desde Instagram. Quita «Mostrar el precio» si no quieres que salga en la foto ni en el texto.':'Se abre la app con el mensaje y eliges a quién mandarlo. Para mandar también la foto, pulsa «Compartir con la foto…» (en el móvil) o descárgala y adjúntala en el chat.');
+  $('#igdl').onclick=()=>blob&&saveFile(fname,blob,'image/jpeg');
+  $('#igcp').onclick=()=>navigator.clipboard.writeText(cap()).then(()=>toast(to==='ig'?'Texto copiado':'Mensaje copiado'),()=>toast('No se pudo copiar'));
+  const s2=$('#igsh');if(s2)s2.onclick=share;links()};
+ const set=async()=>{$('#igpr').checked=!!IGP[to];$('#igcap').value=text();btns();await draw()};
+ $('#igcap').oninput=links;
+ $('#igpr').onchange=async()=>{IGP[to]=pr();try{localStorage.setItem('t3d-igprice',JSON.stringify(IGP))}catch(e){}$('#igcap').value=text();links();await draw()};
+ $('#igto').onclick=e=>{const t=e.target.closest('[data-to]');if(!t)return;to=t.dataset.to;$('#igto').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===t));set()};
+ const sd=$('#igside');if(sd)sd.onclick=e=>{const t=e.target.closest('[data-sd]');if(!t)return;side=t.dataset.sd;sd.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===t));draw()};
+ await set()}
 
 /* ======================= DISEÑOS ======================= */
 function vDisenos(){
@@ -1254,7 +1306,7 @@ const FMF=[['todas','Todas'],['trabajando','Trabajando'],['libres','Libres'],['a
 const fmMatch=(k,s)=>k==='trabajando'?/Imprimiendo|Preparando|pausa/.test(s.t):k==='libres'?(s.t==='Libre'||s.t==='Terminada'):k==='aviso'?/Averiada|Fallida|Mantenimiento/.test(s.t)||!!(s.l&&(s.l.errors||s.l.printError)):true;
 function vGranja(){
  const all=S.farm.slice().sort((a,b)=>(a.n||0)-(b.n||0)),stAll=all.map(farmState);
- const qq=(S.fmq||'').toLowerCase(),idx=all.map((f,i)=>i).filter(i=>fmMatch(S.fmf||'todas',stAll[i])&&(!qq||[all[i].name,all[i].model,farmCode(all[i]),all[i].job,all[i].notes].join(' ').toLowerCase().includes(qq)));
+ const qq=S.fmq||'',idx=all.map((f,i)=>i).filter(i=>fmMatch(S.fmf||'todas',stAll[i])&&fzm(qq,all[i].name,all[i].model,farmCode(all[i]),all[i].job,all[i].notes));
  const l=idx.map(i=>all[i]),st=idx.map(i=>stAll[i]);
  const busy=stAll.filter(s=>/Imprimiendo|Preparando|pausa/.test(s.t)).length,free=stAll.filter(s=>s.t==='Libre'||s.t==='Terminada').length,bad=stAll.filter(s=>/Averiada|Fallida|Mantenimiento/.test(s.t)).length,lan=all.filter(f=>f.lan||f.net).length;
  return `<div class="ph"><div><h1>Granja de impresoras</h1><div class="sub">Cada impresora con su QR: escanéalo para ver qué está haciendo, cambiar su estado o controlarla</div></div>
@@ -1769,7 +1821,7 @@ function setSort(k,v){SORTS[k]=v;try{localStorage.setItem('t3d-sorts',JSON.strin
 function vClientes(){
  const agg={};okSales().forEach(s=>{if(!s.customerId)return;const a=agg[s.customerId]||(agg[s.customerId]={n:0,t:0,u:0,last:0,j:0});a.n++;a.t+=+s.total||0;a.u+=+s.units||0;a.last=Math.max(a.last,s.date)});S.jobs.forEach(j=>{if(!j.customerId||!j.paid)return;const a=agg[j.customerId]||(agg[j.customerId]={n:0,t:0,u:0,last:0,j:0});a.j++;a.t+=+j.price||0;a.last=Math.max(a.last,j.date)});
  owedSales().forEach(s=>{if(!s.customerId)return;const a=agg[s.customerId]||(agg[s.customerId]={n:0,t:0,u:0,last:0,j:0});a.owe=(a.owe||0)+(+s.total||0)});
- const cs=S.customers.map(c=>({...c,...(agg[c.id]||{n:0,t:0,u:0,last:0})})),tot=cs.reduce((s,c)=>s+c.t,0);const cq=ntxt(S.cq||''),shown=sortL('clientes',cq?cs.filter(c=>ntxt([c.name,c.phone,c.email,c.notes].join(' ')).includes(cq)):cs);
+ const cs=S.customers.map(c=>({...c,...(agg[c.id]||{n:0,t:0,u:0,last:0})})),tot=cs.reduce((s,c)=>s+c.t,0);const cq=ntxt(S.cq||''),shown=sortL('clientes',cq?cs.filter(c=>fzm(cq,c.name,c.phone,String(c.phone||'').replace(/\D/g,''),c.email,c.notes)):cs);
  return `<div class="ph"><div><h1>Clientes</h1><div class="sub">${cs.length} clientes · ${money(tot)} gastados en piezas y servicios</div></div><button class="btn" id="newc">+ Nuevo cliente</button></div>
  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px"><input id="cq" placeholder="Buscar cliente, teléfono o email…" value="${esc(S.cq||'')}" autocomplete="off" style="flex:1 1 240px">${sortSel('clientes')}</div>
  ${cq&&!shown.length?'<div class="card empty">Ningún cliente coincide.</div>':''}<div class="card"${cq&&!shown.length?' style="display:none"':''}><div class="scroll"><table class="stack"><thead><tr><th>Cliente</th><th>Contacto</th><th class="n">Compras</th><th class="n">Piezas</th><th class="n">Servicios</th><th class="n">Ha gastado</th><th class="n">Debe</th><th class="n">Última compra</th></tr></thead><tbody>
@@ -2593,7 +2645,7 @@ function editUser(u){const isNew=!u;u=u||{name:'',username:'',role:'editor',acti
  const d=$('#delu');if(d)d.onclick=()=>confirmBox('¿Borrar el usuario @'+u.username+'?',async()=>{if(IN_ARTIFACT){if(u.role==='admin'&&S.appusers.filter(x=>x.role==='admin').length<=1){toast('Tiene que quedar al menos un administrador');return}await del('appusers',u.id);return}await api('DELETE','api/users/'+encodeURIComponent(u.id))})}
 
 /* ======================= AJUSTES ======================= */
-const WEB_VERSION='1.0.31';
+const WEB_VERSION='1.0.32';
 const appVersion=()=>(navigator.userAgent.match(/Taller3DPanelAndroid\/([\d.]+)/)||[])[1];
 const REPO_URL='https://github.com/iaonlineapps/taller3dpanel',APK_URL='app/Taller3DPanel.apk';
 /* La APK viaja con la web (public/app/): version.json dice cuál es la última. Si abres la web desde una app
@@ -2606,6 +2658,7 @@ async function appUpdateCheck(){const mine=appVersion();if(!mine)return;let v=''
 const webVer=()=>SRV.version||WEB_VERSION;
 /* Novedades de la web (las de la app Android van en android/NOVEDADES.md) */
 const NEWS=[
+ ['1.0.32',["**Busca por el nombre, aunque lo escribas un poco mal.** En todos los buscadores (el de arriba, Vender, Piezas y stock, Productos, Tickets, Clientes, Granja…) da igual las tildes, las mayúsculas y el orden de las palabras, y perdona una o dos letras: «bolo inicial 2026» encuentra «Bola inicial 2026».", "**En la caja de escanear también puedes escribir el nombre** y pulsar Intro: si hay una sola pieza con ese nombre la usa, y si hay varias te las enseña para que elijas.", "**Dos fotos por pieza o producto: la de delante y la de detrás.** En Editar hay un hueco nuevo «Foto de detrás». En la ficha cambias entre «Delante» y «Detrás», y en el post eliges una, la otra o las dos juntas.", "**Productos con el mismo nombre suman su stock.** Si tienes varias fichas que se llaman igual (por ejemplo pilas compradas de marcas distintas), en Productos sale «Σ Total» con todas las unidades juntas y en la ficha el total y lo que hay en cada una.", "**Post Instagram sin precio y para WhatsApp y Telegram.** En el post hay un interruptor «Mostrar el precio» (en Instagram empieza quitado) y pestañas para mandarlo por **WhatsApp** o **Telegram** como mensaje, con o sin precio. Se recuerda lo que eliges. Ahora también está en los productos de reventa («Compartir»)."]],
  ['1.0.31',["**Al pasar el ratón por los botones de arriba te dice qué es cada uno:** la versión (pulsa para ver las novedades), recargar o buscar actualizaciones, el idioma, el modo oscuro o claro, la campanita y tu cuenta. En español y en inglés.","**La campanita es el aviso de «Por reponer».** El punto rojo sale cuando alguna pieza o producto activo está agotado o tiene el mínimo de stock o menos. Al pasar el ratón te dice cuántos hay, y al pulsarla los ves. Si alguno no lo vas a reponer, márcalo con «No la voy a reponer» o desactívalo y deja de contar."]],
  ['1.0.30',["**Ordenar todas las listas.** Clientes, piezas, productos, colaboradores, tickets, servicios, filamentos, gastos y movimientos tienen un selector **«Ordenar»**: de la A a la Z, de la Z a la A, por fecha (más recientes o más antiguas) y otros (más stock, precio, importe…). Se recuerda lo que eliges.","**Clientes en orden** de la A a la Z y con **buscador** propio.","**Una X para borrar la búsqueda** de un toque en todos los buscadores."]],
  ['1.0.29',["**Se ve qué es cada pieza.** En las fichas con foto sale arriba a la derecha su categoría (Llavero, Figura, Imán…), también en la lista y, más grande, al abrir la pieza o el producto."]],
@@ -2775,16 +2828,17 @@ const CSV={
 /* ======================= BÚSQUEDA GLOBAL ======================= */
 const PAGES=[['admin','Administración'],['usuarios','Usuarios'],['presupuestos','Calculadora y presupuestos'],['servicios','Servicio informático'],['productos','Productos de reventa'],['panel','Panel'],['vender','Vender'],['tickets','Tickets'],['piezas','Piezas y stock'],['disenos','Diseños 3D'],['filamentos','Filamentos'],['movimientos','Movimientos'],['clientes','Clientes'],['colaboradores','Colaboradores'],['gastos','Gastos'],['ajustes','Ajustes']];
 let gsel=0;
-function searchAll(q){q=q.toLowerCase().trim();if(!q)return [];const r=[];
- PAGES.forEach(([k,l])=>l.toLowerCase().includes(q)&&r.push({t:'Página',l,a:()=>go(k)}));
- S.products.forEach(p=>[p.name,p.code].some(v=>String(v||'').toLowerCase().includes(q))&&r.push({t:p.estado==='listo'||!p.estado?num(p.stock)+' ud':'Diseño',l:p.name,a:()=>showProduct(p.id)}));
- S.customers.forEach(c=>c.name.toLowerCase().includes(q)&&r.push({t:'Cliente',l:c.name,a:()=>editCustomer(c.id)}));
- S.collabs.forEach(c=>c.name.toLowerCase().includes(q)&&r.push({t:'Colaborador',l:c.name,a:()=>editCollab(c.id)}));
- S.sales.forEach(s=>(tnum(s.num).includes(q)||String(s.num)===q)&&r.push({t:money(s.total),l:'Ticket '+tnum(s.num),a:()=>receiptModal(s)}));
- S.jobs.forEach(j=>[jnum(j.num),j.type,j.customerName,j.brand].some(v=>String(v||'').toLowerCase().includes(q))&&r.push({t:'Servicio '+jnum(j.num),l:j.type+(j.customerName?' · '+j.customerName:''),a:()=>editJob(j.id)}));
- S.quotes.forEach(x=>[qnum(x.num),x.title,x.customerName].some(v=>String(v||'').toLowerCase().includes(q))&&r.push({t:'Presupuesto',l:qnum(x.num)+' '+(x.title||''),a:()=>viewQuote(x.id)}));
- S.spools.forEach(s=>[s.brand,s.line,s.color,s.material].join(' ').toLowerCase().includes(q)&&r.push({t:num(s.left)+' g',l:[s.brand,s.line||s.material,s.color].filter(Boolean).join(' '),a:()=>editSpool(s.id)}));
- return r.slice(0,10)}
+function searchAll(q){q=String(q||'').trim();if(!q)return [];const r=[],add=(sc,o)=>{if(sc>0)r.push({...o,sc})};
+ PAGES.forEach(([k,l])=>add(fzScore(q,l),{t:'Página',l,a:()=>go(k)}));
+ const gp=sameName(S.products.filter(p=>(p.estado||'listo')==='listo'&&!p.off));
+ S.products.forEach(p=>add(fzScore(q,p.name,p.code,p.oldCodes||[]),{t:p.estado==='listo'||!p.estado?(p.off?'Desactivada · ':'')+num(p.stock)+' ud'+(gp[ntxt(p.name)]&&!p.off?' · total '+num(gp[ntxt(p.name)].u):''):'Diseño',l:p.name+(p.code?' · '+p.code:''),a:()=>showProduct(p.id)}));
+ S.customers.forEach(c=>add(fzScore(q,c.name,c.phone),{t:'Cliente',l:c.name,a:()=>editCustomer(c.id)}));
+ S.collabs.forEach(c=>add(fzScore(q,c.name),{t:'Colaborador',l:c.name,a:()=>editCollab(c.id)}));
+ S.sales.forEach(s=>(tnum(s.num).toLowerCase()===q.toLowerCase()||String(s.num)===q||(q.length>=3&&tnum(s.num).toLowerCase().includes(q.toLowerCase())))&&r.push({t:money(s.total),l:'Ticket '+tnum(s.num),a:()=>receiptModal(s),sc:2.5}));
+ S.jobs.forEach(j=>add(fzScore(q,jnum(j.num),j.type,j.customerName,j.brand),{t:'Servicio '+jnum(j.num),l:j.type+(j.customerName?' · '+j.customerName:''),a:()=>editJob(j.id)}));
+ S.quotes.forEach(x=>add(fzScore(q,qnum(x.num),x.title,x.customerName),{t:'Presupuesto',l:qnum(x.num)+' '+(x.title||''),a:()=>viewQuote(x.id)}));
+ S.spools.forEach(s=>add(fzScore(q,s.brand,s.line,s.color,s.material),{t:num(s.left)+' g',l:[s.brand,s.line||s.material,s.color].filter(Boolean).join(' '),a:()=>editSpool(s.id)}));
+ return r.sort((a,b)=>b.sc-a.sc).slice(0,15)}
 let gres=[];
 function showRes(){const q=$('#gs').value;gres=searchAll(q);const box=$('#gres');if(!q){hideRes();return}gsel=0;
  box.innerHTML=gres.length?gres.map((x,i)=>`<button data-gr="${i}" class="${i===0?'act':''}">${esc(x.l)}<small>${esc(x.t)}</small></button>`).join(''):'<div class="empty" style="padding:14px">Sin resultados</div>';box.classList.add('show')}
@@ -2923,7 +2977,7 @@ document.addEventListener('click',async e=>{
  else if(d.anul)anular(d.anul);else if(d.edtk)editTicket(d.edtk);
  else if(d.ec)editCustomer(d.ec);else if(d.eb)editCollab(d.eb);else if(d.eg)editExpense(d.eg);
  else if(d.th){if(d.th!==(isDark()?'dark':'light'))toggleTheme()}
- else if(d.payt)payTicket(d.payt);else if(d.tkf){S.tkf=d.tkf;render()}else if(d.ig)igPost(d.ig);else if(d.lab1){const [a,b]=d.lab1.split(':');labelModal(a,b.slice(0))}
+ else if(d.payt)payTicket(d.payt);else if(d.tkf){S.tkf=d.tkf;render()}else if(d.ig)igPost(d.ig);else if(d.gq!=null){S.q=d.gq;render()}else if(d.lab1){const [a,b]=d.lab1.split(':');labelModal(a,b.slice(0))}
  else if(d.pr)editPrinter(d.pr);else if(d.prcalc){S.calc={...(S.calc||calcDefaults()),printer:d.prcalc};go('presupuestos')}else if(d.ej){closeModal();editJob(d.ej)}else if(d.jr)jobReceiptModal(d.jr);else if(d.jobf){S.jobf=d.jobf;render()}else if(d.jcat){S.jcat=d.jcat;render()}
  else if(d.qtab){S.qtab=d.qtab;render()}else if(d.vq)viewQuote(d.vq);else if(d.garea){S.garea=d.garea;render()}
  else if(d.farmon!=null){saveCfg({farmOn:d.farmon==='1'}).then(()=>toast(d.farmon==='1'?'Granja activada: la tienes en el menú «Taller»':'Granja desactivada')).catch(()=>{})}
