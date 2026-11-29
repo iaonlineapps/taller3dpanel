@@ -13,6 +13,7 @@
 <script>window.T=window.T||(s=>s);window.TL=window.TL||(s=>s);window.T3D_LANG=window.T3D_LANG||'es';window.T3D_LOCALE=window.T3D_LOCALE||T3D_LOCALE;window.setLang=window.setLang||(()=>{})</script>
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/JsBarcode.all.min.js"></script>
+<script src="filcat.js?v=1.0.33"></script>
 <script src="vendor/jsQR.js"></script>
 <style>
 /* VOICE: panel de gestión personal, limpio y tranquilo, cifras grandes y claras
@@ -519,7 +520,9 @@ async function stockMove(p,delta,type,ref,extra={}){if(!roOK('products'))throw {
  const mv={date:Date.now(),pid:p.id,name:p.name,type,qty:after-before,before,after,ref:ref||'',...rest,...(col?{color:col}:{})};
  if(db){await db.doc('products/'+p.id).update(upd);await db.collection('moves').add(mv)}else{S.moves.unshift({...mv,id:uid()})}
 }
-async function spoolMove(sp,grams){if(!roOK('spools'))return;const left=Math.max(0,Math.round((+sp.left||0)+grams));sp.left=left;if(db)await db.doc('spools/'+sp.id).update({left});}
+async function spoolMove(sp,grams){if(!roOK('spools'))return;let left=(+sp.left||0)+grams,closed=spClosedN(sp);const d={};
+ if(grams<0){d.started=true;while(left<0&&closed>0){closed--;left+=spSize(sp)}d.closed=closed}
+ d.left=Math.max(0,Math.round(left));Object.assign(sp,d);if(db)await db.doc('spools/'+sp.id).update(d);}
 async function saveFile(filename,text,type){
  if(!IN_ARTIFACT){try{let body={filename,type,content:text};if(text instanceof Blob){const b64=await new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]);fr.readAsDataURL(text)});body={filename,type,b64}}const r=await api('POST','api/export',body);const l=document.createElement('a');l.href=r.url;l.download=filename;document.body.appendChild(l);l.click();l.remove();return}catch(e){toast('No se pudo descargar');return}}
  if(!dls){try{dls=window.claude&&await claude.use('downloads')}catch(e){dls=null}}
@@ -567,7 +570,7 @@ document.addEventListener('keydown',e=>{
  const t=e.target;
  if(t&&t.id==='spscan')return;
  if(t&&(t.id==='scan'||t.id==='scan2')){if(e.key==='Enter'){e.preventDefault();const v=t.value;t.value='';if(t.id==='scan2')closeModal();handleScan(v,t.id==='scan2'?($('#smode2')||{}).value||S.scanMode:S.scanMode)}return}
- if(t&&/INPUT|TEXTAREA|SELECT/.test(t.tagName))return;if($('#ov').classList.contains('show'))return;
+ if(t&&/INPUT|TEXTAREA|SELECT/.test(t.tagName))return;if($('#ov').classList.contains('show')){if(S.fmOpen&&$('#ffj')){const now=Date.now();if(now-kt>60)kb='';kt=now;if(e.key==='Enter'){if(kb.length>=3){e.preventDefault();farmJobFromCode(S.fmOpen,kb)}kb='';return}if(e.key.length===1)kb+=e.key}return}
  const now=Date.now();if(now-kt>60)kb='';kt=now;
  if(e.key==='Enter'){if(kb.length>=3){e.preventDefault();handleScan(kb)}kb='';return}
  if(e.key.length===1)kb+=e.key;
@@ -703,7 +706,7 @@ function donut(o,exp){
  <div class="bars">${e.slice(0,6).map(([k,v],i)=>`<div class="bar"><div class="h"><span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${pal[i%pal.length]};margin-right:7px"></i>${esc(k)}</span><span>${money(v)} · ${Math.round(v/tot*100)}%</span></div></div>`).join('')}</div></div>`;
 }
 function bars(o,fmt,c){const e=Object.entries(o).sort((a,b)=>b[1]-a[1]),m=e[0]?e[0][1]||1:1;return e.length?`<div class="bars">${e.map(([k,v])=>`<div class="bar"><div class="h"><span>${esc(k)}</span><span>${fmt(v)}</span></div><div class="trk"><i style="width:${(v/m*100).toFixed(1)}%;${c?'background:'+c:''}"></i></div></div>`).join('')}</div>`:'<div class="empty">Sin impresiones registradas</div>'}
-function spoolLow(){const l=S.spools.filter(s=>(+s.left||0)<=(+s.min||150));return l.length?`<div class="note" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">Filamento bajo: ${l.map(s=>`<b class="dn">${esc(s.material)} ${esc(s.color)} (${num(s.left)} g)</b>`).join(', ')}</div>`:''}
+function spoolLow(){const l=S.spools.filter(s=>spTotal(s)<=(+s.min||150));return l.length?`<div class="note" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">Filamento bajo: ${l.map(s=>`<b class="dn">${esc(s.material)} ${esc(s.color)} (${num(spTotal(s))} g)</b>`).join(', ')}</div>`:''}
 let ro=null;
 function drawChart(){
  const s=$('#chart');if(!s)return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;
@@ -1241,48 +1244,117 @@ function vImpresoras(){const fl=fleet(),{from}=period(S.range),rl=RANGES.find(x=
    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn gh" data-pr="${esc(f.id)}">Editar</button><button class="btn gh" data-prcalc="${esc(f.id)}">Calcular coste</button></div></div></div>`}).join('')
   :`<div class="card empty" style="grid-column:1/-1">Aún no tienes impresoras. Pulsa «+ Añadir impresora» y elige tu modelo del catálogo (Bambu Lab, Prusa, Creality, Elegoo, Anycubic…). Luego puedes ponerle foto, boquilla y su consumo.</div>`}</div>
  <p class="note" style="margin:0">Cada impresora tiene su perfil (consumo, velocidad, boquilla, relleno, precio y vida útil) que usa la calculadora para estimar costes${S.cfg.farmOn?' y la granja para sus estadísticas':''}.</p>`}
+function spCard(s,kind){const p=Math.min(100,(+s.left||0)/Math.max(1,spSize(s))*100),c=/^#[0-9a-f]{6}$/i.test(s.hex||'')?s.hex:'#888',n=spSealed(s);
+ const head=`<div style="display:flex;gap:12px;align-items:center">${spDot(s)}<div><b>${esc(s.line||s.material)}${s.color?' · '+esc(s.color):''}</b><div class="note">${esc(s.brand||'Sin marca')} · ${esc(s.material||'')}${s.priceKg?' · '+money(s.priceKg)+'/kg':''}</div></div>${kind==='closed'?`<span class="tag" style="margin-left:auto;font-size:15px">×${n}</span>`:s.code?`<span class="tag" style="margin-left:auto">QR</span>`:''}</div>`;
+ let body='';
+ if(kind==='open')body=`<div class="bar"><div class="h"><span>${num(s.left)} g de ${num(spSize(s))} g</span><span>${Math.round(p)}%</span></div><div class="trk"><i style="width:${p.toFixed(1)}%;background:${p<15?'var(--exp)':p<35?'var(--warn)':'var(--inc)'}"></i></div></div><div class="note">≈ ${num(fMeters(s.left,spoolDens(s),s.diameter))} m de filamento${s.weighed?' · pesada el '+esc(fdt(s.weighed).split(',')[0]):''}</div>${n?`<div class="note">${n===1?'Y 1 cerrada igual':'Y '+n+' cerradas iguales'}</div>`:''}`;
+ else if(kind==='closed')body=`<div class="note"><b>${n===1?'1 bobina cerrada':n+' bobinas cerradas'}</b> de ${num(spSize(s))} g · ${num(n*spSize(s)/1000,2)} kg</div>${spOpen(s)?`<div class="note">Y 1 empezada con ${num(s.left)} g</div>`:''}`;
+ else body=`<div class="note">Agotada. Lee su código de barras para sumar una nueva.</div>`;
+ return `<button class="card" data-sp="${esc(s.id)}" style="text-align:left;display:flex;flex-direction:column;gap:10px">${head}${body}${kind!=='empty'&&s.tNozzle?`<div class="note">${esc(s.tNozzle)} °C · cama ${esc(s.tBed)} °C</div>`:''}</button>`}
+/* Balance de pesos: filamento que queda, carretes vacíos (plástico o cartón) y lo que pesa todo junto */
+const spTareOf=s=>{const t=taraBy(s.tareKey||taraFor(s.brand));return s.tare!==''&&s.tare!=null&&!isNaN(+s.tare)?+s.tare:(t&&t[3]!=null?t[3]:200)};
+const spTypeOf=s=>{const t=taraBy(s.tareKey||taraFor(s.brand));return t&&t[4]?SPT[t[4]]:t&&t[0]==='cero'?'sin carrete':'carrete sin dato'};
+function spBalance(){const l=S.spools.filter(spUnits);if(!l.length)return '';const kg=g=>num(g/1000,2)+' kg';
+ const fil=l.reduce((t,s)=>t+spTotal(s),0),reel=l.reduce((t,s)=>t+spUnits(s)*spTareOf(s),0);
+ return `<div class="card" style="display:grid;gap:10px"><h3 style="margin:0">Balance de pesos</h3>
+ <div class="note">Filamento: <b>${kg(fil)}</b> · carretes vacíos: <b>${kg(reel)}</b> · todo junto en la báscula (sin cajas): <b>${kg(fil+reel)}</b></div>
+ <div class="scroll"><table class="stack"><thead><tr><th>Bobina</th><th>Carrete vacío</th><th class="n">Bobinas</th><th class="n">Filamento</th><th class="n">Con carrete</th></tr></thead><tbody>
+ ${sortL('filamentos',l).map(s=>`<tr><td>${esc(spoolName(s))}</td><td>${esc(spTypeOf(s))} · ${num(spTareOf(s))} g</td><td class="n">${spUnits(s)}</td><td class="n">${kg(spTotal(s))}</td><td class="n">${kg(spTotal(s)+spUnits(s)*spTareOf(s))}</td></tr>`).join('')}
+ </tbody></table></div>
+ <details><summary>Peso del carrete vacío de cada marca (bobina de 1 kg)</summary><div class="scroll"><table class="stack"><thead><tr><th>Marca</th><th>Carrete</th><th class="n">Vacío</th><th>Dato</th></tr></thead><tbody>${TARAS.filter(t=>t[3]!=null&&t[0]!=='cero').map(t=>`<tr><td>${esc(t[2])}</td><td>${t[4]?esc(SPT[t[4]]):'—'}</td><td class="n">${t[3]} g</td><td>${t[5]?'de la marca (SpoolmanDB)':'aproximado'}</td></tr>`).join('')}</tbody></table></div>
+ <p class="note" style="margin:6px 0 0">Si la caja no trae el peso del carrete vacío, pesa uno vacío de esa marca y escríbelo en la ficha de la bobina («Carrete vacío» → «Lo peso yo»).</p></details></div>`}
 function vFilamentos(){
- const tot=S.spools.reduce((t,s)=>t+(+s.left||0),0),val=S.spools.reduce((t,s)=>t+(+s.left||0)/1000*(+s.priceKg||0),0);
+ const tot=S.spools.reduce((t,s)=>t+spTotal(s),0),val=S.spools.reduce((t,s)=>t+spTotal(s)/1000*(+s.priceKg||0),0);
  const used=S.prints.filter(p=>p.date>=Date.now()-30*D).reduce((t,p)=>t+(+p.grams||0),0);
- return `<div class="ph"><div><h1>Filamentos</h1><div class="sub">Tus bobinas: marca, tipo, color, lo que queda y lo que gastas</div></div><div class="btns">${S.spools.length>1?sortSel('filamentos'):''}<button class="btn sf" id="scansp">${ico('qr')}Leer QR de bobina</button><button class="btn" id="newsp">+ Nueva bobina</button></div></div>
- <div class="sum"><div class="sm"><div class="l">Filamento disponible</div><div class="v">${num(tot/1000,2)} kg</div><div class="note">≈ ${num(S.spools.reduce((t,s)=>t+fMeters(s.left,spoolDens(s),s.diameter),0))} m</div></div><div class="sm" style="border-left-color:var(--or)"><div class="l">Gastado en 30 días</div><div class="v">${num(used/1000,2)} kg</div></div><div class="sm" style="border-left-color:var(--inc)"><div class="l">Valor del filamento</div><div class="v">${money(val)}</div></div><div class="sm" style="border-left-color:var(--exp)"><div class="l">Bobinas casi vacías</div><div class="v">${S.spools.filter(s=>(+s.left||0)<=(+s.min||150)).length}</div></div></div>
- <p class="note" style="margin:0">¿No sabes cuánto le queda a una bobina? Ábrela, pésala entera en la báscula y escribe el peso: te calculo los gramos y los metros que quedan restando el carrete de su marca.</p>
- <p class="note" style="margin:0">Con la sección abierta, pasa tu lector por el QR de cualquier bobina: si ya la tienes se abre su ficha, y si no, se crea con los datos que traiga el QR.</p>
- <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(250px,1fr))">${S.spools.length?sortL('filamentos',S.spools).map(s=>{const p=Math.min(100,(+s.left||0)/Math.max(1,+s.size||1000)*100),c=/^#[0-9a-f]{6}$/i.test(s.hex||'')?s.hex:'#888';return `<button class="card" data-sp="${esc(s.id)}" style="text-align:left;display:flex;flex-direction:column;gap:10px">
-  <div style="display:flex;gap:12px;align-items:center"><svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true" style="flex:none"><circle cx="23" cy="23" r="21" fill="${c}"/><circle cx="23" cy="23" r="21" fill="none" stroke="#000" stroke-opacity=".15" stroke-width="2"/><circle cx="23" cy="23" r="7" fill="var(--card)"/></svg><div><b>${esc(s.line||s.material)}${s.color?' · '+esc(s.color):''}</b><div class="note">${esc(s.brand||'Genérico')} · ${esc(s.material||'')}${s.priceKg?' · '+money(s.priceKg)+'/kg':''}</div></div>${s.code?`<span class="tag" style="margin-left:auto">QR</span>`:''}</div>
-  <div class="bar"><div class="h"><span>${num(s.left)} g de ${num(s.size||1000)} g</span><span>${Math.round(p)}%</span></div><div class="trk"><i style="width:${p.toFixed(1)}%;background:${p<15?'var(--exp)':p<35?'var(--warn)':'var(--inc)'}"></i></div></div><div class="note">≈ ${num(fMeters(s.left,spoolDens(s),s.diameter))} m de filamento${s.weighed?' · pesada el '+esc(fdt(s.weighed).split(',')[0]):''}</div>${s.tNozzle?`<div class="note">${esc(s.tNozzle)} °C · cama ${esc(s.tBed)} °C</div>`:''}</button>`}).join(''):'<div class="card empty" style="grid-column:1/-1">Añade tus bobinas desde el catálogo (Bambu Lab, Prusament, Smart Materials 3D, Winkle, Elegoo, eSun, SainSmart…) o leyendo su QR.</div>'}</div>`}
-function editSpool(id,pre={}){const s=Object.assign({brand:'Genérico',line:'',material:'PLA',color:'',size:1000,left:1000,priceKg:'',min:150,hex:'#5750f1',density:1.24,tNozzle:'',tBed:'',diameter:1.75,code:'',url:'',notes:'',tareKey:'',tare:'',weighed:0},S.spools.find(x=>x.id===id)||{},pre);
+ const L=sortL('filamentos',S.spools),op=L.filter(spOpen),cl=L.filter(s=>spSealed(s)>0),em=L.filter(s=>!spUnits(s));
+ const nCl=cl.reduce((t,s)=>t+spSealed(s),0),G='display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px';
+ return `<div class="ph"><div><h1>Filamentos</h1><div class="sub">Tus bobinas: marca, tipo, color, cuántas tienes, cuáles están empezadas y lo que queda</div></div><div class="btns">${S.spools.length>1?sortSel('filamentos'):''}<button class="btn sf" id="scansp">${ico('qr')}Leer código de bobina</button><button class="btn" id="newsp">+ Nueva bobina</button></div></div>
+ <div class="sum"><div class="sm"><div class="l">Filamento disponible</div><div class="v">${num(tot/1000,2)} kg</div><div class="note">≈ ${num(S.spools.reduce((t,s)=>t+fMeters(spTotal(s),spoolDens(s),s.diameter),0))} m</div></div><div class="sm" style="border-left-color:var(--pri)"><div class="l">Bobinas</div><div class="v">${op.length+nCl}</div><div class="note">${op.length} empezadas · ${nCl} cerradas</div></div><div class="sm" style="border-left-color:var(--or)"><div class="l">Gastado en 30 días</div><div class="v">${num(used/1000,2)} kg</div></div><div class="sm" style="border-left-color:var(--inc)"><div class="l">Valor del filamento</div><div class="v">${money(val)}</div></div></div>
+ <p class="note" style="margin:0">Pasa tu lector por el código de barras o el QR de una bobina: si ya tienes esa bobina, te suma <b>una cerrada más</b> (llena) con todos sus datos; si es nueva, se crea con lo que traiga el código.</p>
+ <p class="note" style="margin:0">¿Cuánto le queda a una empezada? Abre su ficha, pésala en la báscula (con su caja o sin ella) y escribe el peso: te resto la caja y el carrete vacío de su marca.</p>
+ ${S.spools.length?`<h3 style="margin:6px 0 0">Empezadas (${op.length})</h3><div style="${G}">${op.map(s=>spCard(s,'open')).join('')||'<div class="card empty" style="grid-column:1/-1">Ninguna bobina empezada. Abre la ficha de una y marca «Esta bobina está empezada».</div>'}</div>
+ <h3 style="margin:6px 0 0">Cerradas (${nCl})</h3><div style="${G}">${cl.map(s=>spCard(s,'closed')).join('')||'<div class="card empty" style="grid-column:1/-1">No tienes bobinas cerradas.</div>'}</div>
+ ${em.length?`<h3 style="margin:6px 0 0">Agotadas (${em.length})</h3><div style="${G}">${em.map(s=>spCard(s,'empty')).join('')}</div>`:''}
+ ${spBalance()}`
+ :'<div class="card empty">Añade tus bobinas desde el catálogo (Bambu Lab, Prusament, Smart Materials 3D, Winkle, Elegoo, eSun, SainSmart…) o leyendo su código de barras.</div>'}`}
+const spBrands=cur=>{const l=[...new Set([...FBRANDS,...TARAS.map(t=>t[1]),...S.spools.map(s=>s.brand)].filter(b=>b&&b!=='Genérico'))].sort((a,b)=>a.localeCompare(b,'es'));if(cur&&cur!=='Genérico'&&!l.includes(cur))l.unshift(cur);return l};
+const spLines=brand=>{const l=FCAT.filter(x=>x.brand===brand);return l.length?l:FCAT.filter(x=>x.brand==='Genérico')};
+const fcatFind=(brand,line)=>FCAT.find(x=>x.brand===brand&&x.line===line)||FCAT.find(x=>x.brand==='Genérico'&&x.line===line);
+function editSpool(id,pre={}){const s=Object.assign({brand:'',line:'',material:'PLA',color:'',size:1000,left:1000,priceKg:'',min:150,hex:'#5750f1',density:1.24,tNozzle:'',tBed:'',diameter:1.75,code:'',url:'',notes:'',tareKey:'',tare:'',weighed:0,closed:0,started:false,boxW:''},S.spools.find(x=>x.id===id)||{},pre);
  if(!s.tareKey||!taraBy(s.tareKey))s.tareKey=taraFor(s.brand);if(s.tare===''||s.tare==null)s.tare=taraBy(s.tareKey)[3]??200;
- if(pre.size&&!id&&pre.left==null)s.left=pre.size;
- modal(`<div class="ch" style="margin:0"><h2>${id?'Bobina':'Nueva bobina'}</h2>${id?'':'<button class="btn sf" id="spcat">Elegir del catálogo</button>'}</div><form id="fs" style="display:grid;gap:12px">
- <div class="f3"><label>Marca<input name="brand" list="fbr" value="${esc(s.brand)}"><datalist id="fbr">${FBRANDS.map(b=>`<option value="${esc(b)}">`).join('')}</datalist></label><label>Tipo / línea<input name="line" value="${esc(s.line)}" placeholder="PLA Matte, PETG HF…"></label><label>Material<select name="material" data-matsel>${matOpts(s.material)}</select></label></div>
+ if(pre.size&&!id&&pre.left==null)s.left=pre.size;if(s.left===''||s.left==null)s.left=s.size;
+ const started=!!s.started||((+s.left||0)>0&&(+s.left||0)<(+s.size||1000)-5);
+ const box=+s.boxW>0?+s.boxW:boxFor(s.brand);
+ const brOpts=b=>`<option value="" ${b?'':'selected'}>— Elige la marca —</option>${spBrands(b).map(x=>`<option value="${esc(x)}" ${x===b?'selected':''}>${esc(x)}</option>`).join('')}<option value="Genérico" ${b==='Genérico'?'selected':''}>Genérico (sin marca)</option><option value="__otra">Otra marca (la escribo)</option>`;
+ const lnOpts=(b,v)=>{const l=spLines(b),has=!v||l.some(x=>x.line===v);return `<option value="" ${v?'':'selected'}>— Elige el tipo —</option>${has?'':`<option value="${esc(v)}" selected>${esc(v)}</option>`}${l.map(x=>`<option value="${esc(x.line)}" ${x.line===v?'selected':''}>${esc(x.line)} (${esc(x.material)})</option>`).join('')}<option value="__otra">Otro tipo (lo escribo)</option>`};
+ modal(`<div class="ch" style="margin:0"><h2>${id?'Bobina':'Nueva bobina'}</h2><button type="button" class="btn sf" id="spcat">Elegir del catálogo</button></div><form id="fs" style="display:grid;gap:12px">
+ <div class="f3"><label>Marca<select name="brand">${brOpts(s.brand)}</select><input name="brandx" placeholder="Escribe la marca" style="display:none;margin-top:6px"></label><label>Tipo / línea<select name="line">${lnOpts(s.brand,s.line)}</select><input name="linex" placeholder="PLA Matte, PETG HF…" style="display:none;margin-top:6px"></label><label>Material<select name="material" data-matsel>${matOpts(s.material)}</select></label></div>
  <div class="f3"><label>Color<input name="color" value="${esc(s.color)}"></label><label>Tono<input name="hex" type="color" value="${esc(/^#[0-9a-f]{6}$/i.test(s.hex||'')?s.hex:'#888888')}" style="padding:4px"></label><label>Diámetro (mm)<select name="diameter">${sel(String(s.diameter),[['1.75','1,75'],['2.85','2,85']])}</select></label></div>
- <div class="chips" id="sw">${SWATCH.map(([n,c])=>`<button type="button" class="chip" data-sw="${c}" data-swn="${esc(n)}" style="display:flex;gap:6px;align-items:center"><i style="width:14px;height:14px;border-radius:50%;background:${c};border:1px solid var(--line)"></i>${esc(n)}</button>`).join('')}</div>
- <div class="f3"><label>Tamaño (g)<input name="size" type="number" min="1" value="${esc(s.size)}"></label><label>Quedan (g)<input name="left" type="number" min="0" value="${esc(s.left)}"></label><label>Precio por kg<input name="priceKg" type="number" step="0.01" min="0" value="${esc(s.priceKg)}"></label></div>
+ <label style="flex-direction:row;display:flex;gap:8px;align-items:center"><input type="checkbox" name="multi" ${okHex(s.hex2)?'checked':''} style="width:18px;height:18px;min-height:0">Multicolor: 2 o 3 colores en la misma bobina</label>
+ <div class="f3" id="mcol" style="display:none;align-items:end"><label>Tono 2<input name="hex2" type="color" value="${esc(okHex(s.hex2)?s.hex2:'#7b2cbf')}" style="padding:4px"></label><label>Tono 3 (si tiene 3)<input name="hex3" type="color" value="${esc(okHex(s.hex3)?s.hex3:'#c9a227')}" style="padding:4px"></label><div style="display:grid;gap:6px"><label style="flex-direction:row;display:flex;gap:8px;align-items:center"><input type="checkbox" name="tri" ${okHex(s.hex3)?'checked':''} style="width:18px;height:18px;min-height:0">Tiene 3 colores</label><button type="button" class="btn gh" id="mswap">↔ Cambiar el orden</button></div></div>
+ <div class="note" id="swt"></div><div class="chips" id="sw" style="max-height:190px;overflow:auto;flex-wrap:wrap"></div>
+ <div class="f3"><label>Tamaño de la bobina (g)<input name="size" type="number" min="1" value="${esc(s.size)}"></label><label>Quedan en esta (g)<input name="left" type="number" min="0" value="${esc(s.left)}"></label><label>Precio por kg<input name="priceKg" type="number" step="0.01" min="0" value="${esc(s.priceKg)}"></label></div>
+ <div class="wbox"><div class="wh">${ico('spool')}<b>Cuántas tienes</b></div>
+  <div class="f2"><label>Cerradas y llenas, además de esta<input name="closed" type="number" min="0" step="1" inputmode="numeric" value="${esc(spClosedN(s))}"></label><label style="flex-direction:row;display:flex;gap:8px;align-items:center;align-self:end"><input type="checkbox" name="started" ${started?'checked':''} style="width:18px;height:18px;min-height:0">Esta bobina está empezada</label></div>
+  <div class="note" id="stk"></div>
+  ${id?`<div class="btns"><button type="button" class="btn sf" id="sp1">+1 cerrada</button>${spClosedN(s)>0||!started?'<button type="button" class="btn gh" id="spopen">Abrir una cerrada</button>':''}</div>`:''}</div>
  <div class="wbox" id="wbox"><div class="wh">${ico('spool')}<b>Pesar la bobina en la báscula</b></div>
-  <p class="note" style="margin:0">Pon la bobina entera (filamento + carrete) en la báscula y escribe el peso. Te calculo lo que queda restando el carrete vacío de su marca.</p>
-  <label>Carrete vacío<select name="tareKey">${TARAS.map(t=>`<option value="${t[0]}" ${t[0]===s.tareKey?'selected':''}>${esc(t[2])}${t[3]!=null?' · '+t[3]+' g':''}</option>`).join('')}</select></label><div class="f2"><label>Peso del carrete (g)<input name="tare" type="number" min="0" step="1" inputmode="decimal" value="${esc(s.tare)}"></label><label>Peso en la báscula (g)<input name="gross" type="number" min="0" step="1" inputmode="decimal" placeholder="Ej.: 860"></label></div>
+  <p class="note" style="margin:0">Pon la bobina en la báscula, dentro de su caja o sin ella, y escribe el peso. Te resto la caja y el carrete vacío de su marca y te digo el filamento que queda.</p>
+  <label>Carrete vacío (de bobina de 1 kg)<select name="tareKey">${TARAS.map(t=>`<option value="${t[0]}" ${t[0]===s.tareKey?'selected':''}>${esc(taraLabel(t))}</option>`).join('')}</select></label><div class="note" id="tinfo"></div>
+  <label style="flex-direction:row;display:flex;gap:8px;align-items:center"><input type="checkbox" name="inbox" style="width:18px;height:18px;min-height:0">La peso dentro de su caja</label>
+  <div class="f3"><label>Peso en la báscula (g)<input name="gross" type="number" min="0" step="1" inputmode="decimal" placeholder="Ej.: 860"></label><label>Carrete vacío (g)<input name="tare" type="number" min="0" step="1" inputmode="decimal" value="${esc(s.tare)}"></label><label id="boxl" style="display:none">Caja vacía (g)<input name="boxW" type="number" min="0" step="1" inputmode="decimal" value="${esc(box)}"></label></div>
   <div class="wres" id="wres"></div></div>
  <div class="f3"><label>Boquilla (°C)<input name="tNozzle" value="${esc(s.tNozzle)}" placeholder="200-220"></label><label>Cama (°C)<input name="tBed" value="${esc(s.tBed)}" placeholder="60"></label><label>Avisar bajo (g)<input name="min" type="number" min="0" value="${esc(s.min)}"></label></div>
- <label>Código QR / barras de la bobina<input name="code" value="${esc(s.code)}" placeholder="Se rellena al leer el QR"></label>${s.url&&/^https:\/\//.test(s.url)?`<a class="note" href="${esc(s.url)}" target="_blank" rel="noopener">Abrir la página del fabricante ↗</a>`:''}
+ <label>Código de barras / QR de la bobina<input name="code" value="${esc(s.code)}" placeholder="Se rellena al leer el código"></label>${s.url&&/^https:\/\//.test(s.url)?`<a class="note" href="${esc(s.url)}" target="_blank" rel="noopener">Abrir la página del fabricante ↗</a>`:''}
+ <div id="perf" style="display:grid;gap:6px"></div>
  <label>Notas<input name="notes" value="${esc(s.notes)}"></label>
- ${id?'':`<label style="flex-direction:row;display:flex;gap:8px;align-items:center"><input type="checkbox" name="asexp" checked style="width:18px;height:18px;min-height:0">Apuntarlo también como gasto</label>`}
+ ${id?'':`<label style="flex-direction:row;display:flex;gap:8px;align-items:center"><input type="checkbox" name="asexp" ${pre.noExp?'':'checked'} style="width:18px;height:18px;min-height:0">Apuntarlo también como gasto</label>`}
  <div class="acts">${id?'<button type="button" class="btn rd" id="dels" style="margin-right:auto">Borrar</button>':''}<button type="button" class="btn gh" data-close>Cancelar</button><button class="btn" id="okspool">Guardar</button></div></form>`);
- const f=$('#fs');$('#sw').onclick=e=>{const b=e.target.closest('[data-sw]');if(!b)return;f.hex.value=b.dataset.sw;if(!f.color.value)f.color.value=b.dataset.swn};
- let weighed=0;const dens=()=>{const fl=FCAT.find(x=>x.brand===f.brand.value&&x.line===f.line.value);return fl?fl.density:(DENS[f.material.value]||+s.density||1.24)};
- const wpaint=()=>{const g=+f.left.value||0,size=+f.size.value||1000,d=dens(),dia=+f.diameter.value||1.75,gross=f.gross.value;
-  const m=fMeters(g,d,dia),mf=fMeters(size,d,dia),pc=Math.round(Math.min(100,g/Math.max(1,size)*100));
-  $('#wres').innerHTML=`${gross!==''?`<div class="wbig">Quedan ≈ ${num(g)} g · ≈ ${num(m)} m de filamento</div><div class="note">${num(+gross)} g en la báscula − ${num(+f.tare.value||0)} g del carrete = ${num(g)} g (${pc}% de la bobina)</div>`:`<div class="note">Ahora quedan ${num(g)} g ≈ ${num(m)} m de filamento.</div>`}<div class="note">Bobina llena de ${num(size)} g ≈ ${num(mf)} m (${esc(f.material.value)}, ${num(dia,2)} mm, ${num(d,2)} g/cm³)</div>`};
- const wcalc=()=>{if(f.gross.value===''){wpaint();return}f.left.value=Math.max(0,Math.round((+f.gross.value||0)-(+f.tare.value||0)));weighed=Date.now();wpaint()};
- let brandSet=false;f.tareKey.onchange=()=>{brandSet=true;const t=taraBy(f.tareKey.value);if(t&&t[3]!=null)f.tare.value=t[3];else{f.tare.focus();f.tare.select()}wcalc()};
- f.tare.oninput=()=>{const t=taraBy(f.tareKey.value);if(t&&t[3]!=null&&+f.tare.value!==t[3])f.tareKey.value='manual';brandSet=true;wcalc()};
- f.gross.oninput=wcalc;f.brand.addEventListener('input',()=>{if(brandSet)return;const k=taraFor(f.brand.value);f.tareKey.value=k;f.tare.value=taraBy(k)[3];wcalc()});
- ['left','size','diameter','material','line'].forEach(n=>f[n]&&f[n].addEventListener(n==='left'||n==='size'||n==='line'?'input':'change',()=>{if(n==='left')f.gross.value='';wpaint()}));wpaint();
- const sc=$('#spcat');if(sc)sc.onclick=()=>pickFilament({code:f.code.value,color:f.color.value,hex:f.hex.value,size:+f.size.value||1000,priceKg:f.priceKg.value});
- f.onsubmit=async e=>{e.preventDefault();$('#okspool').disabled=true;const fl=FCAT.find(x=>x.brand===f.brand.value&&x.line===f.line.value);
-  const d={brand:f.brand.value.trim(),line:f.line.value.trim(),material:f.material.value,color:f.color.value.trim(),hex:f.hex.value,diameter:+f.diameter.value,size:+f.size.value||1000,left:+f.left.value||0,priceKg:+f.priceKg.value||0,min:+f.min.value||0,tNozzle:f.tNozzle.value.trim(),tBed:f.tBed.value.trim(),density:fl?fl.density:(s.density||DENS[f.material.value]||1.24),code:f.code.value.trim(),url:s.url||'',notes:f.notes.value.trim(),tareKey:f.tareKey.value,tare:+f.tare.value||0,weighed:weighed||s.weighed||0};
-  if(d.code&&S.spools.some(x=>x.id!==id&&x.code===d.code)){toast('Ese código ya es de otra bobina');$('#okspool').disabled=false;return}
-  await put('spools',id,d);if(!id&&f.asexp&&f.asexp.checked&&d.priceKg)await put('expenses','',{date:Date.now(),concept:`Bobina ${[d.brand,d.line||d.material,d.color].filter(Boolean).join(' ')}`,cat:'Filamento',amount:+(d.priceKg*d.size/1000).toFixed(2),paidBy:'',settled:true,note:'',area:'3d'});closeModal();toast('Bobina guardada')};
+ const f=$('#fs');
+ const brandV=()=>f.brand.value==='__otra'?f.brandx.value.trim():f.brand.value,lineV=()=>f.line.value==='__otra'?f.linex.value.trim():f.line.value;
+ let weighed=0;const dens=()=>{const fl=fcatFind(brandV(),lineV());return fl?fl.density:(DENS[f.material.value]||+s.density||1.24)};
+ const stk=()=>{const o={left:+f.left.value||0,size:+f.size.value||1000,closed:+f.closed.value||0,started:f.started.checked};$('#stk').innerHTML=`En total: ${spStockHTML(o)} · <b>${num(spTotal(o)/1000,2)} kg</b>`};
+ const tinfo=()=>{const t=taraBy(f.tareKey.value);$('#tinfo').innerHTML=t&&t[3]!=null&&t[0]!=='cero'?`${t[4]?esc(SPT[t[4]][0].toUpperCase()+SPT[t[4]].slice(1))+' · ':''}vacío pesa ${t[3]} g · ${t[5]?'dato de la marca (SpoolmanDB)':'aproximado: si puedes, pesa un carrete vacío y escríbelo'}`:''};
+ const wpaint=()=>{const g=+f.left.value||0,size=+f.size.value||1000,d=dens(),dia=+f.diameter.value||1.75,gross=f.gross.value,bx=f.inbox.checked?(+f.boxW.value||0):0;
+  const m=fMeters(g,d,dia),mf=fMeters(size,d,dia),pc=Math.round(Math.min(100,g/Math.max(1,size)*100)),raw=(+gross||0)-bx-(+f.tare.value||0);
+  $('#wres').innerHTML=`${gross!==''?`<div class="wbig">Quedan ≈ ${num(g)} g · ≈ ${num(m)} m de filamento</div><div class="note">${num(+gross)} g en la báscula${bx?` − ${num(bx)} g de la caja`:''} − ${num(+f.tare.value||0)} g del carrete vacío = ${num(g)} g (${pc}% de la bobina)</div>${raw>size+40?`<div class="note" style="color:var(--exp)">⚠ Sale más que una bobina llena: revisa el peso de la caja o del carrete.</div>`:''}`:`<div class="note">Ahora quedan ${num(g)} g ≈ ${num(m)} m de filamento.</div>`}<div class="note">Bobina llena de ${num(size)} g ≈ ${num(mf)} m (${esc(f.material.value)}, ${num(dia,2)} mm, ${num(d,2)} g/cm³)</div>`;stk()};
+ const wcalc=()=>{if(f.gross.value===''){wpaint();return}const bx=f.inbox.checked?(+f.boxW.value||0):0,l=Math.max(0,Math.round((+f.gross.value||0)-bx-(+f.tare.value||0)));f.left.value=Math.min(l,+f.size.value||l);weighed=Date.now();if(l<(+f.size.value||1000)-5)f.started.checked=true;wpaint()};
+ const setTara=()=>{const k=taraFor(brandV());f.tareKey.value=k;f.tare.value=taraBy(k)[3];if(!(+s.boxW>0))f.boxW.value=boxFor(brandV());tinfo();wcalc()};
+ let brandSet=!!id&&!!s.tareKey;f.tareKey.onchange=()=>{brandSet=true;const t=taraBy(f.tareKey.value);if(t&&t[3]!=null)f.tare.value=t[3];else{f.tare.focus();f.tare.select()}tinfo();wcalc()};
+ f.tare.oninput=()=>{const t=taraBy(f.tareKey.value);if(t&&t[3]!=null&&+f.tare.value!==t[3])f.tareKey.value='manual';brandSet=true;tinfo();wcalc()};
+ f.inbox.onchange=()=>{$('#boxl').style.display=f.inbox.checked?'':'none';wcalc()};f.boxW.oninput=wcalc;f.gross.oninput=wcalc;
+ f.brand.onchange=()=>{f.brandx.style.display=f.brand.value==='__otra'?'':'none';if(f.brand.value==='__otra')f.brandx.focus();const cur=lineV();f.line.innerHTML=lnOpts(brandV(),cur);f.linex.style.display='none';if(!brandSet)setTara()};
+ f.brandx.oninput=()=>{if(!brandSet)setTara()};
+ f.line.onchange=()=>{f.linex.style.display=f.line.value==='__otra'?'':'none';if(f.line.value==='__otra'){f.linex.focus();return}const fl=fcatFind(brandV(),f.line.value);if(fl){if(DENS[fl.material]||[...f.material.options].some(o=>o.value===fl.material))f.material.value=fl.material;f.tNozzle.value=fl.tn;f.tBed.value=fl.tb}wpaint()};
+ /* Colores: los oficiales de la marca y la línea (o los básicos). Multicolor: 1.er toque = color 1, 2.º toque = color 2 */
+ let stage=0,n1='';const mshow=()=>{$('#mcol').style.display=f.multi.checked?'':'none';f.hex3.disabled=!f.tri.checked};
+ const chipDot=h=>`<i style="width:14px;height:14px;border-radius:50%;background:${dotBg(h)};border:1px solid var(--line);flex:none"></i>`;
+ const paintSw=()=>{const fl=fcatFind(brandV(),lineV());let l=fl&&fl.colors&&fl.colors.length?fl.colors:null,t='';
+  if(l)t=`Colores oficiales de ${brandV()} ${lineV()} (${l.length})`;
+  else{const all=FCAT.filter(x=>x.brand===brandV()&&x.colors&&x.colors.length).flatMap(x=>x.colors),seen=new Set();l=all.filter(c=>{const k=c[0].toLowerCase();if(seen.has(k))return false;seen.add(k);return true});t=l.length?`Colores oficiales de ${brandV()} (${l.length}) · elige el tipo para ver solo los suyos`:''}
+  if(!l||!l.length){l=SWATCH.map(([n,c])=>[n,c.slice(1)]);t='Colores básicos'}
+  $('#swt').textContent=t+(f.multi.checked?' · Multicolor: toca el color 1 y luego el color 2':'');
+  $('#sw').innerHTML=l.map(([n,h])=>`<button type="button" class="chip" data-swh="${esc(h)}" data-swn="${esc(n)}" style="display:flex;gap:6px;align-items:center">${chipDot(String(h).split('/').map(x=>'#'+x))}<span translate="no">${esc(n)}</span></button>`).join('')};
+ $('#sw').onclick=e=>{const b=e.target.closest('[data-swh]');if(!b)return;const hs=b.dataset.swh.split('/').map(x=>'#'+x),n=b.dataset.swn;
+  if(hs.length>1){f.color.value=n;f.hex.value=hs[0];f.hex2.value=hs[1];f.multi.checked=true;f.tri.checked=hs.length>2;if(hs[2])f.hex3.value=hs[2];stage=0}
+  else if(f.multi.checked){if(stage===0){f.hex.value=hs[0];n1=n;f.color.value=n;stage=1;toast('Ahora toca el segundo color')}else{f.hex2.value=hs[0];f.color.value=n1+'-'+n;stage=0}}
+  else{f.hex.value=hs[0];f.color.value=n}mshow()};
+ f.multi.onchange=()=>{stage=0;mshow();paintSw()};f.tri.onchange=mshow;
+ $('#mswap').onclick=()=>{const tri=f.tri.checked,a=f.hex.value;if(tri){f.hex.value=f.hex3.value;f.hex3.value=a}else{f.hex.value=f.hex2.value;f.hex2.value=a}
+  const nm=f.color.value,sep=nm.includes(' & ')?' & ':nm.includes('/')?'/':'-',parts=nm.split(/\s*(?:&|\/|-)\s*/).filter(Boolean);if(parts.length>1)f.color.value=parts.reverse().join(sep)};
+ const paintPerf=()=>{$('#perf').innerHTML=perfHTML(brandV(),lineV())};f.line.addEventListener('change',()=>{paintSw();paintPerf()});f.brand.addEventListener('change',()=>{paintSw();paintPerf()});mshow();paintSw();paintPerf();
+ ['left','size','diameter','material','closed'].forEach(n=>f[n]&&f[n].addEventListener(n==='diameter'||n==='material'?'change':'input',()=>{if(n==='left')f.gross.value='';wpaint()}));f.started.onchange=stk;tinfo();wpaint();
+ const collect=()=>{const b=brandV(),ln=lineV(),fl=fcatFind(b,ln);return {brand:b,line:ln,material:f.material.value,color:f.color.value.trim(),hex:f.hex.value,diameter:+f.diameter.value,size:+f.size.value||1000,left:+f.left.value||0,priceKg:+f.priceKg.value||0,min:+f.min.value||0,tNozzle:f.tNozzle.value.trim(),tBed:f.tBed.value.trim(),density:fl?fl.density:(s.density||DENS[f.material.value]||1.24),code:f.code.value.trim(),url:s.url||'',notes:f.notes.value.trim(),hex2:f.multi.checked?f.hex2.value:'',hex3:f.multi.checked&&f.tri.checked?f.hex3.value:'',tareKey:f.tareKey.value,tare:+f.tare.value||0,weighed:weighed||s.weighed||0,closed:Math.max(0,Math.round(+f.closed.value||0)),started:f.started.checked&&(+f.left.value||0)>0,boxW:+f.boxW.value>0&&+f.boxW.value!==BOXDEF?+f.boxW.value:(+s.boxW||0)}};
+ $('#spcat').onclick=()=>{const cur=collect();pickFilament(cur,o=>editSpool(id,{...cur,...o}))};
+ f.onsubmit=async e=>{e.preventDefault();$('#okspool').disabled=true;const d=collect();
+  const twin=d.code&&S.spools.find(x=>x.id!==id&&x.code===d.code&&(x.brand!==d.brand||x.color!==d.color||(x.line||'')!==d.line));
+  if(twin){toast('Ese código ya es de otra bobina: '+spoolName(twin));$('#okspool').disabled=false;return}
+  await put('spools',id,d);if(!id&&f.asexp&&f.asexp.checked&&d.priceKg)await put('expenses','',{date:Date.now(),concept:`Bobina ${[d.brand,d.line||d.material,d.color].filter(Boolean).join(' ')}`,cat:'Filamento',amount:+(d.priceKg*d.size/1000*(spUnits(d)||1)).toFixed(2),paidBy:'',settled:true,note:'',area:'3d'});closeModal();toast('Bobina guardada')};
+ const one=$('#sp1');if(one)one.onclick=()=>{f.closed.value=(+f.closed.value||0)+1;stk();toast('Sumada 1 cerrada: pulsa Guardar')};
+ const op=$('#spopen');if(op)op.onclick=async()=>{const d=collect();
+  if(spOpen(d)&&d.closed>0){confirmBox('Ya tienes una empezada de esta. ¿Abres otra y la apunto aparte como empezada?',async()=>{await put('spools',id,{...d,closed:d.closed-1});const {closed,...rest}=d;await put('spools','',{...rest,closed:0,left:d.size,started:true,weighed:0});toast('Abierta otra bobina: ahora tienes 2 empezadas')});return}
+  if(spOpen(d)){toast('No te quedan cerradas de esta');return}
+  const nx=(d.left>0)?{...d,started:true}:{...d,closed:Math.max(0,d.closed-1),left:d.size,started:true,weighed:0};await put('spools',id,nx);toast('Bobina abierta: ya sale en «Empezadas»');editSpool(id)};
  const ds=$('#dels');if(ds)ds.onclick=()=>confirmBox('¿Borrar esta bobina?',async()=>{await del('spools',id)})}
 
 /* ======================= GRANJA DE IMPRESORAS ======================= */
@@ -1295,12 +1367,16 @@ const NETK={moonraker:['Klipper (Moonraker)','Para Klipper con Mainsail o Fluidd
 const farmCode=f=>f.code||('IMP-'+String(f.n||0).padStart(4,'0'));
 const farmLive=id=>(S.farmLive[id]||{}).live||null;
 const farmQR=f=>IN_ARTIFACT?farmCode(f):location.origin+location.pathname.replace(/[^/]*$/,'')+'#granja/'+farmCode(f);
+/* «Terminada»/«Fallida» de la impresora se queda puesta hasta la siguiente impresión: al marcarla se apunta (endAck) y sale como libre */
+const endKey=l=>l?(l.state||'')+'|'+(l.file||''):'';const ackOf=fid=>{const l=farmLive(fid);return l&&l.online&&(l.state==='FINISH'||l.state==='FAILED')?endKey(l):''};
 function farmState(f){const l=farmLive(f.id);
- if(l&&l.online){const s=LIVEST[l.state]||[l.state||'Conectada','var(--pri)'];return {t:s[0],c:s[1],live:true,l}}
+ if(l&&l.online){if((l.state==='FINISH'||l.state==='FAILED')&&f.endAck&&f.endAck===endKey(l)){const m=FST.libre;return {t:m[0],c:m[1],live:true,l}}
+  const s=LIVEST[l.state]||[l.state||'Conectada','var(--pri)'];return {t:s[0],c:s[1],live:true,l}}
  const m=FST[f.status||'libre']||FST.libre;return {t:m[0],c:m[1],live:false,l}}
 const fmtMin=m=>m==null?'':m>=60?Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')+' min':m+' min';
-async function fetchFarmLive(){if(IN_ARTIFACT)return;try{const r=await api('GET','api/farm/live');S.farmEnabled=!!r.enabled;S.farmCloud=r.cloud||null;S.farmLive=r.printers||{};render();paintFarmModal()}catch(e){}}
-function onFarmLive(m){if(!m||!m.id)return;S.farmLive[m.id]={...(S.farmLive[m.id]||{hasAccess:true}),live:m.live};if(S.view==='granja'||S.view==='taller')render();paintFarmModal()}
+async function fetchFarmLive(){if(IN_ARTIFACT)return;try{const r=await api('GET','api/farm/live');S.farmEnabled=!!r.enabled;S.farmCloud=r.cloud||null;S.farmLive=r.printers||{};clearAcks();render();paintFarmModal()}catch(e){}}
+function clearAcks(){for(const f of S.farm){const l=farmLive(f.id);if(f.endAck&&l&&l.online&&/RUNNING|PREPARE|SLICING|PAUSE/.test(l.state||'')){f.endAck='';patch('farm',f.id,{endAck:''}).catch(()=>{})}}}
+function onFarmLive(m){setTimeout(clearAcks,0);if(!m||!m.id)return;S.farmLive[m.id]={...(S.farmLive[m.id]||{hasAccess:true}),live:m.live};if(S.view==='granja'||S.view==='taller')render();paintFarmModal()}
 function farmTrays(l){return (l&&l.trays||[]).map(t=>`<span title="${esc(t.type)}${t.remain!=null&&t.remain>=0?' · '+t.remain+'%':''}" style="display:inline-flex;align-items:center;gap:4px;font-size:12px"><i style="width:14px;height:14px;border-radius:50%;background:${/^#[0-9a-f]{6}$/i.test(t.color)?t.color:'#888'};border:1px solid var(--line)"></i>${esc(t.type||'?')}</span>`).join(' ')}
 const FMF=[['todas','Todas'],['trabajando','Trabajando'],['libres','Libres'],['aviso','Con aviso']];
 const fmMatch=(k,s)=>k==='trabajando'?/Imprimiendo|Preparando|pausa/.test(s.t):k==='libres'?(s.t==='Libre'||s.t==='Terminada'):k==='aviso'?/Averiada|Fallida|Mantenimiento/.test(s.t)||!!(s.l&&(s.l.errors||s.l.printError)):true;
@@ -1339,17 +1415,26 @@ function farmDetail(id){const f=S.farm.find(x=>x.id===id);if(!f)return;S.fmOpen=
   <div id="fmams"></div>
   <div><h3 style="margin-bottom:6px">Estado en el taller</h3><div class="chips">${Object.entries(FST).map(([k,[t]])=>`<button class="chip ${(f.status||'libre')===k?'on':''}" data-fms="${k}">${t}</button>`).join('')}</div></div>
   <form id="ffj" style="display:grid;gap:8px"><label>Trabajo actual<input name="job" value="${esc(f.job||'')}" placeholder="Qué está imprimiendo" list="fmpl"><datalist id="fmpl">${ps.map(p=>`<option value="${esc(p.name)}">`).join('')}</datalist></label>
+  <div class="f2" style="align-items:end"><label>O lee el QR de la pieza<input id="fmscan" placeholder="Pasa el lector por la etiqueta de la pieza" autocomplete="off"></label><div class="btns" style="margin:0">${camOK()?`<button type="button" class="btn gh" id="fmcam">${ico('qr')}Cámara</button>`:''}<span class="btn gh filebtn">${ico('qr')}Foto<input type="file" accept="image/*" capture="environment" id="fmimg"></span></div></div>
   <div class="btns"><button class="btn sf">Guardar trabajo</button>${f.job?'<button type="button" class="btn gh" id="fmdone">Terminado</button><button type="button" class="btn gh" id="fmtest">Era una prueba</button><button type="button" class="btn gh" id="fmfail" style="color:var(--exp)">Falló</button>':''}</div></form>
   ${f.notes?`<div class="note">${esc(f.notes)}</div>`:''}
   ${(()=>{const x=farmStats(id,Date.now()-30*864e5),h=flog().filter(e=>e.pid===id).slice(0,12);return `<div><h3 style="margin-bottom:6px">Historial</h3><div class="note" style="margin-bottom:6px">Últimos 30 días: ${num(x.hours,1)} h imprimiendo · ${x.fin} terminadas · ${x.test} pruebas · ${x.fail} fallidas${x.ok!=null?' · '+x.ok+'% de éxito':''} · coste ${money(x.cost)} · producido ${money(x.value)}</div><div style="display:grid;max-height:260px;overflow:auto">${h.map(e=>fevRow(e,false)).join('')||'<div class="note">Sin actividad todavía.</div>'}</div></div>`})()}</div></div>
   <div class="acts"><button class="btn gh" data-efm="${esc(id)}" style="margin-right:auto">Editar</button><button class="btn gh" data-close>Cerrar</button></div>`,true);
  paintFarmModal();
+ {const asg=v=>farmJobFromCode(id,v);$('#fmscan').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const v=e.target.value;e.target.value='';if(v.trim())asg(v)}};
+  const fc=$('#fmcam');if(fc)fc.onclick=()=>cameraScan(asg);$('#fmimg').onchange=e=>{const fl=e.target.files[0];if(fl)readQRImage(fl,asg)};
+  const ji=$('#ffj').job;ji.addEventListener('change',()=>{const p=findCode(fixScan(ji.value).replace(/^TALLER3D:/i,'').trim());if(p)ji.value=p.name})}
  $('#ffj').onsubmit=async e=>{e.preventDefault();const job=e.target.job.value.trim();if(job&&job!==f.job)farmLog(id,'start',{file:job});await patch('farm',id,{job,status:job?'imprimiendo':(f.status==='imprimiendo'?'libre':f.status||'libre'),since:job?(f.job===job&&f.since?f.since:Date.now()):0});toast('Guardado');farmDetail(id)};
- const endAs=async(ev,test)=>{await farmLog(id,ev,{file:f.job,test:!!test,mins:f.since?Math.round((Date.now()-f.since)/60000):null});await patch('farm',id,{job:'',status:'libre',since:0,last:f.job,lastAt:Date.now()});toast(test?'Prueba apuntada':'Fallo apuntado');farmDetail(id)};
+ const endAs=async(ev,test)=>{await farmLog(id,ev,{file:f.job,test:!!test,mins:f.since?Math.round((Date.now()-f.since)/60000):null});await patch('farm',id,{job:'',status:'libre',since:0,last:f.job,lastAt:Date.now(),endAck:ackOf(id)});toast(test?'Prueba apuntada':'Fallo apuntado');farmDetail(id)};
  {const ft=$('#fmtest');if(ft)ft.onclick=()=>endAs('finish',true);const ff=$('#fmfail');if(ff)ff.onclick=()=>endAs('fail')}
- const dn=$('#fmdone');if(dn)dn.onclick=async()=>{const p=catalog().find(x=>x.name===f.job);farmLog(id,'finish',{file:f.job,mins:f.since?Math.round((Date.now()-f.since)/60000):null});await patch('farm',id,{job:'',status:'libre',since:0,last:f.job,lastAt:Date.now()});
+ const dn=$('#fmdone');if(dn)dn.onclick=async()=>{const p=catalog().find(x=>x.name===f.job);farmLog(id,'finish',{file:f.job,mins:f.since?Math.round((Date.now()-f.since)/60000):null});await patch('farm',id,{job:'',status:'libre',since:0,last:f.job,lastAt:Date.now(),endAck:ackOf(id)});
   if(p){closeModal();registerPrint(p.id)}else{toast('Impresora libre');farmDetail(id)}};
 }
+/* Leer el QR (o código de barras) de una pieza y ponerla como «Trabajo actual» de la impresora */
+async function farmJobFromCode(fid,raw){const f=S.farm.find(x=>x.id===fid);if(!f)return;const code=fixScan(raw).replace(/^TALLER3D:/i,'').trim(),p=code&&findCode(code);
+ {const fm=code&&farmFromCode(code);if(fm){beep();farmDetail(fm.id);return}}
+ if(!p){beep(false);toast('No tengo ninguna pieza con el código '+code);if(!$('#ffj'))farmDetail(fid);return}beep();
+ if(f.job!==p.name)farmLog(fid,'start',{file:p.name});await patch('farm',fid,{job:p.name,status:'imprimiendo',since:f.job===p.name&&f.since?f.since:Date.now()});toast('Trabajo actual: '+p.name);farmDetail(fid)}
 function paintAmsBox(f){const b=$('#fmams');if(!b)return;const l=(S.farmLive[f.id]||{}).live,live=l&&l.online&&Array.isArray(l.ams)?l.ams:[];const n=Math.max((f.ams||[]).length,live.length);if(!n){b.innerHTML='';return}
  b.innerHTML=`<h3 style="margin-bottom:6px">AMS</h3><div style="display:grid;gap:8px">${Array.from({length:n},(_,i)=>{const a=(f.ams||[])[i]||{},u=live[i];return `<div class="card" style="padding:10px 12px;display:grid;gap:6px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${esc(a.name||((a.type||'AMS')+' '+(i+1)))}</b><span class="note">${esc(a.type||'AMS')}${a.serial?' · nº '+esc(a.serial):''}</span></div>${u?`<div class="note">${u.humidity!=null?'Humedad '+u.humidity+'%':u.level!=null?'Humedad nivel '+u.level+' de 5':''}${u.temp?' · '+num(u.temp,1)+'°':''}</div><div style="display:flex;gap:10px;flex-wrap:wrap">${u.trays.map((t,k)=>t?`<span style="display:inline-flex;align-items:center;gap:4px;font-size:12px"><i style="width:14px;height:14px;border-radius:50%;background:${/^#[0-9a-f]{6}$/i.test(t.color)?t.color:'#888'};border:1px solid var(--line)"></i>${esc(t.type)}${t.remain!=null&&t.remain>=0?' '+t.remain+'%':''}</span>`:`<span class="note" style="font-size:12px">${k+1}: vacío</span>`).join('')}</div>`:''}</div>`}).join('')}</div>`}
 function paintFarmModal(){{const f0=S.farm.find(x=>x.id===S.fmOpen);if(f0&&$('#fmams'))paintAmsBox(f0)}const box=$('#fmlive');if(!box||!$('#ov').classList.contains('show'))return;const f=S.farm.find(x=>x.id===S.fmOpen);if(!f)return;
@@ -1739,7 +1824,7 @@ function vTaller(){
    ${f.job||l&&l.file?`<div class="kz-job">${esc(f.job||l.file)}</div>`:'<div class="kz-job kz-mut">Sin trabajo</div>'}
    ${pct!=null&&printing?`<div class="kz-pct">${pct}%</div><div class="kz-bar"><i style="width:${pct}%"></i></div><div class="kz-mut">Quedan ${fmtMin(l.remaining)}${l.layers?' · capa '+l.layer+'/'+l.layers:''}</div>`
     :printing&&mins!=null?`<div class="kz-mut">Imprimiendo desde hace ${fmtMin(mins)}</div>`:''}
-   <div class="kz-row">${printing||fin||f.job?`<button class="kz-btn ok" data-kdone="${esc(f.id)}">✓ Terminada</button><button class="kz-btn bad" data-kfail="${esc(f.id)}">✕ Falló</button>`
+   <div class="kz-row">${printing||fin||f.job?`<button class="kz-btn ok" data-kdone="${esc(f.id)}">✓ Terminada</button><button class="kz-btn bad" data-kfail="${esc(f.id)}">✕ Falló</button>${printing?'':`<button class="kz-btn" data-kasg="${esc(f.id)}">Poner otra pieza</button>`}`
     :f.status==='averiada'||f.status==='mantenimiento'?`<button class="kz-btn" data-kfree="${esc(f.id)}">Ya está bien</button>`
     :`<button class="kz-btn" data-kasg="${esc(f.id)}">Asignar pieza</button>`}</div></div></div>`}).join('')}</div>
  <div class="kz-card kz-q"><div class="kz-head"><b>Cola de impresión</b><button class="kz-btn ksm" id="kq2">+ Añadir</button></div>
@@ -1771,21 +1856,25 @@ function kAssign(fid,qid){const f=S.farm.find(x=>x.id===fid);const qs=S.queue.fi
  if(qid&&!fid){if(!free.length){toast('No hay impresoras libres');return}
   modal(`<h2>¿En qué impresora?</h2><div style="display:grid;gap:10px">${free.map(x=>`<button class="kz-btn big" data-kpick="${esc(x.id)}|${esc(qid)}">${esc(x.name)}</button>`).join('')}</div><div class="acts"><button class="btn gh" data-close>Cancelar</button></div>`);return}
  modal(`<h2>¿Qué imprime ${esc(f.name)}?</h2><div style="display:grid;gap:10px">${qs.map(q=>`<button class="kz-btn big" data-kpick="${esc(fid)}|${esc(q.id)}">${esc(q.name)} <small>· faltan ${qLeft(q)}</small></button>`).join('')||'<p class="note">La cola está vacía.</p>'}</div>
- <form id="fka" style="display:grid;gap:10px;margin-top:12px"><div class="f2"><label>U otra pieza<select name="pid"><option value="">— Elegir —</option>${catalog().map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></label><label>Cantidad en esta tanda<input name="qty" type="number" min="1" value="1"></label></div><button class="btn">Empezar</button></form>
+ <form id="fka" style="display:grid;gap:10px;margin-top:12px"><div class="f2"><label>U otra pieza tuya<select name="pid"><option value="">— Elegir —</option>${catalog().map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></label><label>Cantidad en esta tanda<input name="qty" type="number" min="1" value="1"></label></div>
+ <label>O escribe lo que imprime (aunque no sea una pieza tuya)<input name="free" placeholder="Ej.: Soporte de un amigo, prueba de calibración…" autocomplete="off"></label>
+ <label>O lee el QR de la pieza<input name="qr" placeholder="Pasa el lector por la etiqueta" autocomplete="off"></label><button class="btn">Empezar</button></form>
  <div class="acts"><button class="btn gh" data-close>Cancelar</button></div>`);
- $('#fka').onsubmit=e=>{e.preventDefault();const p=catalog().find(x=>x.id===e.target.pid.value);if(!p){toast('Elige una pieza');return}kStart(fid,null,p,Math.max(1,+e.target.qty.value||1))}}
-async function kStart(fid,qid,p0,qty0){const q=qid&&S.queue.find(x=>x.id===qid),p=p0||(q&&S.products.find(x=>x.id===q.pid)),name=q?q.name:p.name;
+ const fk=$('#fka');fk.qr.onkeydown=e=>{if(e.key!=='Enter')return;e.preventDefault();const c=fixScan(fk.qr.value).replace(/^TALLER3D:/i,'').trim(),p=c&&findCode(c);if(!p){beep(false);toast('No tengo ninguna pieza con el código '+c);fk.qr.value='';return}beep();kStart(fid,null,p,Math.max(1,+fk.qty.value||1))};
+ fk.onsubmit=e=>{e.preventDefault();const p=catalog().find(x=>x.id===fk.pid.value),free=fk.free.value.trim(),qty=Math.max(1,+fk.qty.value||1);if(p){kStart(fid,null,p,qty);return}if(free){kStart(fid,null,{id:'',name:free},qty);return}toast('Elige una pieza o escribe lo que imprime')}}
+async function kStart(fid,qid,p0,qty0){{const f0=S.farm.find(x=>x.id===fid);if(f0&&(f0.job||ackOf(fid)&&f0.endAck!==ackOf(fid))&&!/RUNNING|PREPARE|PAUSE/.test((farmLive(fid)||{}).state||''))await kDone(fid)}
+ const q=qid&&S.queue.find(x=>x.id===qid),p=p0||(q&&S.products.find(x=>x.id===q.pid)),name=q?q.name:p.name;
  const qty=qty0||(q?Math.min(qLeft(q),Math.max(1,+(p&&p.perPlate)||1)):1);
- await patch('farm',fid,{status:'imprimiendo',job:name+(qty>1?' ×'+qty:''),jobPid:p?p.id:'',jobQty:qty,jobQ:q?q.id:'',since:Date.now()});
+ await patch('farm',fid,{status:'imprimiendo',endAck:ackOf(fid),job:name+(qty>1?' ×'+qty:''),jobPid:p&&p.id?p.id:'',jobQty:qty,jobQ:q?q.id:'',since:Date.now()});
  farmLog(fid,'start',{file:name+(qty>1?' ×'+qty:'')});closeModal();toast(name+' → '+(S.farm.find(x=>x.id===fid)||{}).name)}
 async function kDone(fid){const f=S.farm.find(x=>x.id===fid);if(!f)return;const p=S.products.find(x=>x.id===f.jobPid),qty=+f.jobQty||1,fl=fleet().find(x=>x.id===f.fleetId);
  const mins=f.since?Math.round((Date.now()-f.since)/60000):null;
  try{if(p){await put('prints','',{pid:p.id,name:p.name,qty,printer:fl?fl.alias:f.name,grams:(+p.grams||0)*qty,hours:mins!=null?mins/60:(+p.hours||0)*qty,date:Date.now(),spool:''});await stockMove(p,qty,'impresion',fl?fl.alias:f.name)}
   const q=f.jobQ&&S.queue.find(x=>x.id===f.jobQ);if(q)await patch('queue',q.id,{done:Math.min(+q.qty||0,(+q.done||0)+qty)});
-  await farmLog(fid,'finish',{file:f.job||'',mins});await patch('farm',fid,{status:'libre',job:'',jobPid:'',jobQty:0,jobQ:'',since:0,last:f.job||'',lastAt:Date.now()});
+  await farmLog(fid,'finish',{file:f.job||'',mins});await patch('farm',fid,{status:'libre',job:'',jobPid:'',jobQty:0,jobQ:'',since:0,last:f.job||'',lastAt:Date.now(),endAck:ackOf(fid)});
   kChime(true);toast(p?'+'+qty+' '+p.name+' al stock':'Terminada')}catch(e){}}
 function kFail(fid){const f=S.farm.find(x=>x.id===fid);if(!f)return;confirmBox('¿Marcar como fallida la impresión de '+f.name+'? Lo de la cola vuelve a quedar pendiente.',async()=>{
- await farmLog(fid,'fail',{file:f.job||'',mins:f.since?Math.round((Date.now()-f.since)/60000):null});await patch('farm',fid,{status:'libre',job:'',jobPid:'',jobQty:0,jobQ:'',since:0});kChime(false)})}
+ await farmLog(fid,'fail',{file:f.job||'',mins:f.since?Math.round((Date.now()-f.since)/60000):null});await patch('farm',fid,{status:'libre',job:'',jobPid:'',jobQty:0,jobQ:'',since:0,endAck:ackOf(fid)});kChime(false)})}
 
 /* ======================= MOVIMIENTOS ======================= */
 const MVT={venta:'Venta',impresion:'Impresión',ajuste:'Ajuste',anulacion:'Anulación',compra:'Compra'};
@@ -2199,27 +2288,59 @@ const FCAT=(()=>{const L=[];const add=(b,list)=>list.forEach(([n,m,d,tn,tb])=>L.
  add('Creality',[['Hyper PLA','PLA',1.24,'190-230',60],['CR-PLA','PLA',1.24,'190-220',60],['Hyper PETG','PETG',1.27,'230-260',75],['Hyper ABS','ABS',1.04,'240-270',100],['CR-TPU','TPU',1.21,'210-230',40]]);
  add('SainSmart',[['PLA','PLA',1.24,'190-220',60],['PLA Pro','PLA',1.24,'200-225',60],['PETG','PETG',1.27,'230-250',75],['ABS','ABS',1.04,'230-250',100],['TPU 95A','TPU',1.21,'210-230',50],['TPU 87A','TPU',1.2,'210-230',50]]);
  add('Fiberlogy',[['Easy PLA','PLA',1.24,'190-220',60],['Easy PETG','PETG',1.27,'225-245',75],['ASA','ASA',1.07,'240-260',100],['FiberFlex 40D','TPU',1.18,'220-240',50]]);
+ /* Catálogo grande de filcat.js (marcas, líneas y colores oficiales). Lo de arriba queda para Genérico y lo que no traiga. */
+ const DB=window.FILDB||[];if(DB.length){const has=new Set(),N=L.filter(f=>f.brand==='Genérico');
+  DB.forEach(b=>b.l.forEach(([line,material,density,tn,tb,colors])=>{N.push({brand:b.b,line,material,density,tn,tb,colors});has.add(b.b+'|'+line.toLowerCase())}));
+  L.filter(f=>f.brand!=='Genérico'&&!has.has(f.brand+'|'+f.line.toLowerCase())).forEach(f=>N.push(f));return N}
  return L})();
 const FBRANDS=[...new Set(FCAT.map(f=>f.brand))];
-/* Peso del carrete vacío (tara) de bobinas de 1 kg, por marca. Datos de SpoolmanDB (github.com/Donkie/SpoolmanDB, licencia MIT).
-   [clave, marca (para elegirla sola), nombre que se ve, gramos] · «aprox» = media de carretes de plástico de 1 kg */
+/* Carrete vacío (tara) de las bobinas de 1 kg de cada marca, y de qué es el carrete. Datos de SpoolmanDB
+   (github.com/Donkie/SpoolmanDB, licencia MIT), que los toma de las fichas de los fabricantes. «aprox.» = sin dato oficial.
+   [clave, marca (para elegirla sola), nombre que se ve, gramos del carrete vacío, 'p' plástico / 'c' cartón / '' no se sabe, dato seguro] */
 const TARAS=[
- ['bambu','Bambu Lab','Bambu Lab (carrete de plástico)',250],
- ['prusa','Prusament','Prusament (carrete sin NFC)',193],['prusa-nfc','','Prusament (carrete con NFC)',278],
- ['sunlu','Sunlu','Sunlu',189],
- ['esun-c','eSun','eSun (carrete de cartón)',170],['esun-p','','eSun (carrete de plástico)',240],
- ['elegoo','Elegoo','Elegoo',154],
- ['creality-c','Creality','Creality (carrete de cartón)',120],['creality-p','','Creality (carrete de plástico)',225],
- ['polymaker','Polymaker','Polymaker (carrete de cartón)',140],
- ['smart','Smart Materials 3D','Smart Materials 3D (Smartfil)',130],
- ['fiberlogy','Fiberlogy','Fiberlogy',260],
- ['anycubic','Anycubic','Anycubic',127],['overture','Overture','Overture (carrete de cartón)',155],['qidi','Qidi','Qidi',245],
- ['geeetech','Geeetech','Geeetech',180],['kingroon','Kingroon','Kingroon',142],['flashforge','FlashForge','FlashForge',170],
- ['generico','','Otra marca o no lo sé (aprox.)',200],
- ['cero','','Sin carrete (peso solo el filamento)',0],
- ['manual','','Lo peso yo (escribo el peso del carrete)',null]];
+ ['bambu','Bambu Lab','Bambu Lab',250,'p',1],
+ ['prusa','Prusament','Prusament (sin NFC)',193,'p',1],['prusa-nfc','','Prusament (con NFC)',278,'p',1],
+ ['sunlu','Sunlu','Sunlu',189,'p',1],
+ ['esun-c','eSun','eSun',170,'c',1],['esun-p','','eSun',240,'p',1],
+ ['elegoo','Elegoo','Elegoo',154,'c',1],
+ ['creality-c','Creality','Creality',120,'c',1],['creality-p','','Creality',225,'p',1],
+ ['polymaker','Polymaker','Polymaker',140,'c',1],['polymaker-p','','Polymaker',250,'p',1],
+ ['anycubic','Anycubic','Anycubic',127,'p',1],['anycubic-c','','Anycubic',125,'c',1],
+ ['overture','Overture','Overture',155,'c',1],
+ ['geeetech','Geeetech','Geeetech',180,'p',1],['kingroon','Kingroon','Kingroon',142,'p',1],
+ ['extrudr','Extrudr','Extrudr',260,'p',1],['formfutura','Formfutura','Formfutura',210,'c',1],['eryone','Eryone','Eryone',187,'',1],
+ ['flashforge','FlashForge','FlashForge',170,'',1],['3djake','3DJake','3DJake',240,'',1],
+ ['smart','Smart Materials 3D','Smart Materials 3D (Smartfil)',130,'p',1],
+ ['winkle','Winkle','Winkle (aprox.)',200,'p',0],
+ ['sainsmart','SainSmart','SainSmart (aprox.)',200,'p',0],
+ ['fiberlogy','Fiberlogy','Fiberlogy (aprox.)',260,'p',0],
+ ['qidi','Qidi','Qidi (aprox.)',245,'p',0],
+ ['generico','','Otra marca o no lo sé (aprox.)',200,'',0],
+ ['cero','','Sin carrete (peso solo el filamento)',0,'',1],
+ ['manual','','Lo peso yo (escribo el peso del carrete)',null,'',1]];
 const taraBy=k=>TARAS.find(t=>t[0]===k);
 const taraFor=brand=>(TARAS.find(t=>t[1]&&t[1].toLowerCase()===String(brand||'').trim().toLowerCase())||taraBy('generico'))[0];
+const SPT={p:'carrete de plástico',c:'carrete de cartón'};
+const taraLabel=t=>t[3]==null?t[2]:t[4]?`${t[2]} · ${SPT[t[4]]} · ${t[3]} g`:`${t[2]} · ${t[3]} g`;
+/* Caja de cartón en la que viene la bobina: se pesa una vez y se recuerda por marca. Si no, unos 120 g. */
+const BOXDEF=120;
+const boxFor=brand=>{const b=String(brand||'').toLowerCase(),x=S.spools.find(s=>String(s.brand||'').toLowerCase()===b&&+s.boxW>0);return x?+x.boxW:BOXDEF};
+/* Stock de bobinas. Cada ficha es una bobina en uso («left» g, «started» si está empezada) y «closed» bobinas iguales cerradas y llenas. */
+const spClosedN=s=>Math.max(0,Math.round(+s.closed||0));
+const spSize=s=>+s.size||1000;
+const spOpen=s=>(+s.left||0)>0&&(!!s.started||(+s.left||0)<spSize(s)-5);
+const spSealed=s=>spClosedN(s)+((+s.left||0)>0&&!spOpen(s)?1:0);
+const spUnits=s=>spClosedN(s)+((+s.left||0)>0?1:0);
+const spTotal=s=>Math.max(0,+s.left||0)+spClosedN(s)*spSize(s);
+/* Perfiles de Bambu Studio por marca (los pasa David): [línea del catálogo, archivo en perfiles/, impresora] */
+const PERFILES={'Winkle':[['PLA PRO / HEXA','pla-pro-a1','A1'],['PLA PRO / HEXA','pla-hexa-x1c','X1 Carbon'],['PLA HD','pla-hd-a1','A1'],['PLA HD','pla-hd-x1c','X1 Carbon'],['PLA High Speed','pla-high-speed-a1','A1'],['PLA High Speed','pla-high-speed-x1c','X1 Carbon'],['PLA Silk','pla-silk-a1','A1'],['PLA Silk','pla-silk-x1c','X1 Carbon'],['PETG Krystal','petg-krystal-a1','A1'],['PETG Krystal','petg-krystal-x1c','X1 Carbon'],['ABS','abs-normal-x1c','X1 Carbon'],['ASA','asa-normal-x1c','X1 Carbon'],['PP','polipropileno-x1c','X1 Carbon']]};
+function perfHTML(brand,line){const l=PERFILES[brand];if(!l||IN_ARTIFACT)return '';const m=l.filter(x=>x[0]===line),show=m.length?m:l;
+ return `<div class="note"><b>Perfiles de Bambu Studio de ${esc(brand)}${m.length?' para '+esc(line):''}</b> (descárgalos e impórtalos en Bambu Studio: Archivo → Importar → Importar configuración):</div><div class="btns">${show.map(([ln,f,pr])=>`<a class="btn gh" href="perfiles/${esc(brand.toLowerCase())}/${esc(f)}.json" download="${esc(brand)} ${esc(ln.split(' / ')[0])} @Bambu Lab ${esc(pr)} 0.4 nozzle.json">${ico('down')}${m.length?'':esc(ln)+' · '}${esc(pr)}</a>`).join('')}</div>`}
+const okHex=h=>/^#[0-9a-f]{6}$/i.test(h||'');
+const spHexes=s=>[s.hex,s.hex2,s.hex3].filter(okHex);
+const dotBg=h=>h.length>1?`conic-gradient(${h.map((c,i)=>`${c} ${(i/h.length*100).toFixed(1)}% ${((i+1)/h.length*100).toFixed(1)}%`).join(',')})`:(h[0]||'#888');
+function spDot(s,px=46){return `<span aria-hidden="true" style="flex:none;width:${px}px;height:${px}px;border-radius:50%;background:${dotBg(spHexes(s))};box-shadow:inset 0 0 0 2px rgba(0,0,0,.15);display:grid;place-items:center"><i style="width:${Math.round(px*.3)}px;height:${Math.round(px*.3)}px;border-radius:50%;background:var(--card)"></i></span>`}
+const spStockHTML=s=>{const o=spOpen(s),c=spSealed(s),l=[];if(o)l.push(`<span>1 empezada (${num(s.left)} g)</span>`);if(c)l.push(`<span>${c===1?'1 cerrada':c+' cerradas'}</span>`);return l.join(' + ')||'<span>Agotada</span>'};
 /* Metros de filamento: gramos / (densidad × sección del hilo). 1 kg de PLA de 1,75 mm ≈ 335 m */
 const spoolDens=s=>+s.density||DENS[s.material]||1.24;
 const fMeters=(g,dens,dia)=>{const r=(+dia||1.75)/20;return Math.max(0,+g||0)/((+dens||1.24)*Math.PI*r*r)/100};
@@ -2242,30 +2363,50 @@ function parseSpoolQR(raw){
  const w=low.match(/(\d+(?:[.,]\d+)?)\s?(kg|g)(?![a-z])/);if(w){const n=parseFloat(w[1].replace(',','.'));o.size=w[2]==='kg'?n*1000:n}
  return o}
 const looksLikeSpool=o=>!!(o.brand||o.material||o.url&&/filament|filamento|spool|bobina|pla|petg/i.test(o.url));
-function pickFilament(prefill={}){
+function pickFilament(prefill={},onPick){
  let brand=prefill.brand&&FBRANDS.includes(prefill.brand)?prefill.brand:'Bambu Lab',q='';
+ const back=onPick||(o=>editSpool('',{...prefill,...o}));
  modal(`<div class="ch" style="margin:0"><h2>Elige el filamento</h2><button class="btn gh" data-close>Cerrar</button></div>
- <input id="fcq" placeholder="Buscar: PLA Matte, PETG HF, Silk…" autocomplete="off"><div class="chips" id="fcb"></div><div class="lst" id="fcl" style="max-height:52vh;overflow:auto"></div>
+ <div class="f2"><label>Marca<select id="fcbs"></select></label><label>Buscar<input id="fcq" placeholder="PLA Matte, PETG HF, Silk…" autocomplete="off"></label></div><div class="lst" id="fcl" style="max-height:52vh;overflow:auto"></div>
  <p class="note" style="margin:0">Como en Bambu Studio: usa el de tu marca o uno genérico y luego ajusta color, peso y precio.</p>`,true);
- const paint=()=>{$('#fcb').innerHTML=FBRANDS.map(b=>`<button class="chip ${b===brand?'on':''}" data-fcb="${esc(b)}">${esc(b)}</button>`).join('');
+ $('#fcbs').innerHTML=FBRANDS.map(b=>`<option value="${esc(b)}" ${b===brand?'selected':''}>${esc(b)}${b==='Genérico'?'':' ('+FCAT.filter(x=>x.brand===b).length+')'}</option>`).join('');$('#fcbs').onchange=e=>{brand=e.target.value;q='';$('#fcq').value='';paint()};
+ const paint=()=>{
   const l=FCAT.map((f,i)=>({f,i})).filter(({f})=>(q?true:f.brand===brand)&&(!q||(f.brand+' '+f.line+' '+f.material).toLowerCase().includes(q)));
-  $('#fcl').innerHTML=l.map(({f,i})=>`<button class="li" data-fci="${i}"><div class="th" style="background:var(--pri2);color:var(--pri);font-size:12px">${esc(f.material)}</div><div><b>${esc(f.line)}</b><small>${esc(f.brand)} · ${f.tn} °C · cama ${f.tb} °C · ${f.density} g/cm³</small></div><div class="rt"><span class="tag">Elegir</span></div></button>`).join('')||'<div class="empty">Sin resultados</div>'};
+  $('#fcl').innerHTML=l.map(({f,i})=>`<button class="li" data-fci="${i}"><div class="th" style="background:var(--pri2);color:var(--pri);font-size:12px">${esc(f.material)}</div><div><b>${esc(f.line)}</b><small>${esc(f.brand)}${f.tn?' · '+f.tn+' °C':''}${f.tb?' · cama '+f.tb+' °C':''} · ${f.density} g/cm³${f.colors&&f.colors.length?' · '+f.colors.length+' colores':''}</small></div><div class="rt"><span class="tag">Elegir</span></div></button>`).join('')||'<div class="empty">Sin resultados</div>'};
  paint();$('#fcq').oninput=e=>{q=e.target.value.toLowerCase().trim();paint()};
- $('#dlg').onclick=e=>{const b=e.target.closest('[data-fcb]');if(b){brand=b.dataset.fcb;paint();return}const m=e.target.closest('[data-fci]');if(!m)return;$('#dlg').onclick=null;
-  const f=FCAT[+m.dataset.fci];editSpool('',{...prefill,brand:f.brand,line:f.line,material:f.material,density:f.density,tNozzle:f.tn,tBed:f.tb})};
+ $('#dlg').onclick=e=>{const m=e.target.closest('[data-fci]');if(!m)return;$('#dlg').onclick=null;
+  const f=FCAT[+m.dataset.fci],k=taraFor(f.brand);back({brand:f.brand,line:f.line,material:f.material,density:f.density,tNozzle:f.tn,tBed:f.tb,tareKey:k,tare:taraBy(k)[3]})};
 }
+/* Al leer el código de una bobina que ya tienes: suma una cerrada y llena más, con todos sus datos */
 async function spoolFromQR(raw){
- const code=String(raw||'').trim();const ex=S.spools.find(s=>s.code&&s.code===code);
- if(ex){beep();editSpool(ex.id);toast('Bobina encontrada: '+[ex.brand,ex.line||ex.material,ex.color].filter(Boolean).join(' '));return}
+ const code=String(raw||'').trim();if(!code)return;const cands=S.spools.filter(s=>s.code&&s.code===code);
+ if(cands.length){const ex=cands.find(s=>spClosedN(s)>0)||cands.find(s=>!spOpen(s))||cands[0];beep();
+  const prev={closed:spClosedN(ex),left:+ex.left||0,started:!!ex.started,weighed:ex.weighed||0};
+  const d=(+ex.left||0)>0?{closed:prev.closed+1}:{left:spSize(ex),started:false,weighed:0};
+  try{await patch('spools',ex.id,d)}catch(e){toast('No se pudo sumar la bobina');return}
+  spoolAdded({...ex,...d},prev);return}
  const o=parseSpoolQR(code);beep();
  const f=o.brand&&o.material?FCAT.find(x=>x.brand===o.brand&&x.material===o.material):null;
- editSpool('',{...(f?{line:f.line,density:f.density,tNozzle:f.tn,tBed:f.tb}:{}),...o});toast(o.brand||o.material?'Datos leídos del QR: revisa y guarda':'QR leído: completa los datos de la bobina');
+ editSpool('',{...(f?{line:f.line,density:f.density,tNozzle:f.tn,tBed:f.tb}:{}),...o,started:false});toast(o.brand||o.material?'Bobina nueva: revisa los datos y guarda':'Código leído: completa los datos de la bobina');
+}
+function spoolAdded(sp,prev){const tot=S.spools.filter(s=>s.code===sp.code).map(s=>s.id===sp.id?sp:s),u=tot.reduce((t,s)=>t+spUnits(s),0),kg=tot.reduce((t,s)=>t+spTotal(s),0)/1000;
+ modal(`<div class="ch" style="margin:0"><h2>✓ Bobina sumada</h2><button class="btn gh" data-close>Listo</button></div>
+ <div class="wbox"><div class="wbig">+1 ${esc(spoolName(sp))}</div><div class="note">Ahora tienes ${u} de esta: ${tot.map(spStockHTML).join(' + ')} · <b>${num(kg,2)} kg</b></div></div>
+ <p class="note" style="margin:0">Pasa el lector por la siguiente bobina (o escribe el código y pulsa Intro).</p>
+ <input id="spscan" placeholder="Código de la siguiente bobina" autocomplete="off">
+ <div class="btns"><button class="btn gh" id="spund">Deshacer</button><button class="btn gh" id="spemp">Era una empezada</button><button class="btn sf" id="spfi">Abrir su ficha</button></div>`);
+ setTimeout(()=>$('#spscan')?.focus(),50);
+ $('#spscan').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const v=e.target.value;if(v.trim())spoolFromQR(v)}};
+ const undo=()=>patch('spools',sp.id,prev);
+ $('#spund').onclick=async()=>{await undo();closeModal();toast('Deshecho')};
+ $('#spfi').onclick=()=>editSpool(sp.id);
+ $('#spemp').onclick=async()=>{await undo();const {id,closed,started,left,weighed,...rest}=sp;editSpool('',{...rest,closed:0,started:true,left:'',noExp:true});toast('Pésala en la báscula para saber lo que le queda')};
 }
 function scanSpool(){
- modal(`<div class="ch" style="margin:0"><h2>Leer QR de una bobina</h2><button class="btn gh" data-close>Cerrar</button></div>
- <p class="note" style="margin:0">Apunta tu lector al QR de la bobina (o escribe/pega el contenido) y pulsa Intro. Si ya la tienes registrada, se abre su ficha; si no, se crea una nueva con los datos del QR.</p>
- <input id="spscan" placeholder="Contenido del QR de la bobina" autocomplete="off">
- <div class="btns"><span class="btn sf filebtn">${ico('qr')}Foto del QR<input type="file" accept="image/*" capture="environment" id="spimg"></span>${camOK()?`<button class="btn sf" id="spcam">Usar la cámara</button>`:''}<button class="btn gh" id="spman">Elegir del catálogo</button></div>`);
+ modal(`<div class="ch" style="margin:0"><h2>Leer código de bobina</h2><button class="btn gh" data-close>Cerrar</button></div>
+ <p class="note" style="margin:0">Apunta tu lector al código de barras o al QR de la bobina (o escribe/pega el contenido) y pulsa Intro. Si ya tienes esa bobina, te suma una cerrada más; si no, se crea una nueva con los datos del código. Puedes leer varias seguidas.</p>
+ <input id="spscan" placeholder="Código de la bobina" autocomplete="off">
+ <div class="btns"><span class="btn sf filebtn">${ico('qr')}Foto del código<input type="file" accept="image/*" capture="environment" id="spimg"></span>${camOK()?`<button class="btn sf" id="spcam">Usar la cámara</button>`:''}<button class="btn gh" id="spman">Elegir del catálogo</button></div>`);
  setTimeout(()=>$('#spscan')?.focus(),50);
  $('#spscan').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const v=e.target.value;if(v.trim())spoolFromQR(v)}};
  $('#spimg').onchange=e=>{const fl=e.target.files[0];if(fl)readQRImage(fl,spoolFromQR)};
@@ -2645,7 +2786,7 @@ function editUser(u){const isNew=!u;u=u||{name:'',username:'',role:'editor',acti
  const d=$('#delu');if(d)d.onclick=()=>confirmBox('¿Borrar el usuario @'+u.username+'?',async()=>{if(IN_ARTIFACT){if(u.role==='admin'&&S.appusers.filter(x=>x.role==='admin').length<=1){toast('Tiene que quedar al menos un administrador');return}await del('appusers',u.id);return}await api('DELETE','api/users/'+encodeURIComponent(u.id))})}
 
 /* ======================= AJUSTES ======================= */
-const WEB_VERSION='1.0.32';
+const WEB_VERSION='1.0.33';
 const appVersion=()=>(navigator.userAgent.match(/Taller3DPanelAndroid\/([\d.]+)/)||[])[1];
 const REPO_URL='https://github.com/iaonlineapps/taller3dpanel',APK_URL='app/Taller3DPanel.apk';
 /* La APK viaja con la web (public/app/): version.json dice cuál es la última. Si abres la web desde una app
@@ -2658,6 +2799,7 @@ async function appUpdateCheck(){const mine=appVersion();if(!mine)return;let v=''
 const webVer=()=>SRV.version||WEB_VERSION;
 /* Novedades de la web (las de la app Android van en android/NOVEDADES.md) */
 const NEWS=[
+ ['1.0.33',["**Varias bobinas iguales.** Pasa el lector por el código de barras de una bobina que ya tienes y te suma **una cerrada más**, llena y con todos sus datos. Lee 1, 2, 3… seguidas y ves cuántas tienes y los kilos que suman.","**Bobinas empezadas aparte.** En Filamentos ves por un lado las **empezadas**, con lo que les queda, y por otro las **cerradas**. En la ficha marcas «Esta bobina está empezada» o pulsas «Abrir una cerrada».","**Pesar bien en la báscula:** pon la bobina **dentro de su caja** o sin ella. Te resto la caja y el **carrete vacío** de su marca (bobina de 1 kg) y te digo si el carrete es de **plástico o de cartón**.","**Catálogo de filamentos nuevo:** Bambu Lab, Elegoo, eSun, Eryone, Winkle, Smart Materials 3D, SainSmart, Prusament, Sunlu, Polymaker y más, con sus líneas y **unos 2.600 colores oficiales** con su nombre y su tono. En la ficha eliges la marca y el tipo en desplegables, también al editar una bobina ya hecha.","**Bobinas multicolor** (bicolor y tricolor, como las Silk de Eryone): eliges los dos o tres colores y su orden (negro-morado o morado-negro).","**Perfiles de Bambu Studio de Winkle** (A1 y X1 Carbon) para descargar desde la ficha de la bobina.","**Impresoras:** en el trabajo actual puedes **leer el QR de la pieza** con el lector o la cámara, o escribir una pieza que no sea tuya. En el modo taller, «Terminada» deja la impresora **libre** aunque la Bambu siga diciendo que ha terminado, y puedes **poner otra pieza** directamente.","**Balance de pesos** en Filamentos: el filamento que te queda, lo que pesan los carretes vacíos y todo junto, bobina a bobina, y la tabla del **carrete vacío de cada marca**. Si la caja no lo trae, pesas uno vacío y lo escribes.","**Bot de Telegram:** nuevo **/bobinas** con todas tus bobinas (marca, color, kilos que quedan y si están empezadas), y también sale en /resumen."]],
  ['1.0.32',["**Busca por el nombre, aunque lo escribas un poco mal.** En todos los buscadores (el de arriba, Vender, Piezas y stock, Productos, Tickets, Clientes, Granja…) da igual las tildes, las mayúsculas y el orden de las palabras, y perdona una o dos letras: «bolo inicial 2026» encuentra «Bola inicial 2026».", "**En la caja de escanear también puedes escribir el nombre** y pulsar Intro: si hay una sola pieza con ese nombre la usa, y si hay varias te las enseña para que elijas.", "**Dos fotos por pieza o producto: la de delante y la de detrás.** En Editar hay un hueco nuevo «Foto de detrás». En la ficha cambias entre «Delante» y «Detrás», y en el post eliges una, la otra o las dos juntas.", "**Productos con el mismo nombre suman su stock.** Si tienes varias fichas que se llaman igual (por ejemplo pilas compradas de marcas distintas), en Productos sale «Σ Total» con todas las unidades juntas y en la ficha el total y lo que hay en cada una.", "**Post Instagram sin precio y para WhatsApp y Telegram.** En el post hay un interruptor «Mostrar el precio» (en Instagram empieza quitado) y pestañas para mandarlo por **WhatsApp** o **Telegram** como mensaje, con o sin precio. Se recuerda lo que eliges. Ahora también está en los productos de reventa («Compartir»)."]],
  ['1.0.31',["**Al pasar el ratón por los botones de arriba te dice qué es cada uno:** la versión (pulsa para ver las novedades), recargar o buscar actualizaciones, el idioma, el modo oscuro o claro, la campanita y tu cuenta. En español y en inglés.","**La campanita es el aviso de «Por reponer».** El punto rojo sale cuando alguna pieza o producto activo está agotado o tiene el mínimo de stock o menos. Al pasar el ratón te dice cuántos hay, y al pulsarla los ves. Si alguno no lo vas a reponer, márcalo con «No la voy a reponer» o desactívalo y deja de contar."]],
  ['1.0.30',["**Ordenar todas las listas.** Clientes, piezas, productos, colaboradores, tickets, servicios, filamentos, gastos y movimientos tienen un selector **«Ordenar»**: de la A a la Z, de la Z a la A, por fecha (más recientes o más antiguas) y otros (más stock, precio, importe…). Se recuerda lo que eliges.","**Clientes en orden** de la A a la Z y con **buscador** propio.","**Una X para borrar la búsqueda** de un toque en todos los buscadores."]],

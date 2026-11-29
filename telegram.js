@@ -6,7 +6,7 @@
  * su chat. Desde ese momento el servidor:
  *   · AVISA solo: una impresora empieza, va por el 25/50/75 %, se pausa, termina, falla, tiene un
  *     aviso o se apaga; una pieza se queda sin stock; entra una venta nueva.
- *   · RESPONDE a lo que le preguntes: /estado, /stock, /ventas, /resumen, /ayuda.
+ *   · RESPONDE a lo que le preguntes: /estado, /stock, /bobinas, /ventas, /resumen, /ayuda.
  *
  * Solo contesta a TU chat (el que está guardado). Si le escribe otra persona, no le cuenta nada.
  * El token se guarda en la base de datos del servidor (tabla meta, clave «telegram») y NUNCA se
@@ -35,7 +35,7 @@ const TXT = {
     file: '📄 {file}', left: '⏱️ Quedan {t}', took: '⏱️ Ha tardado {t}', layer: 'capa {a} de {b}', at: 'al {pct} %',
     stockOut: '📦 <b>{name}</b> se ha agotado', stockLow: '📦 Queda poco de <b>{name}</b>: {n} (aviso en {min})',
     sale: '🛒 Venta nueva <b>{num}</b>: <b>{total}</b>', saleBy: 'vendida por {who}', salePend: 'a deber',
-    help: '👋 Soy el bot de <b>{app}</b>. Te aviso cuando una impresora empieza, va por la mitad, termina o falla, cuando se acaba el stock de una pieza y cuando entra una venta.\n\nPuedes preguntarme:\n/estado · cómo están las impresoras\n/stock · todo tu stock (lo que queda de cada pieza)\n/poco · solo lo que hay que reponer\n/ventas · ventas de hoy y del mes\n/resumen · todo junto\n/ayuda · este mensaje',
+    help: '👋 Soy el bot de <b>{app}</b>. Te aviso cuando una impresora empieza, va por la mitad, termina o falla, cuando se acaba el stock de una pieza y cuando entra una venta.\n\nPuedes preguntarme:\n/estado · cómo están las impresoras\n/stock · todo tu stock (lo que queda de cada pieza)\n/bobinas · tus bobinas: marca, color, kilos y si están empezadas\n/poco · solo lo que hay que reponer\n/ventas · ventas de hoy y del mes\n/resumen · todo junto\n/ayuda · este mensaje',
     who: 'Hola. Tu número de chat es <code>{id}</code>.\nPara que te avise, pon este número en Taller3D Panel → Ajustes → Bot de Telegram (o pulsa «Buscar mi chat» allí).',
     noPrinters: 'No hay impresoras en la granja todavía.', printers: '🖨️ <b>Impresoras</b>',
     idle: 'libre', printing: 'imprimiendo', paused: 'en pausa', done: 'terminada', failed: 'fallida', prep: 'preparando', off: 'apagada',
@@ -43,7 +43,8 @@ const TXT = {
     offT: '🙈 <b>Desactivadas que aún tienen stock</b>: {n} · {u} ud\n<i>No cuentan arriba. Para volver a usarlas: Piezas y stock → «Desactivadas» → «Activar».</i>', noLow: '📦 Todas las piezas tienen stock de sobra.', low: '📦 <b>Por reponer</b>', out: 'agotada', all: '📦 <b>Tu stock</b>: {n} piezas · {u} unidades', none: '📦 Aún no tienes piezas en «Piezas y stock».', outT: '🚫 <b>Agotadas</b>', resT: '🔋 <b>Productos de reventa</b>: {n} · {u} ud', ud: 'ud', lowMark: 'reponer', more: '…y {n} más',
     salesToday: '🛒 <b>Hoy</b>: {n} · {total}', salesMonth: '📅 <b>Este mes</b>: {n} · {total}', one: 'venta', many: 'ventas', salesPend: '💶 A deber: {total}', last: 'Última: {num} · {total} · {when}',
     test: '✅ ¡Funciona! A partir de ahora {app} te avisará aquí.', unknown: 'No entiendo esa orden. Escribe /ayuda.',
-    cmds: [['estado', 'Cómo están las impresoras'], ['stock', 'Todo tu stock'], ['poco', 'Lo que hay que reponer'], ['ventas', 'Ventas de hoy y del mes'], ['resumen', 'Todo junto'], ['ayuda', 'Qué sé hacer']],
+    spT: '🧵 <b>Bobinas</b>: {n} · <b>{kg} kg</b> de filamento ({o} empezadas, {c} cerradas)', noSp: '🧵 No tienes bobinas apuntadas. Añádelas en Filamentos.', spOpen: 'empezada, quedan {g} g', spClosed: '{n} cerrada(s) de {g} g', spEmpty: 'agotada', spLowT: '⚠️ Quedan menos de {g} g', noBrand: 'sin marca',
+    cmds: [['estado', 'Cómo están las impresoras'], ['stock', 'Todo tu stock'], ['bobinas', 'Tus bobinas de filamento'], ['poco', 'Lo que hay que reponer'], ['ventas', 'Ventas de hoy y del mes'], ['resumen', 'Todo junto'], ['ayuda', 'Qué sé hacer']],
   },
   en: {
     start: '🖨️ <b>{name}</b> has started printing',
@@ -59,7 +60,7 @@ const TXT = {
     file: '📄 {file}', left: '⏱️ {t} left', took: '⏱️ It took {t}', layer: 'layer {a} of {b}', at: 'at {pct} %',
     stockOut: '📦 <b>{name}</b> is out of stock', stockLow: '📦 <b>{name}</b> is running low: {n} (warning at {min})',
     sale: '🛒 New sale <b>{num}</b>: <b>{total}</b>', saleBy: 'sold by {who}', salePend: 'unpaid',
-    help: '👋 I am the <b>{app}</b> bot. I let you know when a printer starts, reaches the halfway mark, finishes or fails, when a part runs out of stock and when a sale comes in.\n\nYou can ask me:\n/status · how the printers are doing\n/stock · all your stock (what is left of each part)\n/low · only what needs restocking\n/sales · sales today and this month\n/summary · everything at once\n/help · this message',
+    help: '👋 I am the <b>{app}</b> bot. I let you know when a printer starts, reaches the halfway mark, finishes or fails, when a part runs out of stock and when a sale comes in.\n\nYou can ask me:\n/status · how the printers are doing\n/stock · all your stock (what is left of each part)\n/spools · your spools: brand, colour, kilos and whether they are open\n/low · only what needs restocking\n/sales · sales today and this month\n/summary · everything at once\n/help · this message',
     who: 'Hi. Your chat number is <code>{id}</code>.\nTo get alerts, put this number in Taller3D Panel → Settings → Telegram bot (or press «Find my chat» there).',
     noPrinters: 'There are no printers in the farm yet.', printers: '🖨️ <b>Printers</b>',
     idle: 'idle', printing: 'printing', paused: 'paused', done: 'finished', failed: 'failed', prep: 'preparing', off: 'off',
@@ -67,10 +68,11 @@ const TXT = {
     offT: '🙈 <b>Deactivated but still in stock</b>: {n} · {u} pcs\n<i>Not counted above. To use them again: Parts and stock → «Deactivated» → «Activate».</i>', noLow: '📦 Every part has plenty of stock.', low: '📦 <b>To restock</b>', out: 'out of stock', all: '📦 <b>Your stock</b>: {n} parts · {u} units', none: '📦 You have no parts in «Parts and stock» yet.', outT: '🚫 <b>Out of stock</b>', resT: '🔋 <b>Resale products</b>: {n} · {u} pcs', ud: 'pcs', lowMark: 'restock', more: '…and {n} more',
     salesToday: '🛒 <b>Today</b>: {n} · {total}', salesMonth: '📅 <b>This month</b>: {n} · {total}', one: 'sale', many: 'sales', salesPend: '💶 Unpaid: {total}', last: 'Last one: {num} · {total} · {when}',
     test: '✅ It works! From now on {app} will send its alerts here.', unknown: "I don't understand that command. Type /help.",
-    cmds: [['status', 'How the printers are doing'], ['stock', 'All your stock'], ['low', 'What needs restocking'], ['sales', 'Sales today and this month'], ['summary', 'Everything at once'], ['help', 'What I can do']],
+    spT: '🧵 <b>Spools</b>: {n} · <b>{kg} kg</b> of filament ({o} open, {c} sealed)', noSp: '🧵 You have no spools yet. Add them in Filaments.', spOpen: 'open, {g} g left', spClosed: '{n} sealed of {g} g', spEmpty: 'empty', spLowT: '⚠️ Less than {g} g left', noBrand: 'no brand',
+    cmds: [['status', 'How the printers are doing'], ['stock', 'All your stock'], ['spools', 'Your filament spools'], ['low', 'What needs restocking'], ['sales', 'Sales today and this month'], ['summary', 'Everything at once'], ['help', 'What I can do']],
   },
 };
-const ALIAS = { estado: 'status', impresoras: 'status', granja: 'status', status: 'status', printers: 'status', stock: 'stock', inventario: 'stock', inventory: 'stock', poco: 'low', low: 'low', reponer: 'low', ventas: 'sales', sales: 'sales', resumen: 'summary', summary: 'summary', ayuda: 'help', help: 'help', start: 'help', id: 'id', chat: 'id' };
+const ALIAS = { estado: 'status', impresoras: 'status', granja: 'status', status: 'status', printers: 'status', stock: 'stock', inventario: 'stock', inventory: 'stock', poco: 'low', low: 'low', reponer: 'low', ventas: 'sales', sales: 'sales', bobinas: 'spools', bobina: 'spools', filamento: 'spools', filamentos: 'spools', spools: 'spools', spool: 'spools', filament: 'spools', resumen: 'summary', summary: 'summary', ayuda: 'help', help: 'help', start: 'help', id: 'id', chat: 'id' };
 
 const esc = s => String(s == null ? '' : s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
 const fill = (t, o) => t.replace(/\{(\w+)\}/g, (_, k) => o[k] == null ? '' : o[k]);
@@ -183,6 +185,27 @@ function createTelegram({ getMeta, setMeta, allData, livePrinters, appName: appN
     if (off.length) parts.push(fill(t.offT, { n: off.length, u: off.reduce((a, x) => a + (+x.stock || 0), 0) }) + '\n' + off.map(row).join('\n'));
     return parts.join('\n\n');
   }
+  /** Inventario de bobinas: marca, color, kilos que quedan y si están empezadas (para /bobinas y /resumen). */
+  function spoolsText() {
+    const t = L(), all = Object.values(allData().spools || {});
+    if (!all.length) return t.noSp;
+    const nf = (n, d = 0) => new Intl.NumberFormat(cfg.lang === 'en' ? 'en-GB' : 'es-ES', { maximumFractionDigits: d, minimumFractionDigits: d }).format(+n || 0);
+    const size = s => +s.size || 1000, closed = s => Math.max(0, Math.round(+s.closed || 0)), left = s => Math.max(0, +s.left || 0);
+    const open = s => left(s) > 0 && (!!s.started || left(s) < size(s) - 5);
+    const sealed = s => closed(s) + (left(s) > 0 && !open(s) ? 1 : 0);
+    const total = s => left(s) + closed(s) * size(s);
+    const nm = s => [s.brand && s.brand !== 'Genérico' ? s.brand : '', s.line || s.material, s.color].filter(Boolean).join(' · ') || t.noBrand;
+    const sorted = all.slice().sort((a, b) => String(a.brand || '').localeCompare(String(b.brand || ''), 'es') || String(a.line || a.material || '').localeCompare(String(b.line || b.material || ''), 'es') || String(a.color || '').localeCompare(String(b.color || ''), 'es'));
+    const nO = all.filter(open).length, nC = all.reduce((a, s) => a + sealed(s), 0), kg = all.reduce((a, s) => a + total(s), 0) / 1000;
+    const rows = sorted.map(s => {
+      const parts = [];
+      if (open(s)) parts.push(fill(t.spOpen, { g: nf(left(s)) }));
+      if (sealed(s)) parts.push(fill(t.spClosed, { n: sealed(s), g: nf(size(s)) }));
+      if (!parts.length) parts.push(t.spEmpty);
+      return `• <b>${esc(nm(s))}</b>${s.material && s.line && !String(s.line).includes(s.material) ? ' <i>(' + esc(s.material) + ')</i>' : ''}: <b>${nf(total(s) / 1000, 2)} kg</b>\n    ${parts.join(' · ')}`;
+    });
+    return fill(t.spT, { n: nO + nC, kg: nf(kg, 2), o: nO, c: nC }) + '\n' + rows.join('\n');
+  }
   function salesText() {
     const t = L(), s = Object.values(allData().sales || {}).filter(x => x.status !== 'anulado');
     const d0 = new Date(); d0.setHours(0, 0, 0, 0); const m0 = new Date(d0); m0.setDate(1);
@@ -202,7 +225,8 @@ function createTelegram({ getMeta, setMeta, allData, livePrinters, appName: appN
       case 'stock': return stockText();
       case 'low': return lowText();
       case 'sales': return salesText();
-      case 'summary': return [statusText(), salesText(), lowText()].join('\n\n');
+      case 'spools': return spoolsText();
+      case 'summary': return [statusText(), salesText(), spoolsText(), lowText()].join('\n\n');
       case 'help': return fill(t.help, { app: N() });
       default: return t.unknown;
     }
