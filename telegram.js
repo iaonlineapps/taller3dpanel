@@ -16,7 +16,9 @@
 const TOKEN_RE = /^\d{5,15}:[A-Za-z0-9_-]{30,64}$/;
 const CHAT_RE = /^(-?\d{1,20}|@[A-Za-z0-9_]{5,32})$/;
 const EVENTS = ['start', 'progress', 'pause', 'finish', 'fail', 'alert', 'offline', 'stock', 'sale'];
-const DEFAULT_ON = { start: true, progress: true, pause: true, finish: true, fail: true, alert: true, offline: false, stock: true, sale: true };
+// «offline» es ahora «se enciende»: cuando una impresora se apaga no se manda nada; solo un mensaje cuando
+// vuelve a encenderse. El progreso (25/50/75 %) viene apagado: ya sabes que está imprimiendo.
+const DEFAULT_ON = { start: true, progress: false, pause: true, finish: true, fail: true, alert: true, offline: true, stock: true, sale: true };
 const STEPS = [25, 50, 75];
 const API = (process.env.TELEGRAM_API || 'https://api.telegram.org').replace(/\/+$/, ''); // para pruebas o un servidor propio de la Bot API
 
@@ -31,7 +33,7 @@ const TXT = {
     fail: '❌ <b>{name}</b>: la impresión ha fallado o se ha cancelado',
     alert: '⚠️ <b>{name}</b> tiene un aviso. Míralo en su pantalla.',
     offline: '🔌 <b>{name}</b> se ha apagado o no responde',
-    online: '🟢 <b>{name}</b> vuelve a estar conectada',
+    online: '🟢 <b>{name}</b> se ha encendido',
     file: '📄 {file}', left: '⏱️ Quedan {t}', took: '⏱️ Ha tardado {t}', layer: 'capa {a} de {b}', at: 'al {pct} %',
     stockOut: '📦 <b>{name}</b> se ha agotado', stockLow: '📦 Queda poco de <b>{name}</b>: {n} (aviso en {min})',
     sale: '🛒 Venta nueva <b>{num}</b>: <b>{total}</b>', saleBy: 'vendida por {who}', salePend: 'a deber',
@@ -56,7 +58,7 @@ const TXT = {
     fail: '❌ <b>{name}</b>: the print failed or was cancelled',
     alert: '⚠️ <b>{name}</b> has a warning. Check its screen.',
     offline: '🔌 <b>{name}</b> is off or not responding',
-    online: '🟢 <b>{name}</b> is connected again',
+    online: '🟢 <b>{name}</b> has been turned on',
     file: '📄 {file}', left: '⏱️ {t} left', took: '⏱️ It took {t}', layer: 'layer {a} of {b}', at: 'at {pct} %',
     stockOut: '📦 <b>{name}</b> is out of stock', stockLow: '📦 <b>{name}</b> is running low: {n} (warning at {min})',
     sale: '🛒 New sale <b>{num}</b>: <b>{total}</b>', saleBy: 'sold by {who}', salePend: 'unpaid',
@@ -84,11 +86,17 @@ function createTelegram({ getMeta, setMeta, allData, livePrinters, appName: appN
   let pollGen = 0, offset = 0, polling = false;
   const seen = new Map(); // chats que han escrito al bot (para «Buscar mi chat»)
   const prog = new Map(); // id impresora -> último tramo de % avisado
-  const alerts = new Map(); // id impresora -> nº de avisos (HMS) la última vez
+  const alerts = new Map(); // id impresora -> { n: avisos ya vistos, job: trabajo } (la 1ª vez tras arrancar solo se apunta)
+  // Encendida o apagada, guardado en la base de datos: así reiniciar o actualizar el servidor no manda
+  // «se ha encendido», y solo se avisa una vez cuando de verdad estaba apagada y se enciende.
+  let power = {}; try { power = JSON.parse(getMeta('telegram_power') || '{}') || {}; } catch { }
+  const setPower = (id, v) => { if (power[id] === v) return; power[id] = v; try { setMeta('telegram_power', JSON.stringify(power)); } catch { } };
 
   function load() {
     let c = {}; try { c = JSON.parse(getMeta('telegram') || '{}') || {}; } catch { }
-    return { token: c.token || '', bot: c.bot || '', chat: c.chat || '', lang: c.lang === 'en' ? 'en' : 'es', on: { ...DEFAULT_ON, ...(c.on || {}) }, steps: Array.isArray(c.steps) && c.steps.length ? c.steps.filter(n => n > 0 && n < 100) : STEPS };
+    // 1.0.54: los avisos de «apagada» y del % molestaban (de noche sobre todo). Se pasa una vez a lo nuevo.
+    if (c.on && !c.v2) { c.on.progress = false; c.on.offline = true; c.v2 = 1; try { setMeta('telegram', JSON.stringify(c)); } catch { } }
+    return { v2: 1, token: c.token || '', bot: c.bot || '', chat: c.chat || '', lang: c.lang === 'en' ? 'en' : 'es', on: { ...DEFAULT_ON, ...(c.on || {}) }, steps: Array.isArray(c.steps) && c.steps.length ? c.steps.filter(n => n > 0 && n < 100) : STEPS };
   }
   const save = () => setMeta('telegram', JSON.stringify(cfg));
   const L = () => TXT[cfg.lang] || TXT.es;
@@ -285,6 +293,8 @@ function createTelegram({ getMeta, setMeta, allData, livePrinters, appName: appN
     const t = L(), name = esc(d.name || 'Impresora'), lines = [];
     const fileL = f => f ? fill(t.file, { file: esc(f) }) : '';
     const key = { start: 'start', running: 'start', resume: 'pause', pause: 'pause', finish: 'finish', fail: 'fail', offline: 'offline', online: 'offline' }[ev];
+    if (ev === 'offline') { setPower(d.pid, 'off'); return; } // apagada: ni un mensaje
+    if (ev === 'online') { const was = power[d.pid]; setPower(d.pid, 'on'); if (was !== 'off') return; }
     if (!key || !cfg.on[key]) return;
     if (ev === 'start' || ev === 'running') { prog.set(d.pid, ev === 'running' ? Math.max(0, ...cfg.steps.filter(s => s <= (d.percent || 0))) : 0); }
     if (ev === 'finish' || ev === 'fail') prog.delete(d.pid);
@@ -308,9 +318,12 @@ function createTelegram({ getMeta, setMeta, allData, livePrinters, appName: appN
         notify([fill(t.progress, { name, pct: sm.percent }), sm.file ? fill(t.file, { file: esc(sm.file) }) : '', [sm.remaining != null ? fill(t.left, { t: fmtMin(sm.remaining) }) : '', sm.layers ? fill(t.layer, { a: sm.layer, b: sm.layers }) : ''].filter(Boolean).join(' · ')].filter(Boolean).join('\n'));
       }
     }
-    const n = (+sm.errors || 0) + (sm.printError ? 1 : 0), was = alerts.get(id) || 0;
-    if (n > was && cfg.on.alert) notify(fill(t.alert, { name }) + (sm.file ? '\n' + fill(t.file, { file: esc(sm.file) }) : ''));
-    alerts.set(id, n);
+    // Aviso de la impresora: como mucho UNO por trabajo, y no al arrancar el servidor con avisos que ya tenía
+    const n = (+sm.errors || 0) + (sm.printError ? 1 : 0), job = sm.file || '', a = alerts.get(id);
+    if (!a) { alerts.set(id, { n, job, sent: n > 0 }); return; }
+    if (job !== a.job) { a.job = job; a.sent = false; }
+    if (n > a.n && !a.sent && cfg.on.alert) { a.sent = true; notify(fill(t.alert, { name }) + (sm.file ? '\n' + fill(t.file, { file: esc(sm.file) }) : '')); }
+    a.n = n;
   }
   /** Cambios en piezas y ventas (los llama server.js al guardar). */
   function docChanged(col, prev, next) {
