@@ -17,6 +17,23 @@ window.setLang=function(l){if(l!=='es'&&l!=='en')return;try{localStorage.setItem
  try{window.T3DApp&&T3DApp.setLang&&T3DApp.setLang(l)}catch(e){}
  if(l!==LANG){var u=location.href.replace(/([?&])lang=(es|en)&?/,'$1').replace(/[?&]$/,'');location.replace(u)}};
 var EN={
+"**Un ticket anulado se puede volver a poner «Pagado».** Si anulaste un ticket por error y sí te lo pagaron, ábrelo y pulsa **«Marcar como pagado»**: eliges cómo te pagaron, vuelve a contar en las ventas y se quitan del stock las piezas que volvieron al anularlo.":"**A cancelled ticket can be set back to «Paid».** If you cancelled a ticket by mistake and you were actually paid, open it and tap **«Mark as paid»**: choose how you were paid, it counts in sales again and the parts that went back to stock when cancelling are taken out again.",
+"**Te avisa si ya hay un ticket igual** (mismo total y fecha parecida) antes de activarlo, para que la venta no salga dos veces.":"**It warns you if there's already an identical ticket** (same total and a similar date) before activating it, so the sale isn't counted twice.",
+"**Persona de contacto en los clientes.** Una empresa (por ejemplo, un despacho) puede llevar también el nombre de quien te hace el encargo. Sale debajo del nombre, en la lista para elegir cliente al vender y en los buscadores.":"**Contact person for customers.** A company (for example, a law firm) can also have the name of the person who places the order. It shows under the name, in the customer list when selling and in the searches.",
+"Marcar como pagado":"Mark as paid",
+"{}Marcar como pagado":"{}Mark as paid",
+"Este ticket está anulado. Si lo cobraste, vuelve a «Pagado» y cuenta otra vez en las ventas.":"This ticket is cancelled. If you were paid, it goes back to «Paid» and counts in sales again.",
+"Ojo: ya hay un ticket igual":"Careful: there's already an identical ticket",
+"Mismo total y misma fecha más o menos. Si es la misma venta, no lo actives: saldría dos veces.":"Same total and roughly the same date. If it's the same sale, don't activate it: it would be counted twice.",
+"Se quitarán del stock las {} piezas que volvieron al anularlo.":"The {} parts that went back to stock when it was cancelled will be taken out of stock.",
+"El stock no cambia: al anularlo no volvió nada al stock.":"Stock doesn't change: nothing went back to stock when it was cancelled.",
+"¿Cómo te lo pagaron?":"How were you paid?",
+"Ticket otra vez pagado: {}":"Ticket paid again: {}",
+"Anulado → Pagado ({})":"Cancelled → Paid ({})",
+"Reactivado {}":"Reactivated {}",
+"Persona de contacto":"Contact person",
+"Ej.: Guillermo (el dueño)":"E.g. Guillermo (the owner)",
+"Buscar cliente, contacto, teléfono o email…":"Search customer, contact, phone or email…",
 "💶 {} · ¡disponible ya!":"💶 {} · available now!",
 "💶 {} · por encargo":"💶 {} · made to order",
 "**Busca por el nombre, aunque lo escribas un poco mal.** En todos los buscadores (el de arriba, Vender, Piezas y stock, Productos, Tickets, Clientes, Granja…) da igual las tildes, las mayúsculas y el orden de las palabras, y perdona una o dos letras: «bolo inicial 2026» encuentra «Bola inicial 2026».":"**Search by name, even if you misspell it a bit.** In every search box (the one at the top, Sell, Parts & stock, Products, Tickets, Customers, Farm…) accents, capitals and word order don't matter, and one or two wrong letters are forgiven: «bolo inicial 2026» finds «Bola inicial 2026».",
