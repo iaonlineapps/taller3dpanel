@@ -2273,7 +2273,28 @@ var EN={
 "**Imprimir un archivo aunque no esté en tu catálogo.** En la Granja, en el Modo taller y al pulsar «Asignar pieza» hay un botón nuevo, **«Imprimir archivo»**. Eliges un archivo del ordenador o del móvil (**3MF o G-code** laminado en Bambu Studio, o un **STL o STEP**) y te digo los **gramos**, el **tiempo** y **lo que te cuesta**. Eliges la impresora (A1, X1 Carbon…) y queda como su trabajo, como si le dieras a «Imprimir» en Bambu Studio.":"**Print a file even if it's not in your catalogue.** In the Farm, in Workshop mode and when you press «Assign part» there's a new **«Print file»** button. Choose a file from your computer or phone (**3MF or G-code** sliced in Bambu Studio, or an **STL or STEP**) and I tell you the **grams**, the **time** and **what it costs you**. Choose the printer (A1, X1 Carbon…) and it becomes its job, as if you pressed «Print» in Bambu Studio.",
 "Si es un 3MF de varias placas, eliges la placa. Si es un STL, lo calculo con el perfil de la impresora. También puedes elegir una pieza de tu catálogo y mandarla a la impresora que quieras.":"If it's a 3MF with several plates, you choose the plate. If it's an STL, I work it out with the printer's profile. You can also pick a part from your catalogue and send it to any printer.",
 "**«Es para mí».** Marca esta casilla cuando imprimas algo para ti: no te digo si ganas o pierdes dinero y no cuenta en las estadísticas de dinero de la Granja. El filamento sí se resta.":"**«It's for me».** Tick this box when you print something for yourself: I don't tell you if you make or lose money and it doesn't count in the Farm's money stats. The filament is still subtracted.",
-"Al terminar, los gramos se **restan de la bobina** que elijas. Si falla, solo la parte que llegó a imprimir.":"When it finishes, the grams are **subtracted from the spool** you choose. If it fails, only the part that got printed."
+"Al terminar, los gramos se **restan de la bobina** que elijas. Si falla, solo la parte que llegó a imprimir.":"When it finishes, the grams are **subtracted from the spool** you choose. If it fails, only the part that got printed.",
+"Relleno":"Infill",
+"Escala":"Scale",
+"Lleva soportes":"Needs supports",
+"Purga al cambiar de color (g)":"Purge on colour change (g)",
+"Piezas en la placa":"Parts on the plate",
+"Tu trabajo (min en total)":"Your work (total min)",
+"Margen (%)":"Margin (%)",
+"Embalaje y extras (€)":"Packaging and extras (€)",
+"Precio mínimo por pieza":"Minimum price per part",
+"Copiar presupuesto":"Copy quote",
+"{} por pieza":"{} per part",
+"Precio por pieza":"Price per part",
+"Precio recomendado":"Recommended price",
+"IVA incluido ({}%)":"VAT included ({}%)",
+"Ganas por pieza":"Profit per part",
+"{} en total":"{} in total",
+"Presupuesto copiado":"Quote copied",
+"IVA incluido":"VAT included",
+"**Calculadora completa al imprimir un archivo.** He comparado las calculadoras de coste que me pasaste y he añadido lo que faltaba. En «Imprimir archivo» ahora pones **cuántas piezas hay en la placa**, **tu trabajo** (minutos), el **margen**, los **fallos**, el **embalaje y extras** y un **precio mínimo**. Te digo lo que te cuesta, el **precio por pieza** (con el IVA de Ajustes y redondeado a ,90) y **lo que ganas**.":"**Full calculator when printing a file.** I compared the cost calculators you sent me and added what was missing. In «Print file» you now set **how many parts are on the plate**, **your work** (minutes), the **margin**, **failures**, **packaging and extras** and a **minimum price**. I tell you what it costs you, the **price per part** (with the VAT from Settings, rounded to .90) and **your profit**.",
+"Con un **STL o STEP** eliges el **relleno**, la **escala**, si **lleva soportes** y la **purga** si cambia de color, y recalculo los gramos y el tiempo.":"With an **STL or STEP** you choose the **infill**, **scale**, whether it **needs supports** and the **purge** for colour changes, and I recalculate grams and time.",
+"Botón **«Copiar presupuesto»** para pegarlo en WhatsApp. Lo último que pusiste (trabajo, margen, extras…) se recuerda.":"**«Copy quote»** button to paste it into WhatsApp. What you set last time (work, margin, extras…) is remembered."
 };
 var exact=Object.create(null),pats=[];
 function rx(s){return s.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/[{}]/g,function(c){return '\\'+c})}
