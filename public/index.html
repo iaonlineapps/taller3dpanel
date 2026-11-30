@@ -9,7 +9,7 @@
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="i18n.js?v=1.0.38"></script>
+<script src="i18n.js?v=1.0.40"></script>
 <script>window.T=window.T||(s=>s);window.TL=window.TL||(s=>s);window.T3D_LANG=window.T3D_LANG||'es';window.T3D_LOCALE=window.T3D_LOCALE||T3D_LOCALE;window.setLang=window.setLang||(()=>{})</script>
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/JsBarcode.all.min.js"></script>
@@ -1902,13 +1902,16 @@ function kFail(fid){const f=S.farm.find(x=>x.id===fid);if(!f)return;confirmBox('
    Como darle a «Imprimir» en Bambu Studio: eliges un 3MF o G-code laminado (gramos y tiempo exactos) o un
    STL / STEP (los estimo con el perfil de la impresora), ves el peso, el tiempo y lo que cuesta, y lo pones
    como trabajo de la impresora que quieras. «Es para mí» quita el dinero: solo cuenta el filamento. */
-const JCLR={jobPid:'',jobQty:0,jobQ:'',jobG:0,jobH:0,jobSpool:'',jobOwn:false,jobCost:0,jobFile:''};
+const JCLR={jobPid:'',jobQty:0,jobQ:'',jobG:0,jobH:0,jobSpool:'',jobOwn:false,jobCost:0,jobPrice:0,jobQtyP:0,jobFile:''};
 const fmBusy=f=>f&&(f.status==='imprimiendo'||/RUNNING|PREPARE|PAUSE/.test((farmLive(f.id)||{}).state||''));
-let PF=null;
+let PF=null,PFV={};
+/* Lo último que pusiste en «Tu trabajo», margen, extras, mínimo y fallos se recuerda en este aparato */
+function pfv(){let o={};try{o=JSON.parse(localStorage.getItem('t3d-pf')||'{}')}catch(e){}return {labor:o.labor??10,margin:o.margin??(+S.cfg.margin||60),extras:o.extras??0,minp:o.minp??0,fail:o.fail??(+S.cfg.fail||5)}}
+function pfvSave(fm){try{localStorage.setItem('t3d-pf',JSON.stringify({labor:+fm.labor.value||0,margin:+fm.margin.value||0,extras:+fm.extras.value||0,minp:+fm.minp.value||0,fail:+fm.fail.value||0}))}catch(e){}}
 function printFileModal(fid,pid){
  const fs=S.farm.slice().sort((a,b)=>(a.n||0)-(b.n||0));if(!fs.length){toast('Añade primero alguna impresora en la Granja');return}
  const f0=fs.find(x=>x.id===fid)||fs.find(x=>!fmBusy(x)&&x.status!=='averiada'&&x.status!=='mantenimiento')||fs[0];
- PF={fid:f0.id,m:null,plate:'all',pid:'',name:'',grams:'',hours:'',spool:'',own:false};
+ PF={fid:f0.id,m:null,plate:'all',pid:'',name:'',grams:'',hours:'',spool:'',own:false};PFV=pfv();
  modal(`<h2>Imprimir un archivo</h2>
  <p class="note" style="margin:0">Como darle a «Imprimir» en Bambu Studio. Elige un 3MF o G-code laminado y te digo los gramos y el tiempo exactos; si es un STL o un STEP, los calculo con el perfil de la impresora. No hace falta que la pieza esté en tu catálogo.</p>
  <label class="card" style="border:2px dashed var(--line);background:var(--soft);display:flex;gap:14px;align-items:center;cursor:pointer;padding:14px">${ico('box')}<div style="flex:1"><b>Elegir archivo del ordenador o del móvil</b><div class="note">3MF, G-code, STL o STEP</div></div><span class="btn sf">Elegir archivo</span><input type="file" id="pffile" accept=".3mf,.gcode,.gco,.stl,.step,.stp" hidden></label>
@@ -1918,33 +1921,46 @@ function printFileModal(fid,pid){
   <div class="f2"><label>Nombre del trabajo<input name="name" placeholder="Ej.: Soporte para el cuarto" autocomplete="off"></label>
   <label>Impresora<select name="fid">${fs.map(x=>`<option value="${esc(x.id)}" ${x.id===f0.id?'selected':''}>${esc(x.name)}${fmBusy(x)?' · '+esc(T('ocupada')):''}</option>`).join('')}</select></label></div>
   <label style="display:flex;flex-direction:row;gap:8px;align-items:center"><input type="checkbox" name="own" style="width:18px;height:18px;min-height:0">Es para mí (uso propio): no me digas si gano o pierdo dinero</label>
+  <div id="pfest" style="display:none;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px"><label>Relleno<select name="infill">${[10,15,20,25,30,40,60,100].map(v=>`<option value="${v}">${v}%</option>`).join('')}</select></label><label>Escala<select name="scale">${[50,75,100,125,150,200].map(v=>`<option value="${v}" ${v===100?'selected':''}>${v}%</option>`).join('')}</select></label><label style="display:flex;flex-direction:row;gap:8px;align-items:center;align-self:end;min-height:44px"><input type="checkbox" name="supp" style="width:18px;height:18px;min-height:0">Lleva soportes</label><label>Purga al cambiar de color (g)<input name="purge" type="number" min="0" step="1" value="0"></label></div>
   <div id="pfplate"></div>
   <div class="f2"><label>Gramos<input name="grams" type="number" min="0" step="any" inputmode="decimal"></label><label>Horas<input name="hours" type="number" min="0" step="any" inputmode="decimal"></label></div>
+  <div id="pfsale" style="display:grid;gap:10px"><div class="f3"><label>Piezas en la placa<input name="qty" type="number" min="1" step="1" value="1"></label><label>Tu trabajo (min en total)<input name="labor" type="number" min="0" step="1" value="${esc(PFV.labor)}"></label><label>Margen (%)<input name="margin" type="number" min="0" step="5" value="${esc(PFV.margin)}"></label></div>
+  <div class="f3"><label>Fallos (%)<input name="fail" type="number" min="0" step="1" value="${esc(PFV.fail)}"></label><label>Embalaje y extras (€)<input name="extras" type="number" min="0" step="0.01" value="${esc(PFV.extras)}"></label><label>Precio mínimo por pieza<input name="minp" type="number" min="0" step="0.5" value="${esc(PFV.minp)}"></label></div></div>
   <div class="f2"><label>Bobina (al terminar le resto los gramos)<select name="spool"><option value="">— No descontar —</option>${S.spools.map(s=>`<option value="${esc(s.id)}">${esc(spoolName(s))} · ${esc(num(s.left))} g</option>`).join('')}</select></label>
   <label>O una pieza de tu catálogo<select name="pid"><option value="">— Ninguna, uso el archivo —</option>${catalog().slice().sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<option value="${esc(p.id)}" ${p.id===pid?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label></div>
  </form>
- <div class="acts"><button class="btn gh" data-close>Cancelar</button><button class="btn" id="pfok">Asignar a la impresora</button></div>`,true);
+ <div class="acts"><button class="btn gh" id="pfcopy" style="margin-right:auto">Copiar presupuesto</button><button class="btn gh" data-close>Cancelar</button><button class="btn" id="pfok">Asignar a la impresora</button></div>`,true);
  const fm=$('#pff');
  $('#pffile').onchange=e=>{const fl=e.target.files[0];if(fl)pfLoad(fl)};
  fm.pid.onchange=()=>{const p=catalog().find(x=>x.id===fm.pid.value);PF.pid=p?p.id:'';if(p){fm.name.value=p.name;fm.grams.value=+p.grams?+(+p.grams).toFixed(1):'';fm.hours.value=+p.hours?+(+p.hours).toFixed(2):'';const m0=(p.mats||[]).find(m=>m.spool);if(m0)fm.spool.value=m0.spool}pfPaint()};
  fm.fid.onchange=()=>{PF.fid=fm.fid.value;if(PF.m&&!PF.m.sliced)pfFill();pfPaint()};
- fm.addEventListener('input',e=>{if(e.target.name==='grams'||e.target.name==='hours'||e.target.name==='spool'||e.target.name==='own')pfPaint()});
- fm.addEventListener('change',e=>{if(e.target.name==='spool'||e.target.name==='own')pfPaint()});
- $('#pfok').onclick=pfStart;
+ const SALE=['qty','labor','margin','extras','minp','fail'],EST=['infill','scale','supp','purge'];
+ const onEv=e=>{const n=e.target.name;if(EST.includes(n)){pfFill();pfPaint()}else if(SALE.includes(n)){pfvSave(fm);pfPaint()}else if(['grams','hours','spool','own'].includes(n))pfPaint()};
+ fm.addEventListener('input',onEv);fm.addEventListener('change',onEv);
+ $('#pfok').onclick=pfStart;$('#pfcopy').onclick=pfCopy;
  if(pid)fm.pid.onchange();else pfPaint()}
 async function pfLoad(file){const box=$('#pfinfo');box.innerHTML=`<div class="note">${esc(T(/\.(step|stp)$/i.test(file.name)?'Leyendo el STEP… la primera vez descarga el lector (unos 8 MB)':'Leyendo el archivo…'))}</div>`;
  try{const m=await analyzeModel(file);PF.m=m;PF.plate='all';const fm=$('#pff');if(!fm)return;fm.pid.value='';PF.pid='';
   fm.name.value=m.name.replace(/(\.gcode)?\.(stl|3mf|step|stp|gcode|gco)$/i,'').replace(/[_]+/g,' ');
   const t=((m.fil||[])[0]||{}).type,c=((m.fil||[])[0]||{}).color,lc=v=>String(v||'').toLowerCase().slice(0,7);
   const sp=S.spools.find(s=>c&&lc(s.hex)===lc(c)&&(!t||String(s.material).toLowerCase()===t.toLowerCase()))||(t&&S.spools.find(s=>String(s.material).toLowerCase()===t.toLowerCase()));if(sp)fm.spool.value=sp.id;
+  {const f=S.farm.find(x=>x.id===PF.fid),pr=fleet().find(x=>x.id===(f&&f.fleetId))||fleet()[0]||PDEF,o=[...fm.infill.options].map(x=>+x.value);fm.infill.value=String(o.reduce((a,b)=>Math.abs(b-(+pr.infill||15))<Math.abs(a-(+pr.infill||15))?b:a))}
   pfFill();pfPaint()}
  catch(e){PF.m=null;box.innerHTML=`<div class="note dn">${esc(T(e.message||'No se pudo leer el archivo'))}</div>`}}
 function pfFill(){const m=PF.m,fm=$('#pff');if(!m||!fm)return;let g,h;
  if(m.sliced){const pl=PF.plate==='all'?null:m.plates.find(p=>String(p.index)===String(PF.plate));g=pl?pl.grams:m.grams;h=pl?pl.secs/3600:m.hours}
- else{const f=S.farm.find(x=>x.id===PF.fid),pr=fleet().find(x=>x.id===(f&&f.fleetId))||fleet()[0]||PDEF,sp=S.spools.find(s=>s.id===fm.spool.value),e=estimate(m,pr,DENS[sp&&sp.material]||1.24,false);g=e.grams;h=e.hours}
+ else{const f=S.farm.find(x=>x.id===PF.fid),pr=fleet().find(x=>x.id===(f&&f.fleetId))||fleet()[0]||PDEF,sp=S.spools.find(s=>s.id===fm.spool.value),k=(+fm.scale.value||100)/100,pu=+fm.purge.value||0;
+  const e=estimate({...m,vol:m.vol*k*k*k,area:m.area*k*k},{...pr,infill:+fm.infill.value||pr.infill},DENS[sp&&sp.material]||1.24,fm.supp.checked);g=e.grams+pu;h=e.hours+(pu&&pr.gh?pu/pr.gh/3:0)}
  fm.grams.value=g?+g.toFixed(1):'';fm.hours.value=h?+h.toFixed(2):''}
-function pfCost(f,g,h,spId){const sp=S.spools.find(s=>s.id===spId),pk=sp&&+sp.priceKg>0?+sp.priceKg:spoolPk(sp&&sp.material||((PF.m&&(PF.m.fil||[])[0]||{}).type)||'PLA');
- return calcCompute({...calcDefaults(),printer:f&&f.fleetId||'',priceKg:pk,grams:g,hours:h,qty:1,fail:0,laborMin:0,extras:0,margin:0,round:'0'})}
+/* Coste y precio: filamento + purga/brim + luz + desgaste (perfil de la impresora) + fallos + tu trabajo + extras.
+   Se reparte entre las piezas de la placa. El precio lleva el margen, el IVA de Ajustes (si tus precios lo incluyen),
+   se redondea a ,90 y nunca baja del precio mínimo. Con «Es para mí» solo cuenta lo que gastas (sin trabajo ni margen). */
+function pfCalc(f,fm){const g=+fm.grams.value||0,h=+fm.hours.value||0,own=fm.own.checked,q=own?1:Math.max(1,Math.round(+fm.qty.value||1));
+ const sp=S.spools.find(s=>s.id===fm.spool.value),pk=sp&&+sp.priceKg>0?+sp.priceKg:spoolPk(sp&&sp.material||((PF.m&&(PF.m.fil||[])[0]||{}).type)||'PLA');
+ const r=calcCompute({...calcDefaults(),printer:f&&f.fleetId||'',priceKg:pk,grams:g/q,hours:h/q,qty:q,waste:PF.m&&PF.m.sliced?0:5,fail:own?0:+fm.fail.value||0,laborMin:own?0:(+fm.labor.value||0)/q,laborRate:+S.cfg.labor||15,extras:own?0:(+fm.extras.value||0)/q,margin:own?0:+fm.margin.value||0,round:'0'});
+ const v=+S.cfg.vat||0,incl=v>0&&S.cfg.vatIncl!==false;let price=r.unit*(1+(own?0:+fm.margin.value||0)/100)*(incl?1+v/100:1);
+ price=Math.max(price,+fm.minp.value||0);const r90=Math.ceil(price-0.9)+0.9;price=r90<price-1e-9?r90+1:r90;
+ const net=incl?price/(1+v/100):price;return {r,q,g,h,own,unit:r.unit,total:r.unit*q,price,net,profit:net-r.unit,v,incl}}
 function pfPaint(){const fm=$('#pff');if(!fm)return;const m=PF.m,f=S.farm.find(x=>x.id===fm.fid.value),pr=fleet().find(x=>x.id===(f&&f.fleetId));
  const ib=$('#pfinfo');if(ib)ib.innerHTML=m?`<div class="card" style="display:grid;grid-template-columns:${m.thumb?'84px ':''}minmax(0,1fr);gap:14px;align-items:center;background:var(--soft)">${m.thumb?`<img src="${m.thumb}" alt="" style="width:84px;height:84px;object-fit:contain;background:#fff;border-radius:12px">`:''}<div><b>${esc(m.name)}</b>
   ${m.box?`<div class="note">${m.box.map(v=>num(v,1)).join(' × ')} mm${m.vol?' · '+num(m.vol/1000,2)+' cm³':''}</div>`:''}
@@ -1956,16 +1972,22 @@ function pfPaint(){const fm=$('#pff');if(!fm)return;const m=PF.m,f=S.farm.find(x
  const busy=f&&fmBusy(f)?`<div class="note" style="color:var(--exp)">${esc(T('{} está imprimiendo «{}». Si sigues, este trabajo la sustituye.').replace('{}',f.name).replace('{}',f.job||(farmLive(f.id)||{}).file||''))}</div>`:'';
  const ok=$('#pfok');if(ok)ok.textContent=T('Asignar a {}').replace('{}',f?f.name:'');
  if(!g&&!h){cb.innerHTML=busy+`<div class="note">${esc(T('Elige un archivo o una pieza, o escribe los gramos y las horas.'))}</div>`;return}
- const r=pfCost(f,g,h,fm.spool.value),sp=S.spools.find(s=>s.id===fm.spool.value);
- cb.innerHTML=`<div class="sum" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))"><div class="sm"><div class="l">Filamento</div><div class="v">${num(g,1)} g</div></div><div class="sm" style="border-left-color:var(--pri)"><div class="l">Tiempo</div><div class="v">${esc(hhmm(h))}</div></div>${own?'':`<div class="sm" style="border-left-color:var(--exp)"><div class="l">Te cuesta</div><div class="v">${money(r.unit)}</div></div>`}</div>
- ${own?`<div class="note">${esc(T('Es para ti: no cuenta como dinero ganado ni perdido. El filamento sí se resta de la bobina.'))}</div>`:`<div class="note">${r.parts.filter(p=>p[1]>0.0005).map(([k,v])=>esc(T(k))+' '+money(v)).join(' · ')}</div>`}
+ const c=pfCalc(f,fm),r=c.r,sp=S.spools.find(s=>s.id===fm.spool.value),est=$('#pfest'),sale=$('#pfsale');
+ if(est)est.style.display=m&&!m.sliced?'grid':'none';if(sale)sale.style.display=own?'none':'grid';const cp=$('#pfcopy');if(cp)cp.hidden=own;
+ const tile=(l,v,col,sub)=>`<div class="sm" style="border-left-color:${col}"><div class="l">${esc(T(l))}</div><div class="v">${v}</div>${sub?`<div class="note">${esc(sub)}</div>`:''}</div>`;
+ cb.innerHTML=`<div class="sum" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">${tile('Filamento',num(g,1)+' g','var(--pri)')}${tile('Tiempo',esc(hhmm(h)),'var(--pri)')}
+ ${own?'':tile('Te cuesta',money(c.total),'var(--exp)',c.q>1?T('{} por pieza').replace('{}',money(c.unit)):'')+tile(c.q>1?'Precio por pieza':'Precio recomendado',money(c.price),'var(--inc)',c.incl?T('IVA incluido ({}%)').replace('{}',num(c.v,1)):'')+tile(c.q>1?'Ganas por pieza':'Ganas',`<span class="${c.profit>=0?'up':'dn'}">${money(c.profit)}</span>`,'var(--inc)',c.q>1?T('{} en total').replace('{}',money(c.profit*c.q)):'')}</div>
+ ${own?`<div class="note">${esc(T('Es para ti: no cuenta como dinero ganado ni perdido. El filamento sí se resta de la bobina.'))}</div>`:`<div class="note">${r.parts.filter(p=>p[1]>0.0005).map(([k,v])=>esc(T(k))+' '+money(v*c.q)).join(' · ')}</div>`}
  ${sp&&g>(+sp.left||0)+spClosedN(sp)*spSize(sp)?`<div class="note dn">${esc(T('A {} solo le quedan {} g.').replace('{}',spoolName(sp)).replace('{}',num(sp.left)))}</div>`:''}${busy}`}
+function pfCopy(){const fm=$('#pff');if(!fm)return;const f=S.farm.find(x=>x.id===fm.fid.value),c=pfCalc(f,fm);if(!c.g&&!c.h){toast('Elige un archivo o una pieza, o escribe los gramos y las horas.');return}
+ const txt=[S.cfg.name,T('Presupuesto')+': '+(fm.name.value.trim()||T('Pieza impresa en 3D')),T('Piezas')+': '+c.q,T('Filamento')+': '+num(c.g,1)+' g · '+T('Tiempo')+': '+hhmm(c.h),T('Precio por pieza')+': '+money(c.price)+(c.incl?' ('+T('IVA incluido')+')':''),c.q>1?T('Total')+': '+money(c.price*c.q):''].filter(Boolean).join('\n');
+ navigator.clipboard.writeText(txt).then(()=>toast('Presupuesto copiado'),()=>toast('No se pudo copiar'))}
 async function pfStart(){const fm=$('#pff');if(!fm)return;const f=S.farm.find(x=>x.id===fm.fid.value),name=fm.name.value.trim();
  if(!f)return;if(!name){toast('Escribe el nombre del trabajo');fm.name.focus();return}
- const g=+(+fm.grams.value||0).toFixed(1),h=+(+fm.hours.value||0).toFixed(2),own=fm.own.checked,r=pfCost(f,g,h,fm.spool.value),p=PF.pid&&catalog().find(x=>x.id===PF.pid);
+ const g=+(+fm.grams.value||0).toFixed(1),h=+(+fm.hours.value||0).toFixed(2),own=fm.own.checked,c=pfCalc(f,fm),p=PF.pid&&catalog().find(x=>x.id===PF.pid);
  $('#pfok').disabled=true;
  try{if(f.job&&!fmBusy(f))await kDone(f.id);
-  await patch('farm',f.id,{...JCLR,status:'imprimiendo',endAck:ackOf(f.id),job:name,jobPid:p?p.id:'',jobQty:p?1:0,since:Date.now(),jobG:g,jobH:h,jobSpool:fm.spool.value,jobOwn:own,jobCost:own?0:+r.unit.toFixed(2),jobFile:PF.m?PF.m.name:''});
+  await patch('farm',f.id,{...JCLR,status:'imprimiendo',endAck:ackOf(f.id),job:name,jobPid:p?p.id:'',jobQty:p?1:0,since:Date.now(),jobG:g,jobH:h,jobSpool:fm.spool.value,jobOwn:own,jobCost:own?0:+c.total.toFixed(2),jobPrice:own?0:+c.price.toFixed(2),jobQtyP:c.q,jobFile:PF.m?PF.m.name:''});
   farmLog(f.id,'start',{file:name,g,own});closeModal();toast(name+' → '+f.name);render()}
  catch(e){const b=$('#pfok');if(b)b.disabled=false}}
 /* Al terminar (o fallar) un trabajo con gramos: se restan de su bobina. Si falló, solo la parte impresa. */
@@ -2925,7 +2947,7 @@ function editUser(u){const isNew=!u;u=u||{name:'',username:'',role:'editor',acti
  const d=$('#delu');if(d)d.onclick=()=>confirmBox('¿Borrar el usuario @'+u.username+'?',async()=>{if(IN_ARTIFACT){if(u.role==='admin'&&S.appusers.filter(x=>x.role==='admin').length<=1){toast('Tiene que quedar al menos un administrador');return}await del('appusers',u.id);return}await api('DELETE','api/users/'+encodeURIComponent(u.id))})}
 
 /* ======================= AJUSTES ======================= */
-const WEB_VERSION='1.0.39';
+const WEB_VERSION='1.0.40';
 const appVersion=()=>(navigator.userAgent.match(/Taller3DPanelAndroid\/([\d.]+)/)||[])[1];
 const REPO_URL='https://github.com/iaonlineapps/taller3dpanel',APK_URL='app/Taller3DPanel.apk';
 /* La APK viaja con la web (public/app/): version.json dice cuál es la última. Si abres la web desde una app
@@ -2938,6 +2960,7 @@ async function appUpdateCheck(){const mine=appVersion();if(!mine)return;let v=''
 const webVer=()=>SRV.version||WEB_VERSION;
 /* Novedades de la web (las de la app Android van en android/NOVEDADES.md) */
 const NEWS=[
+ ['1.0.40',["**Calculadora completa al imprimir un archivo.** He comparado las calculadoras de coste que me pasaste y he añadido lo que faltaba. En «Imprimir archivo» ahora pones **cuántas piezas hay en la placa**, **tu trabajo** (minutos), el **margen**, los **fallos**, el **embalaje y extras** y un **precio mínimo**. Te digo lo que te cuesta, el **precio por pieza** (con el IVA de Ajustes y redondeado a ,90) y **lo que ganas**.","Con un **STL o STEP** eliges el **relleno**, la **escala**, si **lleva soportes** y la **purga** si cambia de color, y recalculo los gramos y el tiempo.","Botón **«Copiar presupuesto»** para pegarlo en WhatsApp. Lo último que pusiste (trabajo, margen, extras…) se recuerda."]],
  ['1.0.39',["**Eryone también en carrete de cartón.** Al pesar una bobina de Eryone te pregunto si el carrete es de **plástico (187 g)** o de **cartón (≈150 g)**, con dos botones. Standard PLA, PLA Wood, PLA Rainbow y PLA Silk Dual-Color se ponen en cartón solos, porque así las vende Eryone. El de cartón es aproximado: si pesas uno vacío, escribe su peso.","**Smart Materials 3D completo.** Están todas las líneas de su catálogo (Smartfil, ECO e Innovatefil: Glace, Olive, Coffee, Cork, R-PET, ABS GF, PA HT, PEEK…). **«PLA Recycled (ECO)»** viene en carrete de plástico dentro de un estuche de cartón. **«PLA Recycled (ECO) Refill · sin carrete»** es el rollo suelto que se monta en el **Smart MasterSpool**: pesa tu MasterSpool vacío una vez y escribe su peso."]],
  ['1.0.38',["**Imprimir un archivo aunque no esté en tu catálogo.** En la Granja, en el Modo taller y al pulsar «Asignar pieza» hay un botón nuevo, **«Imprimir archivo»**. Eliges un archivo del ordenador o del móvil (**3MF o G-code** laminado en Bambu Studio, o un **STL o STEP**) y te digo los **gramos**, el **tiempo** y **lo que te cuesta**. Eliges la impresora (A1, X1 Carbon…) y queda como su trabajo, como si le dieras a «Imprimir» en Bambu Studio.","Si es un 3MF de varias placas, eliges la placa. Si es un STL, lo calculo con el perfil de la impresora. También puedes elegir una pieza de tu catálogo y mandarla a la impresora que quieras.","**«Es para mí».** Marca esta casilla cuando imprimas algo para ti: no te digo si ganas o pierdes dinero y no cuenta en las estadísticas de dinero de la Granja. El filamento sí se resta.","Al terminar, los gramos se **restan de la bobina** que elijas. Si falla, solo la parte que llegó a imprimir."]],
  ['1.0.37',["**Las fichas ya no se cierran solas.** Si pulsabas dentro de una ficha o una ventana (por ejemplo, para seleccionar un texto) y al deslizar el dedo o el ratón lo soltabas fuera, la ventana se cerraba. Ahora solo se cierra si tocas fuera a propósito, con un toque corto, o con su botón «Cerrar»."]],
