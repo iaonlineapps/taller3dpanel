@@ -16,7 +16,19 @@ document.documentElement.lang=LANG;
 window.setLang=function(l){if(l!=='es'&&l!=='en')return;try{localStorage.setItem(KEY,l)}catch(e){}
  try{window.T3DApp&&T3DApp.setLang&&T3DApp.setLang(l)}catch(e){}
  if(l!==LANG){var u=location.href.replace(/([?&])lang=(es|en)&?/,'$1').replace(/[?&]$/,'');location.replace(u)}};
-var EN={
+var EN={'Los extras que añadas (anilla, chip…) sí se restan de su stock.':'Extras you add (ring, chip…) are taken off their stock.','Solo quedan {} de {}. Súmalos primero en Productos.':'Only {} of {} left. Add them first in Products.','Lleva':'Includes','se descuentan {} en total':'{} taken from stock in total','extras':'extras','Precio c/u':'Price each',
+"**Extras en las piezas: anilla de llavero, chip NFC…** En «Editar pieza» tienes **«Lleva también»**: eliges los productos que lleva cada pieza (los creas antes en «Productos», con su pack) y cuántos. Te sale el **desglose del coste**: impresión + anilla + chip = total, y lo que ganas.":"**Extras on parts: keyring ring, NFC chip…** In «Edit part» there is **«Also has»**: choose the products each part has (create them first in «Products», with their pack) and how many. You get the **cost breakdown**: printing + ring + chip = total, and what you earn.",
+"Al vender esa pieza, los extras **se restan solos de su stock** y la ganancia cuenta su coste. Se multiplican por la cantidad: 60 llaveros con anilla = **60 anillas** menos. En el ticket puedes **quitar** un extra (✕) o **añadir** otro con «+ Extra» solo para esa venta: su precio se suma al de la pieza como sugerencia y puedes **cambiar el «Precio c/u»** para redondear. Si anulas el ticket, vuelven al stock.":"When you sell that part, the extras **are taken off their stock automatically** and the profit counts their cost. They are multiplied by the quantity: 60 keyrings with a ring = **60 rings** fewer. On the ticket you can **remove** an extra (✕) or **add** another with «+ Extra» just for that sale: its price is added to the part's price as a suggestion and you can **change the «Price each»** to round it. If you cancel the ticket, they go back to stock.",
+"**También en tickets ya hechos:** en «Editar ticket» cada línea tiene «+ Extra». Por ejemplo, añades la anilla a 60 llaveros que vendiste y se restan 60 anillas del stock. Lo que cobraste no cambia.":"**Also on past tickets:** in «Edit ticket» each line has «+ Extra». For example, you add the ring to 60 keyrings you sold and 60 rings are taken off stock. What you charged does not change.",
+"Los packs pueden traer las unidades que sean (10, 16, 20, 25, 50…): en **«+ Compré otro pack»** pones las unidades de ese pack. La ventana de **«Editar producto»** es ahora **más ancha** y cada número lleva su nombre encima, para que se lean bien.":"Packs can have any number of units (10, 16, 20, 25, 50…): in **«+ I bought another pack»** enter the units of that pack. The **«Edit product»** window is now **wider** and each number has its name above it, so they are easy to read.",
+"Lleva también (anilla, chip NFC…)":"Also has (keyring ring, NFC chip…)",
+"Lo que le pones a cada pieza y compras en packs. Se suma a su coste y, al venderla, se resta de su stock.":"What you add to each part and buy in packs. It adds to its cost and, when you sell it, comes off its stock.",
+"+ Añadir extra":"+ Add extra",
+"Elige…":"Choose…",
+"Primero crea la anilla, el chip NFC… en «Productos» (con su pack) y luego los eliges aquí.":"First create the ring, the NFC chip… in «Products» (with its pack) and then choose them here.",
+"ganas":"you earn",
+"+ Extra":"+ Extra",
+"margen {}":"margin {}",
 "Te costó fabricarlas":"Cost to make them",
 "{} sin coste puesto":"{} with no cost set",
 "Lo que te costó fabricar las piezas que tienes: filamento, luz y desgaste de la impresora":"What it cost you to make the parts you have: filament, electricity and printer wear",
