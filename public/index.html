@@ -466,7 +466,7 @@ const avgCost=vs=>{const t=vs.reduce((a,v)=>a+(+v.stock||0),0),w=vs.filter(v=>+v
 const qrURL=t=>{try{const q=qrcode(0,'M');q.addData(String(t));q.make();return q.createDataURL(6,2)}catch(e){return ''}};
 const nextCode=()=>'P-'+String(Math.max(0,...S.products.map(p=>+(String(p.code||'').match(/^P-(\d+)$/)||[0,0])[1]))+1).padStart(4,'0');
 /* códigos por categoría: LLV-001, IMN-001… (prefijo editable en «Categorías») */
-const CAT_PRE=[[/^llaver/,'LLV'],[/^iman/,'IMN'],[/^figur|^copa|^trofeo/,'FIG'],[/^navid/,'NAV'],[/^pila/,'PIL'],[/^cable/,'CAB'],[/^cargad/,'CRG'],[/^bater/,'BAT'],[/^reloj/,'REL'],[/^mascot/,'MAS'],[/^decora/,'DEC'],[/^hogar/,'HOG'],[/^regalo/,'REG'],[/^escritor/,'ESC'],[/^repuest/,'REP'],[/^dise/,'DIS'],[/^otro/,'OTR'],[/^producto/,'PRD'],[/^impresi/,'IMP'],[/^foto/,'FOT']];
+const CAT_PRE=[[/^llaver/,'LLV'],[/^iman/,'IMN'],[/^figur|^copa|^trofeo/,'FIG'],[/^navid/,'NAV'],[/^pila/,'PIL'],[/^anilla/,'ANI'],[/^chip|^nfc/,'NFC'],[/^cable/,'CAB'],[/^cargad/,'CRG'],[/^bater/,'BAT'],[/^reloj/,'REL'],[/^mascot/,'MAS'],[/^decora/,'DEC'],[/^hogar/,'HOG'],[/^regalo/,'REG'],[/^escritor/,'ESC'],[/^repuest/,'REP'],[/^dise/,'DIS'],[/^otro/,'OTR'],[/^producto/,'PRD'],[/^impresi/,'IMP'],[/^foto/,'FOT']];
 const ntxt=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
 /* Búsqueda aproximada (toda la app): sin tildes ni mayúsculas, palabra a palabra, en cualquier orden y con 1-2 letras de error.
    «bolo inicial 2026» encuentra «Bola inicial 2026». Los números tienen que coincidir. */
@@ -2436,8 +2436,8 @@ function quickClient(after){
 }
 const PRESET_CATS=['Llaveros 3D','Navidad','Diseño 3D (piezas especiales)','Hogar','Decoración','Figuras','Escritorio','Repuestos y recambios','Regalos','Otros'];
 const allCats=()=>[...new Set([...(S.cfg.cats&&S.cfg.cats.length?S.cfg.cats:PRESET_CATS),...cats()])];
-const PRESET_RCATS=['Pilas','Cables','Cargadores','Baterías'];
-const allRCats=()=>[...new Set([...(S.cfg.rcats&&S.cfg.rcats.length?S.cfg.rcats:PRESET_RCATS),...resales().map(x=>x.cat).filter(Boolean)])];
+const PRESET_RCATS=['Pilas','Anillas de acero','Chip NFC','Cables','Cargadores','Baterías'];
+const allRCats=()=>[...new Set([...(S.cfg.rcats&&S.cfg.rcats.length?S.cfg.rcats:PRESET_RCATS),...(S.cfg.rcats2?[]:['Anillas de acero','Chip NFC']),...resales().map(x=>x.cat).filter(Boolean)])];
 /* Gestor de categorías: crear, renombrar, unir (pon el mismo nombre que otra) y borrar (sus piezas pasan a «Otros») */
 function manageCats(kind){const res=kind==='productos',isK=p=>(p.estado||'listo')==='listo'&&(res?isRes(p):!isRes(p)),items=()=>S.products.filter(isK),other=res?'Productos':'Otros';
  const cnt=c=>items().filter(p=>(p.cat||other)===c).length;
@@ -2464,7 +2464,7 @@ function manageCats(kind){const res=kind==='productos',isK=p=>(p.estado||'listo'
    try{for(const p of ch)await patch('products',p.id,{cat:map[p.cat||other]});
     const ids=new Set(items().map(p=>p.id));for(const sv of S.sales){if(!(sv.items||[]).some(i=>ids.has(i.pid)&&map[i.cat]!=null))continue;await patch('sales',sv.id,{items:sv.items.map(i=>ids.has(i.pid)&&map[i.cat]!=null?{...i,cat:map[i.cat]}:i)})}
     const cp={...(S.cfg.catPre||{})};for(const r of rows){if(r.old)delete cp[r.old];if(r.del||!r.name.trim())continue;const n=canon(r.name);for(const x of Object.keys(cp))if(ntxt(x)===ntxt(n))delete cp[x];if(r.preEd&&cleanPre(r.pre)&&cleanPre(r.pre)!==autoPre(n))cp[n]=cleanPre(r.pre)}
-    if(!ME||ME.role==='admin')await saveCfg(res?{rcats:list,catPre:cp}:{cats:list,catPre:cp});else S.cfg.catPre=cp;
+    if(!ME||ME.role==='admin')await saveCfg(res?{rcats:list,rcats2:1,catPre:cp}:{cats:list,catPre:cp});else S.cfg.catPre=cp;
     closeModal();render();toast(ch.length?'Categorías guardadas · '+ch.length+' cambiadas':'Categorías guardadas');if(then)then()}catch(e){toast('No se pudo guardar');if(b)b.disabled=false}};
   if(ch.length)confirmBox(`Se cambia la categoría de ${ch.length} ${res?'productos':'piezas'} (y de sus ventas, para que los informes cuadren). ¿Seguimos?`,go2);else go2()};
  $('#catsave').onclick=()=>save();$('#catrec').onclick=()=>save(()=>recodeModal(kind))}
@@ -3139,7 +3139,7 @@ function editUser(u){const isNew=!u;u=u||{name:'',username:'',role:'editor',acti
  const d=$('#delu');if(d)d.onclick=()=>confirmBox('¿Borrar el usuario @'+u.username+'?',async()=>{if(IN_ARTIFACT){if(u.role==='admin'&&S.appusers.filter(x=>x.role==='admin').length<=1){toast('Tiene que quedar al menos un administrador');return}await del('appusers',u.id);return}await api('DELETE','api/users/'+encodeURIComponent(u.id))})}
 
 /* ======================= AJUSTES ======================= */
-const WEB_VERSION='1.0.50';
+const WEB_VERSION='1.0.51';
 const appVersion=()=>(navigator.userAgent.match(/Taller3DPanelAndroid\/([\d.]+)/)||[])[1];
 const REPO_URL='https://github.com/iaonlineapps/taller3dpanel',APK_URL='app/Taller3DPanel.apk';
 /* La APK viaja con la web (public/app/): version.json dice cuál es la última. Si abres la web desde una app
@@ -3152,6 +3152,7 @@ async function appUpdateCheck(){const mine=appVersion();if(!mine)return;let v=''
 const webVer=()=>SRV.version||WEB_VERSION;
 /* Novedades de la web (las de la app Android van en android/NOVEDADES.md) */
 const NEWS=[
+ ['1.0.51',['**Nuevas categorías de productos: «Anillas de acero» y «Chip NFC».** Al crear o editar un producto las eliges en «Categoría». Sus códigos salen solos: **ANI-001** para las anillas y **NFC-001** para los chips. Si ya tenías creadas la anilla o el chip, entra en «Editar» y cámbiales la categoría.']],
  ['1.0.50',['**Cada producto con su QR.** Pilas, anillas, chips NFC… todos llevan su código (por ejemplo PIL-001). En su ficha pulsa **«Etiqueta»** para sacarlo en la Brother (también en el rollo estrecho de 29 × 90).','**Escanéalo desde cualquier pantalla** y se abre el producto con botones rápidos: **«+1 pack»**, **«+2 packs»** u **«Otra cantidad…»**. Luego eliges la marca y las unidades si ese pack trae otras. También tienes «Vender 1», «Ajustar stock» y «Ver ficha». En la pantalla Vender sigue añadiéndolo al ticket.','**Folio A4 con los QR que elijas.** En «Productos» (y en «Piezas y stock») pulsa **«Etiquetas QR»**: marca los que quieres, pon cuántas copias de cada uno y pulsa **«Imprimir folio A4»** para sacarlo en tu impresora normal. Tienes «Marcar todas», «Quitar todas» y un buscador.']],
  ['1.0.49',['**Extras en las piezas: anilla de llavero, chip NFC…** En «Editar pieza» tienes **«Lleva también»**: eliges los productos que lleva cada pieza (los creas antes en «Productos», con su pack) y cuántos. Te sale el **desglose del coste**: impresión + anilla + chip = total, y lo que ganas.','Al vender esa pieza, los extras **se restan solos de su stock** y la ganancia cuenta su coste. Se multiplican por la cantidad: 60 llaveros con anilla = **60 anillas** menos. En el ticket puedes **quitar** un extra (✕) o **añadir** otro con «+ Extra» solo para esa venta: su precio se suma al de la pieza como sugerencia y puedes **cambiar el «Precio c/u»** para redondear. Si anulas el ticket, vuelven al stock.','**También en tickets ya hechos:** en «Editar ticket» cada línea tiene «+ Extra». Por ejemplo, añades la anilla a 60 llaveros que vendiste y se restan 60 anillas del stock. Lo que cobraste no cambia.','Los packs pueden traer las unidades que sean (10, 16, 20, 25, 50…): en **«+ Compré otro pack»** pones las unidades de ese pack. La ventana de **«Editar producto»** es ahora **más ancha** y cada número lleva su nombre encima, para que se lean bien.']],
  ['1.0.48',['**Productos de reventa: el stock se calcula con los packs.** En el producto pones **«Packs que tienes»** y salen solas las sueltas: 2 packs de 12 = **24**. También en cada marca.','Si ya has vendido alguna o has contado otra cosa, cambia **«Te quedan (sueltas)»** (por ejemplo 10 en vez de 24) y la app se queda con ese número. Al vender se siguen restando solas.','Botón **«+1 pack»** para sumar un pack nuevo de golpe (y apuntarlo en Gastos si quieres). Los nombres del formulario ahora son más claros: **«Unidades por pack»**, **«Packs que tienes»** y **«Te quedan (sueltas)»**.','En **Piezas y stock**, «Coste del stock» ahora se llama **«Te costó fabricarlas»** (filamento, luz y desgaste de las piezas que tienes) y avisa de cuántas piezas no tienen el coste puesto.','Debajo sale **«Todo lo que tienes»**: lo que te costaron las piezas, los productos de reventa y lo que queda en las bobinas, y el total.']],
