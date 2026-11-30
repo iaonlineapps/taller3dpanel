@@ -581,6 +581,17 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Enter'){if(kb.length>=3){e.preventDefault();handleScan(kb)}kb='';return}
  if(e.key.length===1)kb+=e.key;
 });
+/* Lector de códigos y tickets impresos (T0001): funciona en cualquier pantalla, con ventanas abiertas
+   o con el cursor en el buscador, y con lectores que no mandan «Intro» al final (o mandan tabulador) o van más lentos. */
+let tkb='',tkt=0,tkTimer=0;
+const tkScanSale=c=>{const m=String(c||'').match(/^T(\d{4,6})$/i);return m?S.sales.find(s=>+s.num===+m[1]):null};
+function tkScanGo(el){clearTimeout(tkTimer);const code=tkb;tkb='';const sl=tkScanSale(code);if(!sl)return false;
+ if(el&&'value' in el&&typeof el.value==='string'&&el.value.toUpperCase().endsWith(code.toUpperCase())){el.value=el.value.slice(0,-code.length);try{el.dispatchEvent(new Event('input',{bubbles:true}))}catch(_){}}
+ hideRes&&hideRes();handleScan(code);return true}
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const now=Date.now();
+ if(e.key==='Enter'||e.key==='Tab'){if(tkScanSale(tkb)&&now-tkt<300){e.preventDefault();e.stopPropagation();tkScanGo(e.target)}else{tkb='';clearTimeout(tkTimer)}return}
+ if(e.key.length!==1)return;if(now-tkt>150)tkb='';tkt=now;tkb=(tkb+e.key).slice(-12);
+ clearTimeout(tkTimer);const el=e.target;if(/^T\d{4,6}$/i.test(tkb))tkTimer=setTimeout(()=>{if(Date.now()-tkt>=240&&tkScanSale(tkb))tkScanGo(el)},260)},true);
 const MODES=[['vender','Añadir al ticket'],['entrada','Sumar al stock'],['salida','Restar del stock'],['ver','Ver ficha']];
 function quickScan(){
  modal(`<div class="ch" style="margin:0"><h2>Escanear código</h2><button class="btn gh" data-close>Cerrar</button></div>
@@ -3047,7 +3058,7 @@ function editUser(u){const isNew=!u;u=u||{name:'',username:'',role:'editor',acti
  const d=$('#delu');if(d)d.onclick=()=>confirmBox('¿Borrar el usuario @'+u.username+'?',async()=>{if(IN_ARTIFACT){if(u.role==='admin'&&S.appusers.filter(x=>x.role==='admin').length<=1){toast('Tiene que quedar al menos un administrador');return}await del('appusers',u.id);return}await api('DELETE','api/users/'+encodeURIComponent(u.id))})}
 
 /* ======================= AJUSTES ======================= */
-const WEB_VERSION='1.0.44';
+const WEB_VERSION='1.0.45';
 const appVersion=()=>(navigator.userAgent.match(/Taller3DPanelAndroid\/([\d.]+)/)||[])[1];
 const REPO_URL='https://github.com/iaonlineapps/taller3dpanel',APK_URL='app/Taller3DPanel.apk';
 /* La APK viaja con la web (public/app/): version.json dice cuál es la última. Si abres la web desde una app
@@ -3060,6 +3071,7 @@ async function appUpdateCheck(){const mine=appVersion();if(!mine)return;let v=''
 const webVer=()=>SRV.version||WEB_VERSION;
 /* Novedades de la web (las de la app Android van en android/NOVEDADES.md) */
 const NEWS=[
+ ['1.0.45',["**Leer el código del ticket desde cualquier pantalla.** Funciona con más lectores: los que no mandan «Intro» al final, los que mandan tabulador y los más lentos, y también con el cursor en el buscador de arriba."]],
  ['1.0.44',["**Etiquetas directas a la Brother.** Al imprimir una etiqueta (de una pieza o el QR de una impresora de la granja) eliges la impresora de la Raspberry y sale directamente, sin la ventana de imprimir. Se acuerda de la impresora y del tamaño.","**Leer el código de barras de un ticket.** Al pasar el lector por el código de un ticket impreso se abre ese ticket y sale un aviso «Ticket #0001 abierto», también si tenías una ventana abierta."]],
  ['1.0.43',["**Impresoras nuevas por USB.** Al pegar la línea de actualizar, la Raspberry busca las impresoras enchufadas por USB y las instala solas: Brother QL (QL-700, QL-800, QL-820NWB…) y térmicas de tickets (80 o 58 mm). Luego salen en el ticket, en **⚙** al lado de **«Imprimir»**. Si tienes dos iguales, salen las dos.","**Etiqueta de 29 × 90 mm.** Al imprimir una etiqueta suelta puedes elegir también el rollo estrecho de etiquetas de dirección (Brother DK-11201)."]],
  ['1.0.42',["**Piezas de varios colores.** En la **Calculadora** y en **«Imprimir archivo»** hay un cuadro nuevo, **«Colores»**. Pulsa **«+ Color»** y pon cada color con **su bobina** y **sus gramos**, hasta **16 colores** (dos AMS). El coste sale con el precio de cada bobina.","Si subes un **3MF laminado en Bambu Studio**, te pongo **los colores solos**, cada uno con sus gramos, y busco la bobina de ese color. La purga, la torre y el tiempo de los cambios ya vienen incluidos.","Con un **STL** o a mano pones los **cambios de color**, la **purga por cambio** y los **segundos por cambio**. Te sumo los gramos de purga y el tiempo que se pierde.","Al terminar la impresión, se restan los gramos de **cada bobina**."]],
