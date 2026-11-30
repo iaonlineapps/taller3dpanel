@@ -1556,16 +1556,18 @@ function farmLabels(){const l=S.farm.slice().sort((a,b)=>(a.n||0)-(b.n||0));if(!
 /* ---- Etiqueta suelta para impresoras de etiquetas (Brother QL, rollo de 62 mm) ----
    Una etiqueta por pegatina, con su tamaño exacto. Se imprime con el diálogo del navegador
    (o, en la app Android 1.0.5+, con el de Android). La impresora se instala en la Raspberry con etiquetas.sh. */
-const LABSZ={s:[62,29,'Pequeña · 62 × 29 mm'],l:[62,100,'Grande · 62 × 100 mm']};
+const LABSZ={s:[62,29,'Pequeña · 62 × 29 mm'],l:[62,100,'Grande · 62 × 100 mm'],d:[29,90,'Estrecha · 29 × 90 mm']};
 const labSz=()=>{try{const v=localStorage.getItem('t3d-labsz');if(LABSZ[v])return v}catch(e){}return 's'};
-const LAB_CMD=()=>'curl -fsSL '+REPO_URL.replace('https://github.com/','https://raw.githubusercontent.com/')+'/main/etiquetas.sh | bash';
+const LAB_CMD=()=>'curl -fsSL '+REPO_URL.replace('https://github.com/','https://raw.githubusercontent.com/')+'/main/update.sh | bash';
 function labelData(kind,id){
  if(kind==='f'){const f=S.farm.find(x=>x.id===id);if(!f)return null;return {qr:farmQR(f),title:f.name,line:farmCode(f)+(f.model?' · '+f.model:''),bc:'',file:'etiqueta-'+farmCode(f)}}
  const p=S.products.find(x=>x.id===id);if(!p)return null;const c=p.code||p.id;
  return {qr:c,title:p.name,line:(p.code?p.code+' · ':'')+money(p.price),bc:c,file:'etiqueta-'+(p.code||'pieza')}}
-function labelHTML(k,o){const [w,h]=LABSZ[k],big=k==='l';
+function labelHTML(k,o){const [w,h]=LABSZ[k],big=k==='l',tall=k==='d';
  const el=document.createElement('div');el.innerHTML=o.bc?`<svg class="bc" data-code="${esc(o.bc)}"></svg>`:'';if(o.bc)paintBarcodes(el);
- const css=big
+ const css=tall  // rollo estrecho de 29 mm (DK-11201): todo en columna
+  ?`.L{height:${h-1}mm;padding:3mm 1.5mm;flex-direction:column;justify-content:flex-start;text-align:center;gap:2mm}.L img{width:24mm;height:24mm}.t{width:100%}.t b{font-size:10pt;max-height:4.7em}.t span{font-size:8pt}.t svg{height:${o.bc?12:0}mm}`
+  :big
   ?`.L{height:${h-1}mm;padding:4mm 3mm;flex-direction:column;justify-content:center;text-align:center;gap:2mm}.L img{width:46mm;height:46mm}.t b{font-size:15pt;max-height:3.6em}.t span{font-size:11pt}.t svg{height:16mm}`
   :`.L{height:${h-1}mm;padding:1.5mm 2mm;gap:2mm}.L img{width:${h-4}mm;height:${h-4}mm}.t b{font-size:9.5pt;max-height:2.3em}.t span{font-size:7.5pt}.t svg{height:${o.bc?9:0}mm}`;
  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>${esc(o.title)}</title><style>@page{size:${w}mm ${h}mm;margin:0}html,body{margin:0;padding:0;background:#fff;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}.L{width:${w}mm;box-sizing:border-box;display:flex;align-items:center;overflow:hidden;font-family:Arial,Helvetica,sans-serif}.L img{image-rendering:pixelated;flex:none}.t{flex:1;min-width:0;display:flex;flex-direction:column;gap:.6mm}.t b{display:block;line-height:1.15;overflow:hidden;word-break:break-word}.t span{display:block}.t svg{width:100%;display:block}${css}</style></head><body><div class="L"><img src="${qrURL(o.qr)}" alt=""><div class="t"><b>${esc(o.title)}</b><span>${esc(o.line)}</span>${el.innerHTML}</div></div></body></html>`}
@@ -1580,13 +1582,13 @@ function labelModal(kind,id){const o=labelData(kind,id);if(!o)return;let k=labSz
  modal(`<h2>Imprimir etiqueta</h2><div class="sub">${esc(o.title)}</div>
  <div style="display:grid;gap:12px;justify-items:center"><div class="tabs" id="lbsz">${Object.entries(LABSZ).map(([x,[,,t]])=>`<button type="button" data-lsz="${x}" class="${x===k?'on':''}">${t}</button>`).join('')}</div>
  <iframe id="lbprev" title="Vista previa" style="border:1px solid var(--line,#ccc);border-radius:6px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.12)"></iframe></div>
- <p class="note" style="margin:0">Para impresoras de etiquetas con rollo de 62 mm (Brother QL-700 y parecidas). En la ventana de imprimir elige la impresora «Etiquetas», el mismo tamaño de etiqueta y márgenes «Ninguno».</p>
+ <p class="note" style="margin:0">Para impresoras de etiquetas Brother QL (rollo de 62 mm o de 29 mm). En la ventana de imprimir elige tu Brother, el mismo tamaño de etiqueta y márgenes «Ninguno».</p>
  <details><summary style="cursor:pointer;font-weight:600">¿Primera vez? Instalar la impresora en la Raspberry</summary><div style="display:grid;gap:8px;margin-top:8px">
  <p class="note" style="margin:0">1. Enchufa la impresora por USB a la Raspberry y enciéndela. Si tiene encendida la luz verde «Editor Lite», mantén pulsado ese botón hasta que se apague.</p>
- <p class="note" style="margin:0">2. Entra por SSH en la Raspberry y pega esta línea:</p>
+ <p class="note" style="margin:0">2. Entra por SSH en la Raspberry y pega la línea de actualizar (instala sola las impresoras USB):</p>
  <code translate="no" style="display:block;padding:8px 10px;background:var(--soft);border-radius:8px;font-size:12px;word-break:break-all">${esc(LAB_CMD())}</code>
  <div><button type="button" class="btn gh" id="lbcp">Copiar la línea</button></div>
- <p class="note" style="margin:0">3. Sale una etiqueta de prueba. Desde ese momento la impresora «Etiquetas» aparece en el ordenador y en el móvil de casa al pulsar «Imprimir». Si el ordenador no la ve, añádela a mano con la dirección que te da el instalador.</p></div></details>
+ <p class="note" style="margin:0">3. Sale una etiqueta de prueba. Desde ese momento la impresora aparece en el ordenador y en el móvil de casa al pulsar «Imprimir», y en los tickets (⚙ al lado de «Imprimir»).</p></div></details>
  <div class="acts"><button class="btn gh" data-close>Cerrar</button><button class="btn" id="lbgo">${ico('qr')}Imprimir</button></div>`);
  const draw=()=>{const [w,h]=LABSZ[k],fr=$('#lbprev');fr.style.width=w+'mm';fr.style.height=h+'mm';fr.srcdoc=labelHTML(k,o)};draw();
  $('#lbsz').onclick=e=>{const b=e.target.closest('[data-lsz]');if(!b)return;k=b.dataset.lsz;try{localStorage.setItem('t3d-labsz',k)}catch(_){}
@@ -1704,7 +1706,7 @@ function tkPrintModal(id){const s=S.sales.find(x=>x.id===id);if(!s)return;let o=
  $('#tkpgo').onclick=()=>{if(o.kind==='label'&&!(o.h>=15)){toast('Pon el largo de la etiqueta');return}o.ask=!$('#tkpask').checked;tkpSet(o);closeModal();tkPrint(id,o)};
  $('#tkpask').checked=!tkpGet().mode||!o.ask;paint();
  if(IN_ARTIFACT){list={printers:[]};why='';fill();return}
- api('GET','api/print/printers'+(o.host?'?host='+encodeURIComponent(o.host):'')).then(r=>{list=r&&r.printers?r:{printers:[]};why=r&&r.error?T(r.error):'';if(!list.printers.length&&!why)why=T('La Raspberry no tiene impresoras instaladas.');fill();paint()})
+ api('GET','api/print/printers'+(o.host?'?host='+encodeURIComponent(o.host):'')).then(r=>{list=r&&r.printers?r:{printers:[]};why=r&&r.error?T(r.error):'';if(!list.printers.length&&!why)why=T('La Raspberry no tiene impresoras instaladas. Enchufa la impresora por USB y pega la línea de actualizar.');fill();paint()})
   .catch(e=>{list={printers:[]};why=T(e.message||'No se pudo pedir la lista');fill()})}
 /* ---- Nube de Bambu (solo ver) ---- */
 function cloudModal(step){const c=S.farmCloud,adm=!ME||ME.role==='admin';
@@ -3011,7 +3013,7 @@ function editUser(u){const isNew=!u;u=u||{name:'',username:'',role:'editor',acti
  const d=$('#delu');if(d)d.onclick=()=>confirmBox('¿Borrar el usuario @'+u.username+'?',async()=>{if(IN_ARTIFACT){if(u.role==='admin'&&S.appusers.filter(x=>x.role==='admin').length<=1){toast('Tiene que quedar al menos un administrador');return}await del('appusers',u.id);return}await api('DELETE','api/users/'+encodeURIComponent(u.id))})}
 
 /* ======================= AJUSTES ======================= */
-const WEB_VERSION='1.0.42';
+const WEB_VERSION='1.0.43';
 const appVersion=()=>(navigator.userAgent.match(/Taller3DPanelAndroid\/([\d.]+)/)||[])[1];
 const REPO_URL='https://github.com/iaonlineapps/taller3dpanel',APK_URL='app/Taller3DPanel.apk';
 /* La APK viaja con la web (public/app/): version.json dice cuál es la última. Si abres la web desde una app
@@ -3024,6 +3026,7 @@ async function appUpdateCheck(){const mine=appVersion();if(!mine)return;let v=''
 const webVer=()=>SRV.version||WEB_VERSION;
 /* Novedades de la web (las de la app Android van en android/NOVEDADES.md) */
 const NEWS=[
+ ['1.0.43',["**Impresoras nuevas por USB.** Al pegar la línea de actualizar, la Raspberry busca las impresoras enchufadas por USB y las instala solas: Brother QL (QL-700, QL-800, QL-820NWB…) y térmicas de tickets (80 o 58 mm). Luego salen en el ticket, en **⚙** al lado de **«Imprimir»**. Si tienes dos iguales, salen las dos.","**Etiqueta de 29 × 90 mm.** Al imprimir una etiqueta suelta puedes elegir también el rollo estrecho de etiquetas de dirección (Brother DK-11201)."]],
  ['1.0.42',["**Piezas de varios colores.** En la **Calculadora** y en **«Imprimir archivo»** hay un cuadro nuevo, **«Colores»**. Pulsa **«+ Color»** y pon cada color con **su bobina** y **sus gramos**, hasta **16 colores** (dos AMS). El coste sale con el precio de cada bobina.","Si subes un **3MF laminado en Bambu Studio**, te pongo **los colores solos**, cada uno con sus gramos, y busco la bobina de ese color. La purga, la torre y el tiempo de los cambios ya vienen incluidos.","Con un **STL** o a mano pones los **cambios de color**, la **purga por cambio** y los **segundos por cambio**. Te sumo los gramos de purga y el tiempo que se pierde.","Al terminar la impresión, se restan los gramos de **cada bobina**."]],
  ['1.0.41',["**Bobinas abiertas en el AMS o en cajas antihumedad.** En Filamentos hay un botón nuevo, **«+ Bobina empezada»**. Eliges la bobina, dices **dónde está** (en el AMS de una impresora con su ranura, A1, A2…, en el soporte de la impresora, en una caja antihumedad o en la estantería) y la pesas. Puedes pesarla **sola** o **dentro de la caja antihumedad**: la caja se pesa vacía una vez y se recuerda por su nombre. Cada bobina enseña en su tarjeta dónde está, y el bot de Telegram también."]],
  ['1.0.40',["**Calculadora completa al imprimir un archivo.** He comparado las calculadoras de coste que me pasaste y he añadido lo que faltaba. En «Imprimir archivo» ahora pones **cuántas piezas hay en la placa**, **tu trabajo** (minutos), el **margen**, los **fallos**, el **embalaje y extras** y un **precio mínimo**. Te digo lo que te cuesta, el **precio por pieza** (con el IVA de Ajustes y redondeado a ,90) y **lo que ganas**.","Con un **STL o STEP** eliges el **relleno**, la **escala**, si **lleva soportes** y la **purga** si cambia de color, y recalculo los gramos y el tiempo.","Botón **«Copiar presupuesto»** para pegarlo en WhatsApp. Lo último que pusiste (trabajo, margen, extras…) se recuerda."]],

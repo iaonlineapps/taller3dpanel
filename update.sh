@@ -17,7 +17,7 @@ CONTAINER="taller3d-panel"
 PORT_DEFAULT="8095"
 URL_PATH=""
 # Archivos que se copian además de public/ (si la carpeta no es una copia de git)
-COPY_FILES="server.js bambu.js printers.js telegram.js ipp.js VERSION Dockerfile entrypoint.sh update.sh uninstall.sh etiquetas.sh"
+COPY_FILES="server.js bambu.js printers.js telegram.js ipp.js VERSION Dockerfile entrypoint.sh update.sh uninstall.sh etiquetas.sh impresoras.sh"
 export GIT_TERMINAL_PROMPT=0
 
 say() { printf '\n\033[1;34m==> %s\033[0m\n' "$*"; }
@@ -88,7 +88,15 @@ main() {
     root docker image prune -f >/dev/null 2>&1 || true
   fi
 
-  # 4. Versión
+  # 4. Impresoras USB (Brother QL de etiquetas y tickets térmicas): si hay alguna nueva, se instala sola
+  say "Buscando impresoras enchufadas por USB"
+  local IMP="$CODE/impresoras.sh"
+  if [ ! -f "$IMP" ]; then
+    IMP=$(mktemp); curl -fsSL "${REPO%.git}/raw/main/impresoras.sh" -o "$IMP" 2>/dev/null || IMP=""
+  fi
+  if [ -n "$IMP" ]; then root bash "$IMP" --auto || echo "(No he podido revisar las impresoras; la app sí está actualizada)"; fi
+
+  # 5. Versión
   say "Comprobando"
   sleep 3
   NEW=$(root docker exec "$CONTAINER" cat /app/VERSION 2>/dev/null || cat VERSION 2>/dev/null || echo "?")
