@@ -13,7 +13,7 @@
 <script>window.T=window.T||(s=>s);window.TL=window.TL||(s=>s);window.T3D_LANG=window.T3D_LANG||'es';window.T3D_LOCALE=window.T3D_LOCALE||T3D_LOCALE;window.setLang=window.setLang||(()=>{})</script>
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/JsBarcode.all.min.js"></script>
-<script src="filcat.js?v=1.0.35"></script>
+<script src="filcat.js?v=1.0.36"></script>
 <script src="vendor/jsQR.js"></script>
 <style>
 /* VOICE: panel de gestión personal, limpio y tranquilo, cifras grandes y claras
@@ -2324,7 +2324,7 @@ const FCAT=(()=>{const L=[];const add=(b,list)=>list.forEach(([n,m,d,tn,tb])=>L.
  /* Catálogo grande de filcat.js (marcas, líneas y colores oficiales). Lo de arriba queda para Genérico y lo que no traiga. */
  const DB=window.FILDB||[];if(DB.length){const has=new Set(),N=L.filter(f=>f.brand==='Genérico');
   DB.forEach(b=>b.l.forEach(([line,material,density,tn,tb,colors])=>{N.push({brand:b.b,line,material,density,tn,tb,colors});has.add(b.b+'|'+line.toLowerCase())}));
-  L.filter(f=>f.brand!=='Genérico'&&!has.has(f.brand+'|'+f.line.toLowerCase())).forEach(f=>N.push(f));return N}
+  const inDB=new Set(DB.map(b=>b.b));L.filter(f=>f.brand!=='Genérico'&&!inDB.has(f.brand)).forEach(f=>N.push(f));return N}
  return L})();
 const FBRANDS=[...new Set(FCAT.map(f=>f.brand))];
 /* Carrete vacío (tara) de las bobinas de 1 kg de cada marca, y de qué es el carrete. Datos de SpoolmanDB
@@ -2341,8 +2341,8 @@ const TARAS=[
  ['anycubic','Anycubic','Anycubic',127,'p',1],['anycubic-c','','Anycubic',125,'c',1],
  ['overture','Overture','Overture',155,'c',1],
  ['geeetech','Geeetech','Geeetech',180,'p',1],['kingroon','Kingroon','Kingroon',142,'p',1],
- ['extrudr','Extrudr','Extrudr',260,'p',1],['formfutura','Formfutura','Formfutura',210,'c',1],['eryone','Eryone','Eryone',187,'',1],
- ['flashforge','FlashForge','FlashForge',170,'',1],['3djake','3DJake','3DJake',240,'',1],
+ ['extrudr','Extrudr','Extrudr',260,'p',1],['formfutura','Formfutura','Formfutura',210,'c',1],['eryone','Eryone','Eryone',187,'p',1],
+ ['flashforge','FlashForge','FlashForge',170,'p',1],['3djake','3DJake','3DJake',240,'',1],
  ['smart','Smart Materials 3D','Smart Materials 3D (Smartfil)',130,'p',1],
  ['winkle','Winkle','Winkle (aprox.)',200,'p',0],
  ['sainsmart','SainSmart','SainSmart (aprox.)',200,'p',0],
@@ -2366,7 +2366,7 @@ const spSealed=s=>spClosedN(s)+((+s.left||0)>0&&!spOpen(s)?1:0);
 const spUnits=s=>spClosedN(s)+((+s.left||0)>0?1:0);
 const spTotal=s=>Math.max(0,+s.left||0)+spClosedN(s)*spSize(s);
 /* Perfiles de Bambu Studio por marca (los pasa David): [línea del catálogo, archivo en perfiles/, impresora] */
-const PERFILES={'Winkle':[['PLA PRO / HEXA','pla-pro-a1','A1'],['PLA PRO / HEXA','pla-hexa-x1c','X1 Carbon'],['PLA HD','pla-hd-a1','A1'],['PLA HD','pla-hd-x1c','X1 Carbon'],['PLA High Speed','pla-high-speed-a1','A1'],['PLA High Speed','pla-high-speed-x1c','X1 Carbon'],['PLA Silk','pla-silk-a1','A1'],['PLA Silk','pla-silk-x1c','X1 Carbon'],['PETG Krystal','petg-krystal-a1','A1'],['PETG Krystal','petg-krystal-x1c','X1 Carbon'],['ABS','abs-normal-x1c','X1 Carbon'],['ASA','asa-normal-x1c','X1 Carbon'],['PP','polipropileno-x1c','X1 Carbon']]};
+const PERFILES={'Winkle':[['PLA PRO / HEXA','pla-pro-a1','A1'],['PLA PRO / HEXA','pla-hexa-x1c','X1 Carbon'],['PLA HD','pla-hd-a1','A1'],['PLA HD','pla-hd-x1c','X1 Carbon'],['PLA High Speed','pla-high-speed-a1','A1'],['PLA High Speed','pla-high-speed-x1c','X1 Carbon'],['PLA Silk','pla-silk-a1','A1'],['PLA Silk','pla-silk-x1c','X1 Carbon'],['PETG Krystal (Cristal)','petg-krystal-a1','A1'],['PETG Krystal (Cristal)','petg-krystal-x1c','X1 Carbon'],['ABS','abs-normal-x1c','X1 Carbon'],['ASA','asa-normal-x1c','X1 Carbon'],['Polipropileno','polipropileno-x1c','X1 Carbon']]};
 function perfHTML(brand,line){const l=PERFILES[brand];if(!l||IN_ARTIFACT)return '';const m=l.filter(x=>x[0]===line),show=m.length?m:l;
  return `<div class="note"><b>Perfiles de Bambu Studio de ${esc(brand)}${m.length?' para '+esc(line):''}</b> (descárgalos e impórtalos en Bambu Studio: Archivo → Importar → Importar configuración):</div><div class="btns">${show.map(([ln,f,pr])=>`<a class="btn gh" href="perfiles/${esc(brand.toLowerCase())}/${esc(f)}.json" download="${esc(brand)} ${esc(ln.split(' / ')[0])} @Bambu Lab ${esc(pr)} 0.4 nozzle.json">${ico('down')}${m.length?'':esc(ln)+' · '}${esc(pr)}</a>`).join('')}</div>`}
 const okHex=h=>/^#[0-9a-f]{6}$/i.test(h||'');
@@ -2405,7 +2405,7 @@ function pickFilament(prefill={},onPick){
  $('#fcbs').innerHTML=FBRANDS.map(b=>`<option value="${esc(b)}" ${b===brand?'selected':''}>${esc(b)}${b==='Genérico'?'':' ('+FCAT.filter(x=>x.brand===b).length+')'}</option>`).join('');$('#fcbs').onchange=e=>{brand=e.target.value;q='';$('#fcq').value='';paint()};
  const paint=()=>{
   const l=FCAT.map((f,i)=>({f,i})).filter(({f})=>(q?true:f.brand===brand)&&(!q||(f.brand+' '+f.line+' '+f.material).toLowerCase().includes(q)));
-  $('#fcl').innerHTML=l.map(({f,i})=>`<button class="li" data-fci="${i}"><div class="th" style="background:var(--pri2);color:var(--pri);font-size:12px">${esc(f.material)}</div><div><b>${esc(f.line)}</b><small>${esc(f.brand)}${f.tn?' · '+f.tn+' °C':''}${f.tb?' · cama '+f.tb+' °C':''} · ${f.density} g/cm³${f.colors&&f.colors.length?' · '+f.colors.length+' colores':''}</small></div><div class="rt"><span class="tag">Elegir</span></div></button>`).join('')||'<div class="empty">Sin resultados</div>'};
+  $('#fcl').innerHTML=l.map(({f,i})=>`<button class="li" data-fci="${i}"><div class="th" style="background:var(--pri2);color:var(--pri);font-size:12px">${esc(f.material)}</div><div><b>${esc(f.line)}</b><small>${esc(f.brand)}${(t=>t&&t[3]!=null&&t[0]!=='generico'?' · '+(t[4]?SPT[t[4]]:'carrete')+' '+t[3]+' g':'')(taraBy(taraFor(f.brand)))}${f.tn?' · '+f.tn+' °C':''}${f.tb?' · cama '+f.tb+' °C':''} · ${f.density} g/cm³${f.colors&&f.colors.length?' · '+f.colors.length+' colores':''}</small></div><div class="rt"><span class="tag">Elegir</span></div></button>`).join('')||'<div class="empty">Sin resultados</div>'};
  paint();$('#fcq').oninput=e=>{q=e.target.value.toLowerCase().trim();paint()};
  $('#dlg').onclick=e=>{const m=e.target.closest('[data-fci]');if(!m)return;$('#dlg').onclick=null;
   const f=FCAT[+m.dataset.fci],k=taraFor(f.brand);back({brand:f.brand,line:f.line,material:f.material,density:f.density,tNozzle:f.tn,tBed:f.tb,tareKey:k,tare:taraBy(k)[3]})};
@@ -2819,7 +2819,7 @@ function editUser(u){const isNew=!u;u=u||{name:'',username:'',role:'editor',acti
  const d=$('#delu');if(d)d.onclick=()=>confirmBox('¿Borrar el usuario @'+u.username+'?',async()=>{if(IN_ARTIFACT){if(u.role==='admin'&&S.appusers.filter(x=>x.role==='admin').length<=1){toast('Tiene que quedar al menos un administrador');return}await del('appusers',u.id);return}await api('DELETE','api/users/'+encodeURIComponent(u.id))})}
 
 /* ======================= AJUSTES ======================= */
-const WEB_VERSION='1.0.35';
+const WEB_VERSION='1.0.36';
 const appVersion=()=>(navigator.userAgent.match(/Taller3DPanelAndroid\/([\d.]+)/)||[])[1];
 const REPO_URL='https://github.com/iaonlineapps/taller3dpanel',APK_URL='app/Taller3DPanel.apk';
 /* La APK viaja con la web (public/app/): version.json dice cuál es la última. Si abres la web desde una app
@@ -2832,6 +2832,7 @@ async function appUpdateCheck(){const mine=appVersion();if(!mine)return;let v=''
 const webVer=()=>SRV.version||WEB_VERSION;
 /* Novedades de la web (las de la app Android van en android/NOVEDADES.md) */
 const NEWS=[
+ ['1.0.36',["**Nombres reales de los filamentos.** Eryone con todas sus líneas tal cual salen en su web (Standard PLA, PLA Ultra Silk, PLA Silk Dual-Color, Tri-color, Burnt Titanium, PLA Matte High Speed…) y sus colores; Winkle con sus nombres y colores en español (PLA HD, PLA Mate, PETG Krystal, Polipropileno…); Elegoo (Rapid PLA+, Rapid PETG, PETG Pro) y eSun (ePLA-Matte, ePLA-Silk Magic…) con su nombre comercial.","**Carrete de plástico o de cartón en todas las marcas que usas**, también Eryone (plástico, 187 g). Al elegir del catálogo ves el carrete de cada marca."]],
  ['1.0.35',["**Empresa en los clientes.** En la ficha del cliente hay un campo nuevo, **«Empresa»**. Por ejemplo, el cliente es Guillermo y la empresa, Consher Abogados. La empresa sale debajo del nombre, al elegir el cliente cuando vendes, en el buscador y en el ticket. Al vender o al editar un ticket eliges **«A nombre de»**: Guillermo o Consher Abogados. La venta y lo que te debe van siempre al mismo cliente.","**«No es colaborador, es cliente».** Si alguien está en Colaboradores pero en realidad es un cliente, ábrelo y pulsa ese botón: se quita de Colaboradores, sus tickets pasan a estar atendidos por ti (sin su euro) y queda como cliente."]],
  ['1.0.34',["**Un ticket anulado se puede volver a poner «Pagado».** Si anulaste un ticket por error y sí te lo pagaron, ábrelo y pulsa **«Marcar como pagado»**: eliges cómo te pagaron, vuelve a contar en las ventas y se quitan del stock las piezas que volvieron al anularlo.","**Te avisa si ya hay un ticket igual** (mismo total y fecha parecida) antes de activarlo, para que la venta no salga dos veces."]],
  ['1.0.33',["**Varias bobinas iguales.** Pasa el lector por el código de barras de una bobina que ya tienes y te suma **una cerrada más**, llena y con todos sus datos. Lee 1, 2, 3… seguidas y ves cuántas tienes y los kilos que suman.","**Bobinas empezadas aparte.** En Filamentos ves por un lado las **empezadas**, con lo que les queda, y por otro las **cerradas**. En la ficha marcas «Esta bobina está empezada» o pulsas «Abrir una cerrada».","**Pesar bien en la báscula:** pon la bobina **dentro de su caja** o sin ella. Te resto la caja y el **carrete vacío** de su marca (bobina de 1 kg) y te digo si el carrete es de **plástico o de cartón**.","**Catálogo de filamentos nuevo:** Bambu Lab, Elegoo, eSun, Eryone, Winkle, Smart Materials 3D, SainSmart, Prusament, Sunlu, Polymaker y más, con sus líneas y **unos 2.600 colores oficiales** con su nombre y su tono. En la ficha eliges la marca y el tipo en desplegables, también al editar una bobina ya hecha.","**Bobinas multicolor** (bicolor y tricolor, como las Silk de Eryone): eliges los dos o tres colores y su orden (negro-morado o morado-negro).","**Perfiles de Bambu Studio de Winkle** (A1 y X1 Carbon) para descargar desde la ficha de la bobina.","**Impresoras:** en el trabajo actual puedes **leer el QR de la pieza** con el lector o la cámara, o escribir una pieza que no sea tuya. En el modo taller, «Terminada» deja la impresora **libre** aunque la Bambu siga diciendo que ha terminado, y puedes **poner otra pieza** directamente.","**Balance de pesos** en Filamentos: el filamento que te queda, lo que pesan los carretes vacíos y todo junto, bobina a bobina, y la tabla del **carrete vacío de cada marca**. Si la caja no lo trae, pesas uno vacío y lo escribes.","**Bot de Telegram:** nuevo **/bobinas** con todas tus bobinas (marca, color, kilos que quedan y si están empezadas), y también sale en /resumen."]],
