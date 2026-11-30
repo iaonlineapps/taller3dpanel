@@ -120,7 +120,7 @@ const PR_ATTRS = ['printer-name', 'printer-info', 'printer-make-and-model', 'pri
 function view(a) {
   const make = (a['printer-make-and-model'] || [''])[0], reasons = a['printer-state-reasons'] || [];
   const media = (a['media-ready'] || [])[0] || (a['media-default'] || [])[0] || '';
-  const label = /\bQL-|ptouch|P-touch|label|etiquet|DYMO|Zebra|thermal|TSC|Xprinter|POS-?\d|receipt/i.test(make + ' ' + (a['printer-name'] || [''])[0]);
+  const label = /\bQL-|ptouch|P-touch|label|etiquet|DYMO|Zebra|thermal|TSC|Xprinter|POS-?\d|ESC\/POS|receipt|ticket/i.test(make + ' ' + (a['printer-name'] || [''])[0]);
   return {
     name: (a['printer-name'] || [''])[0], info: (a['printer-info'] || [''])[0], make, location: (a['printer-location'] || [''])[0],
     state: { 3: 'idle', 4: 'processing', 5: 'stopped' }[(a['printer-state'] || [0])[0]] || 'unknown', reasons: reasons.filter(r => r !== 'none'),
