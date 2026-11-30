@@ -13,7 +13,7 @@
 <script>window.T=window.T||(s=>s);window.TL=window.TL||(s=>s);window.T3D_LANG=window.T3D_LANG||'es';window.T3D_LOCALE=window.T3D_LOCALE||T3D_LOCALE;window.setLang=window.setLang||(()=>{})</script>
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/JsBarcode.all.min.js"></script>
-<script src="filcat.js?v=1.0.36"></script>
+<script src="filcat.js?v=1.0.39"></script>
 <script src="vendor/jsQR.js"></script>
 <style>
 /* VOICE: panel de gestión personal, limpio y tranquilo, cifras grandes y claras
@@ -1272,8 +1272,8 @@ function spCard(s,kind){const p=Math.min(100,(+s.left||0)/Math.max(1,spSize(s))*
  else body=`<div class="note">Agotada. Lee su código de barras para sumar una nueva.</div>`;
  return `<button class="card" data-sp="${esc(s.id)}" style="text-align:left;display:flex;flex-direction:column;gap:10px">${head}${body}${kind!=='empty'&&s.tNozzle?`<div class="note">${esc(s.tNozzle)} °C · cama ${esc(s.tBed)} °C</div>`:''}</button>`}
 /* Balance de pesos: filamento que queda, carretes vacíos (plástico o cartón) y lo que pesa todo junto */
-const spTareOf=s=>{const t=taraBy(s.tareKey||taraFor(s.brand));return s.tare!==''&&s.tare!=null&&!isNaN(+s.tare)?+s.tare:(t&&t[3]!=null?t[3]:200)};
-const spTypeOf=s=>{const t=taraBy(s.tareKey||taraFor(s.brand));return t&&t[4]?SPT[t[4]]:t&&t[0]==='cero'?'sin carrete':'carrete sin dato'};
+const spTareOf=s=>{const t=taraBy(s.tareKey||taraFor(s.brand,s.line));return s.tare!==''&&s.tare!=null&&!isNaN(+s.tare)?+s.tare:(t&&t[3]!=null?t[3]:200)};
+const spTypeOf=s=>{const t=taraBy(s.tareKey||taraFor(s.brand,s.line));return t&&t[4]?SPT[t[4]]:t&&t[0]==='cero'?'sin carrete':'carrete sin dato'};
 function spBalance(){const l=S.spools.filter(spUnits);if(!l.length)return '';const kg=g=>num(g/1000,2)+' kg';
  const fil=l.reduce((t,s)=>t+spTotal(s),0),reel=l.reduce((t,s)=>t+spUnits(s)*spTareOf(s),0);
  return `<div class="card" style="display:grid;gap:10px"><h3 style="margin:0">Balance de pesos</h3>
@@ -1301,7 +1301,7 @@ const spBrands=cur=>{const l=[...new Set([...FBRANDS,...TARAS.map(t=>t[1]),...S.
 const spLines=brand=>{const l=FCAT.filter(x=>x.brand===brand);return l.length?l:FCAT.filter(x=>x.brand==='Genérico')};
 const fcatFind=(brand,line)=>FCAT.find(x=>x.brand===brand&&x.line===line)||FCAT.find(x=>x.brand==='Genérico'&&x.line===line);
 function editSpool(id,pre={}){const s=Object.assign({brand:'',line:'',material:'PLA',color:'',size:1000,left:1000,priceKg:'',min:150,hex:'#5750f1',density:1.24,tNozzle:'',tBed:'',diameter:1.75,code:'',url:'',notes:'',tareKey:'',tare:'',weighed:0,closed:0,started:false,boxW:''},S.spools.find(x=>x.id===id)||{},pre);
- if(!s.tareKey||!taraBy(s.tareKey))s.tareKey=taraFor(s.brand);if(s.tare===''||s.tare==null)s.tare=taraBy(s.tareKey)[3]??200;
+ if(!s.tareKey||!taraBy(s.tareKey))s.tareKey=taraFor(s.brand,s.line);if(s.tare===''||s.tare==null)s.tare=s.tareKey==='smart-master'?'':taraBy(s.tareKey)[3]??200;
  if(pre.size&&!id&&pre.left==null)s.left=pre.size;if(s.left===''||s.left==null)s.left=s.size;
  const started=!!s.started||((+s.left||0)>0&&(+s.left||0)<(+s.size||1000)-5);
  const box=+s.boxW>0?+s.boxW:boxFor(s.brand);
@@ -1320,7 +1320,7 @@ function editSpool(id,pre={}){const s=Object.assign({brand:'',line:'',material:'
   ${id?`<div class="btns"><button type="button" class="btn sf" id="sp1">+1 cerrada</button>${spClosedN(s)>0||!started?'<button type="button" class="btn gh" id="spopen">Abrir una cerrada</button>':''}</div>`:''}</div>
  <div class="wbox" id="wbox"><div class="wh">${ico('spool')}<b>Pesar la bobina en la báscula</b></div>
   <p class="note" style="margin:0">Pon la bobina en la báscula, dentro de su caja o sin ella, y escribe el peso. Te resto la caja y el carrete vacío de su marca y te digo el filamento que queda.</p>
-  <label>Carrete vacío (de bobina de 1 kg)<select name="tareKey">${TARAS.map(t=>`<option value="${t[0]}" ${t[0]===s.tareKey?'selected':''}>${esc(taraLabel(t))}</option>`).join('')}</select></label><div class="note" id="tinfo"></div>
+  <label>Carrete vacío (de bobina de 1 kg)<select name="tareKey">${TARAS.map(t=>`<option value="${t[0]}" ${t[0]===s.tareKey?'selected':''}>${esc(taraLabel(t))}</option>`).join('')}</select></label><div class="btns" id="sptb"></div><div class="note" id="tinfo"></div>
   <label style="flex-direction:row;display:flex;gap:8px;align-items:center"><input type="checkbox" name="inbox" style="width:18px;height:18px;min-height:0">La peso dentro de su caja</label>
   <div class="f3"><label>Peso en la báscula (g)<input name="gross" type="number" min="0" step="1" inputmode="decimal" placeholder="Ej.: 860"></label><label>Carrete vacío (g)<input name="tare" type="number" min="0" step="1" inputmode="decimal" value="${esc(s.tare)}"></label><label id="boxl" style="display:none">Caja vacía (g)<input name="boxW" type="number" min="0" step="1" inputmode="decimal" value="${esc(box)}"></label></div>
   <div class="wres" id="wres"></div></div>
@@ -1334,18 +1334,18 @@ function editSpool(id,pre={}){const s=Object.assign({brand:'',line:'',material:'
  const brandV=()=>f.brand.value==='__otra'?f.brandx.value.trim():f.brand.value,lineV=()=>f.line.value==='__otra'?f.linex.value.trim():f.line.value;
  let weighed=0;const dens=()=>{const fl=fcatFind(brandV(),lineV());return fl?fl.density:(DENS[f.material.value]||+s.density||1.24)};
  const stk=()=>{const o={left:+f.left.value||0,size:+f.size.value||1000,closed:+f.closed.value||0,started:f.started.checked};$('#stk').innerHTML=`En total: ${spStockHTML(o)} · <b>${num(spTotal(o)/1000,2)} kg</b>`};
- const tinfo=()=>{const t=taraBy(f.tareKey.value);$('#tinfo').innerHTML=t&&t[3]!=null&&t[0]!=='cero'?`${t[4]?esc(SPT[t[4]][0].toUpperCase()+SPT[t[4]].slice(1))+' · ':''}vacío pesa ${t[3]} g · ${t[5]?'dato de la marca (SpoolmanDB)':'aproximado: si puedes, pesa un carrete vacío y escríbelo'}`:''};
+ const tinfo=()=>{const bt=brandTaras(brandV());$('#sptb').innerHTML=new Set(bt.map(t=>t[4])).size>1?`<span class="note" style="width:100%">${esc(brandV())} vende carrete de plástico y de cartón. ¿Cuál es el tuyo?</span>`+bt.map(t=>`<button type="button" class="btn ${t[0]===f.tareKey.value?'sf':'gh'}" data-tk="${t[0]}">${t[4]==='c'?'Cartón':'Plástico'} · ${t[5]?'':'≈'}${t[3]} g</button>`).join(''):'';$('#sptb').querySelectorAll('[data-tk]').forEach(b=>b.onclick=()=>{f.tareKey.value=b.dataset.tk;f.tareKey.onchange()});const t=taraBy(f.tareKey.value);if(t&&t[0]==='smart-master'){$('#tinfo').innerHTML='Las Refill vienen sin carrete: el rollo va montado en el Smart MasterSpool. Pesa tu MasterSpool vacío una vez y escribe su peso en «Carrete vacío». Si pesas el rollo suelto, elige «Sin carrete».';return}$('#tinfo').innerHTML=t&&t[3]!=null&&t[0]!=='cero'?`${t[4]?esc(SPT[t[4]][0].toUpperCase()+SPT[t[4]].slice(1))+' · ':''}vacío pesa ${t[3]} g · ${t[5]?'dato de la marca (SpoolmanDB)':'aproximado: si puedes, pesa un carrete vacío y escríbelo'}`:''};
  const wpaint=()=>{const g=+f.left.value||0,size=+f.size.value||1000,d=dens(),dia=+f.diameter.value||1.75,gross=f.gross.value,bx=f.inbox.checked?(+f.boxW.value||0):0;
   const m=fMeters(g,d,dia),mf=fMeters(size,d,dia),pc=Math.round(Math.min(100,g/Math.max(1,size)*100)),raw=(+gross||0)-bx-(+f.tare.value||0);
   $('#wres').innerHTML=`${gross!==''?`<div class="wbig">Quedan ≈ ${num(g)} g · ≈ ${num(m)} m de filamento</div><div class="note">${num(+gross)} g en la báscula${bx?` − ${num(bx)} g de la caja`:''} − ${num(+f.tare.value||0)} g del carrete vacío = ${num(g)} g (${pc}% de la bobina)</div>${raw>size+40?`<div class="note" style="color:var(--exp)">⚠ Sale más que una bobina llena: revisa el peso de la caja o del carrete.</div>`:''}`:`<div class="note">Ahora quedan ${num(g)} g ≈ ${num(m)} m de filamento.</div>`}<div class="note">Bobina llena de ${num(size)} g ≈ ${num(mf)} m (${esc(f.material.value)}, ${num(dia,2)} mm, ${num(d,2)} g/cm³)</div>`;stk()};
  const wcalc=()=>{if(f.gross.value===''){wpaint();return}const bx=f.inbox.checked?(+f.boxW.value||0):0,l=Math.max(0,Math.round((+f.gross.value||0)-bx-(+f.tare.value||0)));f.left.value=Math.min(l,+f.size.value||l);weighed=Date.now();if(l<(+f.size.value||1000)-5)f.started.checked=true;wpaint()};
- const setTara=()=>{const k=taraFor(brandV());f.tareKey.value=k;f.tare.value=taraBy(k)[3];if(!(+s.boxW>0))f.boxW.value=boxFor(brandV());tinfo();wcalc()};
+ const setTara=()=>{const k=taraFor(brandV(),lineV());f.tareKey.value=k;f.tare.value=taraBy(k)[3];if(!(+s.boxW>0))f.boxW.value=boxFor(brandV());tinfo();wcalc()};
  let brandSet=!!id&&!!s.tareKey;f.tareKey.onchange=()=>{brandSet=true;const t=taraBy(f.tareKey.value);if(t&&t[3]!=null)f.tare.value=t[3];else{f.tare.focus();f.tare.select()}tinfo();wcalc()};
  f.tare.oninput=()=>{const t=taraBy(f.tareKey.value);if(t&&t[3]!=null&&+f.tare.value!==t[3])f.tareKey.value='manual';brandSet=true;tinfo();wcalc()};
  f.inbox.onchange=()=>{$('#boxl').style.display=f.inbox.checked?'':'none';wcalc()};f.boxW.oninput=wcalc;f.gross.oninput=wcalc;
- f.brand.onchange=()=>{f.brandx.style.display=f.brand.value==='__otra'?'':'none';if(f.brand.value==='__otra')f.brandx.focus();const cur=lineV();f.line.innerHTML=lnOpts(brandV(),cur);f.linex.style.display='none';if(!brandSet)setTara()};
- f.brandx.oninput=()=>{if(!brandSet)setTara()};
- f.line.onchange=()=>{f.linex.style.display=f.line.value==='__otra'?'':'none';if(f.line.value==='__otra'){f.linex.focus();return}const fl=fcatFind(brandV(),f.line.value);if(fl){if(DENS[fl.material]||[...f.material.options].some(o=>o.value===fl.material))f.material.value=fl.material;f.tNozzle.value=fl.tn;f.tBed.value=fl.tb}wpaint()};
+ f.brand.onchange=()=>{f.brandx.style.display=f.brand.value==='__otra'?'':'none';if(f.brand.value==='__otra')f.brandx.focus();const cur=lineV();f.line.innerHTML=lnOpts(brandV(),cur);f.linex.style.display='none';if(!brandSet)setTara();else tinfo()};
+ f.brandx.oninput=()=>{if(!brandSet)setTara();else tinfo()};
+ f.line.onchange=()=>{f.linex.style.display=f.line.value==='__otra'?'':'none';if(f.line.value==='__otra'){f.linex.focus();return}const fl=fcatFind(brandV(),f.line.value);if(fl){if(DENS[fl.material]||[...f.material.options].some(o=>o.value===fl.material))f.material.value=fl.material;f.tNozzle.value=fl.tn;f.tBed.value=fl.tb}if(!brandSet)setTara();else tinfo();wpaint()};
  /* Colores: los oficiales de la marca y la línea (o los básicos). Multicolor: 1.er toque = color 1, 2.º toque = color 2 */
  let stage=0,n1='';const mshow=()=>{$('#mcol').style.display=f.multi.checked?'':'none';f.hex3.disabled=!f.tri.checked};
  const chipDot=h=>`<i style="width:14px;height:14px;border-radius:50%;background:${dotBg(h)};border:1px solid var(--line);flex:none"></i>`;
@@ -2420,9 +2420,9 @@ const TARAS=[
  ['anycubic','Anycubic','Anycubic',127,'p',1],['anycubic-c','','Anycubic',125,'c',1],
  ['overture','Overture','Overture',155,'c',1],
  ['geeetech','Geeetech','Geeetech',180,'p',1],['kingroon','Kingroon','Kingroon',142,'p',1],
- ['extrudr','Extrudr','Extrudr',260,'p',1],['formfutura','Formfutura','Formfutura',210,'c',1],['eryone','Eryone','Eryone',187,'p',1],
+ ['extrudr','Extrudr','Extrudr',260,'p',1],['formfutura','Formfutura','Formfutura',210,'c',1],['eryone','Eryone','Eryone',187,'p',1],['eryone-c','','Eryone (aprox.)',150,'c',0],
  ['flashforge','FlashForge','FlashForge',170,'p',1],['3djake','3DJake','3DJake',240,'',1],
- ['smart','Smart Materials 3D','Smart Materials 3D (Smartfil)',130,'p',1],
+ ['smart','Smart Materials 3D','Smart Materials 3D (Smartfil)',130,'p',1],['smart-master','','Smart MasterSpool de las Refill (pésalo vacío)',null,'p',1],
  ['winkle','Winkle','Winkle (aprox.)',200,'p',0],
  ['sainsmart','SainSmart','SainSmart (aprox.)',200,'p',0],
  ['fiberlogy','Fiberlogy','Fiberlogy (aprox.)',260,'p',0],
@@ -2431,7 +2431,15 @@ const TARAS=[
  ['cero','','Sin carrete (peso solo el filamento)',0,'',1],
  ['manual','','Lo peso yo (escribo el peso del carrete)',null,'',1]];
 const taraBy=k=>TARAS.find(t=>t[0]===k);
-const taraFor=brand=>(TARAS.find(t=>t[1]&&t[1].toLowerCase()===String(brand||'').trim().toLowerCase())||taraBy('generico'))[0];
+/* Líneas que la marca vende en carrete de cartón aunque su carrete normal sea de plástico (o al revés).
+   Eryone: Standard PLA, PLA Wood, PLA Rainbow y PLA Silk Dual-Color salen como «1KG Cardboard Spool» en sus anuncios. */
+const LINE_TARA={eryone:[[/^(standard pla|pla wood|pla rainbow|pla silk dual-color)$/i,'eryone-c']],
+ 'smart materials 3d':[[/refill/i,'smart-master']]};
+/* Smart Materials 3D: «PLA Recycled (ECO)» viene en carrete de plástico (poliestireno reciclado) dentro de un estuche de cartón.
+   «PLA Recycled (ECO) Refill» viene SIN carrete: el rollo se monta en el Smart MasterSpool, que imprime uno mismo. */
+const taraFor=(brand,line)=>{const b=String(brand||'').trim().toLowerCase(),r=(LINE_TARA[b]||[]).find(x=>line&&x[0].test(String(line).trim()));if(r)return r[1];return (TARAS.find(t=>t[1]&&t[1].toLowerCase()===b)||taraBy('generico'))[0]};
+/* Todos los carretes que conozco de una marca (p. ej. Eryone de plástico y de cartón) */
+const brandTaras=brand=>{const b=String(brand||'').trim().toLowerCase();return b?TARAS.filter(t=>t[3]!=null&&t[4]&&t[2].toLowerCase().startsWith(b)):[]};
 const SPT={p:'carrete de plástico',c:'carrete de cartón'};
 const taraLabel=t=>t[3]==null?t[2]:t[4]?`${t[2]} · ${SPT[t[4]]} · ${t[3]} g`:`${t[2]} · ${t[3]} g`;
 /* Caja de cartón en la que viene la bobina: se pesa una vez y se recuerda por marca. Si no, unos 120 g. */
@@ -2484,10 +2492,10 @@ function pickFilament(prefill={},onPick){
  $('#fcbs').innerHTML=FBRANDS.map(b=>`<option value="${esc(b)}" ${b===brand?'selected':''}>${esc(b)}${b==='Genérico'?'':' ('+FCAT.filter(x=>x.brand===b).length+')'}</option>`).join('');$('#fcbs').onchange=e=>{brand=e.target.value;q='';$('#fcq').value='';paint()};
  const paint=()=>{
   const l=FCAT.map((f,i)=>({f,i})).filter(({f})=>(q?true:f.brand===brand)&&(!q||(f.brand+' '+f.line+' '+f.material).toLowerCase().includes(q)));
-  $('#fcl').innerHTML=l.map(({f,i})=>`<button class="li" data-fci="${i}"><div class="th" style="background:var(--pri2);color:var(--pri);font-size:12px">${esc(f.material)}</div><div><b>${esc(f.line)}</b><small>${esc(f.brand)}${(t=>t&&t[3]!=null&&t[0]!=='generico'?' · '+(t[4]?SPT[t[4]]:'carrete')+' '+t[3]+' g':'')(taraBy(taraFor(f.brand)))}${f.tn?' · '+f.tn+' °C':''}${f.tb?' · cama '+f.tb+' °C':''} · ${f.density} g/cm³${f.colors&&f.colors.length?' · '+f.colors.length+' colores':''}</small></div><div class="rt"><span class="tag">Elegir</span></div></button>`).join('')||'<div class="empty">Sin resultados</div>'};
+  $('#fcl').innerHTML=l.map(({f,i})=>`<button class="li" data-fci="${i}"><div class="th" style="background:var(--pri2);color:var(--pri);font-size:12px">${esc(f.material)}</div><div><b>${esc(f.line)}</b><small>${esc(f.brand)}${(t=>t&&t[0]==='smart-master'?' · sin carrete (Refill, va en el Smart MasterSpool)':t&&t[3]!=null&&t[0]!=='generico'?' · '+(t[4]?SPT[t[4]]:'carrete')+' '+t[3]+' g':'')(taraBy(taraFor(f.brand,f.line)))}${f.tn?' · '+f.tn+' °C':''}${f.tb?' · cama '+f.tb+' °C':''} · ${f.density} g/cm³${f.colors&&f.colors.length?' · '+f.colors.length+' colores':''}</small></div><div class="rt"><span class="tag">Elegir</span></div></button>`).join('')||'<div class="empty">Sin resultados</div>'};
  paint();$('#fcq').oninput=e=>{q=e.target.value.toLowerCase().trim();paint()};
  $('#dlg').onclick=e=>{const m=e.target.closest('[data-fci]');if(!m)return;$('#dlg').onclick=null;
-  const f=FCAT[+m.dataset.fci],k=taraFor(f.brand);back({brand:f.brand,line:f.line,material:f.material,density:f.density,tNozzle:f.tn,tBed:f.tb,tareKey:k,tare:taraBy(k)[3]})};
+  const f=FCAT[+m.dataset.fci],k=taraFor(f.brand,f.line);back({brand:f.brand,line:f.line,material:f.material,density:f.density,tNozzle:f.tn,tBed:f.tb,tareKey:k,tare:taraBy(k)[3]})};
 }
 /* Al leer el código de una bobina que ya tienes: suma una cerrada y llena más, con todos sus datos */
 async function spoolFromQR(raw){
@@ -2917,7 +2925,7 @@ function editUser(u){const isNew=!u;u=u||{name:'',username:'',role:'editor',acti
  const d=$('#delu');if(d)d.onclick=()=>confirmBox('¿Borrar el usuario @'+u.username+'?',async()=>{if(IN_ARTIFACT){if(u.role==='admin'&&S.appusers.filter(x=>x.role==='admin').length<=1){toast('Tiene que quedar al menos un administrador');return}await del('appusers',u.id);return}await api('DELETE','api/users/'+encodeURIComponent(u.id))})}
 
 /* ======================= AJUSTES ======================= */
-const WEB_VERSION='1.0.38';
+const WEB_VERSION='1.0.39';
 const appVersion=()=>(navigator.userAgent.match(/Taller3DPanelAndroid\/([\d.]+)/)||[])[1];
 const REPO_URL='https://github.com/iaonlineapps/taller3dpanel',APK_URL='app/Taller3DPanel.apk';
 /* La APK viaja con la web (public/app/): version.json dice cuál es la última. Si abres la web desde una app
@@ -2930,6 +2938,7 @@ async function appUpdateCheck(){const mine=appVersion();if(!mine)return;let v=''
 const webVer=()=>SRV.version||WEB_VERSION;
 /* Novedades de la web (las de la app Android van en android/NOVEDADES.md) */
 const NEWS=[
+ ['1.0.39',["**Eryone también en carrete de cartón.** Al pesar una bobina de Eryone te pregunto si el carrete es de **plástico (187 g)** o de **cartón (≈150 g)**, con dos botones. Standard PLA, PLA Wood, PLA Rainbow y PLA Silk Dual-Color se ponen en cartón solos, porque así las vende Eryone. El de cartón es aproximado: si pesas uno vacío, escribe su peso.","**Smart Materials 3D completo.** Están todas las líneas de su catálogo (Smartfil, ECO e Innovatefil: Glace, Olive, Coffee, Cork, R-PET, ABS GF, PA HT, PEEK…). **«PLA Recycled (ECO)»** viene en carrete de plástico dentro de un estuche de cartón. **«PLA Recycled (ECO) Refill · sin carrete»** es el rollo suelto que se monta en el **Smart MasterSpool**: pesa tu MasterSpool vacío una vez y escribe su peso."]],
  ['1.0.38',["**Imprimir un archivo aunque no esté en tu catálogo.** En la Granja, en el Modo taller y al pulsar «Asignar pieza» hay un botón nuevo, **«Imprimir archivo»**. Eliges un archivo del ordenador o del móvil (**3MF o G-code** laminado en Bambu Studio, o un **STL o STEP**) y te digo los **gramos**, el **tiempo** y **lo que te cuesta**. Eliges la impresora (A1, X1 Carbon…) y queda como su trabajo, como si le dieras a «Imprimir» en Bambu Studio.","Si es un 3MF de varias placas, eliges la placa. Si es un STL, lo calculo con el perfil de la impresora. También puedes elegir una pieza de tu catálogo y mandarla a la impresora que quieras.","**«Es para mí».** Marca esta casilla cuando imprimas algo para ti: no te digo si ganas o pierdes dinero y no cuenta en las estadísticas de dinero de la Granja. El filamento sí se resta.","Al terminar, los gramos se **restan de la bobina** que elijas. Si falla, solo la parte que llegó a imprimir."]],
  ['1.0.37',["**Las fichas ya no se cierran solas.** Si pulsabas dentro de una ficha o una ventana (por ejemplo, para seleccionar un texto) y al deslizar el dedo o el ratón lo soltabas fuera, la ventana se cerraba. Ahora solo se cierra si tocas fuera a propósito, con un toque corto, o con su botón «Cerrar»."]],
  ['1.0.36',["**Nombres reales de los filamentos.** Eryone con todas sus líneas tal cual salen en su web (Standard PLA, PLA Ultra Silk, PLA Silk Dual-Color, Tri-color, Burnt Titanium, PLA Matte High Speed…) y sus colores; Winkle con sus nombres y colores en español (PLA HD, PLA Mate, PETG Krystal, Polipropileno…); Elegoo (Rapid PLA+, Rapid PETG, PETG Pro) y eSun (ePLA-Matte, ePLA-Silk Magic…) con su nombre comercial.","**Carrete de plástico o de cartón en todas las marcas que usas**, también Eryone (plástico, 187 g). Al elegir del catálogo ves el carrete de cada marca."]],
