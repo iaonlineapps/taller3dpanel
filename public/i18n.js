@@ -2324,7 +2324,26 @@ var EN={
 "IVA incluido":"VAT included",
 "**Calculadora completa al imprimir un archivo.** He comparado las calculadoras de coste que me pasaste y he añadido lo que faltaba. En «Imprimir archivo» ahora pones **cuántas piezas hay en la placa**, **tu trabajo** (minutos), el **margen**, los **fallos**, el **embalaje y extras** y un **precio mínimo**. Te digo lo que te cuesta, el **precio por pieza** (con el IVA de Ajustes y redondeado a ,90) y **lo que ganas**.":"**Full calculator when printing a file.** I compared the cost calculators you sent me and added what was missing. In «Print file» you now set **how many parts are on the plate**, **your work** (minutes), the **margin**, **failures**, **packaging and extras** and a **minimum price**. I tell you what it costs you, the **price per part** (with the VAT from Settings, rounded to .90) and **your profit**.",
 "Con un **STL o STEP** eliges el **relleno**, la **escala**, si **lleva soportes** y la **purga** si cambia de color, y recalculo los gramos y el tiempo.":"With an **STL or STEP** you choose the **infill**, **scale**, whether it **needs supports** and the **purge** for colour changes, and I recalculate grams and time.",
-"Botón **«Copiar presupuesto»** para pegarlo en WhatsApp. Lo último que pusiste (trabajo, margen, extras…) se recuerda.":"**«Copy quote»** button to paste it into WhatsApp. What you set last time (work, margin, extras…) is remembered."
+"Botón **«Copiar presupuesto»** para pegarlo en WhatsApp. Lo último que pusiste (trabajo, margen, extras…) se recuerda.":"**«Copy quote»** button to paste it into WhatsApp. What you set last time (work, margin, extras…) is remembered.",
+"{} colores":"{} colours",
+"Un solo color":"A single colour",
+"Los gramos de cada color salen del archivo, con la purga y la torre ya incluidas.":"The grams of each colour come from the file, with purge and prime tower already included.",
+"Cada cambio de color purga filamento y gasta tiempo. Si lo laminas en Bambu Studio y lo subes, te pongo los datos exactos.":"Each colour change purges filament and takes time. If you slice it in Bambu Studio and upload it, I'll use the exact figures.",
+"¿Lleva varios colores? Añádelos aquí (hasta 16, con dos AMS).":"Several colours? Add them here (up to 16, with two AMS).",
+"+ Color":"+ Colour",
+"Repartir igual":"Split evenly",
+"Otra bobina":"Other spool",
+"Cambios de color":"Colour changes",
+"Purga por cambio (g)":"Purge per change (g)",
+"Segundos por cambio":"Seconds per change",
+"Cambios de color: si cada capa lleva varios colores, son muchos (capas × colores). Bambu Studio te dice el número exacto al laminar.":"Colour changes: if each layer has several colours there are many (layers × colours). Bambu Studio tells you the exact number when slicing.",
+"Como mucho 16 colores (dos AMS)":"At most 16 colours (two AMS)",
+"{} g de purga":"{} g of purge",
+"+{} de cambios de color":"+{} of colour changes",
+"**Piezas de varios colores.** En la **Calculadora** y en **«Imprimir archivo»** hay un cuadro nuevo, **«Colores»**. Pulsa **«+ Color»** y pon cada color con **su bobina** y **sus gramos**, hasta **16 colores** (dos AMS). El coste sale con el precio de cada bobina.":"**Multi-colour parts.** In the **Calculator** and in **«Print file»** there's a new **«Colours»** box. Press **«+ Colour»** and set each colour with **its spool** and **its grams**, up to **16 colours** (two AMS). The cost uses the price of each spool.",
+"Si subes un **3MF laminado en Bambu Studio**, te pongo **los colores solos**, cada uno con sus gramos, y busco la bobina de ese color. La purga, la torre y el tiempo de los cambios ya vienen incluidos.":"If you upload a **3MF sliced in Bambu Studio**, I fill in **the colours for you**, each with its grams, and look for the spool of that colour. Purge, prime tower and the time of the changes are already included.",
+"Con un **STL** o a mano pones los **cambios de color**, la **purga por cambio** y los **segundos por cambio**. Te sumo los gramos de purga y el tiempo que se pierde.":"With an **STL** or by hand you set the **colour changes**, the **purge per change** and the **seconds per change**. I add the purge grams and the time lost.",
+"Al terminar la impresión, se restan los gramos de **cada bobina**.":"When the print finishes, the grams are subtracted from **each spool**."
 };
 var exact=Object.create(null),pats=[];
 function rx(s){return s.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/[{}]/g,function(c){return '\\'+c})}
