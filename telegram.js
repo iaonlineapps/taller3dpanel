@@ -210,6 +210,7 @@ function createTelegram({ getMeta, setMeta, allData, livePrinters, appName: appN
       if (open(s)) parts.push(fill(t.spOpen, { g: nf(left(s)) }));
       if (sealed(s)) parts.push(fill(t.spClosed, { n: sealed(s), g: nf(size(s)) }));
       if (!parts.length) parts.push(t.spEmpty);
+      if (s.locText && total(s) > 0) parts.push('📍 ' + esc(s.locText));
       return `• <b>${esc(nm(s))}</b>${s.material && s.line && !String(s.line).includes(s.material) ? ' <i>(' + esc(s.material) + ')</i>' : ''}: <b>${nf(total(s) / 1000, 2)} kg</b>\n    ${parts.join(' · ')}`;
     });
     return fill(t.spT, { n: nO + nC, kg: nf(kg, 2), o: nO, c: nC }) + '\n' + rows.join('\n');
