@@ -613,6 +613,7 @@ var EN={
 "Pon en la Brother el rollo del tamaño elegido (62 mm o 29 × 90 mm). Si eliges «Ventana de imprimir», elige ahí la impresora, el mismo tamaño de etiqueta y márgenes «Ninguno».":"Load the Brother with the roll of the chosen size (62 mm or 29 × 90 mm). If you choose «Print window», pick the printer there, the same label size and margins «None».",
 "Etiqueta impresa en «{}»":"Label printed on «{}»",
 "Ticket {} abierto":"Receipt {} opened",
+"**Leer el código del ticket desde cualquier pantalla.** Funciona con más lectores: los que no mandan «Intro» al final, los que mandan tabulador y los más lentos, y también con el cursor en el buscador de arriba.":"**Scan the receipt code from any screen.** Works with more scanners: those that don't send «Enter» at the end, those that send Tab and slower ones, and also with the cursor in the search box at the top.",
 "**Leer el código de barras de un ticket.** Al pasar el lector por el código de un ticket impreso se abre ese ticket y sale un aviso «Ticket #0001 abierto», también si tenías una ventana abierta.":"**Scan a receipt's barcode.** Scanning the barcode on a printed receipt opens that receipt and shows «Receipt #0001 opened», even if a window was open.",
 "Pequeña · 62 × 29 mm":"Small · 62 × 29 mm",
 "Grande · 62 × 100 mm":"Large · 62 × 100 mm",
