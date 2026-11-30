@@ -584,14 +584,17 @@ document.addEventListener('keydown',e=>{
 /* Lector de códigos y tickets impresos (T0001): funciona en cualquier pantalla, con ventanas abiertas
    o con el cursor en el buscador, y con lectores que no mandan «Intro» al final (o mandan tabulador) o van más lentos. */
 let tkb='',tkt=0,tkTimer=0;
-const tkScanSale=c=>{const m=String(c||'').match(/^T(\d{4,6})$/i);return m?S.sales.find(s=>+s.num===+m[1]):null};
+const tkScanSale=c=>{const m=String(c||'').match(/^T(\d{4,6})$/i);if(m)return S.sales.find(s=>+s.num===+m[1])||null;
+ return /IMP['\-]\d{1,6}\s*$/i.test(c)?farmFromCode(fixScan(c)):null};  // también el QR o el código de una impresora de la granja
 function tkScanGo(el){clearTimeout(tkTimer);const code=tkb;tkb='';const sl=tkScanSale(code);if(!sl)return false;
  if(el&&'value' in el&&typeof el.value==='string'&&el.value.toUpperCase().endsWith(code.toUpperCase())){el.value=el.value.slice(0,-code.length);try{el.dispatchEvent(new Event('input',{bubbles:true}))}catch(_){}}
- hideRes&&hideRes();handleScan(code);return true}
+ hideRes&&hideRes();
+ // si hay una ventana abierta, se cierra primero y se espera a que el navegador vuelva atrás (si no, deshace el cambio de pantalla)
+ if($('#ov').classList.contains('show')){closeModal();setTimeout(()=>handleScan(code),250)}else handleScan(code);return true}
 document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const now=Date.now();
  if(e.key==='Enter'||e.key==='Tab'){if(tkScanSale(tkb)&&now-tkt<300){e.preventDefault();e.stopPropagation();tkScanGo(e.target)}else{tkb='';clearTimeout(tkTimer)}return}
- if(e.key.length!==1)return;if(now-tkt>150)tkb='';tkt=now;tkb=(tkb+e.key).slice(-12);
- clearTimeout(tkTimer);const el=e.target;if(/^T\d{4,6}$/i.test(tkb))tkTimer=setTimeout(()=>{if(Date.now()-tkt>=240&&tkScanSale(tkb))tkScanGo(el)},260)},true);
+ if(e.key.length!==1)return;if(now-tkt>150)tkb='';tkt=now;tkb=(tkb+e.key).slice(-160);
+ clearTimeout(tkTimer);const el=e.target;if(/^T\d{4,6}$|IMP['\-]\d{1,6}$/i.test(tkb))tkTimer=setTimeout(()=>{if(Date.now()-tkt>=240&&tkScanSale(tkb))tkScanGo(el)},260)},true);
 const MODES=[['vender','Añadir al ticket'],['entrada','Sumar al stock'],['salida','Restar del stock'],['ver','Ver ficha']];
 function quickScan(){
  modal(`<div class="ch" style="margin:0"><h2>Escanear código</h2><button class="btn gh" data-close>Cerrar</button></div>
@@ -1569,21 +1572,21 @@ function farmLabels(){const l=S.farm.slice().sort((a,b)=>(a.n||0)-(b.n||0));if(!
 /* ---- Etiqueta suelta para impresoras de etiquetas (Brother QL, rollo de 62 mm) ----
    Una etiqueta por pegatina, con su tamaño exacto. Se imprime con el diálogo del navegador
    (o, en la app Android 1.0.5+, con el de Android). La impresora se instala en la Raspberry con etiquetas.sh. */
-const LABSZ={s:[62,29,'Pequeña · 62 × 29 mm'],l:[62,100,'Grande · 62 × 100 mm'],d:[29,90,'Estrecha · 29 × 90 mm']};
+const LABSZ={s:[62,29,'Pequeña · 62 × 29 mm'],l:[62,100,'Grande · 62 × 100 mm'],d:[29,90,'Estrecha · 29 × 90 mm (2 en 1)']};
 const labSz=()=>{try{const v=localStorage.getItem('t3d-labsz');if(LABSZ[v])return v}catch(e){}return 's'};
 const LAB_CMD=()=>'curl -fsSL '+REPO_URL.replace('https://github.com/','https://raw.githubusercontent.com/')+'/main/update.sh | bash';
 function labelData(kind,id){
- if(kind==='f'){const f=S.farm.find(x=>x.id===id);if(!f)return null;return {qr:farmQR(f),title:f.name,line:farmCode(f)+(f.model?' · '+f.model:''),bc:'',file:'etiqueta-'+farmCode(f)}}
+ if(kind==='f'){const f=S.farm.find(x=>x.id===id);if(!f)return null;return {qr:farmQR(f),title:f.name,line:farmCode(f)+(f.model?' · '+f.model:''),bc:farmCode(f),file:'etiqueta-'+farmCode(f)}}
  const p=S.products.find(x=>x.id===id);if(!p)return null;const c=p.code||p.id;
  return {qr:c,title:p.name,line:(p.code?p.code+' · ':'')+money(p.price),bc:c,file:'etiqueta-'+(p.code||'pieza')}}
-function labelHTML(k,o){const [w,h]=LABSZ[k],big=k==='l',tall=k==='d';
- const el=document.createElement('div');el.innerHTML=o.bc?`<svg class="bc" data-code="${esc(o.bc)}"></svg>`:'';if(o.bc)paintBarcodes(el);
+function labelHTML(k,o,o2){const [w,h]=LABSZ[k],big=k==='l',tall=k==='d',items=tall?[o,o2||o]:[o],anyBc=items.some(x=>x.bc);
+ const bcH=x=>{const el=document.createElement('div');el.innerHTML=x.bc?`<svg class="bc" data-code="${esc(x.bc)}"></svg>`:'';if(x.bc)paintBarcodes(el);return el.innerHTML};
  const css=tall  // rollo estrecho de 29 mm (DK-11201): todo en columna
-  ?`.L{height:${h-1}mm;padding:3mm 1.5mm;flex-direction:column;justify-content:flex-start;text-align:center;gap:2mm}.L img{width:24mm;height:24mm}.t{width:100%}.t b{font-size:10pt;max-height:4.7em}.t span{font-size:8pt}.t svg{height:${o.bc?12:0}mm}`
+  ?`.L{height:${h/2-0.5}mm;padding:2mm 1.5mm;flex-direction:column;justify-content:flex-start;text-align:center;gap:1mm}.L+.L{border-top:0.3mm dashed #999}.L img{width:${anyBc?19:22}mm;height:${anyBc?19:22}mm}.t{width:100%}.t b{font-size:9pt;max-height:2.4em}.t span{font-size:7pt;max-height:2.4em;overflow:hidden}.t svg{height:${anyBc?6:0}mm}`
   :big
   ?`.L{height:${h-1}mm;padding:4mm 3mm;flex-direction:column;justify-content:center;text-align:center;gap:2mm}.L img{width:46mm;height:46mm}.t b{font-size:15pt;max-height:3.6em}.t span{font-size:11pt}.t svg{height:16mm}`
   :`.L{height:${h-1}mm;padding:1.5mm 2mm;gap:2mm}.L img{width:${h-4}mm;height:${h-4}mm}.t b{font-size:9.5pt;max-height:2.3em}.t span{font-size:7.5pt}.t svg{height:${o.bc?9:0}mm}`;
- return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>${esc(o.title)}</title><style>@page{size:${w}mm ${h}mm;margin:0}html,body{margin:0;padding:0;background:#fff;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}.L{width:${w}mm;box-sizing:border-box;display:flex;align-items:center;overflow:hidden;font-family:Arial,Helvetica,sans-serif}.L img{image-rendering:pixelated;flex:none}.t{flex:1;min-width:0;display:flex;flex-direction:column;gap:.6mm}.t b{display:block;line-height:1.15;overflow:hidden;word-break:break-word}.t span{display:block}.t svg{width:100%;display:block}${css}</style></head><body><div class="L"><img src="${qrURL(o.qr)}" alt=""><div class="t"><b>${esc(o.title)}</b><span>${esc(o.line)}</span>${el.innerHTML}</div></div></body></html>`}
+ return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>${esc(o.title)}</title><style>@page{size:${w}mm ${h}mm;margin:0}html,body{margin:0;padding:0;background:#fff;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}.L{width:${w}mm;box-sizing:border-box;display:flex;align-items:center;overflow:hidden;font-family:Arial,Helvetica,sans-serif}.L img{image-rendering:pixelated;flex:none}.t{flex:1;min-width:0;display:flex;flex-direction:column;gap:.6mm}.t b{display:block;line-height:1.15;overflow:hidden;word-break:break-word}.t span{display:block}.t svg{width:100%;display:block}${css}</style></head><body>${items.map(x=>`<div class="L"><img src="${qrURL(x.qr)}" alt=""><div class="t"><b>${esc(x.title)}</b><span>${esc(x.line)}</span>${bcH(x)}</div></div>`).join('')}</body></html>`}
 /* Imprime un documento HTML: en la app Android con su diálogo de impresión, en el navegador con print(). */
 function printDoc(html,title,file,w,h){
  if(window.T3DPrint&&T3DPrint.printHtml){try{T3DPrint.printHtml(html,title||'Taller3D Panel',w||0,h||0);return}catch(e){}}
@@ -1592,10 +1595,10 @@ function printDoc(html,title,file,w,h){
  const d=f.contentWindow.document;d.open();d.write(html);d.close();
  setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){toast('No se pudo imprimir')}setTimeout(()=>f.remove(),60000)},400)}
 /* Dibuja la etiqueta en un lienzo a 300 ppp (para mandarla como PDF a la impresora de la Raspberry) */
-async function labelCanvas(k,o){const [w,h]=LABSZ[k],K=300/25.4,pt=v=>v*0.3528*K,F='Arial,Helvetica,sans-serif';
+async function labelCanvas(k,o,o2){const [w,h]=LABSZ[k],K=300/25.4,pt=v=>v*0.3528*K,F='Arial,Helvetica,sans-serif';
  const cv=document.createElement('canvas');cv.width=Math.round(w*K);cv.height=Math.round(h*K);const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.fillStyle='#000';
- const qr=await tkpLoadImg(qrURL(o.qr));let bc=null;
- if(o.bc){try{if(typeof JsBarcode==='function'){bc=document.createElement('canvas');JsBarcode(bc,o.bc,{format:'CODE128',displayValue:true,height:60,width:3,margin:0,fontSize:22,font:'monospace',background:'#ffffff',lineColor:'#000000'})}}catch(e){bc=null}}
+ const mkBc=c=>{if(!c)return null;try{if(typeof JsBarcode==='function'){const b=document.createElement('canvas');JsBarcode(b,c,{format:'CODE128',displayValue:true,height:60,width:3,margin:0,fontSize:22,font:'monospace',background:'#ffffff',lineColor:'#000000'});return b}}catch(e){}return null};
+ const qr=await tkpLoadImg(qrURL(o.qr)),bc=mkBc(o.bc);
  const wrap=(t,maxw,max)=>{const out=[];let cur='';String(t||'').split(/\s+/).forEach(x=>{const n=cur?cur+' '+x:x;if(g.measureText(n).width<=maxw||!cur)cur=n;else{out.push(cur);cur=x}});if(cur)out.push(cur);
   if(out.length>max){out.length=max;let l=out[max-1];while(l.length>1&&g.measureText(l+'…').width>maxw)l=l.slice(0,-1);out[max-1]=l+'…'}return out};
  const text=(t,x,y,maxw,size,bold,max,center)=>{g.font=`${bold?'700':'400'} ${Math.round(pt(size))}px ${F}`;g.textAlign=center?'center':'left';g.textBaseline='top';
@@ -1604,6 +1607,12 @@ async function labelCanvas(k,o){const [w,h]=LABSZ[k],K=300/25.4,pt=v=>v*0.3528*K
  if(k==='s'){const q=(h-4)*K,x0=2*K+q+2*K,tw=cv.width-x0-2*K;if(qr)g.drawImage(qr,2*K,2*K,q,q);
   let y=2*K;y=text(o.title,x0,y,tw,9.5,true,2);y=text(o.line,x0,y+pt(1),tw,7.5,false,1);
   if(bc){const bh=Math.min(9*K,cv.height-y-1.5*K);if(bh>3*K){g.imageSmoothingEnabled=true;g.drawImage(bc,x0,y+K*0.8,tw,bh)}}}
+ else if(k==='d'){const b2=o2||o,its=[{o,qr,bc},{o:b2,qr:b2===o?qr:await tkpLoadImg(qrURL(b2.qr)),bc:b2===o?bc:mkBc(b2.bc)}];
+  const q=(its.some(x=>x.bc)?19:22)*K,mx=1.5*K,tw=cv.width-mx*2,half=cv.height/2;  // 29 × 90: dos etiquetas (iguales o distintas), se cortan por la línea
+  for(const [i,y0] of [0,half].entries()){const {o,qr,bc}=its[i];let y=y0+2*K;if(qr)g.drawImage(qr,(cv.width-q)/2,y,q,q);y+=q+1.5*K;
+   y=text(o.title,cv.width/2,y,tw,9,true,2,true);y=text(o.line,cv.width/2,y+pt(0.5),tw,7,false,2,true);
+   if(bc){g.imageSmoothingEnabled=true;g.drawImage(bc,mx,y+K,tw,Math.max(2*K,Math.min(7*K,y0+half-y-2*K)));g.imageSmoothingEnabled=false}}
+  g.save();g.strokeStyle='#000';g.lineWidth=0.25*K;g.setLineDash([K,K]);g.beginPath();g.moveTo(0,half);g.lineTo(cv.width,half);g.stroke();g.restore()}
  else{const big=k==='l',q=(big?46:24)*K,mx=(big?3:1.5)*K,tw=cv.width-mx*2;let y=(big?4:3)*K;if(qr)g.drawImage(qr,(cv.width-q)/2,y,q,q);y+=q+2*K;
   y=text(o.title,cv.width/2,y,tw,big?15:10,true,big?3:4,true);y=text(o.line,cv.width/2,y+pt(1),tw,big?11:8,false,big?2:3,true);
   if(bc){const bh=(big?16:12)*K;g.imageSmoothingEnabled=true;g.drawImage(bc,mx,y+2*K,tw,Math.min(bh,cv.height-y-3*K))}}
@@ -1613,6 +1622,7 @@ function labelModal(kind,id){const o=labelData(kind,id);if(!o)return;let k=labSz
  modal(`<h2>Imprimir etiqueta</h2><div class="sub">${esc(o.title)}</div>
  <div style="display:grid;gap:12px;justify-items:center"><div class="tabs" id="lbsz">${Object.entries(LABSZ).map(([x,[,,t]])=>`<button type="button" data-lsz="${x}" class="${x===k?'on':''}">${t}</button>`).join('')}</div>
  <iframe id="lbprev" title="Vista previa" style="border:1px solid var(--line,#ccc);border-radius:6px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.12)"></iframe></div>
+ <label id="lb2w">Etiqueta de abajo<select id="lb2"><option value="">La misma</option>${S.farm.length?`<optgroup label="${esc(T('Impresoras de la granja'))}">${S.farm.filter(f=>!(kind==='f'&&f.id===id)).map(f=>`<option value="f:${esc(f.id)}">${esc(f.name)} · ${esc(farmCode(f))}</option>`).join('')}</optgroup>`:''}${S.products.length?`<optgroup label="${esc(T('Piezas y productos'))}">${S.products.filter(p=>!(kind==='p'&&p.id===id)).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name))).map(p=>`<option value="p:${esc(p.id)}">${esc(p.name)}${p.code?' · '+esc(p.code):''}</option>`).join('')}</optgroup>`:''}</select></label>
  <label>Impresora<select id="lbq"><option value="">Buscando impresoras…</option></select></label>
  <p class="note" style="margin:0">Pon en la Brother el rollo del tamaño elegido (62 mm o 29 × 90 mm). Si eliges «Ventana de imprimir», elige ahí la impresora, el mismo tamaño de etiqueta y márgenes «Ninguno».</p>
  <details><summary style="cursor:pointer;font-weight:600">¿Primera vez? Instalar la impresora en la Raspberry</summary><div style="display:grid;gap:8px;margin-top:8px">
@@ -1622,7 +1632,8 @@ function labelModal(kind,id){const o=labelData(kind,id);if(!o)return;let k=labSz
  <div><button type="button" class="btn gh" id="lbcp">Copiar la línea</button></div>
  <p class="note" style="margin:0">3. Sale una etiqueta de prueba. Desde ese momento la impresora aparece en el ordenador y en el móvil de casa al pulsar «Imprimir», y en los tickets (⚙ al lado de «Imprimir»).</p></div></details>
  <div class="acts"><button class="btn gh" data-close>Cerrar</button><button class="btn" id="lbgo">${ico('qr')}Imprimir</button></div>`);
- const draw=()=>{const [w,h]=LABSZ[k],fr=$('#lbprev');fr.style.width=w+'mm';fr.style.height=h+'mm';fr.srcdoc=labelHTML(k,o)};draw();
+ let o2=null;const draw=()=>{const [w,h]=LABSZ[k],fr=$('#lbprev');$('#lb2w').style.display=k==='d'?'':'none';fr.style.width=w+'mm';fr.style.height=h+'mm';fr.srcdoc=labelHTML(k,o,k==='d'?o2:null)};draw();
+ $('#lb2').onchange=e=>{const v=e.target.value;o2=v?labelData(v[0],v.slice(2)):null;draw()};
  $('#lbsz').onclick=e=>{const b=e.target.closest('[data-lsz]');if(!b)return;k=b.dataset.lsz;try{localStorage.setItem('t3d-labsz',k)}catch(_){}
   $('#lbsz').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));draw()};
  $('#lbcp').onclick=()=>navigator.clipboard.writeText(LAB_CMD()).then(()=>toast('Línea copiada'),()=>toast('No se pudo copiar'));
@@ -1632,10 +1643,10 @@ function labelModal(kind,id){const o=labelData(kind,id);if(!o)return;let k=labSz
   sl.value=pq&&[...sl.options].some(x=>x.value===pq)?pq:(ps.length?'c:'+ps[0].name:'d:')};
  if(IN_ARTIFACT)fillq([]);else api('GET','api/print/printers').then(r=>fillq(r&&r.printers||[])).catch(()=>fillq([]));
  $('#lbgo').onclick=async()=>{const [w,h]=LABSZ[k],v=$('#lbq').value||'d:';pq=v;try{localStorage.setItem('t3d-lbq',v)}catch(_){}
-  const dialog=()=>printDoc(labelHTML(k,o),o.title,o.file,w,h);
+  const dialog=()=>printDoc(labelHTML(k,o,k==='d'?o2:null),o.title,o.file,w,h);
   if(!v.startsWith('c:')||IN_ARTIFACT)return dialog();
   const queue=v.slice(2);closeModal();toast(T('Imprimiendo en «{}»…').replace('{}',queue));
-  try{const pg=await labelCanvas(k,o);const x=await api('POST','api/print/pdf',{queue,media:`${w}x${h}mm`,kind:'label',title:o.title,pdf:tkpB64(tkpPDF([pg]))});
+  try{const pg=await labelCanvas(k,o,k==='d'?o2:null);const x=await api('POST','api/print/pdf',{queue,media:`${w}x${h}mm`,kind:'label',title:o.title,pdf:tkpB64(tkpPDF([pg]))});
    if(x&&x.ok){toast(T('Etiqueta impresa en «{}»').replace('{}',queue));return}
    toast(T(x&&x.error||'No se pudo imprimir')+' · '+T('Se abre la ventana de imprimir'))}
   catch(e){toast(T(e.message||'No se pudo imprimir')+' · '+T('Se abre la ventana de imprimir'))}
@@ -3058,7 +3069,7 @@ function editUser(u){const isNew=!u;u=u||{name:'',username:'',role:'editor',acti
  const d=$('#delu');if(d)d.onclick=()=>confirmBox('¿Borrar el usuario @'+u.username+'?',async()=>{if(IN_ARTIFACT){if(u.role==='admin'&&S.appusers.filter(x=>x.role==='admin').length<=1){toast('Tiene que quedar al menos un administrador');return}await del('appusers',u.id);return}await api('DELETE','api/users/'+encodeURIComponent(u.id))})}
 
 /* ======================= AJUSTES ======================= */
-const WEB_VERSION='1.0.45';
+const WEB_VERSION='1.0.46';
 const appVersion=()=>(navigator.userAgent.match(/Taller3DPanelAndroid\/([\d.]+)/)||[])[1];
 const REPO_URL='https://github.com/iaonlineapps/taller3dpanel',APK_URL='app/Taller3DPanel.apk';
 /* La APK viaja con la web (public/app/): version.json dice cuál es la última. Si abres la web desde una app
@@ -3071,6 +3082,7 @@ async function appUpdateCheck(){const mine=appVersion();if(!mine)return;let v=''
 const webVer=()=>SRV.version||WEB_VERSION;
 /* Novedades de la web (las de la app Android van en android/NOVEDADES.md) */
 const NEWS=[
+ ['1.0.46',["**Dos etiquetas en la de 29 × 90 mm.** La etiqueta estrecha ya no deja media pegatina en blanco: salen dos, una encima de otra, con una línea para cortarlas. En «Etiqueta de abajo» eliges otra impresora de la granja u otra pieza (por ejemplo los QR de dos impresoras), o dejas «La misma».","**Etiquetas de la granja con código de barras.** La etiqueta de cada impresora lleva ahora también su código de barras (IMP-0001), para los lectores que no leen QR. Al leer el QR o el código de barras se abre la ficha de esa impresora, desde cualquier pantalla."]],
  ['1.0.45',["**Leer el código del ticket desde cualquier pantalla.** Funciona con más lectores: los que no mandan «Intro» al final, los que mandan tabulador y los más lentos, y también con el cursor en el buscador de arriba."]],
  ['1.0.44',["**Etiquetas directas a la Brother.** Al imprimir una etiqueta (de una pieza o el QR de una impresora de la granja) eliges la impresora de la Raspberry y sale directamente, sin la ventana de imprimir. Se acuerda de la impresora y del tamaño.","**Leer el código de barras de un ticket.** Al pasar el lector por el código de un ticket impreso se abre ese ticket y sale un aviso «Ticket #0001 abierto», también si tenías una ventana abierta."]],
  ['1.0.43',["**Impresoras nuevas por USB.** Al pegar la línea de actualizar, la Raspberry busca las impresoras enchufadas por USB y las instala solas: Brother QL (QL-700, QL-800, QL-820NWB…) y térmicas de tickets (80 o 58 mm). Luego salen en el ticket, en **⚙** al lado de **«Imprimir»**. Si tienes dos iguales, salen las dos.","**Etiqueta de 29 × 90 mm.** Al imprimir una etiqueta suelta puedes elegir también el rollo estrecho de etiquetas de dirección (Brother DK-11201)."]],
