@@ -542,7 +542,7 @@ async function handleScan(raw,mode=S.scanMode){
  {const fm=farmFromCode(code);if(fm){beep();if(S.view!=='granja')go('granja');farmDetail(fm.id);return}}
  if(S.view==='filamentos'||S.spools.some(s=>s.code&&s.code===code)){spoolFromQR(code);return}
  {const jb=S.jobs.find(j=>jnum(j.num)===code.toUpperCase());if(jb){beep();jobReceiptModal(jb.id);return}}
- const t=S.sales.find(s=>'T'+String(s.num).padStart(4,'0')===code.toUpperCase());if(t){beep();go('tickets');S.tksel=t.id;render();return}
+ const t=S.sales.find(s=>'T'+String(s.num).padStart(4,'0')===code.toUpperCase());if(t){beep();closeModal();go('tickets');S.tksel=t.id;render();toast(T('Ticket {} abierto').replace('{}',tnum(t.num)));return}
  let p=findCode(code);
  if(!p){const o=parseSpoolQR(code);if(looksLikeSpool(o)){spoolFromQR(code);return}
   const nm=/[a-z]/i.test(code)?catalog().filter(x=>fzm(code,x.name)):[];
@@ -574,7 +574,9 @@ document.addEventListener('keydown',e=>{
  const t=e.target;
  if(t&&t.id==='spscan')return;
  if(t&&(t.id==='scan'||t.id==='scan2')){if(e.key==='Enter'){e.preventDefault();const v=t.value;t.value='';if(t.id==='scan2')closeModal();handleScan(v,t.id==='scan2'?($('#smode2')||{}).value||S.scanMode:S.scanMode)}return}
- if(t&&/INPUT|TEXTAREA|SELECT/.test(t.tagName))return;if($('#ov').classList.contains('show')){if(S.fmOpen&&$('#ffj')){const now=Date.now();if(now-kt>60)kb='';kt=now;if(e.key==='Enter'){if(kb.length>=3){e.preventDefault();farmJobFromCode(S.fmOpen,kb)}kb='';return}if(e.key.length===1)kb+=e.key}return}
+ if(t&&/INPUT|TEXTAREA|SELECT/.test(t.tagName))return;if($('#ov').classList.contains('show')){if(S.fmOpen&&$('#ffj')){const now=Date.now();if(now-kt>60)kb='';kt=now;if(e.key==='Enter'){if(kb.length>=3){e.preventDefault();farmJobFromCode(S.fmOpen,kb)}kb='';return}if(e.key.length===1)kb+=e.key;return}
+  // con una ventana abierta, el lector solo abre tickets (T0001)
+  {const now=Date.now();if(now-kt>60)kb='';kt=now;if(e.key==='Enter'){if(/^T\d{4,}$/i.test(kb)){e.preventDefault();handleScan(kb)}kb='';return}if(e.key.length===1)kb+=e.key}return}
  const now=Date.now();if(now-kt>60)kb='';kt=now;
  if(e.key==='Enter'){if(kb.length>=3){e.preventDefault();handleScan(kb)}kb='';return}
  if(e.key.length===1)kb+=e.key;
@@ -1578,11 +1580,30 @@ function printDoc(html,title,file,w,h){
  const f=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.style.cssText='position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0';document.body.appendChild(f);
  const d=f.contentWindow.document;d.open();d.write(html);d.close();
  setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){toast('No se pudo imprimir')}setTimeout(()=>f.remove(),60000)},400)}
+/* Dibuja la etiqueta en un lienzo a 300 ppp (para mandarla como PDF a la impresora de la Raspberry) */
+async function labelCanvas(k,o){const [w,h]=LABSZ[k],K=300/25.4,pt=v=>v*0.3528*K,F='Arial,Helvetica,sans-serif';
+ const cv=document.createElement('canvas');cv.width=Math.round(w*K);cv.height=Math.round(h*K);const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.fillStyle='#000';
+ const qr=await tkpLoadImg(qrURL(o.qr));let bc=null;
+ if(o.bc){try{if(typeof JsBarcode==='function'){bc=document.createElement('canvas');JsBarcode(bc,o.bc,{format:'CODE128',displayValue:true,height:60,width:3,margin:0,fontSize:22,font:'monospace',background:'#ffffff',lineColor:'#000000'})}}catch(e){bc=null}}
+ const wrap=(t,maxw,max)=>{const out=[];let cur='';String(t||'').split(/\s+/).forEach(x=>{const n=cur?cur+' '+x:x;if(g.measureText(n).width<=maxw||!cur)cur=n;else{out.push(cur);cur=x}});if(cur)out.push(cur);
+  if(out.length>max){out.length=max;let l=out[max-1];while(l.length>1&&g.measureText(l+'…').width>maxw)l=l.slice(0,-1);out[max-1]=l+'…'}return out};
+ const text=(t,x,y,maxw,size,bold,max,center)=>{g.font=`${bold?'700':'400'} ${Math.round(pt(size))}px ${F}`;g.textAlign=center?'center':'left';g.textBaseline='top';
+  wrap(t,maxw,max).forEach(l=>{g.fillText(l,x,y);y+=pt(size)*1.18});return y};
+ g.imageSmoothingEnabled=false;
+ if(k==='s'){const q=(h-4)*K,x0=2*K+q+2*K,tw=cv.width-x0-2*K;if(qr)g.drawImage(qr,2*K,2*K,q,q);
+  let y=2*K;y=text(o.title,x0,y,tw,9.5,true,2);y=text(o.line,x0,y+pt(1),tw,7.5,false,1);
+  if(bc){const bh=Math.min(9*K,cv.height-y-1.5*K);if(bh>3*K){g.imageSmoothingEnabled=true;g.drawImage(bc,x0,y+K*0.8,tw,bh)}}}
+ else{const big=k==='l',q=(big?46:24)*K,mx=(big?3:1.5)*K,tw=cv.width-mx*2;let y=(big?4:3)*K;if(qr)g.drawImage(qr,(cv.width-q)/2,y,q,q);y+=q+2*K;
+  y=text(o.title,cv.width/2,y,tw,big?15:10,true,big?3:4,true);y=text(o.line,cv.width/2,y+pt(1),tw,big?11:8,false,big?2:3,true);
+  if(bc){const bh=(big?16:12)*K;g.imageSmoothingEnabled=true;g.drawImage(bc,mx,y+2*K,tw,Math.min(bh,cv.height-y-3*K))}}
+ return {cv,w,h}}
+const lbqGet=()=>{try{return localStorage.getItem('t3d-lbq')||''}catch(e){return ''}};
 function labelModal(kind,id){const o=labelData(kind,id);if(!o)return;let k=labSz();
  modal(`<h2>Imprimir etiqueta</h2><div class="sub">${esc(o.title)}</div>
  <div style="display:grid;gap:12px;justify-items:center"><div class="tabs" id="lbsz">${Object.entries(LABSZ).map(([x,[,,t]])=>`<button type="button" data-lsz="${x}" class="${x===k?'on':''}">${t}</button>`).join('')}</div>
  <iframe id="lbprev" title="Vista previa" style="border:1px solid var(--line,#ccc);border-radius:6px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.12)"></iframe></div>
- <p class="note" style="margin:0">Para impresoras de etiquetas Brother QL (rollo de 62 mm o de 29 mm). En la ventana de imprimir elige tu Brother, el mismo tamaño de etiqueta y márgenes «Ninguno».</p>
+ <label>Impresora<select id="lbq"><option value="">Buscando impresoras…</option></select></label>
+ <p class="note" style="margin:0">Pon en la Brother el rollo del tamaño elegido (62 mm o 29 × 90 mm). Si eliges «Ventana de imprimir», elige ahí la impresora, el mismo tamaño de etiqueta y márgenes «Ninguno».</p>
  <details><summary style="cursor:pointer;font-weight:600">¿Primera vez? Instalar la impresora en la Raspberry</summary><div style="display:grid;gap:8px;margin-top:8px">
  <p class="note" style="margin:0">1. Enchufa la impresora por USB a la Raspberry y enciéndela. Si tiene encendida la luz verde «Editor Lite», mantén pulsado ese botón hasta que se apague.</p>
  <p class="note" style="margin:0">2. Entra por SSH en la Raspberry y pega la línea de actualizar (instala sola las impresoras USB):</p>
@@ -1594,7 +1615,20 @@ function labelModal(kind,id){const o=labelData(kind,id);if(!o)return;let k=labSz
  $('#lbsz').onclick=e=>{const b=e.target.closest('[data-lsz]');if(!b)return;k=b.dataset.lsz;try{localStorage.setItem('t3d-labsz',k)}catch(_){}
   $('#lbsz').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));draw()};
  $('#lbcp').onclick=()=>navigator.clipboard.writeText(LAB_CMD()).then(()=>toast('Línea copiada'),()=>toast('No se pudo copiar'));
- $('#lbgo').onclick=()=>{const [w,h]=LABSZ[k];printDoc(labelHTML(k,o),o.title,o.file,w,h)}}
+ // Impresoras de la Raspberry (las de etiquetas primero) o la ventana de imprimir de siempre
+ let pq=lbqGet();const fillq=ps=>{const sl=$('#lbq');if(!sl)return;ps=[...ps].sort((a,b)=>(b.label?1:0)-(a.label?1:0));
+  sl.innerHTML=ps.map(p=>`<option value="c:${esc(p.name)}">🖨 ${esc(p.info||p.name)} (${esc(T('en la Raspberry'))})</option>`).join('')+`<option value="d:">${esc(T('Ventana de imprimir (elegir otra impresora)'))}</option>`;
+  sl.value=pq&&[...sl.options].some(x=>x.value===pq)?pq:(ps.length?'c:'+ps[0].name:'d:')};
+ if(IN_ARTIFACT)fillq([]);else api('GET','api/print/printers').then(r=>fillq(r&&r.printers||[])).catch(()=>fillq([]));
+ $('#lbgo').onclick=async()=>{const [w,h]=LABSZ[k],v=$('#lbq').value||'d:';pq=v;try{localStorage.setItem('t3d-lbq',v)}catch(_){}
+  const dialog=()=>printDoc(labelHTML(k,o),o.title,o.file,w,h);
+  if(!v.startsWith('c:')||IN_ARTIFACT)return dialog();
+  const queue=v.slice(2);closeModal();toast(T('Imprimiendo en «{}»…').replace('{}',queue));
+  try{const pg=await labelCanvas(k,o);const x=await api('POST','api/print/pdf',{queue,media:`${w}x${h}mm`,kind:'label',title:o.title,pdf:tkpB64(tkpPDF([pg]))});
+   if(x&&x.ok){toast(T('Etiqueta impresa en «{}»').replace('{}',queue));return}
+   toast(T(x&&x.error||'No se pudo imprimir')+' · '+T('Se abre la ventana de imprimir'))}
+  catch(e){toast(T(e.message||'No se pudo imprimir')+' · '+T('Se abre la ventana de imprimir'))}
+  setTimeout(dialog,900)}}
 /* ---- Imprimir el ticket: directo en una impresora de la Raspberry (CUPS) o con la ventana de imprimir ----
    El ticket se dibuja a 300 ppp con el ancho exacto del papel elegido (rollo continuo de 62 mm de la Brother QL-700,
    otros anchos, etiqueta de largo fijo o A4) y se manda como PDF. Si la impresora no está, se abre la ventana normal. */
@@ -3013,7 +3047,7 @@ function editUser(u){const isNew=!u;u=u||{name:'',username:'',role:'editor',acti
  const d=$('#delu');if(d)d.onclick=()=>confirmBox('¿Borrar el usuario @'+u.username+'?',async()=>{if(IN_ARTIFACT){if(u.role==='admin'&&S.appusers.filter(x=>x.role==='admin').length<=1){toast('Tiene que quedar al menos un administrador');return}await del('appusers',u.id);return}await api('DELETE','api/users/'+encodeURIComponent(u.id))})}
 
 /* ======================= AJUSTES ======================= */
-const WEB_VERSION='1.0.43';
+const WEB_VERSION='1.0.44';
 const appVersion=()=>(navigator.userAgent.match(/Taller3DPanelAndroid\/([\d.]+)/)||[])[1];
 const REPO_URL='https://github.com/iaonlineapps/taller3dpanel',APK_URL='app/Taller3DPanel.apk';
 /* La APK viaja con la web (public/app/): version.json dice cuál es la última. Si abres la web desde una app
@@ -3026,6 +3060,7 @@ async function appUpdateCheck(){const mine=appVersion();if(!mine)return;let v=''
 const webVer=()=>SRV.version||WEB_VERSION;
 /* Novedades de la web (las de la app Android van en android/NOVEDADES.md) */
 const NEWS=[
+ ['1.0.44',["**Etiquetas directas a la Brother.** Al imprimir una etiqueta (de una pieza o el QR de una impresora de la granja) eliges la impresora de la Raspberry y sale directamente, sin la ventana de imprimir. Se acuerda de la impresora y del tamaño.","**Leer el código de barras de un ticket.** Al pasar el lector por el código de un ticket impreso se abre ese ticket y sale un aviso «Ticket #0001 abierto», también si tenías una ventana abierta."]],
  ['1.0.43',["**Impresoras nuevas por USB.** Al pegar la línea de actualizar, la Raspberry busca las impresoras enchufadas por USB y las instala solas: Brother QL (QL-700, QL-800, QL-820NWB…) y térmicas de tickets (80 o 58 mm). Luego salen en el ticket, en **⚙** al lado de **«Imprimir»**. Si tienes dos iguales, salen las dos.","**Etiqueta de 29 × 90 mm.** Al imprimir una etiqueta suelta puedes elegir también el rollo estrecho de etiquetas de dirección (Brother DK-11201)."]],
  ['1.0.42',["**Piezas de varios colores.** En la **Calculadora** y en **«Imprimir archivo»** hay un cuadro nuevo, **«Colores»**. Pulsa **«+ Color»** y pon cada color con **su bobina** y **sus gramos**, hasta **16 colores** (dos AMS). El coste sale con el precio de cada bobina.","Si subes un **3MF laminado en Bambu Studio**, te pongo **los colores solos**, cada uno con sus gramos, y busco la bobina de ese color. La purga, la torre y el tiempo de los cambios ya vienen incluidos.","Con un **STL** o a mano pones los **cambios de color**, la **purga por cambio** y los **segundos por cambio**. Te sumo los gramos de purga y el tiempo que se pierde.","Al terminar la impresión, se restan los gramos de **cada bobina**."]],
  ['1.0.41',["**Bobinas abiertas en el AMS o en cajas antihumedad.** En Filamentos hay un botón nuevo, **«+ Bobina empezada»**. Eliges la bobina, dices **dónde está** (en el AMS de una impresora con su ranura, A1, A2…, en el soporte de la impresora, en una caja antihumedad o en la estantería) y la pesas. Puedes pesarla **sola** o **dentro de la caja antihumedad**: la caja se pesa vacía una vez y se recuerda por su nombre. Cada bobina enseña en su tarjeta dónde está, y el bot de Telegram también."]],
