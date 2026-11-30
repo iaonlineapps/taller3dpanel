@@ -24,7 +24,7 @@
 :root{color-scheme:light;--bg:#f3f4f8;--card:#fff;--ink:#111427;--mute:#646b80;--line:#e6e8ef;--soft:#f1f2f8;--side:#fff;--pri:#5750f1;--pri2:#eeedfe;--btn:#5750f1;--inc:#12a150;--exp:#ef4b4b;--warn:#c2700a;--cy:#06b6d4;--or:#fb6b2b}
 :root.dark{color-scheme:dark;--bg:#0b0e1a;--card:#141a2e;--ink:#eceef7;--mute:#99a1b8;--line:#242b44;--soft:#1b2238;--side:#10152a;--pri:#7b75ff;--pri2:#232250;--inc:#34d399;--exp:#ff7b7b;--warn:#fbbf24}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:80px}
+html{scroll-padding-top:80px;overscroll-behavior-x:none}body{overscroll-behavior-x:none}.ov{overscroll-behavior:contain}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,"Segoe UI",Roboto,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance;font-weight:700;letter-spacing:-.01em}
 h1{font-size:clamp(24px,2.6vw,30px)}h2{font-size:17px}h3{font-size:15px}
@@ -2819,7 +2819,7 @@ function editUser(u){const isNew=!u;u=u||{name:'',username:'',role:'editor',acti
  const d=$('#delu');if(d)d.onclick=()=>confirmBox('¿Borrar el usuario @'+u.username+'?',async()=>{if(IN_ARTIFACT){if(u.role==='admin'&&S.appusers.filter(x=>x.role==='admin').length<=1){toast('Tiene que quedar al menos un administrador');return}await del('appusers',u.id);return}await api('DELETE','api/users/'+encodeURIComponent(u.id))})}
 
 /* ======================= AJUSTES ======================= */
-const WEB_VERSION='1.0.35';
+const WEB_VERSION='1.0.36';
 const appVersion=()=>(navigator.userAgent.match(/Taller3DPanelAndroid\/([\d.]+)/)||[])[1];
 const REPO_URL='https://github.com/iaonlineapps/taller3dpanel',APK_URL='app/Taller3DPanel.apk';
 /* La APK viaja con la web (public/app/): version.json dice cuál es la última. Si abres la web desde una app
@@ -2832,6 +2832,7 @@ async function appUpdateCheck(){const mine=appVersion();if(!mine)return;let v=''
 const webVer=()=>SRV.version||WEB_VERSION;
 /* Novedades de la web (las de la app Android van en android/NOVEDADES.md) */
 const NEWS=[
+ ['1.0.36',["**Las fichas ya no se cierran solas.** Si pulsabas dentro de una ficha o una ventana (por ejemplo, para seleccionar un texto) y al deslizar el dedo o el ratón lo soltabas fuera, la ventana se cerraba. Ahora solo se cierra si tocas fuera a propósito, con un toque corto, o con su botón «Cerrar»."]],
  ['1.0.35',["**Empresa en los clientes.** En la ficha del cliente hay un campo nuevo, **«Empresa»**. Por ejemplo, el cliente es Guillermo y la empresa, Consher Abogados. La empresa sale debajo del nombre, al elegir el cliente cuando vendes, en el buscador y en el ticket. Al vender o al editar un ticket eliges **«A nombre de»**: Guillermo o Consher Abogados. La venta y lo que te debe van siempre al mismo cliente.","**«No es colaborador, es cliente».** Si alguien está en Colaboradores pero en realidad es un cliente, ábrelo y pulsa ese botón: se quita de Colaboradores, sus tickets pasan a estar atendidos por ti (sin su euro) y queda como cliente."]],
  ['1.0.34',["**Un ticket anulado se puede volver a poner «Pagado».** Si anulaste un ticket por error y sí te lo pagaron, ábrelo y pulsa **«Marcar como pagado»**: eliges cómo te pagaron, vuelve a contar en las ventas y se quitan del stock las piezas que volvieron al anularlo.","**Te avisa si ya hay un ticket igual** (mismo total y fecha parecida) antes de activarlo, para que la venta no salga dos veces."]],
  ['1.0.33',["**Varias bobinas iguales.** Pasa el lector por el código de barras de una bobina que ya tienes y te suma **una cerrada más**, llena y con todos sus datos. Lee 1, 2, 3… seguidas y ves cuántas tienes y los kilos que suman.","**Bobinas empezadas aparte.** En Filamentos ves por un lado las **empezadas**, con lo que les queda, y por otro las **cerradas**. En la ficha marcas «Esta bobina está empezada» o pulsas «Abrir una cerrada».","**Pesar bien en la báscula:** pon la bobina **dentro de su caja** o sin ella. Te resto la caja y el **carrete vacío** de su marca (bobina de 1 kg) y te digo si el carrete es de **plástico o de cartón**.","**Catálogo de filamentos nuevo:** Bambu Lab, Elegoo, eSun, Eryone, Winkle, Smart Materials 3D, SainSmart, Prusament, Sunlu, Polymaker y más, con sus líneas y **unos 2.600 colores oficiales** con su nombre y su tono. En la ficha eliges la marca y el tipo en desplegables, también al editar una bobina ya hecha.","**Bobinas multicolor** (bicolor y tricolor, como las Silk de Eryone): eliges los dos o tres colores y su orden (negro-morado o morado-negro).","**Perfiles de Bambu Studio de Winkle** (A1 y X1 Carbon) para descargar desde la ficha de la bobina.","**Impresoras:** en el trabajo actual puedes **leer el QR de la pieza** con el lector o la cámara, o escribir una pieza que no sea tuya. En el modo taller, «Terminada» deja la impresora **libre** aunque la Bambu siga diciendo que ha terminado, y puedes **poner otra pieza** directamente.","**Balance de pesos** en Filamentos: el filamento que te queda, lo que pesan los carretes vacíos y todo junto, bobina a bobina, y la tabla del **carrete vacío de cada marca**. Si la caja no lo trae, pesas uno vacío y lo escribes.","**Bot de Telegram:** nuevo **/bobinas** con todas tus bobinas (marca, color, kilos que quedan y si están empezadas), y también sale en /resumen."]],
@@ -3126,9 +3127,14 @@ document.addEventListener('submit',async e=>{const f=e.target,id=f.id;if(!['fcfg
   else if(id==='fcats')await saveCfg({cats:f.cats.value.split('\n').map(s=>s.trim()).filter(Boolean)});
   else if(id==='fme')await saveCfg({owner:f.owner.value.trim()||'Yo',email:f.email.value.trim()});
   toast('Guardado')}catch(_){}});
+/* Solo se cierra una ventana al tocar fuera si el toque EMPIEZA y TERMINA fuera, casi sin moverse.
+   Antes, al seleccionar texto (o deslizar) dentro de la ficha y soltar el dedo fuera, el navegador lo
+   contaba como un toque en el fondo y la ficha se cerraba sola. */
+let ovDown=null;document.addEventListener('pointerdown',e=>{ovDown=(e.target&&e.target.id==='ov')?{x:e.clientX,y:e.clientY}:null},true);
+const ovTap=e=>!!ovDown&&Math.hypot((e.clientX||0)-ovDown.x,(e.clientY||0)-ovDown.y)<12;
 document.addEventListener('click',async e=>{
  if($('#ctxm')){const inMenu=e.target.closest('#ctxm');setTimeout(closeCtx,0);if(!inMenu)return}
- if(e.target.id==='ov'){if($('#dlg .rec-code'))return;closeModal();return}
+ if(e.target.id==='ov'){const ok=ovTap(e);ovDown=null;if(!ok||$('#dlg .rec-code'))return;closeModal();return}
  {const o=e.target.closest('[data-toff]');if(o){e.preventDefault();e.stopPropagation();toggleOff(o.dataset.toff);return}}
  const t=e.target.closest('button,tr,.sm[data-low],.kpi[data-k]');if(!t)return;const d=t.dataset;
  if(d.k&&t.classList.contains('kpi')){kpiGo(d.k);return}
