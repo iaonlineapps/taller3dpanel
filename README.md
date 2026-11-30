@@ -31,9 +31,18 @@ una base de datos SQLite propia, dentro de tu instalación.
   (pendiente de cobro). Pieza rápida con foto y cliente nuevo sin salir de la venta.
 - **Tickets** numerados con código de barras, logo y datos de tu empresa (NIF, dirección, IVA
   desglosado). Botón **«Imprimir»**: sale directamente en la impresora de tickets o etiquetas de la
-  Raspberry (por ejemplo una Brother QL-700 con rollo continuo de 62 mm, instalada con `etiquetas.sh`),
-  adaptado al ancho del papel, o en **A4** en una impresora normal; si no está, se abre la ventana de
-  imprimir. También se descargan, se copian o se envían por WhatsApp. Se pueden anular y el stock vuelve solo.
+  Raspberry, adaptado al ancho del papel (rollo continuo de 62, 54, 58 u 80 mm, o etiqueta de largo fijo),
+  o en **A4** en una impresora normal; si no está, se abre la ventana de imprimir. También se descargan,
+  se copian o se envían por WhatsApp. Se pueden anular (el stock vuelve solo) y, una vez anulados, borrar.
+  Al leer el código de barras de un ticket impreso se abre ese ticket, desde cualquier pantalla.
+- **Impresoras de etiquetas y tickets por USB:** al actualizar con `update.sh`, la Raspberry (o el PC con
+  Linux donde esté instalada) instala sola las impresoras enchufadas por USB con `impresoras.sh`:
+  **Brother QL** (QL-700, QL-800, QL-810W, QL-820NWB… con rollos DK: 62 mm continuo, 54 mm, 62 × 29,
+  62 × 100 y 29 × 90 mm) y **térmicas de tickets ESC/POS** de 80 o 58 mm (Xprinter, Epson TM, POS-80…).
+  Avisa si la Brother está en modo «Editor Lite». Las **etiquetas** de piezas y de las impresoras de la
+  granja (QR + código de barras) se imprimen directas en la impresora elegida; en la de 29 × 90 mm salen
+  dos en una (iguales o de dos impresoras/piezas distintas). Al leer el QR o el código de barras de una
+  impresora de la granja se abre su ficha.
 - **Piezas y stock:** galería con fotos o lista, categorías (Llaveros 3D, Navidad, Diseño 3D…), código
   QR y de barras de cada pieza, **hoja de etiquetas para imprimir**, registro de impresiones (suma stock
   y descuenta filamento), ajustes de stock con motivo y **post para Instagram** de cada pieza.
@@ -270,7 +279,7 @@ printed parts with photos, a point of sale with **QR / barcode scanner** support
 with your company logo and tax details, a **print cost calculator** that reads **STL and 3MF** files
 (exact grams and time from sliced Bambu Studio 3MF files, or an estimate from your printer profile),
 customers, expenses, collaborators, an optional **printer farm** (QR per printer, live status and control of Bambu Lab printers in LAN Only + Developer Mode over MQTT; the install itself acts as the print server, see docs/GRANJA.md), filament spools (with a brand catalogue and spool QR reading), Klipper (Moonraker), OctoPrint and PrusaLink printers in the farm too, an optional **Telegram bot** that alerts you when a print starts, reaches 25/50/75 %, finishes or fails, when stock runs out and when a sale comes in, and answers `/status`, `/stock`, `/sales` (see docs/TELEGRAM.md), an **Administration** section for the owner (users, farm, Telegram bot, backups),
-printer catalogue with profiles, stock movements, sales on credit, Instagram post generator, users
+**USB label and receipt printers** installed automatically on update (Brother QL with DK rolls: 62 mm, 54 mm, 62 × 29, 62 × 100 and 29 × 90 mm two-in-one labels; ESC/POS thermal 80/58 mm receipt printers), labels and receipts printed straight to them, scanning a receipt or farm printer barcode opens it, printer catalogue with profiles, stock movements, sales on credit, Instagram post generator, users
 with roles, CSV export and full backups. Light and dark mode, Android app, and all data in its own
 SQLite database inside your installation. The interface is in Spanish.
 
