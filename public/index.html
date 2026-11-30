@@ -9,7 +9,7 @@
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="i18n.js?v=1.0.25"></script>
+<script src="i18n.js?v=1.0.38"></script>
 <script>window.T=window.T||(s=>s);window.TL=window.TL||(s=>s);window.T3D_LANG=window.T3D_LANG||'es';window.T3D_LOCALE=window.T3D_LOCALE||T3D_LOCALE;window.setLang=window.setLang||(()=>{})</script>
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/JsBarcode.all.min.js"></script>
@@ -1406,7 +1406,7 @@ function vGranja(){
  const l=idx.map(i=>all[i]),st=idx.map(i=>stAll[i]);
  const busy=stAll.filter(s=>/Imprimiendo|Preparando|pausa/.test(s.t)).length,free=stAll.filter(s=>s.t==='Libre'||s.t==='Terminada').length,bad=stAll.filter(s=>/Averiada|Fallida|Mantenimiento/.test(s.t)).length,lan=all.filter(f=>f.lan||f.net).length;
  return `<div class="ph"><div><h1>Granja de impresoras</h1><div class="sub">Cada impresora con su QR: escanéalo para ver qué está haciendo, cambiar su estado o controlarla</div></div>
- <div class="btns"><button class="btn gh" id="bcloud">${S.farmCloud?'☁ Nube Bambu ✓':'☁ Nube Bambu'}</button><button class="btn gh" id="kgo">Modo taller</button><button class="btn gh" id="fmlab">${ico('qr')}Etiquetas QR</button><button class="btn gh" id="bulkfm">+ Varias</button><button class="btn" id="newfm">+ Añadir impresora</button></div></div>
+ <div class="btns"><button class="btn gh" id="bcloud">${S.farmCloud?'☁ Nube Bambu ✓':'☁ Nube Bambu'}</button><button class="btn gh" data-pfile="">${ico('box')}Imprimir archivo</button><button class="btn gh" id="kgo">Modo taller</button><button class="btn gh" id="fmlab">${ico('qr')}Etiquetas QR</button><button class="btn gh" id="bulkfm">+ Varias</button><button class="btn" id="newfm">+ Añadir impresora</button></div></div>
  <div class="sum"><div class="sm"><div class="l">Impresoras</div><div class="v">${all.length}</div></div><div class="sm" style="border-left-color:var(--pri)"><div class="l">Trabajando</div><div class="v">${busy}</div></div><div class="sm" style="border-left-color:var(--inc)"><div class="l">Libres</div><div class="v">${free}</div></div><div class="sm" style="border-left-color:var(--exp)"><div class="l">Paradas o con aviso</div><div class="v ${bad?'dn':''}">${bad}</div></div></div>
  ${DEMO?`<p class="note" style="margin:0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--ink)"><b>Demo:</b> estas 10 impresoras son simuladas y van rápido (1 segundo = 1 minuto). Terminan, fallan y empiezan trabajos solas; puedes pausarlas, pararlas, cambiar la luz o la velocidad. Nada se conecta a impresoras reales.</p>`:IN_ARTIFACT?`<p class="note" style="margin:0">Aquí llevas el estado de cada impresora a mano. El control en directo de las Bambu Lab por LAN (progreso, temperaturas, pausar, parar…) funciona en la versión instalada en tu red (Docker o servidor de casa).</p>`
   :lan&&!S.farmEnabled?`<p class="note" style="margin:0">El control LAN está desactivado en este servidor (FARM_LAN=0).</p>`:''}
@@ -1415,7 +1415,7 @@ function vGranja(){
   return `<button class="card" data-fm="${esc(f.id)}" style="text-align:left;display:flex;flex-direction:column;gap:10px">
   <div style="display:flex;gap:12px;align-items:center"><div style="width:56px;height:56px;flex:none;background:var(--soft);border-radius:12px;overflow:hidden">${prPic(f)}</div><div style="min-width:0;flex:1"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.name)}</b><div class="note" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc([farmCode(f),f.model,(f.ams||[]).length?((f.ams.length>1?f.ams.length+'× ':'')+f.ams[0].type):''].filter(Boolean).join(' · '))}</div><span class="tag" style="margin-top:4px;background:color-mix(in srgb,${s.c} 16%,transparent);color:${s.c}">${s.live?'● ':''}${esc(s.t)}</span></div></div>
   ${pct!=null&&/Imprimiendo|pausa|Preparando/.test(s.t)?`<div class="bar"><div class="h"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(lv.file||'Imprimiendo')}</span><span>${pct}%</span></div><div class="trk"><i style="width:${pct}%"></i></div></div><div class="note">Quedan ${fmtMin(lv.remaining)}${lv.layers?' · capa '+lv.layer+'/'+lv.layers:''}</div>`
-   :f.job&&f.status==='imprimiendo'?`<div class="note">${ico('clock')} ${esc(f.job)}${f.since?' · desde '+fdt(f.since):''}</div>`:''}
+   :f.job&&f.status==='imprimiendo'?`<div class="note">${ico('clock')} ${esc(f.job)}${f.since?' · desde '+fdt(f.since):''}</div>${jobChip(f)?`<div class="note">${esc(jobChip(f))}</div>`:''}`:''}
   ${lv&&lv.online?`<div class="note">Boquilla ${num(lv.nozzle||0)}°${lv.nozzleT?'/'+num(lv.nozzleT)+'°':''} · Cama ${num(lv.bed||0)}°${lv.chamber?' · Cámara '+num(lv.chamber)+'°':''}</div>${lv.trays&&lv.trays.length?`<div style="display:flex;gap:8px;flex-wrap:wrap">${farmTrays(lv)}</div>`:''}`
    :(f.lan||f.cloud||f.net)&&(!IN_ARTIFACT||DEMO)?`<div class="note" style="color:var(--exp)">${esc(lv&&lv.error||(f.cloud?(S.farmCloud?'Esperando datos de la nube…':'Conecta tu cuenta en «Nube Bambu»'):f.net||S.farmLive[f.id]&&S.farmLive[f.id].hasAccess?'Conectando…':'Falta el código de acceso LAN'))}</div>`:''}
   </button>`}).join(''):`<div class="card empty" style="grid-column:1/-1">${all.length?'Ninguna impresora coincide.':'Añade tus impresoras. A cada una se le da un código (IMP-0001, IMP-0002…) con su QR para pegarlo en la máquina.'}</div>`}</div>
@@ -1436,7 +1436,8 @@ function farmDetail(id){const f=S.farm.find(x=>x.id===id);if(!f)return;S.fmOpen=
   <div><h3 style="margin-bottom:6px">Estado en el taller</h3><div class="chips">${Object.entries(FST).map(([k,[t]])=>`<button class="chip ${(f.status||'libre')===k?'on':''}" data-fms="${k}">${t}</button>`).join('')}</div></div>
   <form id="ffj" style="display:grid;gap:8px"><label>Trabajo actual<input name="job" value="${esc(f.job||'')}" placeholder="Qué está imprimiendo" list="fmpl"><datalist id="fmpl">${ps.map(p=>`<option value="${esc(p.name)}">`).join('')}</datalist></label>
   <div class="f2" style="align-items:end"><label>O lee el QR de la pieza<input id="fmscan" placeholder="Pasa el lector por la etiqueta de la pieza" autocomplete="off"></label><div class="btns" style="margin:0">${camOK()?`<button type="button" class="btn gh" id="fmcam">${ico('qr')}Cámara</button>`:''}<span class="btn gh filebtn">${ico('qr')}Foto<input type="file" accept="image/*" capture="environment" id="fmimg"></span></div></div>
-  <div class="btns"><button class="btn sf">Guardar trabajo</button>${f.job?'<button type="button" class="btn gh" id="fmdone">Terminado</button><button type="button" class="btn gh" id="fmtest">Era una prueba</button><button type="button" class="btn gh" id="fmfail" style="color:var(--exp)">Falló</button>':''}</div></form>
+  ${jobChip(f)?`<div class="note">${esc(jobChip(f))}${+f.jobCost?' · '+money(f.jobCost):''}${f.jobFile?' · '+esc(f.jobFile):''}</div>`:''}
+  <div class="btns"><button class="btn sf">Guardar trabajo</button><button type="button" class="btn gh" data-pfile="${esc(f.id)}">${ico('box')}Imprimir un archivo…</button>${f.job?'<button type="button" class="btn gh" id="fmdone">Terminado</button><button type="button" class="btn gh" id="fmtest">Era una prueba</button><button type="button" class="btn gh" id="fmfail" style="color:var(--exp)">Falló</button>':''}</div></form>
   ${f.notes?`<div class="note">${esc(f.notes)}</div>`:''}
   ${(()=>{const x=farmStats(id,Date.now()-30*864e5),h=flog().filter(e=>e.pid===id).slice(0,12);return `<div><h3 style="margin-bottom:6px">Historial</h3><div class="note" style="margin-bottom:6px">Últimos 30 días: ${num(x.hours,1)} h imprimiendo · ${x.fin} terminadas · ${x.test} pruebas · ${x.fail} fallidas${x.ok!=null?' · '+x.ok+'% de éxito':''} · coste ${money(x.cost)} · producido ${money(x.value)}</div><div style="display:grid;max-height:260px;overflow:auto">${h.map(e=>fevRow(e,false)).join('')||'<div class="note">Sin actividad todavía.</div>'}</div></div>`})()}</div></div>
   <div class="acts"><button class="btn gh" data-efm="${esc(id)}" style="margin-right:auto">Editar</button><button class="btn gh" data-close>Cerrar</button></div>`,true);
@@ -1444,17 +1445,17 @@ function farmDetail(id){const f=S.farm.find(x=>x.id===id);if(!f)return;S.fmOpen=
  {const asg=v=>farmJobFromCode(id,v);$('#fmscan').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const v=e.target.value;e.target.value='';if(v.trim())asg(v)}};
   const fc=$('#fmcam');if(fc)fc.onclick=()=>cameraScan(asg);$('#fmimg').onchange=e=>{const fl=e.target.files[0];if(fl)readQRImage(fl,asg)};
   const ji=$('#ffj').job;ji.addEventListener('change',()=>{const p=findCode(fixScan(ji.value).replace(/^TALLER3D:/i,'').trim());if(p)ji.value=p.name})}
- $('#ffj').onsubmit=async e=>{e.preventDefault();const job=e.target.job.value.trim();if(job&&job!==f.job)farmLog(id,'start',{file:job});await patch('farm',id,{job,status:job?'imprimiendo':(f.status==='imprimiendo'?'libre':f.status||'libre'),since:job?(f.job===job&&f.since?f.since:Date.now()):0});toast('Guardado');farmDetail(id)};
- const endAs=async(ev,test)=>{await farmLog(id,ev,{file:f.job,test:!!test,mins:f.since?Math.round((Date.now()-f.since)/60000):null});await patch('farm',id,{job:'',status:'libre',since:0,last:f.job,lastAt:Date.now(),endAck:ackOf(id)});toast(test?'Prueba apuntada':'Fallo apuntado');farmDetail(id)};
+ $('#ffj').onsubmit=async e=>{e.preventDefault();const job=e.target.job.value.trim();if(job&&job!==f.job)farmLog(id,'start',{file:job});await patch('farm',id,{...(job===f.job?{}:JCLR),job,status:job?'imprimiendo':(f.status==='imprimiendo'?'libre':f.status||'libre'),since:job?(f.job===job&&f.since?f.since:Date.now()):0});toast('Guardado');farmDetail(id)};
+ const endAs=async(ev,test)=>{await jobSpend(f,ev==='fail');await farmLog(id,ev,{file:f.job,test:!!test,mins:f.since?Math.round((Date.now()-f.since)/60000):null,...jobLogX(f)});await patch('farm',id,{...JCLR,job:'',status:'libre',since:0,last:f.job,lastAt:Date.now(),endAck:ackOf(id)});toast(test?'Prueba apuntada':'Fallo apuntado');farmDetail(id)};
  {const ft=$('#fmtest');if(ft)ft.onclick=()=>endAs('finish',true);const ff=$('#fmfail');if(ff)ff.onclick=()=>endAs('fail')}
- const dn=$('#fmdone');if(dn)dn.onclick=async()=>{const p=catalog().find(x=>x.name===f.job);farmLog(id,'finish',{file:f.job,mins:f.since?Math.round((Date.now()-f.since)/60000):null});await patch('farm',id,{job:'',status:'libre',since:0,last:f.job,lastAt:Date.now(),endAck:ackOf(id)});
+ const dn=$('#fmdone');if(dn)dn.onclick=async()=>{const p=catalog().find(x=>x.name===f.job);if(!p)await jobSpend(f,false);farmLog(id,'finish',{file:f.job,mins:f.since?Math.round((Date.now()-f.since)/60000):null,...jobLogX(f)});await patch('farm',id,{...JCLR,job:'',status:'libre',since:0,last:f.job,lastAt:Date.now(),endAck:ackOf(id)});
   if(p){closeModal();registerPrint(p.id)}else{toast('Impresora libre');farmDetail(id)}};
 }
 /* Leer el QR (o código de barras) de una pieza y ponerla como «Trabajo actual» de la impresora */
 async function farmJobFromCode(fid,raw){const f=S.farm.find(x=>x.id===fid);if(!f)return;const code=fixScan(raw).replace(/^TALLER3D:/i,'').trim(),p=code&&findCode(code);
  {const fm=code&&farmFromCode(code);if(fm){beep();farmDetail(fm.id);return}}
  if(!p){beep(false);toast('No tengo ninguna pieza con el código '+code);if(!$('#ffj'))farmDetail(fid);return}beep();
- if(f.job!==p.name)farmLog(fid,'start',{file:p.name});await patch('farm',fid,{job:p.name,status:'imprimiendo',since:f.job===p.name&&f.since?f.since:Date.now()});toast('Trabajo actual: '+p.name);farmDetail(fid)}
+ if(f.job!==p.name)farmLog(fid,'start',{file:p.name});await patch('farm',fid,{...(f.job===p.name?{}:JCLR),job:p.name,status:'imprimiendo',since:f.job===p.name&&f.since?f.since:Date.now()});toast('Trabajo actual: '+p.name);farmDetail(fid)}
 function paintAmsBox(f){const b=$('#fmams');if(!b)return;const l=(S.farmLive[f.id]||{}).live,live=l&&l.online&&Array.isArray(l.ams)?l.ams:[];const n=Math.max((f.ams||[]).length,live.length);if(!n){b.innerHTML='';return}
  b.innerHTML=`<h3 style="margin-bottom:6px">AMS</h3><div style="display:grid;gap:8px">${Array.from({length:n},(_,i)=>{const a=(f.ams||[])[i]||{},u=live[i];return `<div class="card" style="padding:10px 12px;display:grid;gap:6px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${esc(a.name||((a.type||'AMS')+' '+(i+1)))}</b><span class="note">${esc(a.type||'AMS')}${a.serial?' · nº '+esc(a.serial):''}</span></div>${u?`<div class="note">${u.humidity!=null?'Humedad '+u.humidity+'%':u.level!=null?'Humedad nivel '+u.level+' de 5':''}${u.temp?' · '+num(u.temp,1)+'°':''}</div><div style="display:flex;gap:10px;flex-wrap:wrap">${u.trays.map((t,k)=>t?`<span style="display:inline-flex;align-items:center;gap:4px;font-size:12px"><i style="width:14px;height:14px;border-radius:50%;background:${/^#[0-9a-f]{6}$/i.test(t.color)?t.color:'#888'};border:1px solid var(--line)"></i>${esc(t.type)}${t.remain!=null&&t.remain>=0?' '+t.remain+'%':''}</span>`:`<span class="note" style="font-size:12px">${k+1}: vacío</span>`).join('')}</div>`:''}</div>`}).join('')}</div>`}
 function paintFarmModal(){{const f0=S.farm.find(x=>x.id===S.fmOpen);if(f0&&$('#fmams'))paintAmsBox(f0)}const box=$('#fmlive');if(!box||!$('#ov').classList.contains('show'))return;const f=S.farm.find(x=>x.id===S.fmOpen);if(!f)return;
@@ -1517,7 +1518,7 @@ const FEV={start:['Empezó a imprimir','var(--pri)'],running:['Imprimiendo (al c
 const flog=()=>S.farmlog.slice().sort((a,b)=>b.date-a.date);
 const agoTxt=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?'ahora':m<60?'hace '+m+' min':m<1440?'hace '+Math.floor(m/60)+' h':fdt(t)};
 function fevRow(e,showName){const [t,c]=e.ev==='finish'&&e.test?['Prueba terminada','var(--warn)']:FEV[e.ev]||[e.ev,'var(--mut)'];
- const extra=[e.file,e.ev==='finish'||e.ev==='fail'?(e.mins!=null?fmtMin(e.mins):''):'',e.ev==='status'?(FST[e.status]||[e.status])[0]:'',e.error||''].filter(Boolean).join(' · ');
+ const extra=[e.file,e.ev==='finish'||e.ev==='fail'?(e.mins!=null?fmtMin(e.mins):''):'',+e.g?num(e.g,1)+' g':'',e.own?T('Para mí'):'',e.ev==='status'?(FST[e.status]||[e.status])[0]:'',e.error||''].filter(Boolean).join(' · ');
  return `<div class="li" style="grid-template-columns:12px minmax(0,1fr) auto;align-items:center;column-gap:12px"><i style="width:10px;height:10px;border-radius:50%;background:${c}"></i><div><b>${showName?esc(e.name||'Impresora')+' · ':''}${esc(t)}</b>${extra?`<small>${esc(extra)}</small>`:''}</div><small class="note" style="white-space:nowrap" title="${esc(fdt(e.date))}">${esc(agoTxt(e.date))}</small></div>`}
 /* Coste por hora de una impresora de la granja: luz + desgaste + filamento estimado (perfil de la impresora) */
 function farmHourCost(f){const p=(f&&fleet().find(x=>x.id===f.fleetId))||{...PDEF,w:150,gh:20};const kwh=+S.cfg.kwh||0.18;
@@ -1525,7 +1526,7 @@ function farmHourCost(f){const p=(f&&fleet().find(x=>x.id===f.fleetId))||{...PDE
  return (+p.w||150)/1000*kwh+((+p.buy||0)/(+p.life||5000))+(+p.maint||0)+(+p.gh||20)/1000*pk}
 function farmStats(pid,from){const l=S.farmlog.filter(e=>(!pid||e.pid===pid)&&e.date>=from);const fin=l.filter(e=>e.ev==='finish'&&!e.test),test=l.filter(e=>e.ev==='finish'&&e.test),fail=l.filter(e=>e.ev==='fail');
  const done=[...fin,...test,...fail],mins=done.reduce((t,e)=>t+(+e.mins||0),0);
- const cost=done.reduce((t,e)=>t+(+e.mins||0)/60*farmHourCost(S.farm.find(x=>x.id===e.pid)),0),lost=[...test,...fail].reduce((t,e)=>t+(+e.mins||0)/60*farmHourCost(S.farm.find(x=>x.id===e.pid)),0);
+ const cost=done.filter(e=>!e.own).reduce((t,e)=>t+(+e.mins||0)/60*farmHourCost(S.farm.find(x=>x.id===e.pid)),0),lost=[...test,...fail].filter(e=>!e.own).reduce((t,e)=>t+(+e.mins||0)/60*farmHourCost(S.farm.find(x=>x.id===e.pid)),0);
  const fl=pid?[S.farm.find(x=>x.id===pid)].filter(Boolean):S.farm,aliases=new Set(fl.map(f=>(fleet().find(x=>x.id===f.fleetId)||{}).alias).filter(Boolean));
  const value=S.prints.filter(x=>x.date>=from&&aliases.has(x.printer)).reduce((t,x)=>{const pr=S.products.find(p=>p.id===x.pid);return t+(+x.qty||0)*(pr?+pr.price||0:0)},0);
  return {fin:fin.length,test:test.length,fail:fail.length,hours:mins/60,cost,lost,value,ok:fin.length+fail.length?Math.round(fin.length/(fin.length+fail.length)*100):null}}
@@ -1833,7 +1834,7 @@ function vTaller(){
  <div class="kz-top"><div class="kz-brand">${S.cfg.logo&&okImg(S.cfg.logo)?`<img src="${S.cfg.logo}" alt="">`:''}<div><b>${esc(S.cfg.name||'Taller')}</b><span>Modo taller</span></div></div>
   <div class="kz-stats"><span><i style="background:#5750f1"></i>${busy} imprimiendo</span><span><i style="background:#12a150"></i>${fs.length-busy-warn} libres</span>${warn?`<span><i style="background:#ef4b4b"></i>${warn} con aviso</span>`:''}<span><i style="background:#e0a100"></i>${qs.reduce((t,q)=>t+qLeft(q),0)} piezas en cola</span></div>
   <div class="kz-clock" id="kclock">${now.toLocaleTimeString(T3D_LOCALE,{hour:'2-digit',minute:'2-digit'})}</div>
-  <div class="kz-actions"><button class="kz-btn" id="kq">+ Cola</button><button class="kz-btn gh" id="kexit">Salir</button></div></div>
+  <div class="kz-actions"><button class="kz-btn" data-pfile="">Imprimir archivo</button><button class="kz-btn" id="kq">+ Cola</button><button class="kz-btn gh" id="kexit">Salir</button></div></div>
  ${fs.length?'':`<div class="kz-card" style="text-align:center;padding:30px"><h2 style="margin-bottom:8px">Aún no hay impresoras en el taller</h2><p class="note">Se crean a partir de tus impresoras (Impresoras 3D) y cada una tendrá su QR.</p><button class="kz-btn" id="kseed" style="margin-top:12px">Usar mis ${fleet().length} impresoras</button></div>`}
  <div class="kz-main"><div class="kz-grid">${fs.map((f,i)=>{const s=st[i],l=s.l&&s.l.online?s.l:null,pct=l&&l.percent!=null?Math.max(0,Math.min(100,l.percent)):null;
   const printing=/Imprimiendo|Preparando|pausa/.test(s.t)||f.status==='imprimiendo',fin=s.t==='Terminada'||s.t==='Fallida';
@@ -1841,7 +1842,7 @@ function vTaller(){
   return `<div class="kz-card kz-pr" style="--c:${s.col}">
   <div class="kz-ph" data-fm="${esc(f.id)}">${prPic(f)}</div>
   <div class="kz-body"><div class="kz-head"><b>${esc(f.name)}</b><span class="kz-badge">${s.live?'● ':''}${esc(s.t)}</span></div>
-   ${f.job||l&&l.file?`<div class="kz-job">${esc(f.job||l.file)}</div>`:'<div class="kz-job kz-mut">Sin trabajo</div>'}
+   ${f.job||l&&l.file?`<div class="kz-job">${esc(f.job||l.file)}</div>${jobChip(f)?`<div class="kz-mut">${esc(jobChip(f))}</div>`:''}`:'<div class="kz-job kz-mut">Sin trabajo</div>'}
    ${pct!=null&&printing?`<div class="kz-pct">${pct}%</div><div class="kz-bar"><i style="width:${pct}%"></i></div><div class="kz-mut">Quedan ${fmtMin(l.remaining)}${l.layers?' · capa '+l.layer+'/'+l.layers:''}</div>`
     :printing&&mins!=null?`<div class="kz-mut">Imprimiendo desde hace ${fmtMin(mins)}</div>`:''}
    <div class="kz-row">${printing||fin||f.job?`<button class="kz-btn ok" data-kdone="${esc(f.id)}">✓ Terminada</button><button class="kz-btn bad" data-kfail="${esc(f.id)}">✕ Falló</button>${printing?'':`<button class="kz-btn" data-kasg="${esc(f.id)}">Poner otra pieza</button>`}`
@@ -1875,7 +1876,7 @@ function kAssign(fid,qid){const f=S.farm.find(x=>x.id===fid);const qs=S.queue.fi
  const free=S.farm.filter(x=>x.status!=='imprimiendo'&&!x.job&&x.status!=='averiada'&&x.status!=='mantenimiento');
  if(qid&&!fid){if(!free.length){toast('No hay impresoras libres');return}
   modal(`<h2>¿En qué impresora?</h2><div style="display:grid;gap:10px">${free.map(x=>`<button class="kz-btn big" data-kpick="${esc(x.id)}|${esc(qid)}">${esc(x.name)}</button>`).join('')}</div><div class="acts"><button class="btn gh" data-close>Cancelar</button></div>`);return}
- modal(`<h2>¿Qué imprime ${esc(f.name)}?</h2><div style="display:grid;gap:10px">${qs.map(q=>`<button class="kz-btn big" data-kpick="${esc(fid)}|${esc(q.id)}">${esc(q.name)} <small>· faltan ${qLeft(q)}</small></button>`).join('')||'<p class="note">La cola está vacía.</p>'}</div>
+ modal(`<h2>¿Qué imprime ${esc(f.name)}?</h2><button class="kz-btn big" data-pfile="${esc(fid)}" style="width:100%;margin-bottom:10px">${ico('box')} Subir un archivo (3MF, G-code, STL…)</button><div style="display:grid;gap:10px">${qs.map(q=>`<button class="kz-btn big" data-kpick="${esc(fid)}|${esc(q.id)}">${esc(q.name)} <small>· faltan ${qLeft(q)}</small></button>`).join('')||'<p class="note">La cola está vacía.</p>'}</div>
  <form id="fka" style="display:grid;gap:10px;margin-top:12px"><div class="f2"><label>U otra pieza tuya<select name="pid"><option value="">— Elegir —</option>${catalog().map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></label><label>Cantidad en esta tanda<input name="qty" type="number" min="1" value="1"></label></div>
  <label>O escribe lo que imprime (aunque no sea una pieza tuya)<input name="free" placeholder="Ej.: Soporte de un amigo, prueba de calibración…" autocomplete="off"></label>
  <label>O lee el QR de la pieza<input name="qr" placeholder="Pasa el lector por la etiqueta" autocomplete="off"></label><button class="btn">Empezar</button></form>
@@ -1885,16 +1886,94 @@ function kAssign(fid,qid){const f=S.farm.find(x=>x.id===fid);const qs=S.queue.fi
 async function kStart(fid,qid,p0,qty0){{const f0=S.farm.find(x=>x.id===fid);if(f0&&(f0.job||ackOf(fid)&&f0.endAck!==ackOf(fid))&&!/RUNNING|PREPARE|PAUSE/.test((farmLive(fid)||{}).state||''))await kDone(fid)}
  const q=qid&&S.queue.find(x=>x.id===qid),p=p0||(q&&S.products.find(x=>x.id===q.pid)),name=q?q.name:p.name;
  const qty=qty0||(q?Math.min(qLeft(q),Math.max(1,+(p&&p.perPlate)||1)):1);
- await patch('farm',fid,{status:'imprimiendo',endAck:ackOf(fid),job:name+(qty>1?' ×'+qty:''),jobPid:p&&p.id?p.id:'',jobQty:qty,jobQ:q?q.id:'',since:Date.now()});
+ await patch('farm',fid,{...JCLR,status:'imprimiendo',endAck:ackOf(fid),job:name+(qty>1?' ×'+qty:''),jobPid:p&&p.id?p.id:'',jobQty:qty,jobQ:q?q.id:'',since:Date.now()});
  farmLog(fid,'start',{file:name+(qty>1?' ×'+qty:'')});closeModal();toast(name+' → '+(S.farm.find(x=>x.id===fid)||{}).name)}
 async function kDone(fid){const f=S.farm.find(x=>x.id===fid);if(!f)return;const p=S.products.find(x=>x.id===f.jobPid),qty=+f.jobQty||1,fl=fleet().find(x=>x.id===f.fleetId);
  const mins=f.since?Math.round((Date.now()-f.since)/60000):null;
  try{if(p){await put('prints','',{pid:p.id,name:p.name,qty,printer:fl?fl.alias:f.name,grams:(+p.grams||0)*qty,hours:mins!=null?mins/60:(+p.hours||0)*qty,date:Date.now(),spool:''});await stockMove(p,qty,'impresion',fl?fl.alias:f.name)}
   const q=f.jobQ&&S.queue.find(x=>x.id===f.jobQ);if(q)await patch('queue',q.id,{done:Math.min(+q.qty||0,(+q.done||0)+qty)});
-  await farmLog(fid,'finish',{file:f.job||'',mins});await patch('farm',fid,{status:'libre',job:'',jobPid:'',jobQty:0,jobQ:'',since:0,last:f.job||'',lastAt:Date.now(),endAck:ackOf(fid)});
+  if(!p)await jobSpend(f,false);
+  await farmLog(fid,'finish',{file:f.job||'',mins,...jobLogX(f)});await patch('farm',fid,{...JCLR,status:'libre',job:'',since:0,last:f.job||'',lastAt:Date.now(),endAck:ackOf(fid)});
   kChime(true);toast(p?'+'+qty+' '+p.name+' al stock':'Terminada')}catch(e){}}
 function kFail(fid){const f=S.farm.find(x=>x.id===fid);if(!f)return;confirmBox('¿Marcar como fallida la impresión de '+f.name+'? Lo de la cola vuelve a quedar pendiente.',async()=>{
- await farmLog(fid,'fail',{file:f.job||'',mins:f.since?Math.round((Date.now()-f.since)/60000):null});await patch('farm',fid,{status:'libre',job:'',jobPid:'',jobQty:0,jobQ:'',since:0,endAck:ackOf(fid)});kChime(false)})}
+ await jobSpend(f,true);await farmLog(fid,'fail',{file:f.job||'',mins:f.since?Math.round((Date.now()-f.since)/60000):null,...jobLogX(f)});await patch('farm',fid,{...JCLR,status:'libre',job:'',since:0,endAck:ackOf(fid)});kChime(false)})}
+
+/* ======================= IMPRIMIR UN ARCHIVO (aunque no esté en el catálogo) =======================
+   Como darle a «Imprimir» en Bambu Studio: eliges un 3MF o G-code laminado (gramos y tiempo exactos) o un
+   STL / STEP (los estimo con el perfil de la impresora), ves el peso, el tiempo y lo que cuesta, y lo pones
+   como trabajo de la impresora que quieras. «Es para mí» quita el dinero: solo cuenta el filamento. */
+const JCLR={jobPid:'',jobQty:0,jobQ:'',jobG:0,jobH:0,jobSpool:'',jobOwn:false,jobCost:0,jobFile:''};
+const fmBusy=f=>f&&(f.status==='imprimiendo'||/RUNNING|PREPARE|PAUSE/.test((farmLive(f.id)||{}).state||''));
+let PF=null;
+function printFileModal(fid,pid){
+ const fs=S.farm.slice().sort((a,b)=>(a.n||0)-(b.n||0));if(!fs.length){toast('Añade primero alguna impresora en la Granja');return}
+ const f0=fs.find(x=>x.id===fid)||fs.find(x=>!fmBusy(x)&&x.status!=='averiada'&&x.status!=='mantenimiento')||fs[0];
+ PF={fid:f0.id,m:null,plate:'all',pid:'',name:'',grams:'',hours:'',spool:'',own:false};
+ modal(`<h2>Imprimir un archivo</h2>
+ <p class="note" style="margin:0">Como darle a «Imprimir» en Bambu Studio. Elige un 3MF o G-code laminado y te digo los gramos y el tiempo exactos; si es un STL o un STEP, los calculo con el perfil de la impresora. No hace falta que la pieza esté en tu catálogo.</p>
+ <label class="card" style="border:2px dashed var(--line);background:var(--soft);display:flex;gap:14px;align-items:center;cursor:pointer;padding:14px">${ico('box')}<div style="flex:1"><b>Elegir archivo del ordenador o del móvil</b><div class="note">3MF, G-code, STL o STEP</div></div><span class="btn sf">Elegir archivo</span><input type="file" id="pffile" accept=".3mf,.gcode,.gco,.stl,.step,.stp" hidden></label>
+ <div id="pfinfo"></div>
+ <div id="pfcost"></div>
+ <form id="pff" style="display:grid;gap:10px" onsubmit="return false">
+  <div class="f2"><label>Nombre del trabajo<input name="name" placeholder="Ej.: Soporte para el cuarto" autocomplete="off"></label>
+  <label>Impresora<select name="fid">${fs.map(x=>`<option value="${esc(x.id)}" ${x.id===f0.id?'selected':''}>${esc(x.name)}${fmBusy(x)?' · '+esc(T('ocupada')):''}</option>`).join('')}</select></label></div>
+  <label style="display:flex;flex-direction:row;gap:8px;align-items:center"><input type="checkbox" name="own" style="width:18px;height:18px;min-height:0">Es para mí (uso propio): no me digas si gano o pierdo dinero</label>
+  <div id="pfplate"></div>
+  <div class="f2"><label>Gramos<input name="grams" type="number" min="0" step="any" inputmode="decimal"></label><label>Horas<input name="hours" type="number" min="0" step="any" inputmode="decimal"></label></div>
+  <div class="f2"><label>Bobina (al terminar le resto los gramos)<select name="spool"><option value="">— No descontar —</option>${S.spools.map(s=>`<option value="${esc(s.id)}">${esc(spoolName(s))} · ${esc(num(s.left))} g</option>`).join('')}</select></label>
+  <label>O una pieza de tu catálogo<select name="pid"><option value="">— Ninguna, uso el archivo —</option>${catalog().slice().sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<option value="${esc(p.id)}" ${p.id===pid?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label></div>
+ </form>
+ <div class="acts"><button class="btn gh" data-close>Cancelar</button><button class="btn" id="pfok">Asignar a la impresora</button></div>`,true);
+ const fm=$('#pff');
+ $('#pffile').onchange=e=>{const fl=e.target.files[0];if(fl)pfLoad(fl)};
+ fm.pid.onchange=()=>{const p=catalog().find(x=>x.id===fm.pid.value);PF.pid=p?p.id:'';if(p){fm.name.value=p.name;fm.grams.value=+p.grams?+(+p.grams).toFixed(1):'';fm.hours.value=+p.hours?+(+p.hours).toFixed(2):'';const m0=(p.mats||[]).find(m=>m.spool);if(m0)fm.spool.value=m0.spool}pfPaint()};
+ fm.fid.onchange=()=>{PF.fid=fm.fid.value;if(PF.m&&!PF.m.sliced)pfFill();pfPaint()};
+ fm.addEventListener('input',e=>{if(e.target.name==='grams'||e.target.name==='hours'||e.target.name==='spool'||e.target.name==='own')pfPaint()});
+ fm.addEventListener('change',e=>{if(e.target.name==='spool'||e.target.name==='own')pfPaint()});
+ $('#pfok').onclick=pfStart;
+ if(pid)fm.pid.onchange();else pfPaint()}
+async function pfLoad(file){const box=$('#pfinfo');box.innerHTML=`<div class="note">${esc(T(/\.(step|stp)$/i.test(file.name)?'Leyendo el STEP… la primera vez descarga el lector (unos 8 MB)':'Leyendo el archivo…'))}</div>`;
+ try{const m=await analyzeModel(file);PF.m=m;PF.plate='all';const fm=$('#pff');if(!fm)return;fm.pid.value='';PF.pid='';
+  fm.name.value=m.name.replace(/(\.gcode)?\.(stl|3mf|step|stp|gcode|gco)$/i,'').replace(/[_]+/g,' ');
+  const t=((m.fil||[])[0]||{}).type,c=((m.fil||[])[0]||{}).color,lc=v=>String(v||'').toLowerCase().slice(0,7);
+  const sp=S.spools.find(s=>c&&lc(s.hex)===lc(c)&&(!t||String(s.material).toLowerCase()===t.toLowerCase()))||(t&&S.spools.find(s=>String(s.material).toLowerCase()===t.toLowerCase()));if(sp)fm.spool.value=sp.id;
+  pfFill();pfPaint()}
+ catch(e){PF.m=null;box.innerHTML=`<div class="note dn">${esc(T(e.message||'No se pudo leer el archivo'))}</div>`}}
+function pfFill(){const m=PF.m,fm=$('#pff');if(!m||!fm)return;let g,h;
+ if(m.sliced){const pl=PF.plate==='all'?null:m.plates.find(p=>String(p.index)===String(PF.plate));g=pl?pl.grams:m.grams;h=pl?pl.secs/3600:m.hours}
+ else{const f=S.farm.find(x=>x.id===PF.fid),pr=fleet().find(x=>x.id===(f&&f.fleetId))||fleet()[0]||PDEF,sp=S.spools.find(s=>s.id===fm.spool.value),e=estimate(m,pr,DENS[sp&&sp.material]||1.24,false);g=e.grams;h=e.hours}
+ fm.grams.value=g?+g.toFixed(1):'';fm.hours.value=h?+h.toFixed(2):''}
+function pfCost(f,g,h,spId){const sp=S.spools.find(s=>s.id===spId),pk=sp&&+sp.priceKg>0?+sp.priceKg:spoolPk(sp&&sp.material||((PF.m&&(PF.m.fil||[])[0]||{}).type)||'PLA');
+ return calcCompute({...calcDefaults(),printer:f&&f.fleetId||'',priceKg:pk,grams:g,hours:h,qty:1,fail:0,laborMin:0,extras:0,margin:0,round:'0'})}
+function pfPaint(){const fm=$('#pff');if(!fm)return;const m=PF.m,f=S.farm.find(x=>x.id===fm.fid.value),pr=fleet().find(x=>x.id===(f&&f.fleetId));
+ const ib=$('#pfinfo');if(ib)ib.innerHTML=m?`<div class="card" style="display:grid;grid-template-columns:${m.thumb?'84px ':''}minmax(0,1fr);gap:14px;align-items:center;background:var(--soft)">${m.thumb?`<img src="${m.thumb}" alt="" style="width:84px;height:84px;object-fit:contain;background:#fff;border-radius:12px">`:''}<div><b>${esc(m.name)}</b>
+  ${m.box?`<div class="note">${m.box.map(v=>num(v,1)).join(' × ')} mm${m.vol?' · '+num(m.vol/1000,2)+' cm³':''}</div>`:''}
+  <div class="note">${m.sliced?`<b class="up">${esc(T(m.gcode?'Leído del G-code':'Laminado en Bambu Studio'))}</b>`:esc(T('Estimación con el perfil de la impresora (relleno y paredes de Ajustes). Para el dato exacto, súbelo laminado.'))}${m.fil&&m.fil.length?' · '+esc([...new Set(m.fil.map(x=>x.type).filter(Boolean))].join(', ')):''}</div>
+  ${(()=>{const vol=(pr&&pr.v||'').split('×').map(Number);const fits=vol.length===3&&m.box?m.box.every((b,i)=>b<=vol[i]+.01)||[m.box[1],m.box[0],m.box[2]].every((b,i)=>b<=vol[i]+.01):null;return fits===false?`<div class="note dn">${esc(T('Ojo: no cabe en {} ({} mm)').replace('{}',f.name).replace('{}',pr.v))}</div>`:''})()}</div></div>`:'';
+ const pb=$('#pfplate');if(pb)pb.innerHTML=m&&m.sliced&&m.plates&&m.plates.length>1?`<label>Placa<select id="pfpl"><option value="all">Todas las placas (${num(m.grams,1)} g)</option>${m.plates.map(p=>`<option value="${esc(p.index)}" ${String(p.index)===String(PF.plate)?'selected':''}>${esc(T('Placa {}').replace('{}',p.index))} · ${num(p.grams,1)} g · ${esc(hhmm(p.secs/3600))}</option>`).join('')}</select></label>`:'';
+ const ps=$('#pfpl');if(ps){ps.value=PF.plate;ps.onchange=()=>{PF.plate=ps.value;pfFill();pfPaint()}}
+ const g=+fm.grams.value||0,h=+fm.hours.value||0,own=fm.own.checked,cb=$('#pfcost');if(!cb)return;
+ const busy=f&&fmBusy(f)?`<div class="note" style="color:var(--exp)">${esc(T('{} está imprimiendo «{}». Si sigues, este trabajo la sustituye.').replace('{}',f.name).replace('{}',f.job||(farmLive(f.id)||{}).file||''))}</div>`:'';
+ const ok=$('#pfok');if(ok)ok.textContent=T('Asignar a {}').replace('{}',f?f.name:'');
+ if(!g&&!h){cb.innerHTML=busy+`<div class="note">${esc(T('Elige un archivo o una pieza, o escribe los gramos y las horas.'))}</div>`;return}
+ const r=pfCost(f,g,h,fm.spool.value),sp=S.spools.find(s=>s.id===fm.spool.value);
+ cb.innerHTML=`<div class="sum" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))"><div class="sm"><div class="l">Filamento</div><div class="v">${num(g,1)} g</div></div><div class="sm" style="border-left-color:var(--pri)"><div class="l">Tiempo</div><div class="v">${esc(hhmm(h))}</div></div>${own?'':`<div class="sm" style="border-left-color:var(--exp)"><div class="l">Te cuesta</div><div class="v">${money(r.unit)}</div></div>`}</div>
+ ${own?`<div class="note">${esc(T('Es para ti: no cuenta como dinero ganado ni perdido. El filamento sí se resta de la bobina.'))}</div>`:`<div class="note">${r.parts.filter(p=>p[1]>0.0005).map(([k,v])=>esc(T(k))+' '+money(v)).join(' · ')}</div>`}
+ ${sp&&g>(+sp.left||0)+spClosedN(sp)*spSize(sp)?`<div class="note dn">${esc(T('A {} solo le quedan {} g.').replace('{}',spoolName(sp)).replace('{}',num(sp.left)))}</div>`:''}${busy}`}
+async function pfStart(){const fm=$('#pff');if(!fm)return;const f=S.farm.find(x=>x.id===fm.fid.value),name=fm.name.value.trim();
+ if(!f)return;if(!name){toast('Escribe el nombre del trabajo');fm.name.focus();return}
+ const g=+(+fm.grams.value||0).toFixed(1),h=+(+fm.hours.value||0).toFixed(2),own=fm.own.checked,r=pfCost(f,g,h,fm.spool.value),p=PF.pid&&catalog().find(x=>x.id===PF.pid);
+ $('#pfok').disabled=true;
+ try{if(f.job&&!fmBusy(f))await kDone(f.id);
+  await patch('farm',f.id,{...JCLR,status:'imprimiendo',endAck:ackOf(f.id),job:name,jobPid:p?p.id:'',jobQty:p?1:0,since:Date.now(),jobG:g,jobH:h,jobSpool:fm.spool.value,jobOwn:own,jobCost:own?0:+r.unit.toFixed(2),jobFile:PF.m?PF.m.name:''});
+  farmLog(f.id,'start',{file:name,g,own});closeModal();toast(name+' → '+f.name);render()}
+ catch(e){const b=$('#pfok');if(b)b.disabled=false}}
+/* Al terminar (o fallar) un trabajo con gramos: se restan de su bobina. Si falló, solo la parte impresa. */
+async function jobSpend(f,failed){const sp=f.jobSpool&&S.spools.find(s=>s.id===f.jobSpool);let g=+f.jobG||0;if(!sp||!g)return 0;
+ if(failed){const l=farmLive(f.id),pc=l&&l.percent!=null?l.percent:null;g=pc!=null?g*Math.max(0,Math.min(100,pc))/100:f.since&&+f.jobH?g*Math.min(1,(Date.now()-f.since)/36e5/(+f.jobH)):0}
+ g=Math.round(g);if(g>0)await spoolMove(sp,-g);return g}
+const jobLogX=f=>({...(+f.jobG?{g:+f.jobG}:{}),...(f.jobOwn?{own:true}:{})});
+const jobChip=f=>f.job&&(+f.jobG||f.jobOwn)?[+f.jobG?num(f.jobG,1)+' g':'',+f.jobH?hhmm(f.jobH):'',f.jobOwn?T('Para mí'):''].filter(Boolean).join(' · '):'';
 
 /* ======================= MOVIMIENTOS ======================= */
 const MVT={venta:'Venta',impresion:'Impresión',ajuste:'Ajuste',anulacion:'Anulación',compra:'Compra'};
@@ -2485,11 +2564,30 @@ function parseModelXML(txt){const doc=new DOMParser().parseFromString(txt,'appli
  let tot={vol:0,area:0,box:[0,0,0],tris:0};
  doc.querySelectorAll('mesh').forEach(me=>{const V=[],T=[];me.querySelectorAll('vertex').forEach(v=>V.push(+v.getAttribute('x')*k,+v.getAttribute('y')*k,+v.getAttribute('z')*k));me.querySelectorAll('triangle').forEach(t=>T.push(+t.getAttribute('v1'),+t.getAttribute('v2'),+t.getAttribute('v3')));
   if(T.length){const s=meshStats(V,T);tot.vol+=s.vol;tot.area+=s.area;tot.tris+=s.tris;tot.box=tot.box.map((b,i)=>Math.max(b,s.box[i]))}});return tot}
+/* G-code ya laminado (Bambu Studio, OrcaSlicer, PrusaSlicer, Cura): los gramos y el tiempo vienen escritos en
+   los comentarios del principio o del final. Solo se lee 1,5 MB de cada punta, aunque el archivo sea enorme. */
+function gcodeTime(t){t=String(t||'');const g=k=>{const m=new RegExp('(\\d+)\\s*'+k).exec(t);return m?+m[1]:0};const s=g('d')*86400+g('h')*3600+g('m(?!m)')*60+g('s');return s}
+async function parseGcode(file){const L=1.5e6,head=await file.slice(0,L).text(),tail=file.size>L?await file.slice(Math.max(L,file.size-L)).text():'',t=head+'\n'+tail;
+ const f=re=>{const m=re.exec(t);return m?m[1].trim():''},r={gcode:true};
+ const secs=(f(/;\s*total estimated time:\s*([^;\n]+)/i)?gcodeTime(f(/;\s*total estimated time:\s*([^;\n]+)/i)):0)||gcodeTime(f(/;\s*estimated printing time[^=\n]*=\s*([^\n]+)/i))||gcodeTime(f(/;\s*model printing time:\s*([^;\n]+)/i))||(+f(/;\s*TIME:\s*(\d+)/)||0)||(+f(/;\s*PRINT\.TIME:\s*(\d+)/)||0);
+ const gl=f(/;\s*total filament (?:weight|used) \[g\]\s*[:=]\s*([\d.,\s]+)/i)||f(/;\s*filament used \[g\]\s*[:=]\s*([\d.,\s]+)/i);
+ const each=gl?gl.split(/[,\s]+/).map(Number).filter(x=>x>=0&&!isNaN(x)):[];let grams=each.reduce((a,b)=>a+b,0);
+ const types=(f(/;\s*filament_type\s*=\s*([^\n]+)/i)||f(/;\s*filament_type:\s*([^\n]+)/i)).split(/[;,]/).map(x=>x.trim()).filter(Boolean),cols=(f(/;\s*filament_colou?r\s*=\s*([^\n]+)/i)).split(/[;,]/).map(x=>x.trim());
+ if(!grams){const m=f(/;\s*Filament used:\s*([\d.]+)m/i)||f(/;\s*filament used \[mm\]\s*=\s*([\d.]+)/i);if(m){const mm=/Filament used:/i.test(t)?+m*1000:+m;grams=mm*Math.PI*0.875*0.875/1000*(DENS[types[0]]||1.24)}}
+ if(!secs&&!grams)throw new Error('Este G-code no trae el peso ni el tiempo. Lamínalo en Bambu Studio y vuelve a probar.');
+ r.sliced=true;r.secsOnly=!grams;r.grams=grams;r.hours=secs/3600;
+ r.fil=(each.length?each:[grams]).map((g,i)=>({type:types[i]||types[0]||'',color:cols[i]||'',g})).filter(x=>x.g>0||each.length<2);
+ r.plates=[{index:'1',secs,grams,fil:r.fil}];
+ const th=[...t.matchAll(/; thumbnail(?:_PNG)? begin (\d+)x(\d+) \d+\r?\n([\s\S]*?); thumbnail(?:_PNG)? end/g)].sort((a,b)=>b[1]*b[2]-a[1]*a[2])[0];
+ if(th)r.thumb='data:image/png;base64,'+th[3].replace(/^;\s?/gm,'').replace(/\s+/g,'');
+ return r}
 async function analyzeModel(file){
- const buf=await file.arrayBuffer(),name=file.name,ext=name.toLowerCase().split('.').pop(),r={name,ext};
+ const name=file.name,ext=name.toLowerCase().split('.').pop();
+ if(ext==='gcode'||ext==='gco'||ext==='g')return {name,ext:'gcode',...await parseGcode(file)};
+ const buf=await file.arrayBuffer(),r={name,ext};
  if(ext==='stl'){Object.assign(r,parseSTL(buf));return r}
  if(ext==='step'||ext==='stp'){Object.assign(r,await parseSTEP(buf));r.step=true;return r}
- if(ext!=='3mf')throw new Error('Sube un archivo .stl, .3mf o .step');
+ if(ext!=='3mf')throw new Error('Sube un archivo .3mf, .gcode, .stl o .step');
  const z=await unzip(buf),td=new TextDecoder();
  const si=z.names.find(n=>/slice_info\.config$/i.test(n));
  if(si){const doc=new DOMParser().parseFromString(td.decode(await z.get(si)),'application/xml');const plates=[...doc.querySelectorAll('plate')].map(p=>{const md=k=>{const e=[...p.querySelectorAll('metadata')].find(x=>x.getAttribute('key')===k);return e?e.getAttribute('value'):''};
@@ -2819,7 +2917,7 @@ function editUser(u){const isNew=!u;u=u||{name:'',username:'',role:'editor',acti
  const d=$('#delu');if(d)d.onclick=()=>confirmBox('¿Borrar el usuario @'+u.username+'?',async()=>{if(IN_ARTIFACT){if(u.role==='admin'&&S.appusers.filter(x=>x.role==='admin').length<=1){toast('Tiene que quedar al menos un administrador');return}await del('appusers',u.id);return}await api('DELETE','api/users/'+encodeURIComponent(u.id))})}
 
 /* ======================= AJUSTES ======================= */
-const WEB_VERSION='1.0.37';
+const WEB_VERSION='1.0.38';
 const appVersion=()=>(navigator.userAgent.match(/Taller3DPanelAndroid\/([\d.]+)/)||[])[1];
 const REPO_URL='https://github.com/iaonlineapps/taller3dpanel',APK_URL='app/Taller3DPanel.apk';
 /* La APK viaja con la web (public/app/): version.json dice cuál es la última. Si abres la web desde una app
@@ -2832,6 +2930,7 @@ async function appUpdateCheck(){const mine=appVersion();if(!mine)return;let v=''
 const webVer=()=>SRV.version||WEB_VERSION;
 /* Novedades de la web (las de la app Android van en android/NOVEDADES.md) */
 const NEWS=[
+ ['1.0.38',["**Imprimir un archivo aunque no esté en tu catálogo.** En la Granja, en el Modo taller y al pulsar «Asignar pieza» hay un botón nuevo, **«Imprimir archivo»**. Eliges un archivo del ordenador o del móvil (**3MF o G-code** laminado en Bambu Studio, o un **STL o STEP**) y te digo los **gramos**, el **tiempo** y **lo que te cuesta**. Eliges la impresora (A1, X1 Carbon…) y queda como su trabajo, como si le dieras a «Imprimir» en Bambu Studio.","Si es un 3MF de varias placas, eliges la placa. Si es un STL, lo calculo con el perfil de la impresora. También puedes elegir una pieza de tu catálogo y mandarla a la impresora que quieras.","**«Es para mí».** Marca esta casilla cuando imprimas algo para ti: no te digo si ganas o pierdes dinero y no cuenta en las estadísticas de dinero de la Granja. El filamento sí se resta.","Al terminar, los gramos se **restan de la bobina** que elijas. Si falla, solo la parte que llegó a imprimir."]],
  ['1.0.37',["**Las fichas ya no se cierran solas.** Si pulsabas dentro de una ficha o una ventana (por ejemplo, para seleccionar un texto) y al deslizar el dedo o el ratón lo soltabas fuera, la ventana se cerraba. Ahora solo se cierra si tocas fuera a propósito, con un toque corto, o con su botón «Cerrar»."]],
  ['1.0.36',["**Nombres reales de los filamentos.** Eryone con todas sus líneas tal cual salen en su web (Standard PLA, PLA Ultra Silk, PLA Silk Dual-Color, Tri-color, Burnt Titanium, PLA Matte High Speed…) y sus colores; Winkle con sus nombres y colores en español (PLA HD, PLA Mate, PETG Krystal, Polipropileno…); Elegoo (Rapid PLA+, Rapid PETG, PETG Pro) y eSun (ePLA-Matte, ePLA-Silk Magic…) con su nombre comercial.","**Carrete de plástico o de cartón en todas las marcas que usas**, también Eryone (plástico, 187 g). Al elegir del catálogo ves el carrete de cada marca."]],
  ['1.0.35',["**Empresa en los clientes.** En la ficha del cliente hay un campo nuevo, **«Empresa»**. Por ejemplo, el cliente es Guillermo y la empresa, Consher Abogados. La empresa sale debajo del nombre, al elegir el cliente cuando vendes, en el buscador y en el ticket. Al vender o al editar un ticket eliges **«A nombre de»**: Guillermo o Consher Abogados. La venta y lo que te debe van siempre al mismo cliente.","**«No es colaborador, es cliente».** Si alguien está en Colaboradores pero en realidad es un cliente, ábrelo y pulsa ese botón: se quita de Colaboradores, sus tickets pasan a estar atendidos por ti (sin su euro) y queda como cliente."]],
@@ -3166,7 +3265,7 @@ document.addEventListener('click',async e=>{
  else if(d.qtab){S.qtab=d.qtab;render()}else if(d.vq)viewQuote(d.vq);else if(d.garea){S.garea=d.garea;render()}
  else if(d.farmon!=null){saveCfg({farmOn:d.farmon==='1'}).then(()=>toast(d.farmon==='1'?'Granja activada: la tienes en el menú «Taller»':'Granja desactivada')).catch(()=>{})}
  else if(d.swu)switchUser(d.swu);
- else if(d.kdone)kDone(d.kdone);else if(d.kfail)kFail(d.kfail);else if(d.kasg)kAssign(d.kasg);else if(d.kqp)kAssign(null,d.kqp);else if(d.kpick){const [a,b]=d.kpick.split('|');kStart(a,b)}
+ else if(d.pfile!=null)printFileModal(d.pfile);else if(d.kdone)kDone(d.kdone);else if(d.kfail)kFail(d.kfail);else if(d.kasg)kAssign(d.kasg);else if(d.kqp)kAssign(null,d.kqp);else if(d.kpick){const [a,b]=d.kpick.split('|');kStart(a,b)}
  else if(d.kqd){const q=S.queue.find(x=>x.id===d.kqd);if(q)confirmBox('¿Quitar «'+q.name+'» de la cola?',()=>del('queue',q.id))}
  else if(d.kfree)patch('farm',d.kfree,{status:'libre'}).then(()=>farmLog(d.kfree,'status',{status:'libre'}));
  else if(d.fm)farmDetail(d.fm);else if(d.fmr)farmDetail(d.fmr);else if(d.efm)editFarm(d.efm);else if(d.fmf){S.fmf=d.fmf;render()}
