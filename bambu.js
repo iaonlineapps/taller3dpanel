@@ -187,7 +187,7 @@ class BambuCloudLink extends EventEmitter {
   constructor({ region, uid, token }) {
     super(); const r = regionOf(region);
     Object.assign(this, { host: r.mqtt, port: r.port, user: 'u_' + uid, token });
-    this.serials = new Set(); this.states = new Map(); this.devOnline = new Map(); this.online = false; this.error = ''; this.buf = Buffer.alloc(0);
+    this.serials = new Set(); this.states = new Map(); this.devOnline = new Map(); this.lastMsg = new Map(); this.online = false; this.error = ''; this.buf = Buffer.alloc(0);
     this.seq = 1; this.closed = false; this.retry = 5000; this.sock = null; this.ping = null; this.subscribed = new Set(); this.connect();
   }
   setSerials(list) {
@@ -236,7 +236,7 @@ class BambuCloudLink extends EventEmitter {
       } else if (type === 3) {
         const tl = body.readUInt16BE(0), qos = (head >> 1) & 3, topic = body.subarray(2, 2 + tl).toString();
         const sn = (topic.match(/^device\/([^/]+)\/report$/) || [])[1]; if (!sn) continue;
-        try { const j = JSON.parse(body.subarray(2 + tl + (qos ? 2 : 0)).toString('utf8')); const st = this.states.get(sn) || {}; deepMerge(st, j); this.states.set(sn, st); this.emit('update', sn); } catch { }
+        try { const j = JSON.parse(body.subarray(2 + tl + (qos ? 2 : 0)).toString('utf8')); const st = this.states.get(sn) || {}; deepMerge(st, j); this.states.set(sn, st); this.lastMsg.set(String(sn).toUpperCase(), Date.now()); this.emit('update', sn); } catch { }
       }
     }
   }
@@ -248,8 +248,10 @@ class CloudView {
   get state() { return this.conn.states.get(this.serial) || {}; }
   // La nube guarda lo último que mandó la impresora aunque luego se apague: por eso se mira también
   // si Bambu la da por conectada (lista de impresoras de la cuenta, cada 2 minutos).
-  get online() { const p = this.state.print || {}; return this.conn.online && this.conn.devOnline.get(this.serial) !== false && !!(p.gcode_state || Object.keys(p).length); }
-  get error() { return this.conn.error || (this.conn.devOnline.get(this.serial) === false ? 'Bambu la da por apagada' : this.conn.online && !this.online ? 'No llegan datos de la impresora' : ''); }
+  // Si la impresora ha mandado datos hace menos de 5 minutos está encendida, diga lo que diga la lista.
+  get saysOff() { return this.conn.devOnline.get(this.serial) === false && Date.now() - (this.conn.lastMsg.get(this.serial) || 0) > 300000; }
+  get online() { const p = this.state.print || {}; return this.conn.online && !this.saysOff && !!(p.gcode_state || Object.keys(p).length); }
+  get error() { return this.conn.error || (this.saysOff ? 'Bambu la da por apagada' : this.conn.online && !this.online ? 'No llegan datos de la impresora' : ''); }
   summary() { return summarize(this.state, this.online, this.error); }
   command() { return false; }
   close() { }

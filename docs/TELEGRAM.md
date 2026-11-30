@@ -60,14 +60,16 @@ a cualquiera que esté en él.
 | Cuándo | Mensaje (ejemplo) |
 |---|---|
 | Empieza una impresión | 🖨️ **Voron 01** ha empezado a imprimir · 📄 soporte_movil.gcode · ⏱️ Quedan 2 h 10 min · 340 capas |
-| Va por el 25, 50 y 75 % | ⏳ **Voron 01** va por el **50 %** · ⏱️ Quedan 1 h 04 min · capa 171 de 340 |
+| Va por el 25, 50 y 75 % (apagado por defecto) | ⏳ **Voron 01** va por el **50 %** · ⏱️ Quedan 1 h 04 min · capa 171 de 340 |
 | Se pausa / sigue | ⏸️ **X1C-01** está en pausa (63 %) · ▶️ **X1C-01** sigue imprimiendo |
 | Termina | ✅ **Voron 01** ha terminado · ⏱️ Ha tardado 2 h 12 min |
 | Falla o se cancela | ❌ **MK4**: la impresión ha fallado o se ha cancelado · al 37 % |
-| La impresora tiene un aviso | ⚠️ **X1C-01** tiene un aviso. Míralo en su pantalla. |
-| Se apaga o se desconecta (apagado por defecto) | 🔌 **MK4** se ha apagado o no responde |
+| La impresora tiene un aviso (como mucho uno por trabajo) | ⚠️ **X1C-01** tiene un aviso. Míralo en su pantalla. |
+| Se enciende (después de estar apagada) | 🟢 **MK4** se ha encendido |
 | Una pieza se agota o baja del mínimo | 📦 Queda poco de **Llavero gato**: 1 (aviso en 2) · 📦 **Llavero gato** se ha agotado |
 | Entra una venta | 🛒 Venta nueva **#0042**: **12,50 €** · 👤 Laura · Bizum · • 2× Llavero gato |
+
+Cuando una impresora **se apaga no te manda nada**: solo te avisa una vez cuando se vuelve a encender (si lleva 5 minutos o más apagada). Actualizar o reiniciar el servidor no manda avisos.
 
 Los avisos de impresoras salen de las que están **conectadas en directo** en la Granja. Las que llevas
 a mano (estado «libre», «imprimiendo»… que marcas tú) salen en `/estado` pero no mandan avisos solas.
@@ -162,12 +164,12 @@ number (starting with `-`) appears.
 | Alert | Example |
 |---|---|
 | Print starts | 🖨️ **Voron 01** has started printing · ⏱️ 2 h 10 min left |
-| 25 / 50 / 75 % | ⏳ **Voron 01** is at **50 %** · layer 171 of 340 |
+| 25 / 50 / 75 % (off by default) | ⏳ **Voron 01** is at **50 %** · layer 171 of 340 |
 | Paused / resumed | ⏸️ **X1C-01** is paused (63 %) |
 | Finished | ✅ **Voron 01** has finished · ⏱️ It took 2 h 12 min |
 | Failed or cancelled | ❌ **MK4**: the print failed or was cancelled |
 | Printer warning | ⚠️ **X1C-01** has a warning. Check its screen. |
-| Off / disconnected (off by default) | 🔌 **MK4** is off or not responding |
+| Turned on (after being off) | 🟢 **MK4** has been turned on |
 | Low or no stock | 📦 **Keyring cat** is running low: 1 (warning at 2) |
 | New sale | 🛒 New sale **#0042**: **€12.50** |
 
