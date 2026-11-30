@@ -17,6 +17,11 @@ window.setLang=function(l){if(l!=='es'&&l!=='en')return;try{localStorage.setItem
  try{window.T3DApp&&T3DApp.setLang&&T3DApp.setLang(l)}catch(e){}
  if(l!==LANG){var u=location.href.replace(/([?&])lang=(es|en)&?/,'$1').replace(/[?&]$/,'');location.replace(u)}};
 var EN={
+"**Nombres reales de los filamentos.** Eryone con todas sus líneas tal cual salen en su web (Standard PLA, PLA Ultra Silk, PLA Silk Dual-Color, Tri-color, Burnt Titanium, PLA Matte High Speed…) y sus colores; Winkle con sus nombres y colores en español (PLA HD, PLA Mate, PETG Krystal, Polipropileno…); Elegoo (Rapid PLA+, Rapid PETG, PETG Pro) y eSun (ePLA-Matte, ePLA-Silk Magic…) con su nombre comercial.":"**Real filament names.** Eryone with all its lines exactly as on its website (Standard PLA, PLA Ultra Silk, PLA Silk Dual-Color, Tri-color, Burnt Titanium, PLA Matte High Speed…) and their colours; Winkle with its Spanish names and colours (PLA HD, PLA Mate, PETG Krystal, Polipropileno…); Elegoo (Rapid PLA+, Rapid PETG, PETG Pro) and eSun (ePLA-Matte, ePLA-Silk Magic…) with their trade names.",
+"**Carrete de plástico o de cartón en todas las marcas que usas**, también Eryone (plástico, 187 g). Al elegir del catálogo ves el carrete de cada marca.":"**Plastic or cardboard reel for every brand you use**, Eryone included (plastic, 187 g). When you choose from the catalogue you see each brand's reel.",
+"{} · carrete de plástico {} g":"{} · plastic reel {} g",
+"{} · carrete de cartón {} g":"{} · cardboard reel {} g",
+"{} · carrete {} g":"{} · reel {} g",
 "**«No es colaborador, es cliente».** Si alguien está en Colaboradores pero en realidad es un cliente, ábrelo y pulsa ese botón: se quita de Colaboradores, sus tickets pasan a estar atendidos por ti (sin su euro) y queda como cliente.":"**«Not a collaborator, a customer».** If someone is in Collaborators but is really a customer, open them and tap that button: they're removed from Collaborators, their tickets are marked as served by you (without their euro) and they stay as a customer.",
 "A nombre de":"Billed to",
 "A la atención de":"Attention",
