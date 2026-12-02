@@ -21,7 +21,7 @@ h2{font:700 21px/1.2 Georgia,"Times New Roman",serif;margin:0 0 12px}
 .emb .hero{border-radius:18px}
 .hero .lead{color:#c9d6cd}
 .top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
-.lang{display:flex;gap:6px}.emb .lang{display:none!important}.lang button{min-height:36px;min-width:44px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#f3ecdf;font:600 14px system-ui,sans-serif;cursor:pointer}
+.vtag{display:inline-block;font:600 13px system-ui,sans-serif;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.12);color:#f3ecdf;border:1px solid rgba(255,255,255,.25);white-space:nowrap}.lang{display:flex;gap:6px}.emb .lang{display:none!important}.lang button{min-height:36px;min-width:44px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#f3ecdf;font:600 14px system-ui,sans-serif;cursor:pointer}
 .lang button[aria-pressed=true]{background:#f3ecdf;color:#14231d}
 .grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start;margin-top:20px}
 .stage{position:relative;aspect-ratio:1;max-width:520px;width:100%;margin:0 auto;border-radius:24px;background:radial-gradient(circle at 50% 55%,#1b2e27,#08100d 70%);overflow:hidden;touch-action:none;cursor:grab}
@@ -56,7 +56,7 @@ input,select{font:16px system-ui,sans-serif;min-height:44px;padding:8px 10px;bor
 .sum li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding:4px 0}
 .sum li span:last-child{font-weight:600;text-align:right}
 .bar{height:8px;border-radius:4px;background:rgba(255,255,255,.2);overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;width:0;background:var(--glow);transition:width .2s}
-details{margin-top:16px}summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+details{margin-top:16px}.chk{display:flex!important;grid-template-columns:none;gap:10px;align-items:center;font-weight:500;font-size:15px;margin-top:10px;color:#f3ecdf;min-height:32px;cursor:pointer}.chk input{width:22px!important;height:22px;min-height:0!important;flex:none;accent-color:var(--glow)}summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 ol.tips{margin:0;padding-left:20px}ol.tips li{margin:4px 0}
 @media(max-width:860px){.grid,.two{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
@@ -64,7 +64,7 @@ ol.tips{margin:0;padding-left:20px}ol.tips li{margin:4px 0}
 <section class="band hero"><div class="wrap">
 <div class="top"><div><h1>Esferas litofanía para LED de globo</h1>
 <p class="lead">Sube la foto, elige el LED y descarga la esfera. Sale con el cuello abajo y la imagen boca abajo, lista para Bambu Studio, con grosores buenos para boquilla de 0,4.</p></div>
-<div class="lang" role="group" aria-label="Idioma"><button type="button" data-l="es">ES</button><button type="button" data-l="en">EN</button></div></div>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="vtag" id="litover" title="Versión de Esferas litofanía">Esferas v1.1.0</span><div class="lang" role="group" aria-label="Idioma"><button type="button" data-l="es">ES</button><button type="button" data-l="en">EN</button></div></div></div>
 <div class="grid">
   <div class="stage" id="stage"><canvas id="view"></canvas>
     <div class="empty" id="empty"><div><strong style="font:700 20px Georgia,serif;color:#fff">Aquí verás tu esfera encendida</strong><br>Sube una foto para empezar.</div></div>
@@ -72,7 +72,10 @@ ol.tips{margin:0;padding-left:20px}ol.tips li{margin:4px 0}
   <div class="steps">
     <div class="step"><b>1 · La foto</b>
       <div class="drop"><label class="btn" style="display:inline-flex;align-items:center" for="foto">Elegir foto</label>
-      <input id="foto" type="file" accept="image/*" hidden><span id="fotoName" style="font-size:14px;color:#c9d6cd">Ninguna foto todavía</span></div></div>
+      <input id="foto" type="file" accept="image/*" hidden><span id="fotoName" style="font-size:14px;color:#c9d6cd">Ninguna foto todavía</span></div>
+      <label class="chk"><input type="checkbox" id="autoC" checked><span>Ajuste automático de contraste para litofanía</span></label>
+      <label class="chk"><input type="checkbox" id="seam" checked><span>Empalmar el borde izquierdo con el derecho</span></label>
+      <p class="help">Mejor en PNG que en JPG: el JPG deja manchitas que se notan con la luz.</p></div>
     <div class="step"><b>2 · Tu LED</b>
       <div class="seg" id="leds">
         <button type="button" data-led="rgb" aria-pressed="false">LED RGB<small id="sRgb"></small></button>
@@ -114,7 +117,10 @@ ol.tips{margin:0;padding-left:20px}ol.tips li{margin:4px 0}
   </div>
   <div class="card"><h2>Resumen</h2><ul class="sum" id="sum"></ul>
     <h2 style="margin-top:22px">Al imprimir en Bambu Studio</h2>
-    <ol class="tips"><li>Abre el .stl tal cual: ya viene con el cuello abajo, apoyado en la cama.</li><li>Boquilla de 0,4 mm y altura de capa de 0,2 mm (0,12 si quieres más detalle).</li><li>Generador de paredes «Arachne» y 6 bucles de pared: así toda la esfera es pared y la luz pasa igual en todas partes.</li><li>PLA blanco para litofanía (por ejemplo, Winkle PLA HD Blanco Fantasma).</li></ol></div>
+    <ol class="tips"><li>Abre el .stl tal cual: ya viene con el cuello abajo, apoyado en la cama.</li><li>Boquilla de 0,4 mm y altura de capa de 0,2 mm (0,12 si quieres más detalle).</li><li>Generador de paredes «Arachne» y 6 bucles de pared: así toda la esfera es pared y la luz pasa igual en todas partes.</li><li>PLA blanco para litofanía (por ejemplo, Winkle PLA HD Blanco Fantasma).</li></ol>
+    <h2 style="margin-top:22px">Para Photoshop</h2>
+    <p class="help" style="font-size:15px">Dos scripts para Photoshop: ábrelos en Archivo › Secuencias de comandos › Explorar. «Guías» marca las zonas de la esfera en tu diseño (no salen al exportar). «Exportar PNG» guarda el PNG listo para subirlo aquí, sin tocar tu archivo.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><a class="btn sec" href="photoshop/Esferas-Guias.jsx" download="Esferas - Guias.jsx" style="text-decoration:none;display:inline-flex;align-items:center">Guías de la esfera</a><a class="btn sec" href="photoshop/Esferas-Exportar-PNG.jsx" download="Esferas - Exportar PNG.jsx" style="text-decoration:none;display:inline-flex;align-items:center">Exportar PNG para la esfera</a></div></div>
 </div></section>
 
 <script>
@@ -165,7 +171,11 @@ const EN={
 "Construyendo la esfera… (puede tardar unos segundos)":"Building the sphere… (it may take a few seconds)",
 "Haciendo la prueba…":"Making the test…","No se pudo generar: ":"Could not generate: ","No se pudo hacer la prueba: ":"Could not make the test: ",
 "Descargada: ":"Downloaded: ",". Ábrela en Bambu Studio.":". Open it in Bambu Studio.",
-"Error al generar":"Error while generating"
+"Error al generar":"Error while generating","Esferas v1.1.0":"Spheres v1.1.0",
+"Ajuste automático de contraste para litofanía":"Automatic lithophane contrast adjustment","Empalmar el borde izquierdo con el derecho":"Blend the left edge into the right edge",
+"Mejor en PNG que en JPG: el JPG deja manchitas que se notan con la luz.":"PNG is better than JPG: JPG leaves small marks that show up with the light.",
+"Para Photoshop":"For Photoshop","Guías de la esfera":"Sphere guides","Exportar PNG para la esfera":"Export PNG for the sphere",
+"Dos scripts para Photoshop: ábrelos en Archivo › Secuencias de comandos › Explorar. «Guías» marca las zonas de la esfera en tu diseño (no salen al exportar). «Exportar PNG» guarda el PNG listo para subirlo aquí, sin tocar tu archivo.":"Two Photoshop scripts: open them from File › Scripts › Browse. «Guides» marks the sphere areas on your design (they are not exported). «Export PNG» saves the PNG ready to upload here, without touching your file."
 };
 const t=s=>LANG==='en'&&EN[s]!=null?EN[s]:s;
 const tf=(es,en)=>LANG==='en'?en:es;
@@ -191,7 +201,7 @@ const LEDCAMPOS=['cylD','cylH','cylT','ledD'];
 const BASE={res:0.25,diam:60,angH:165,angW:360,tmax:2.4,tmin:0.8,hole:0,xs:0,ys:0};
 const LEDDEFS={rgb:{cylD:14.5,cylH:4,cylT:2,ledD:16},calida:{cylD:15.5,cylH:4,cylT:2,ledD:17}};
 const LEDTXT={rgb:'LED de 10 mm',calida:'LED de 11 mm'};
-let st={...BASE,led:'calida',leds:{rgb:{...LEDDEFS.rgb},calida:{...LEDDEFS.calida}}};
+let st={...BASE,autoC:true,seam:true,led:'calida',leds:{rgb:{...LEDDEFS.rgb},calida:{...LEDDEFS.calida}}};
 try{const s=JSON.parse(localStorage.getItem('t3d-lito')||'null');if(s)st={...st,...s,leds:{rgb:{...LEDDEFS.rgb,...(s.leds||{}).rgb},calida:{...LEDDEFS.calida,...(s.leds||{}).calida}}}}catch(e){}
 const save=()=>{try{localStorage.setItem('t3d-lito',JSON.stringify(st))}catch(e){}};
 const get=k=>LEDCAMPOS.includes(k)?st.leds[st.led][k]:st[k];
@@ -221,8 +231,15 @@ function update(){const p=params(),m=maxH(),av=[];let info='';
   prepGray();draw();altura()}
 function prepGray(){if(!img)return;const p=params(),R=p.diam/2,N=Math.round(2*Math.PI*(R+p.tmax)/p.res);
   gw=Math.max(32,Math.round(N*Math.min(360,p.angW)/360));gh=Math.max(16,Math.round(Math.min(p.angH,maxH())*Math.PI/180*R/p.res));
-  const c=document.createElement('canvas');c.width=gw;c.height=gh;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(img,0,0,gw,gh);
-  const d=x.getImageData(0,0,gw,gh).data;gray=new Float32Array(gw*gh);for(let i=0;i<gw*gh;i++)gray[i]=(0.2126*d[4*i]+0.7152*d[4*i+1]+0.0722*d[4*i+2])/255}
+  const c=document.createElement('canvas');c.width=gw;c.height=gh;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.fillStyle='#fff';x.fillRect(0,0,gw,gh);x.drawImage(img,0,0,gw,gh);
+  const d=x.getImageData(0,0,gw,gh).data;gray=new Float32Array(gw*gh);for(let i=0;i<gw*gh;i++)gray[i]=(0.2126*d[4*i]+0.7152*d[4*i+1]+0.0722*d[4*i+2])/255;
+  ajustes()}
+// Contraste automático: estira los grises (sin el 1 % más oscuro ni el 1 % más claro) y evita el negro puro, que apaga la luz
+// Empalme: funde unos pocos píxeles a cada lado de la unión para que no se note la costura en la esfera
+function ajustes(){const n=gray.length;
+  if(st.autoC!==false){const h=new Uint32Array(256);for(let i=0;i<n;i++)h[Math.min(255,gray[i]*255|0)]++;let a=0,lo=0,hi=255;for(let i=0;i<256;i++){a+=h[i];if(a>=n*0.01){lo=i;break}}a=0;for(let i=255;i>=0;i--){a+=h[i];if(a>=n*0.01){hi=i;break}}
+    const L=lo/255,M=Math.max(L+0.05,hi/255);for(let i=0;i<n;i++){const v=Math.min(1,Math.max(0,(gray[i]-L)/(M-L)));gray[i]=0.08+0.92*v}}
+  if(st.seam!==false&&st.angW>=360){const w=Math.max(2,Math.round(gw*0.015));for(let y=0;y<gh;y++){const o=y*gw;for(let i=0;i<w;i++){const k=0.5*(1-i/w),l=gray[o+i],r=gray[o+gw-1-i];gray[o+i]=l*(1-k)+r*k;gray[o+gw-1-i]=r*(1-k)+l*k}}}}
 let rot=0,tilt=0.25,hue=0;const cv=$('view');
 function tint(){if(st.led==='calida')return[255,178,92];const h=hue,f=n=>{const k=(n+h/60)%6;return 255*(1-Math.max(0,Math.min(k,4-k,1)))};return[f(5),f(3),f(1)]}
 function draw(){const s=$('stage'),W=s.clientWidth,dpr=Math.min(2,devicePixelRatio||1),S=Math.max(120,Math.round(W*dpr*0.6));cv.width=S;cv.height=S;const x=cv.getContext('2d');
@@ -291,6 +308,7 @@ $('prueba').addEventListener('click',async()=>{const el=$('estadoP'),btn=$('prue
     bajar(out,'prueba-encaje_'+(st.led==='rgb'?'LED-RGB':'LED-calida')+'.stl',el,pre)}
   catch(e){el.textContent=t('No se pudo hacer la prueba: ')+e.message}
   btn.disabled=false});
+for(const k of['autoC','seam']){$(k).checked=st[k]!==false;$(k).addEventListener('change',()=>{st[k]=$(k).checked;save();update()})}
 fill();update();
 }
 </script></body></html>
