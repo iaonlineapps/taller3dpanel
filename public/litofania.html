@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bolas litofanía · Taller3D Panel</title>
+<title>Esferas litofanía · Taller3D Panel</title>
 <script>(function(){var r=document.documentElement,m=null;try{m=localStorage.getItem('t3d-mode')}catch(e){}if(m==='dark'||m==='light')r.setAttribute('data-theme',m);
 var q=(location.search.match(/[?&]lang=(es|en)\b/)||[])[1],l=q;if(!l&&window.parent!==window){try{l=window.parent.T3D_LANG||window.parent.document.documentElement.lang}catch(e){}}if(!l){try{l=localStorage.getItem('t3d-lang')}catch(e){}}if(l!=='es'&&l!=='en')l=/^es\b/i.test(navigator.language||'es')?'es':'en';window.LANG=l;r.lang=l;
 if(window.parent!==window)r.classList.add('emb')})()</script>
 <style>
-/* Bolas litofanía: generador de esferas litofanía para LED de globo, dentro de Taller3D Panel. */
+/* Esferas litofanía: generador de esferas litofanía para LED de globo, dentro de Taller3D Panel. */
 :root{color-scheme:light dark;--bg:light-dark(#f6f1e7,#0f1a16);--ink:light-dark(#1d2420,#efe8da);--card:light-dark(#fffaf1,#16241f);--line:light-dark(#e2d8c6,#2a3b34);--mut:light-dark(#5d675f,#a9b3ab);--acc:#d9473b;--glow:#ffb25c;--pine:#1f4a3b}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
@@ -62,12 +62,12 @@ ol.tips{margin:0;padding-left:20px}ol.tips li{margin:4px 0}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style></head><body>
 <section class="band hero"><div class="wrap">
-<div class="top"><div><h1>Bolas litofanía para LED de globo</h1>
-<p class="lead">Sube la foto, elige el LED y descarga la bola. Sale con el cuello abajo y la imagen boca abajo, lista para Bambu Studio, con grosores buenos para boquilla de 0,4.</p></div>
+<div class="top"><div><h1>Esferas litofanía para LED de globo</h1>
+<p class="lead">Sube la foto, elige el LED y descarga la esfera. Sale con el cuello abajo y la imagen boca abajo, lista para Bambu Studio, con grosores buenos para boquilla de 0,4.</p></div>
 <div class="lang" role="group" aria-label="Idioma"><button type="button" data-l="es">ES</button><button type="button" data-l="en">EN</button></div></div>
 <div class="grid">
   <div class="stage" id="stage"><canvas id="view"></canvas>
-    <div class="empty" id="empty"><div><strong style="font:700 20px Georgia,serif;color:#fff">Aquí verás tu bola encendida</strong><br>Sube una foto para empezar.</div></div>
+    <div class="empty" id="empty"><div><strong style="font:700 20px Georgia,serif;color:#fff">Aquí verás tu esfera encendida</strong><br>Sube una foto para empezar.</div></div>
     <div class="hint" id="hint" hidden>Vista colgada para verla bien · arrastra para girar</div></div>
   <div class="steps">
     <div class="step"><b>1 · La foto</b>
@@ -86,13 +86,13 @@ ol.tips{margin:0;padding-left:20px}ol.tips li{margin:4px 0}
       </div>
       <p class="help">Cada LED rellena solo los parámetros del cuello (Cylinder). Si cambias esos valores en la zona avanzada, se guardan para ese LED.</p></div>
     <div class="step"><b>3 · Generar</b>
-      <button class="btn" id="gen" disabled>Generar y descargar la bola</button>
+      <button class="btn" id="gen" disabled>Generar y descargar la esfera</button>
       <div class="bar" aria-hidden="true"><i id="prog"></i></div>
       <p id="estado" class="help" aria-live="polite">Sube una foto para poder generar.</p></div>
     <div class="step"><b>Prueba de encaje del LED</b>
-      <p class="help" style="margin:0 0 10px">Solo el cuello con un trozo de bola, para comprobar que el LED entra bien antes de imprimir la bola entera. No necesita foto.</p>
+      <p class="help" style="margin:0 0 10px">Solo el cuello con un trozo de esfera, para comprobar que el LED entra bien antes de imprimir la esfera entera. No necesita foto.</p>
       <div class="fields">
-        <label>Trozo de bola alrededor<select id="pTam"><option value="5">5 mm · rápida</option><option value="10" selected>1 cm</option><option value="20">2 cm</option></select></label>
+        <label>Trozo de esfera alrededor<select id="pTam"><option value="5">5 mm · rápida</option><option value="10" selected>1 cm</option><option value="20">2 cm</option></select></label>
         <label>Agujeros<select id="pVar"><option value="3">Las 3 opciones a la vez</option><option value="1">Solo la opción 2 (normal)</option></select></label>
       </div>
       <button class="btn sec" id="prueba" style="margin-top:12px;color:#f3ecdf">Descargar prueba de encaje</button>
@@ -102,7 +102,7 @@ ol.tips{margin:0;padding-left:20px}ol.tips li{margin:4px 0}
 
 <section class="band"><div class="wrap two">
   <div class="card"><h2>Parámetros automáticos</h2>
-    <p class="lead" style="font-size:16px">Al subir la foto se ponen solos: bola de 60 mm por dentro, pared de 0,8 a 2,4 mm y la altura de la foto calculada. No hace falta tocar nada.</p>
+    <p class="lead" style="font-size:16px">Al subir la foto se ponen solos: esfera de 60 mm por dentro, pared de 0,8 a 2,4 mm y la altura de la foto calculada. No hace falta tocar nada.</p>
     <div id="aviso"></div>
     <details><summary>Zona avanzada · parámetros clásicos de esfera litofanía</summary>
       <div class="fields" id="campos"></div>
@@ -114,17 +114,17 @@ ol.tips{margin:0;padding-left:20px}ol.tips li{margin:4px 0}
   </div>
   <div class="card"><h2>Resumen</h2><ul class="sum" id="sum"></ul>
     <h2 style="margin-top:22px">Al imprimir en Bambu Studio</h2>
-    <ol class="tips"><li>Abre el .stl tal cual: ya viene con el cuello abajo, apoyado en la cama.</li><li>Boquilla de 0,4 mm y altura de capa de 0,2 mm (0,12 si quieres más detalle).</li><li>Generador de paredes «Arachne» y 6 bucles de pared: así toda la bola es pared y la luz pasa igual en todas partes.</li><li>PLA blanco para litofanía (por ejemplo, Winkle PLA HD Blanco Fantasma).</li></ol></div>
+    <ol class="tips"><li>Abre el .stl tal cual: ya viene con el cuello abajo, apoyado en la cama.</li><li>Boquilla de 0,4 mm y altura de capa de 0,2 mm (0,12 si quieres más detalle).</li><li>Generador de paredes «Arachne» y 6 bucles de pared: así toda la esfera es pared y la luz pasa igual en todas partes.</li><li>PLA blanco para litofanía (por ejemplo, Winkle PLA HD Blanco Fantasma).</li></ol></div>
 </div></section>
 
 <script>
 {
 const LANG=window.LANG;
 const EN={
-"Bolas litofanía · Taller3D Panel":"Lithophane balls · Taller3D Panel",
-"Bolas litofanía para LED de globo":"Lithophane balls for balloon LEDs",
-"Sube la foto, elige el LED y descarga la bola. Sale con el cuello abajo y la imagen boca abajo, lista para Bambu Studio, con grosores buenos para boquilla de 0,4.":"Upload the photo, pick the LED and download the ball. It comes out neck down with the picture upside down, ready for Bambu Studio, with thicknesses that suit a 0.4 nozzle.",
-"Aquí verás tu bola encendida":"Your lit ball will show here",
+"Esferas litofanía · Taller3D Panel":"Lithophane spheres · Taller3D Panel",
+"Esferas litofanía para LED de globo":"Lithophane spheres for balloon LEDs",
+"Sube la foto, elige el LED y descarga la esfera. Sale con el cuello abajo y la imagen boca abajo, lista para Bambu Studio, con grosores buenos para boquilla de 0,4.":"Upload the photo, pick the LED and download the sphere. It comes out neck down with the picture upside down, ready for Bambu Studio, with thicknesses that suit a 0.4 nozzle.",
+"Aquí verás tu esfera encendida":"Your lit sphere will show here",
 "Sube una foto para empezar.":"Upload a photo to start.",
 "Vista colgada para verla bien · arrastra para girar":"Shown hanging so it is easy to see · drag to turn",
 "1 · La foto":"1 · The photo","Elegir foto":"Choose photo","Ninguna foto todavía":"No photo yet",
@@ -132,20 +132,20 @@ const EN={
 "Agujero para el LED":"Hole for the LED","(según tu prueba de encaje)":"(from your fit test)",
 "Opción 1":"Option 1","Opción 2":"Option 2","Opción 3":"Option 3",
 "Cada LED rellena solo los parámetros del cuello (Cylinder). Si cambias esos valores en la zona avanzada, se guardan para ese LED.":"Each LED fills in only the neck parameters (Cylinder). If you change them in the advanced area, they are saved for that LED.",
-"3 · Generar":"3 · Generate","Generar y descargar la bola":"Generate and download the ball","Sube una foto para poder generar.":"Upload a photo to be able to generate.",
+"3 · Generar":"3 · Generate","Generar y descargar la esfera":"Generate and download the sphere","Sube una foto para poder generar.":"Upload a photo to be able to generate.",
 "Prueba de encaje del LED":"LED fit test",
-"Solo el cuello con un trozo de bola, para comprobar que el LED entra bien antes de imprimir la bola entera. No necesita foto.":"Just the neck with a piece of ball, to check the LED fits before printing the whole ball. No photo needed.",
-"Trozo de bola alrededor":"Piece of ball around it","5 mm · rápida":"5 mm · quick","1 cm":"1 cm","2 cm":"2 cm",
+"Solo el cuello con un trozo de esfera, para comprobar que el LED entra bien antes de imprimir la esfera entera. No necesita foto.":"Just the neck with a piece of sphere, to check the LED fits before printing the whole sphere. No photo needed.",
+"Trozo de esfera alrededor":"Piece of sphere around it","5 mm · rápida":"5 mm · quick","1 cm":"1 cm","2 cm":"2 cm",
 "Agujeros":"Holes","Las 3 opciones a la vez":"All 3 options at once","Solo la opción 2 (normal)":"Only option 2 (normal)",
 "Descargar prueba de encaje":"Download fit test",
 "Parámetros automáticos":"Automatic parameters",
-"Al subir la foto se ponen solos: bola de 60 mm por dentro, pared de 0,8 a 2,4 mm y la altura de la foto calculada. No hace falta tocar nada.":"They are set on their own when you upload the photo: 60 mm ball inside, walls from 0.8 to 2.4 mm and the photo height worked out. No need to touch anything.",
+"Al subir la foto se ponen solos: esfera de 60 mm por dentro, pared de 0,8 a 2,4 mm y la altura de la foto calculada. No hace falta tocar nada.":"They are set on their own when you upload the photo: 60 mm sphere inside, walls from 0.8 to 2.4 mm and the photo height worked out. No need to touch anything.",
 "Zona avanzada · parámetros clásicos de esfera litofanía":"Advanced area · classic lithophane sphere parameters",
 "Volver a los valores recomendados":"Back to recommended values","Copiar parámetros":"Copy parameters",
 "Resumen":"Summary","Al imprimir en Bambu Studio":"When printing in Bambu Studio",
 "Abre el .stl tal cual: ya viene con el cuello abajo, apoyado en la cama.":"Open the .stl as it is: it already has the neck down, resting on the bed.",
 "Boquilla de 0,4 mm y altura de capa de 0,2 mm (0,12 si quieres más detalle).":"0.4 mm nozzle and 0.2 mm layer height (0.12 for more detail).",
-"Generador de paredes «Arachne» y 6 bucles de pared: así toda la bola es pared y la luz pasa igual en todas partes.":"«Arachne» wall generator and 6 wall loops: that way the whole ball is wall and the light comes through evenly.",
+"Generador de paredes «Arachne» y 6 bucles de pared: así toda la esfera es pared y la luz pasa igual en todas partes.":"«Arachne» wall generator and 6 wall loops: that way the whole sphere is wall and the light comes through evenly.",
 "PLA blanco para litofanía (por ejemplo, Winkle PLA HD Blanco Fantasma).":"White lithophane PLA (for example, Winkle PLA HD Ghost White).",
 "resolución, mm":"resolution, mm","diámetro de la esfera por dentro, mm":"inner sphere diameter, mm","alto de la foto, grados (se calcula solo)":"photo height, degrees (worked out on its own)","ancho de la foto, grados":"photo width, degrees",
 "grosor máximo, mm (zonas oscuras)":"maximum thickness, mm (dark areas)","grosor mínimo, mm (zonas claras)":"minimum thickness, mm (light areas)",
@@ -155,14 +155,14 @@ const EN={
 "LED de 10 mm":"10 mm LED","LED de 11 mm":"11 mm LED",
 " · agujero ":" · hole "," · normal":" · normal",
 "Lista para generar.":"Ready to generate.","No se pudo abrir esa imagen.":"That image could not be opened.",
-"LED":"LED","RGB":"RGB","Cálida / blanca":"Warm / white","Cuello":"Neck","Bola por fuera":"Ball outside","Pared de la bola":"Ball wall","Foto":"Photo",
+"LED":"LED","RGB":"RGB","Cálida / blanca":"Warm / white","Cuello":"Neck","Esfera por fuera":"Sphere outside","Pared de la esfera":"Sphere wall","Foto":"Photo",
 "opción":"option","reborde":"ledge",
 "Parámetros correctos para imprimir sin huecos con boquilla de 0,4.":"Parameters are right to print without gaps with a 0.4 nozzle.",
 "Poca diferencia entre el grosor mínimo y el máximo: la foto se verá con poco contraste.":"Little difference between minimum and maximum thickness: the photo will look low in contrast.",
 "El cuello no deja agujero para el LED: revisa Cylinder Outer Diameter y Cylinder Thickness.":"The neck leaves no hole for the LED: check Cylinder Outer Diameter and Cylinder Thickness.",
 "El cuello es demasiado ancho para esta esfera.":"The neck is too wide for this sphere.",
 "Parámetros copiados.":"Parameters copied.","No se pudo copiar automáticamente.":"Could not copy automatically.",
-"Construyendo la bola… (puede tardar unos segundos)":"Building the ball… (it may take a few seconds)",
+"Construyendo la esfera… (puede tardar unos segundos)":"Building the sphere… (it may take a few seconds)",
 "Haciendo la prueba…":"Making the test…","No se pudo generar: ":"Could not generate: ","No se pudo hacer la prueba: ":"Could not make the test: ",
 "Descargada: ":"Downloaded: ",". Ábrela en Bambu Studio.":". Open it in Bambu Studio.",
 "Error al generar":"Error while generating"
@@ -213,11 +213,11 @@ function update(){const p=params(),m=maxH(),av=[];let info='';
   if(p.cylDiam-2*p.cylWall<=1)av.push(`<p class="warn">${t('El cuello no deja agujero para el LED: revisa Cylinder Outer Diameter y Cylinder Thickness.')}</p>`);
   if(p.cylDiam>=p.diam*0.8)av.push(`<p class="warn">${t('El cuello es demasiado ancho para esta esfera.')}</p>`);
   if(st.angH>m+0.05)av.push(`<p class="warn">${tf(`Picture Angular Height no puede pasar de ${fmt(m)}° con este cuello: se usará ${fmt(m)}°.`,`Picture Angular Height cannot go over ${fmt(m)}° with this neck: ${fmt(m)}° will be used.`)}</p>`);
-  if(img){const need=st.angW*img.height/img.width;if(need>m+0.5){const pc=Math.round((1-Math.min(st.angH,m)/need)*100);if(pc>0)info=`<p class="ok">${tf(`Tu foto necesitaría ${need.toFixed(0)}° de alto y caben ${m.toFixed(0)}°: se encaja aplastándola un ${pc} % para que quepa en la bola.`,`Your photo would need ${need.toFixed(0)}° of height and ${m.toFixed(0)}° fit: it is squeezed ${pc}% so it fits the ball.`)}</p>`}}
+  if(img){const need=st.angW*img.height/img.width;if(need>m+0.5){const pc=Math.round((1-Math.min(st.angH,m)/need)*100);if(pc>0)info=`<p class="ok">${tf(`Tu foto necesitaría ${need.toFixed(0)}° de alto y caben ${m.toFixed(0)}°: se encaja aplastándola un ${pc} % para que quepa en la esfera.`,`Your photo would need ${need.toFixed(0)}° of height and ${m.toFixed(0)}° fit: it is squeezed ${pc}% so it fits the sphere.`)}</p>`}}
   if(!av.length)av.push(`<p class="ok">${t('Parámetros correctos para imprimir sin huecos con boquilla de 0,4.')}</p>`);
   $('aviso').innerHTML=av.join('')+info;
   const L=st.leds[st.led],op=aj()<-0.1?1:aj()>0.1?3:2;
-  $('sum').innerHTML=[[t('LED'),st.led==='rgb'?t('RGB'):t('Cálida / blanca')],[t('Agujero para el LED'),fmt(L.cylD+aj()-2*L.cylT)+' mm ('+t('opción')+' '+op+')'],[t('Cuello'),fmt(L.cylD+aj())+' mm, '+t('reborde')+' '+fmt(L.ledD+aj())+' mm'],[t('Bola por fuera'),'≈ '+fmt(st.diam+2*st.tmax)+' mm'],[t('Pared de la bola'),fmt(st.tmin)+' – '+fmt(st.tmax)+' mm'],[t('Foto'),fmt(st.angW)+'° × '+fmt(Math.min(st.angH,m))+'°']].map(r=>`<li><span>${r[0]}</span><span>${r[1]}</span></li>`).join('');
+  $('sum').innerHTML=[[t('LED'),st.led==='rgb'?t('RGB'):t('Cálida / blanca')],[t('Agujero para el LED'),fmt(L.cylD+aj()-2*L.cylT)+' mm ('+t('opción')+' '+op+')'],[t('Cuello'),fmt(L.cylD+aj())+' mm, '+t('reborde')+' '+fmt(L.ledD+aj())+' mm'],[t('Esfera por fuera'),'≈ '+fmt(st.diam+2*st.tmax)+' mm'],[t('Pared de la esfera'),fmt(st.tmin)+' – '+fmt(st.tmax)+' mm'],[t('Foto'),fmt(st.angW)+'° × '+fmt(Math.min(st.angH,m))+'°']].map(r=>`<li><span>${r[0]}</span><span>${r[1]}</span></li>`).join('');
   prepGray();draw();altura()}
 function prepGray(){if(!img)return;const p=params(),R=p.diam/2,N=Math.round(2*Math.PI*(R+p.tmax)/p.res);
   gw=Math.max(32,Math.round(N*Math.min(360,p.angW)/360));gh=Math.max(16,Math.round(Math.min(p.angH,maxH())*Math.PI/180*R/p.res));
@@ -273,9 +273,9 @@ function bajar(buf,nombre,el,pre){const u=URL.createObjectURL(new Blob([buf],{ty
   el.textContent=(pre||'')+t('Descargada: ')+nombre+' ('+fmt(buf.byteLength/1048576)+' MB)'+t('. Ábrela en Bambu Studio.')}
 const prog=v=>$('prog').style.width=v+'%';
 $('gen').addEventListener('click',async()=>{if(!gray)return;const p=params();p.angH=Math.min(p.angH,maxH());
-  $('gen').disabled=true;prog(20);$('estado').textContent=t('Construyendo la bola… (puede tardar unos segundos)');
+  $('gen').disabled=true;prog(20);$('estado').textContent=t('Construyendo la esfera… (puede tardar unos segundos)');
   try{const r=await runW(p,gray,gw,gh);prog(100);const op=aj()<-0.1?1:aj()>0.1?3:2;
-    bajar(r.stl,(imgName||'bola')+'_'+(st.led==='rgb'?'LED-RGB':'LED-calida')+'_op'+op+'.stl',$('estado'))}
+    bajar(r.stl,(imgName||'esfera')+'_'+(st.led==='rgb'?'LED-RGB':'LED-calida')+'_op'+op+'.stl',$('estado'))}
   catch(e){$('estado').textContent=t('No se pudo generar: ')+e.message;prog(0)}
   $('gen').disabled=false});
 $('prueba').addEventListener('click',async()=>{const el=$('estadoP'),btn=$('prueba');btn.disabled=true;el.textContent=t('Haciendo la prueba…');
