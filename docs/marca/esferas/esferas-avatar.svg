@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+ <defs>
+  <linearGradient id="fondo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2040"/><stop offset="1" stop-color="#0b0e1a"/></linearGradient>
+  <radialGradient id="halo" cx="256" cy="300" r="230" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffb25c" stop-opacity=".55"/><stop offset=".55" stop-color="#7b75ff" stop-opacity=".18"/><stop offset="1" stop-color="#7b75ff" stop-opacity="0"/></radialGradient>
+  <radialGradient id="luz" cx="236" cy="280" r="190" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff3d9"/><stop offset=".35" stop-color="#ffc77a"/><stop offset=".8" stop-color="#e98a2c"/><stop offset="1" stop-color="#a9521a"/></radialGradient>
+  <linearGradient id="metal" x1="0" x2="1"><stop offset="0" stop-color="#8f8a82"/><stop offset=".45" stop-color="#f4efe6"/><stop offset="1" stop-color="#8f8a82"/></linearGradient>
+  <clipPath id="bola"><circle cx="256" cy="300" r="150"/></clipPath>
+ </defs>
+ <circle cx="256" cy="256" r="256" fill="url(#fondo)"/>
+ <circle cx="256" cy="300" r="230" fill="url(#halo)"/>
+ <circle cx="256" cy="300" r="150" fill="url(#luz)"/>
+ <g clip-path="url(#bola)" fill="#8a3f12" opacity=".55">
+  <path d="M256 214l14 30 33 4-24 23 6 33-29-16-29 16 6-33-24-23 33-4z"/>
+  <path d="M120 388c40-30 90-30 136-8s96 24 136-8v120H120z"/>
+  <path d="M168 360l26-56 26 56zM172 336l22-44 22 44z" />
+  <path d="M302 368l30-66 30 66zM308 340l24-50 24 50z"/>
+ </g>
+ <g clip-path="url(#bola)" fill="none" stroke="#fff8ea" stroke-width="5" stroke-linecap="round" opacity=".75">
+  <path d="M352 236v40M332 256h40M338 242l28 28M366 242l-28 28"/>
+  <path d="M160 250v28M146 264h28M150 254l20 20M170 254l-20 20"/>
+ </g>
+ <ellipse cx="206" cy="236" rx="46" ry="26" fill="#fff" opacity=".35" transform="rotate(-30 206 236)"/>
+ <rect x="226" y="124" width="60" height="34" fill="url(#metal)"/>
+ <rect x="220" y="110" width="72" height="20" rx="4" fill="url(#metal)"/>
+ <ellipse cx="256" cy="110" rx="36" ry="9" fill="#fbf8f2"/>
+ <ellipse cx="256" cy="110" rx="22" ry="5.5" fill="#1a1d1b"/>
+</svg>
