@@ -17,6 +17,8 @@ window.setLang=function(l){if(l!=='es'&&l!=='en')return;try{localStorage.setItem
  try{window.T3DApp&&T3DApp.setLang&&T3DApp.setLang(l)}catch(e){}
  if(l!==LANG){var u=location.href.replace(/([?&])lang=(es|en)&?/,'$1').replace(/[?&]$/,'');location.replace(u)}};
 var EN={
+"**El colaborador como cliente, también en el panel.** Si una venta no tiene cliente y la hizo un colaborador (por ejemplo Salva), en «Quién compra, gasta y gana» sale él como cliente, y al tocarlo se abre su ficha. En «Sin cliente (mostrador)» solo quedan las ventas sin cliente hechas por ti.":"**The collaborator as customer, on the dashboard too.** If a sale has no customer and a collaborator made it (for example Salva), «Who buys, spends and earns» shows him as the customer, and tapping it opens his card. «No customer (counter)» only keeps the sales without a customer made by you.",
+
 "**Arreglado:** en el panel, en «Quién compra, gasta y gana», la fila **«Sin cliente (mostrador)»** ahora se abre y te enseña las ventas sin cliente de ese periodo. Tocando cada una ves su ticket.":"**Fixed:** on the dashboard, in «Who buys, spends and earns», the **«No customer (counter)»** row now opens and shows the sales without a customer for that period. Tap one to see its ticket.",
 "Ventas sin cliente de este periodo":"Sales without a customer in this period",
 "anulado":"cancelled",
