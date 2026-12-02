@@ -1494,7 +1494,7 @@ function spCard(s,kind){const p=Math.min(100,(+s.left||0)/Math.max(1,spSize(s))*
  if(kind==='open')body=`<div class="bar"><div class="h"><span>${num(s.left)} g de ${num(spSize(s))} g</span><span>${Math.round(p)}%</span></div><div class="trk"><i style="width:${p.toFixed(1)}%;background:${p<15?'var(--exp)':p<35?'var(--warn)':'var(--inc)'}"></i></div></div><div class="note">≈ ${num(fMeters(s.left,spoolDens(s),s.diameter))} m de filamento${s.weighed?' · pesada el '+esc(fdt(s.weighed).split(',')[0]):''}</div>${n?`<div class="note">${n===1?'Y 1 cerrada igual':'Y '+n+' cerradas iguales'}</div>`:''}`;
  else if(kind==='closed')body=`<div class="note"><b>${n===1?'1 bobina cerrada':n+' bobinas cerradas'}</b> de ${num(spSize(s))} g · ${num(n*spSize(s)/1000,2)} kg</div>${spOpen(s)?`<div class="note">Y 1 empezada con ${num(s.left)} g</div>`:''}`;
  else body=`<div class="note">Agotada. Lee su código de barras para sumar una nueva.</div>`;
- const lt=s.loc&&kind!=='empty'?spLocText(s):'';return `<button class="card" data-sp="${esc(s.id)}" style="text-align:left;display:flex;flex-direction:column;gap:10px">${head}${body}${lt?`<div class="note">📍 ${esc(lt)}</div>`:''}${kind!=='empty'&&s.tNozzle?`<div class="note">${esc(s.tNozzle)} °C · cama ${esc(s.tBed)} °C</div>`:''}</button>`}
+ const lt=s.loc&&kind!=='empty'?spLocText(s):'',bt=spBuyText(s);return `<button class="card" data-sp="${esc(s.id)}" style="text-align:left;display:flex;flex-direction:column;gap:10px">${head}${body}${lt?`<div class="note">📍 ${esc(lt)}</div>`:''}${bt?`<div class="note">🛒 ${esc(bt)}</div>`:''}${kind!=='empty'&&s.tNozzle?`<div class="note">${esc(s.tNozzle)} °C · cama ${esc(s.tBed)} °C</div>`:''}</button>`}
 /* Balance de pesos: filamento que queda, carretes vacíos (plástico o cartón) y lo que pesa todo junto */
 const spTareOf=s=>{const t=taraBy(s.tareKey||taraFor(s.brand,s.line));return s.tare!==''&&s.tare!=null&&!isNaN(+s.tare)?+s.tare:(t&&t[3]!=null?t[3]:200)};
 const spTypeOf=s=>{const t=taraBy(s.tareKey||taraFor(s.brand,s.line));return t&&t[4]?SPT[t[4]]:t&&t[0]==='cero'?'sin carrete':'carrete sin dato'};
@@ -1541,7 +1541,10 @@ function editSpool(id,pre={}){const s=Object.assign({brand:'',line:'',material:'
  <div class="wbox"><div class="wh">${ico('spool')}<b>Cuántas tienes</b></div>
   <div class="f2"><label>Cerradas y llenas, además de esta<input name="closed" type="number" min="0" step="1" inputmode="numeric" value="${esc(spClosedN(s))}"></label><label style="flex-direction:row;display:flex;gap:8px;align-items:center;align-self:end"><input type="checkbox" name="started" ${started?'checked':''} style="width:18px;height:18px;min-height:0">Esta bobina está empezada</label></div>
   <div class="note" id="stk"></div>
-  ${id?`<div class="btns"><button type="button" class="btn sf" id="sp1">+1 cerrada</button>${spClosedN(s)>0||!started?'<button type="button" class="btn gh" id="spopen">Abrir una cerrada</button>':''}</div>`:''}</div>
+  ${id?`<div class="btns"><button type="button" class="btn sf" id="sp1">+1 cerrada</button>${spClosedN(s)>0||!started?'<button type="button" class="btn gh" id="spopen">Abrir una cerrada</button>':''}</div>`:''}
+  <div class="wh" style="margin-top:6px">${ico('cart')}<b>Fechas de compra</b></div>
+  <div class="note" style="margin:0">Si compraste bobinas iguales en días distintos, pon una línea por cada compra.</div>
+  <div id="buyl" style="display:grid;gap:8px"></div><div class="btns"><button type="button" class="btn gh" id="buyadd">+ Otra compra</button></div><div class="note" id="buysum"></div></div>
  <div class="wbox"><div class="wh">${ico('spool')}<b>Dónde está</b></div>
   <div class="f3"><label>Sitio<select name="loc">${sel(s.loc||'',SPLOC)}</select></label><label id="locprl">Impresora<select name="locPr">${fleet().map(p=>`<option value="${esc(p.id)}" ${p.id===s.locPr?'selected':''}>${esc(p.alias||p.model||'Impresora')}</option>`).join('')||'<option value="">No tienes impresoras</option>'}</select></label><label id="locsll">Ranura del AMS<select name="locSlot">${sel(s.locSlot||'A1',AMS_SLOTS.map(x=>[x,x]))}</select></label><label id="dryl">Caja antihumedad<input name="dryName" list="drylist" value="${esc(s.dryName||'')}" placeholder="Caja 1, Caja PETG…"><datalist id="drylist">${dryNames().map(n=>`<option value="${esc(n)}">`).join('')}</datalist></label></div></div>
  <div class="wbox" id="wbox"><div class="wh">${ico('spool')}<b>Pesar la bobina en la báscula</b></div>
@@ -1595,14 +1598,20 @@ function editSpool(id,pre={}){const s=Object.assign({brand:'',line:'',material:'
   const nm=f.color.value,sep=nm.includes(' & ')?' & ':nm.includes('/')?'/':'-',parts=nm.split(/\s*(?:&|\/|-)\s*/).filter(Boolean);if(parts.length>1)f.color.value=parts.reverse().join(sep)};
  const paintPerf=()=>{$('#perf').innerHTML=perfHTML(brandV(),lineV())};f.line.addEventListener('change',()=>{paintSw();paintPerf()});f.brand.addEventListener('change',()=>{paintSw();paintPerf()});mshow();paintSw();paintPerf();
  ['left','size','diameter','material','closed'].forEach(n=>f[n]&&f[n].addEventListener(n==='diameter'||n==='material'?'change':'input',()=>{if(n==='left')f.gross.value='';wpaint()}));f.started.onchange=stk;tinfo();wpaint();
- const collect=()=>{const b=brandV(),ln=lineV(),fl=fcatFind(b,ln);return {brand:b,line:ln,material:f.material.value,color:f.color.value.trim(),hex:f.hex.value,diameter:+f.diameter.value,size:+f.size.value||1000,left:+f.left.value||0,priceKg:+f.priceKg.value||0,min:+f.min.value||0,tNozzle:f.tNozzle.value.trim(),tBed:f.tBed.value.trim(),density:fl?fl.density:(s.density||DENS[f.material.value]||1.24),code:f.code.value.trim(),url:s.url||'',notes:f.notes.value.trim(),hex2:f.multi.checked?f.hex2.value:'',hex3:f.multi.checked&&f.tri.checked?f.hex3.value:'',tareKey:f.tareKey.value,tare:+f.tare.value||0,weighed:weighed||s.weighed||0,closed:Math.max(0,Math.round(+f.closed.value||0)),started:f.started.checked&&(+f.left.value||0)>0,boxW:+f.boxW.value>0&&+f.boxW.value!==BOXDEF?+f.boxW.value:(+s.boxW||0),...locCollect()}};
+ const collect=()=>{const b=brandV(),ln=lineV(),fl=fcatFind(b,ln);return {brand:b,line:ln,material:f.material.value,color:f.color.value.trim(),hex:f.hex.value,diameter:+f.diameter.value,size:+f.size.value||1000,left:+f.left.value||0,priceKg:+f.priceKg.value||0,min:+f.min.value||0,tNozzle:f.tNozzle.value.trim(),tBed:f.tBed.value.trim(),density:fl?fl.density:(s.density||DENS[f.material.value]||1.24),code:f.code.value.trim(),url:s.url||'',notes:f.notes.value.trim(),hex2:f.multi.checked?f.hex2.value:'',hex3:f.multi.checked&&f.tri.checked?f.hex3.value:'',tareKey:f.tareKey.value,tare:+f.tare.value||0,weighed:weighed||s.weighed||0,closed:Math.max(0,Math.round(+f.closed.value||0)),started:f.started.checked&&(+f.left.value||0)>0,boxW:+f.boxW.value>0&&+f.boxW.value!==BOXDEF?+f.boxW.value:(+s.boxW||0),...locCollect(),buys:buysOut()}};
+ let buys=spBuys(s).map(b=>({...b}));if(!id&&!buys.length)buys=[{d:Date.now(),n:Math.max(1,spUnits(s)||1)}];
+ const buysOut=()=>buys.filter(b=>+b.d>0&&+b.n>0).map(b=>({d:+b.d,n:Math.round(+b.n)})).sort((a,b)=>a.d-b.d);
+ const paintBuys=()=>{const el=$('#buyl');if(!el)return;el.innerHTML=buys.map((b,i)=>`<div style="display:grid;grid-template-columns:1fr 90px auto;gap:8px;align-items:end"><label>Comprada el<input type="date" data-bd="${i}" value="${b.d?ymdL(b.d):''}" max="${ymdL(Date.now())}"></label><label>Cuántas<input type="number" min="1" step="1" data-bn="${i}" value="${esc(b.n)}"></label><button type="button" class="btn gh" data-bx="${i}" aria-label="Quitar">✕</button></div>`).join('')||'<div class="note">Aún no has apuntado cuándo la compraste.</div>';
+  el.querySelectorAll('[data-bd]').forEach(x=>x.onchange=()=>{buys[+x.dataset.bd].d=x.value?bdTs(x.value):0;bsum()});el.querySelectorAll('[data-bn]').forEach(x=>x.oninput=()=>{buys[+x.dataset.bn].n=+x.value||0;bsum()});el.querySelectorAll('[data-bx]').forEach(x=>x.onclick=()=>{buys.splice(+x.dataset.bx,1);paintBuys()});bsum()};
+ const bsum=()=>{const el=$('#buysum');if(!el)return;const n=buysOut().reduce((t,b)=>t+b.n,0),u=(f.started.checked||(+f.left.value||0)>0?1:0)+(+f.closed.value||0);el.textContent=n?`Has apuntado ${n} comprada${n===1?'':'s'}; ahora tienes ${u}.`:''};
+ $('#buyadd').onclick=()=>{buys.push({d:Date.now(),n:1});paintBuys()};paintBuys();f.closed.addEventListener('input',bsum);
  const locCollect=()=>{const o={loc:f.loc.value,locPr:'',locSlot:'',dryName:'',dryW:+f.dryW.value>0?+f.dryW.value:(+s.dryW||0)};if(o.loc==='ams'||o.loc==='ext')o.locPr=f.locPr.value;if(o.loc==='ams')o.locSlot=f.locSlot.value;if(o.loc==='dry')o.dryName=f.dryName.value.trim();o.locText=spLocText(o);return o};
  $('#spcat').onclick=()=>{const cur=collect();pickFilament(cur,o=>editSpool(id,{...cur,...o}))};
  f.onsubmit=async e=>{e.preventDefault();$('#okspool').disabled=true;const d=collect();
   const twin=d.code&&S.spools.find(x=>x.id!==id&&x.code===d.code&&(x.brand!==d.brand||x.color!==d.color||(x.line||'')!==d.line));
   if(twin){toast('Ese código ya es de otra bobina: '+spoolName(twin));$('#okspool').disabled=false;return}
   await put('spools',id,d);if(!id&&f.asexp&&f.asexp.checked&&d.priceKg)await put('expenses','',{date:Date.now(),concept:`Bobina ${[d.brand,d.line||d.material,d.color].filter(Boolean).join(' ')}`,cat:'Filamento',amount:+(d.priceKg*d.size/1000*(spUnits(d)||1)).toFixed(2),paidBy:'',settled:true,note:'',area:'3d'});closeModal();toast('Bobina guardada')};
- const one=$('#sp1');if(one)one.onclick=()=>{f.closed.value=(+f.closed.value||0)+1;stk();toast('Sumada 1 cerrada: pulsa Guardar')};
+ const one=$('#sp1');if(one)one.onclick=()=>{f.closed.value=(+f.closed.value||0)+1;buys.push({d:Date.now(),n:1});paintBuys();stk();toast('Sumada 1 cerrada: pulsa Guardar')};
  const op=$('#spopen');if(op)op.onclick=async()=>{const d=collect();
   if(spOpen(d)&&d.closed>0){confirmBox('Ya tienes una empezada de esta. ¿Abres otra y la apunto aparte como empezada?',async()=>{await put('spools',id,{...d,closed:d.closed-1});const {closed,...rest}=d;await put('spools','',{...rest,closed:0,left:d.size,started:true,weighed:0});toast('Abierta otra bobina: ahora tienes 2 empezadas')});return}
   if(spOpen(d)){toast('No te quedan cerradas de esta');return}
@@ -2799,6 +2808,9 @@ const SPT={p:'carrete de plástico',c:'carrete de cartón'};
 const taraLabel=t=>t[3]==null?t[2]:t[4]?`${t[2]} · ${SPT[t[4]]} · ${t[3]} g`:`${t[2]} · ${t[3]} g`;
 /* Caja de cartón en la que viene la bobina: se pesa una vez y se recuerda por marca. Si no, unos 120 g. */
 const BOXDEF=120;
+/* Fechas de compra de una bobina: [{d: fecha, n: cuántas}] */
+const spBuys=s=>Array.isArray(s.buys)?s.buys.filter(b=>b&&+b.d>0&&+b.n>0):[];
+const spBuyText=s=>{const l=spBuys(s).slice().sort((a,b)=>a.d-b.d);if(!l.length)return '';if(l.length===1)return `Comprada${l[0].n>1?'s '+l[0].n:''} el ${fdateY(l[0].d)}`;return 'Compras: '+l.map(b=>fdateY(b.d)+(b.n>1?' ×'+b.n:'')).join(' · ')};
 /* Dónde está cada bobina: AMS de una impresora (con su ranura), soporte externo, caja antihumedad o estantería */
 const SPLOC=[['','Sin indicar'],['shelf','En la estantería (cerrada)'],['ams','En el AMS de una impresora'],['ext','En el soporte de la impresora (fuera del AMS)'],['dry','En una caja antihumedad']];
 const AMS_SLOTS=['A','B','C','D'].flatMap(u=>[1,2,3,4].map(n=>u+n));
@@ -2864,8 +2876,8 @@ function pickFilament(prefill={},onPick){
 async function spoolFromQR(raw){
  const code=String(raw||'').trim();if(!code)return;const cands=S.spools.filter(s=>s.code&&s.code===code);
  if(cands.length){const ex=cands.find(s=>spClosedN(s)>0)||cands.find(s=>!spOpen(s))||cands[0];beep();
-  const prev={closed:spClosedN(ex),left:+ex.left||0,started:!!ex.started,weighed:ex.weighed||0};
-  const d=(+ex.left||0)>0?{closed:prev.closed+1}:{left:spSize(ex),started:false,weighed:0};
+  const prev={closed:spClosedN(ex),left:+ex.left||0,started:!!ex.started,weighed:ex.weighed||0,buys:spBuys(ex)};
+  const d={...((+ex.left||0)>0?{closed:prev.closed+1}:{left:spSize(ex),started:false,weighed:0}),buys:[...prev.buys,{d:Date.now(),n:1}]};
   try{await patch('spools',ex.id,d)}catch(e){toast('No se pudo sumar la bobina');return}
   spoolAdded({...ex,...d},prev);return}
  const o=parseSpoolQR(code);beep();
@@ -3329,7 +3341,7 @@ function editUser(u){const isNew=!u;u=u||{name:'',username:'',role:'editor',acti
  const d=$('#delu');if(d)d.onclick=()=>confirmBox('¿Borrar el usuario @'+u.username+'?',async()=>{if(IN_ARTIFACT){if(u.role==='admin'&&S.appusers.filter(x=>x.role==='admin').length<=1){toast('Tiene que quedar al menos un administrador');return}await del('appusers',u.id);return}await api('DELETE','api/users/'+encodeURIComponent(u.id))})}
 
 /* ======================= AJUSTES ======================= */
-const WEB_VERSION='1.0.65';
+const WEB_VERSION='1.0.66';
 const appVersion=()=>(navigator.userAgent.match(/Taller3DPanelAndroid\/([\d.]+)/)||[])[1];
 const REPO_URL='https://github.com/iaonlineapps/taller3dpanel',APK_URL='app/Taller3DPanel.apk';
 /* La APK viaja con la web (public/app/): version.json dice cuál es la última. Si abres la web desde una app
@@ -3342,6 +3354,7 @@ async function appUpdateCheck(){const mine=appVersion();if(!mine)return;let v=''
 const webVer=()=>SRV.version||WEB_VERSION;
 /* Novedades de la web (las de la app Android van en android/NOVEDADES.md) */
 const NEWS=[
+ ['1.0.66',["**Una fecha de compra por cada bobina.** En la ficha de una bobina hay un apartado nuevo, **«Fechas de compra»**. Si compraste 2 bobinas iguales en días distintos, pon una línea por cada compra con su fecha (y cuántas). Al pulsar **«+1 cerrada»** o leer el código de una bobina que ya tienes, se apunta sola con la fecha de hoy. La tarjeta de la bobina enseña cuándo la compraste."]],
  ['1.0.65',['**Arreglado:** en el panel, en «Quién compra, gasta y gana», la fila **«Sin cliente (mostrador)»** ahora se abre y te enseña las ventas sin cliente de ese periodo. Tocando cada una ves su ticket.']],
  ['1.0.64',['El bot de Telegram entiende más formas de llamar a las cosas: «bombillas» o «luces» encuentra los mini LED, «abridor» los insertos, «cola» el pegamento, «anillo» las anillas…']],
  ['1.0.63',['**Pregúntale al bot de Telegram por un producto.** Escríbele con tus palabras, por ejemplo «¿cuántos llaveros del Valencia me quedan?», o usa **/p llavero Valencia**. Te dice cuántos te quedan, el precio, el coste, lo que lleva, cuántos has vendido (este mes y en total) y la última venta. Si hay varios parecidos, te los lista.']],
