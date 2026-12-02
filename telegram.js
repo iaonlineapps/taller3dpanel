@@ -37,16 +37,18 @@ const TXT = {
     file: '📄 {file}', left: '⏱️ Quedan {t}', took: '⏱️ Ha tardado {t}', layer: 'capa {a} de {b}', at: 'al {pct} %',
     stockOut: '📦 <b>{name}</b> se ha agotado', stockLow: '📦 Queda poco de <b>{name}</b>: {n} (aviso en {min})',
     sale: '🛒 Venta nueva <b>{num}</b>: <b>{total}</b>', saleBy: 'vendida por {who}', salePend: 'a deber',
-    help: '👋 Soy el bot de <b>{app}</b>. Te aviso cuando una impresora empieza, va por la mitad, termina o falla, cuando se acaba el stock de una pieza y cuando entra una venta.\n\nPuedes preguntarme:\n/estado · cómo están las impresoras\n/stock · todo tu stock (lo que queda de cada pieza)\n/bobinas · tus bobinas: marca, color, kilos y si están empezadas\n/poco · solo lo que hay que reponer\n/ventas · ventas de hoy y del mes\n/resumen · todo junto\n/ayuda · este mensaje',
+    help: '👋 Soy el bot de <b>{app}</b>. Te aviso cuando una impresora empieza, va por la mitad, termina o falla, cuando se acaba el stock de una pieza y cuando entra una venta.\n\nPuedes preguntarme:\n/estado · cómo están las impresoras\n/stock · todo tu stock (lo que queda de cada pieza)\n/bobinas · tus bobinas: marca, color, kilos y si están empezadas\n/poco · solo lo que hay que reponer\n/ventas · ventas de hoy y del mes\n/resumen · todo junto\n/ayuda · este mensaje\n\n🔎 También puedes preguntarme por un producto con tus palabras, por ejemplo: <i>¿cuántos llaveros del Valencia me quedan?</i> o <i>/p imán Betis</i>',
     who: 'Hola. Tu número de chat es <code>{id}</code>.\nPara que te avise, pon este número en Taller3D Panel → Ajustes → Bot de Telegram (o pulsa «Buscar mi chat» allí).',
     noPrinters: 'No hay impresoras en la granja todavía.', printers: '🖨️ <b>Impresoras</b>',
     idle: 'libre', printing: 'imprimiendo', paused: 'en pausa', done: 'terminada', failed: 'fallida', prep: 'preparando', off: 'apagada',
     manual: { libre: 'libre', imprimiendo: 'imprimiendo', mantenimiento: 'en mantenimiento', averiada: 'averiada' },
     offT: '🙈 <b>Desactivadas que aún tienen stock</b>: {n} · {u} ud\n<i>No cuentan arriba. Para volver a usarlas: Piezas y stock → «Desactivadas» → «Activar».</i>', noLow: '📦 Todas las piezas tienen stock de sobra.', low: '📦 <b>Por reponer</b>', out: 'agotada', all: '📦 <b>Tu stock</b>: {n} piezas · {u} unidades', none: '📦 Aún no tienes piezas en «Piezas y stock».', outT: '🚫 <b>Agotadas</b>', resT: '🔋 <b>Productos de reventa</b>: {n} · {u} ud', ud: 'ud', lowMark: 'reponer', more: '…y {n} más',
     salesToday: '🛒 <b>Hoy</b>: {n} · {total}', salesMonth: '📅 <b>Este mes</b>: {n} · {total}', one: 'venta', many: 'ventas', salesPend: '💶 A deber: {total}', last: 'Última: {num} · {total} · {when}',
+    pNone: '🔎 No encuentro ningún producto con «{q}». Prueba con otra palabra (por ejemplo solo «Valencia»).', pMany: '🔎 Hay {n} productos con «{q}»:', pMore: 'Dime alguno más concreto para ver el detalle.', pAsk: '🔎 Dime qué producto buscas, por ejemplo: <i>/p llavero Valencia</i>',
+    pStock: '📦 Te quedan <b>{n}</b>', pMin: 'aviso en {n}', pPrice: '💶 Precio {p} · coste {c} · ganas {g}', pSold: '🛒 Vendidas: {m} este mes · {t} en total ({e})', pLast: 'última venta el {d}', pNever: '🛒 Todavía no se ha vendido', pComps: '🔗 Lleva: {l}', pBuy: '🧾 Última compra: {d}', pOff: 'desactivada', pIdea: 'idea de diseño',
     test: '✅ ¡Funciona! A partir de ahora {app} te avisará aquí.', unknown: 'No entiendo esa orden. Escribe /ayuda.',
     spT: '🧵 <b>Bobinas</b>: {n} · <b>{kg} kg</b> de filamento ({o} empezadas, {c} cerradas)', noSp: '🧵 No tienes bobinas apuntadas. Añádelas en Filamentos.', spOpen: 'empezada, quedan {g} g', spClosed: '{n} cerrada(s) de {g} g', spEmpty: 'agotada', spLowT: '⚠️ Quedan menos de {g} g', noBrand: 'sin marca',
-    cmds: [['estado', 'Cómo están las impresoras'], ['stock', 'Todo tu stock'], ['bobinas', 'Tus bobinas de filamento'], ['poco', 'Lo que hay que reponer'], ['ventas', 'Ventas de hoy y del mes'], ['resumen', 'Todo junto'], ['ayuda', 'Qué sé hacer']],
+    cmds: [['estado', 'Cómo están las impresoras'], ['stock', 'Todo tu stock'], ['bobinas', 'Tus bobinas de filamento'], ['poco', 'Lo que hay que reponer'], ['ventas', 'Ventas de hoy y del mes'], ['resumen', 'Todo junto'], ['p', 'Buscar un producto (ej. /p llavero Valencia)'], ['ayuda', 'Qué sé hacer']],
   },
   en: {
     start: '🖨️ <b>{name}</b> has started printing',
@@ -62,19 +64,21 @@ const TXT = {
     file: '📄 {file}', left: '⏱️ {t} left', took: '⏱️ It took {t}', layer: 'layer {a} of {b}', at: 'at {pct} %',
     stockOut: '📦 <b>{name}</b> is out of stock', stockLow: '📦 <b>{name}</b> is running low: {n} (warning at {min})',
     sale: '🛒 New sale <b>{num}</b>: <b>{total}</b>', saleBy: 'sold by {who}', salePend: 'unpaid',
-    help: '👋 I am the <b>{app}</b> bot. I let you know when a printer starts, reaches the halfway mark, finishes or fails, when a part runs out of stock and when a sale comes in.\n\nYou can ask me:\n/status · how the printers are doing\n/stock · all your stock (what is left of each part)\n/spools · your spools: brand, colour, kilos and whether they are open\n/low · only what needs restocking\n/sales · sales today and this month\n/summary · everything at once\n/help · this message',
+    help: '👋 I am the <b>{app}</b> bot. I let you know when a printer starts, reaches the halfway mark, finishes or fails, when a part runs out of stock and when a sale comes in.\n\nYou can ask me:\n/status · how the printers are doing\n/stock · all your stock (what is left of each part)\n/spools · your spools: brand, colour, kilos and whether they are open\n/low · only what needs restocking\n/sales · sales today and this month\n/summary · everything at once\n/help · this message\n\n🔎 You can also ask me about a product in your own words, for example: <i>how many Valencia keychains are left?</i> or <i>/p magnet Betis</i>',
     who: 'Hi. Your chat number is <code>{id}</code>.\nTo get alerts, put this number in Taller3D Panel → Settings → Telegram bot (or press «Find my chat» there).',
     noPrinters: 'There are no printers in the farm yet.', printers: '🖨️ <b>Printers</b>',
     idle: 'idle', printing: 'printing', paused: 'paused', done: 'finished', failed: 'failed', prep: 'preparing', off: 'off',
     manual: { libre: 'idle', imprimiendo: 'printing', mantenimiento: 'under maintenance', averiada: 'broken' },
     offT: '🙈 <b>Deactivated but still in stock</b>: {n} · {u} pcs\n<i>Not counted above. To use them again: Parts and stock → «Deactivated» → «Activate».</i>', noLow: '📦 Every part has plenty of stock.', low: '📦 <b>To restock</b>', out: 'out of stock', all: '📦 <b>Your stock</b>: {n} parts · {u} units', none: '📦 You have no parts in «Parts and stock» yet.', outT: '🚫 <b>Out of stock</b>', resT: '🔋 <b>Resale products</b>: {n} · {u} pcs', ud: 'pcs', lowMark: 'restock', more: '…and {n} more',
     salesToday: '🛒 <b>Today</b>: {n} · {total}', salesMonth: '📅 <b>This month</b>: {n} · {total}', one: 'sale', many: 'sales', salesPend: '💶 Unpaid: {total}', last: 'Last one: {num} · {total} · {when}',
+    pNone: '🔎 I can\'t find any product with «{q}». Try another word (for example just «Valencia»).', pMany: '🔎 There are {n} products with «{q}»:', pMore: 'Tell me a more specific one to see the details.', pAsk: '🔎 Tell me which product you are looking for, for example: <i>/p keychain Valencia</i>',
+    pStock: '📦 You have <b>{n}</b> left', pMin: 'alert at {n}', pPrice: '💶 Price {p} · cost {c} · profit {g}', pSold: '🛒 Sold: {m} this month · {t} in total ({e})', pLast: 'last sale on {d}', pNever: '🛒 Not sold yet', pComps: '🔗 Includes: {l}', pBuy: '🧾 Last purchase: {d}', pOff: 'deactivated', pIdea: 'design idea',
     test: '✅ It works! From now on {app} will send its alerts here.', unknown: "I don't understand that command. Type /help.",
     spT: '🧵 <b>Spools</b>: {n} · <b>{kg} kg</b> of filament ({o} open, {c} sealed)', noSp: '🧵 You have no spools yet. Add them in Filaments.', spOpen: 'open, {g} g left', spClosed: '{n} sealed of {g} g', spEmpty: 'empty', spLowT: '⚠️ Less than {g} g left', noBrand: 'no brand',
-    cmds: [['status', 'How the printers are doing'], ['stock', 'All your stock'], ['spools', 'Your filament spools'], ['low', 'What needs restocking'], ['sales', 'Sales today and this month'], ['summary', 'Everything at once'], ['help', 'What I can do']],
+    cmds: [['status', 'How the printers are doing'], ['stock', 'All your stock'], ['spools', 'Your filament spools'], ['low', 'What needs restocking'], ['sales', 'Sales today and this month'], ['summary', 'Everything at once'], ['p', 'Find a product (e.g. /p keychain Valencia)'], ['help', 'What I can do']],
   },
 };
-const ALIAS = { estado: 'status', impresoras: 'status', granja: 'status', status: 'status', printers: 'status', stock: 'stock', inventario: 'stock', inventory: 'stock', poco: 'low', low: 'low', reponer: 'low', ventas: 'sales', sales: 'sales', bobinas: 'spools', bobina: 'spools', filamento: 'spools', filamentos: 'spools', spools: 'spools', spool: 'spools', filament: 'spools', resumen: 'summary', summary: 'summary', ayuda: 'help', help: 'help', start: 'help', id: 'id', chat: 'id' };
+const ALIAS = { estado: 'status', impresoras: 'status', granja: 'status', status: 'status', printers: 'status', stock: 'stock', inventario: 'stock', inventory: 'stock', poco: 'low', low: 'low', reponer: 'low', ventas: 'sales', sales: 'sales', bobinas: 'spools', bobina: 'spools', filamento: 'spools', filamentos: 'spools', spools: 'spools', spool: 'spools', filament: 'spools', resumen: 'summary', summary: 'summary', ayuda: 'help', help: 'help', start: 'help', p: 'product', producto: 'product', productos: 'product', buscar: 'product', busca: 'product', cuantos: 'product', cuantas: 'product', product: 'product', find: 'product', id: 'id', chat: 'id' };
 
 const esc = s => String(s == null ? '' : s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
 const fill = (t, o) => t.replace(/\{(\w+)\}/g, (_, k) => o[k] == null ? '' : o[k]);
@@ -193,6 +197,45 @@ function createTelegram({ getMeta, setMeta, allData, livePrinters, appName: appN
     if (off.length) parts.push(fill(t.offT, { n: off.length, u: off.reduce((a, x) => a + (+x.stock || 0), 0) }) + '\n' + off.map(row).join('\n'));
     return parts.join('\n\n');
   }
+  /** Buscar un producto con tus palabras (/p llavero Valencia o «¿cuántos llaveros del Valencia me quedan?») */
+  const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const STOP = new Set('cuantos cuantas cuanto cuanta quedan queda quedado tengo tienes tenemos hay me te nos dime dimelo dame decir digas di quiero saber que de del la las el los un una unos unas y o en con para por mi mis tu stock producto productos buscar busca p how many much left are is have i do the of a an any my in me show tell find product products'.split(' '));
+  const stem = w => w.length > 4 ? w.replace(/(es|s)$/, '') : w.length > 3 ? w.replace(/s$/, '') : w;
+  function findProducts(q) {
+    const words = norm(q).replace(/[^a-z0-9ñ×x.,\s-]/g, ' ').split(/\s+/).filter(w => w && !STOP.has(w)).map(stem);
+    if (!words.length) return { words, list: [] };
+    const all = Object.values(allData().products || {}).filter(x => !x.archived);
+    const hay = x => norm([x.name, x.code, x.longName, x.cat, ...(Array.isArray(x.variants) ? x.variants.map(v => v.color) : [])].join(' '));
+    let list = all.filter(x => { const h = hay(x); return words.every(w => h.includes(w)); });
+    if (!list.length && words.length > 1) list = all.filter(x => { const h = norm(x.name); return words.filter(w => h.includes(w)).length >= words.length - 1; });
+    return { words, list: list.sort((a, b) => (a.off ? 1 : 0) - (b.off ? 1 : 0) || byName(a, b)) };
+  }
+  function productText(q) {
+    const t = L(), dloc = cfg.lang === 'en' ? 'en-GB' : 'es-ES', fd = n => new Date(n).toLocaleDateString(dloc, { day: 'numeric', month: 'short', year: 'numeric' });
+    if (!String(q || '').trim()) return t.pAsk;
+    const { list } = findProducts(q);
+    if (!list.length) return fill(t.pNone, { q: esc(String(q).trim().slice(0, 60)) });
+    const st = x => +x.stock || 0;
+    if (list.length > 5) return fill(t.pMany, { n: list.length, q: esc(String(q).trim().slice(0, 60)) }) + '\n' + list.slice(0, 30).map(x => `• ${esc(x.name)}: <b>${st(x)}</b> ${t.ud}`).join('\n') + (list.length > 30 ? '\n' + fill(t.more, { n: list.length - 30 }) : '') + '\n' + t.pMore;
+    const sales = Object.values(allData().sales || {}).filter(s => s.status !== 'anulado'), prods = allData().products || {};
+    const m0 = new Date(); m0.setHours(0, 0, 0, 0); m0.setDate(1);
+    const one = x => {
+      let tot = 0, mon = 0, eur = 0, last = 0;
+      for (const s of sales) for (const i of s.items || []) if (i.pid === x.id) { const q2 = +i.qty || 0; tot += q2; eur += q2 * (+i.price || 0); if (s.date >= +m0) mon += q2; if (s.date > last) last = s.date; }
+      const cost = +x.cost || 0, comps = Array.isArray(x.comps) ? x.comps.filter(c => c && c.pid) : [];
+      const cc = x.kind === 'reventa' ? 0 : comps.reduce((a, c) => a + (+((prods[c.pid] || {}).cost) || 0) * (+c.qty || 1), 0), price = +x.price || 0;
+      const tags = [x.code, x.cat, x.off ? t.pOff : '', (x.estado || 'listo') !== 'listo' ? t.pIdea : ''].filter(Boolean).map(esc).join(' · ');
+      const out = [`<b>${esc(x.name)}</b>${tags ? ' <i>(' + tags + ')</i>' : ''}`];
+      out.push(fill(t.pStock, { n: st(x) }) + ' ' + t.ud + (+x.min > 0 ? ' · ' + fill(t.pMin, { n: +x.min }) : '') + (isLow(x) ? ' ⚠️ ' + t.lowMark : ''));
+      if (Array.isArray(x.variants) && x.variants.length) out.push('    ' + x.variants.map(v => `${esc(v.color)} <b>${+v.stock || 0}</b>`).join(' · '));
+      if (price || cost) out.push(fill(t.pPrice, { p: money(price), c: money(cost + cc), g: money(price - cost - cc) }));
+      if (comps.length) out.push(fill(t.pComps, { l: comps.map(c => esc((prods[c.pid] || {}).name || c.name || '?') + (+c.qty > 1 ? ' ×' + (+c.qty) : '')).join(', ') }));
+      out.push(tot ? fill(t.pSold, { m: mon, t: tot, e: money(eur) }) + (last ? ' · ' + fill(t.pLast, { d: fd(last) }) : '') : t.pNever);
+      if (x.kind === 'reventa') { const mv = Object.values(allData().moves || {}).filter(m => m.pid === x.id && m.type === 'compra' && +m.qty > 0).sort((a, b) => b.date - a.date)[0]; const d = mv ? mv.date : +x.boughtAt || 0; if (d) out.push(fill(t.pBuy, { d: fd(d) })); }
+      return out.join('\n');
+    };
+    return list.map(one).join('\n\n');
+  }
   /** Inventario de bobinas: marca, color, kilos que quedan y si están empezadas (para /bobinas y /resumen). */
   function spoolsText() {
     const t = L(), all = Object.values(allData().spools || {});
@@ -227,7 +270,7 @@ function createTelegram({ getMeta, setMeta, allData, livePrinters, appName: appN
     if (last) out.push(fill(t.last, { num: tnum(last.num), total: money(last.total), when: new Date(last.date).toLocaleString(cfg.lang === 'en' ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) }));
     return out.join('\n');
   }
-  function answer(cmd) {
+  function answer(cmd, arg = '') {
     const t = L();
     switch (cmd) {
       case 'status': return statusText();
@@ -237,6 +280,7 @@ function createTelegram({ getMeta, setMeta, allData, livePrinters, appName: appN
       case 'spools': return spoolsText();
       case 'summary': return [statusText(), salesText(), spoolsText(), lowText()].join('\n\n');
       case 'help': return fill(t.help, { app: N() });
+      case 'product': return productText(arg);
       default: return t.unknown;
     }
   }
@@ -265,9 +309,9 @@ function createTelegram({ getMeta, setMeta, allData, livePrinters, appName: appN
             if (!cfg.chat && ch.type === 'private') sendTo(cfg.token, id, fill(L().who, { id })).catch(() => { });
             continue;
           }
-          if (!text.startsWith('/')) { if (text) sendTo(cfg.token, id, answer('help')).catch(() => { }); continue; }
-          const cmd = ALIAS[text.slice(1).split(/[\s@]/)[0].toLowerCase()] || '';
-          const out = cmd === 'id' ? fill(L().who, { id }) : answer(cmd);
+          if (!text.startsWith('/')) { if (text) { const hit = findProducts(text).list.length; sendTo(cfg.token, id, hit ? productText(text) : /^(hola|hi|hello|buenas|ayuda|help)\b/i.test(norm(text)) ? answer('help') : productText(text)).catch(() => { }); } continue; }
+          const w0 = text.slice(1).split(/[\s@]/)[0].toLowerCase(), cmd = ALIAS[norm(w0)] || '', arg = text.slice(1 + text.slice(1).split(/\s/)[0].length).trim();
+          const out = cmd === 'id' ? fill(L().who, { id }) : answer(cmd, arg);
           sendTo(cfg.token, id, out).catch(e => console.error('Telegram:', e.message));
         }
       } catch (e) {
