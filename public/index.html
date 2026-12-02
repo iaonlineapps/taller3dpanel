@@ -3457,7 +3457,7 @@ function editUser(u){const isNew=!u;u=u||{name:'',username:'',role:'editor',acti
  const d=$('#delu');if(d)d.onclick=()=>confirmBox('¿Borrar el usuario @'+u.username+'?',async()=>{if(IN_ARTIFACT){if(u.role==='admin'&&S.appusers.filter(x=>x.role==='admin').length<=1){toast('Tiene que quedar al menos un administrador');return}await del('appusers',u.id);return}await api('DELETE','api/users/'+encodeURIComponent(u.id))})}
 
 /* ======================= AJUSTES ======================= */
-const WEB_VERSION='1.0.82';
+const WEB_VERSION='1.0.83';
 const appVersion=()=>(navigator.userAgent.match(/Taller3DPanelAndroid\/([\d.]+)/)||[])[1];
 const REPO_URL='https://github.com/iaonlineapps/taller3dpanel',APK_URL='app/Taller3DPanel.apk';
 /* La APK viaja con la web (public/app/): version.json dice cuál es la última. Si abres la web desde una app
@@ -3470,6 +3470,7 @@ async function appUpdateCheck(){const mine=appVersion();if(!mine)return;let v=''
 const webVer=()=>SRV.version||WEB_VERSION;
 /* Novedades de la web (las de la app Android van en android/NOVEDADES.md) */
 const NEWS=[
+ ['1.0.83',["**Esferas litofanía: cada LED con su agujero.** Probados con la impresora: el **LED blanco** va con **11,3 mm** (opciones 11,2 / 11,3 / 11,4) y el **LED RGB** con **11,4 mm** (opciones 11,3 / 11,4 / 11,5). La prueba de encaje sale con las medidas del LED elegido. Las medidas guardadas del RGB se cambian solas. Esferas v1.1.6."]],
  ['1.0.82',["**Esferas litofanía: agujeros de 11,2, 11,3 y 11,4 mm.** Ajustados tras las pruebas con el LED: **opción 1 = 11,2 mm, opción 2 = 11,3 mm (normal), opción 3 = 11,4 mm**, para el RGB y el blanco. La prueba de encaje sale con estas tres medidas y sus marcas (1, 2 y 3 pestañitas). Las medidas guardadas se cambian solas. Esferas v1.1.5."]],
  ['1.0.81',["**Esferas litofanía: agujero de 11,2 mm.** Con la prueba anterior, el LED no entraba en 11,1 mm y bailaba en 11,3 mm, así que ahora las opciones van en ese hueco, de 0,05 en 0,05 mm: **opción 1 = 11,15 mm, opción 2 = 11,2 mm, opción 3 = 11,25 mm** (las marcas del reborde siguen igual: 1, 2 y 3 pestañitas). Las medidas guardadas se cambian solas. Esferas v1.1.4."]],
  ['1.0.80',["**Esferas litofanía: agujeros más justos para el LED.** Probados con el LED (10,95 mm), los de antes quedaban sueltos. Ahora el agujero normal es de **11,0 mm** y las opciones van de 0,1 en 0,1 mm: **opción 1 = 10,9 mm, opción 2 = 11,0 mm, opción 3 = 11,1 mm**, para el RGB y para el blanco. En la prueba de encaje, cada anillo lleva en el reborde **1, 2 o 3 pestañitas** según su opción, para distinguirlos fuera de la cama. Si tenías guardadas las medidas antiguas, se cambian solas. Esferas v1.1.3."]],
