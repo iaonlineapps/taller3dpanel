@@ -83,7 +83,7 @@ ol.tips{margin:0;padding-left:20px}ol.tips li{margin:4px 0}
 <section class="band hero"><div class="wrap">
 <div class="top"><div><h1>Esferas litofanía para LED de globo</h1>
 <p class="lead">Sube la foto, elige el LED y descarga la esfera. Sale con el cuello abajo y la imagen boca abajo, lista para Bambu Studio, con grosores buenos para boquilla de 0,4.</p></div>
-<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="vtag" id="litover" title="Versión de Esferas litofanía">Esferas v1.1.1</span><div class="lang" role="group" aria-label="Idioma"><button type="button" data-l="es">ES</button><button type="button" data-l="en">EN</button></div></div></div>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="vtag" id="litover" title="Versión de Esferas litofanía">Esferas v1.1.2</span><div class="lang" role="group" aria-label="Idioma"><button type="button" data-l="es">ES</button><button type="button" data-l="en">EN</button></div></div></div>
 <div class="grid">
   <div class="stage" id="stage"><canvas id="view"></canvas>
     <div class="empty" id="empty"><div><strong style="font:700 20px Georgia,serif;color:#fff">Aquí verás tu esfera encendida</strong><br>Sube una foto para empezar.</div></div>
@@ -112,9 +112,8 @@ ol.tips{margin:0;padding-left:20px}ol.tips li{margin:4px 0}
       <div class="bar" aria-hidden="true"><i id="prog"></i></div>
       <p id="estado" class="help" aria-live="polite">Sube una foto para poder generar.</p></div>
     <div class="step"><b>Prueba de encaje del LED</b>
-      <p class="help" style="margin:0 0 10px">Solo el cuello con un trozo de esfera, para comprobar que el LED entra bien antes de imprimir la esfera entera. No necesita foto.</p>
+      <p class="help" style="margin:0 0 10px">Solo el cuello del LED (el tubo con su reborde), sin nada de esfera: se imprime en un momento y gasta muy poco. Sirve para comprobar que el LED entra bien. No necesita foto.</p>
       <div class="fields">
-        <label>Trozo de esfera alrededor<select id="pTam"><option value="5">5 mm · rápida</option><option value="10" selected>1 cm</option><option value="20">2 cm</option></select></label>
         <label>Agujeros<select id="pVar"><option value="3">Las 3 opciones a la vez</option><option value="1">Solo la opción 2 (normal)</option></select></label>
       </div>
       <button class="btn sec" id="prueba" style="margin-top:12px;color:#f3ecdf">Descargar prueba de encaje</button>
@@ -159,7 +158,7 @@ const EN={
 "Cada LED rellena solo los parámetros del cuello (Cylinder). Si cambias esos valores en la zona avanzada, se guardan para ese LED.":"Each LED fills in only the neck parameters (Cylinder). If you change them in the advanced area, they are saved for that LED.",
 "3 · Generar":"3 · Generate","Generar y descargar la esfera":"Generate and download the sphere","Sube una foto para poder generar.":"Upload a photo to be able to generate.",
 "Prueba de encaje del LED":"LED fit test",
-"Solo el cuello con un trozo de esfera, para comprobar que el LED entra bien antes de imprimir la esfera entera. No necesita foto.":"Just the neck with a piece of sphere, to check the LED fits before printing the whole sphere. No photo needed.",
+"Solo el cuello del LED (el tubo con su reborde), sin nada de esfera: se imprime en un momento y gasta muy poco. Sirve para comprobar que el LED entra bien. No necesita foto.":"Just the LED neck (the tube with its ledge), with no sphere at all: it prints in a moment and uses very little filament. It is for checking the LED fits. No photo needed.",
 "Trozo de esfera alrededor":"Piece of sphere around it","5 mm · rápida":"5 mm · quick","1 cm":"1 cm","2 cm":"2 cm",
 "Agujeros":"Holes","Las 3 opciones a la vez":"All 3 options at once","Solo la opción 2 (normal)":"Only option 2 (normal)",
 "Descargar prueba de encaje":"Download fit test",
@@ -190,7 +189,7 @@ const EN={
 "Construyendo la esfera… (puede tardar unos segundos)":"Building the sphere… (it may take a few seconds)",
 "Haciendo la prueba…":"Making the test…","No se pudo generar: ":"Could not generate: ","No se pudo hacer la prueba: ":"Could not make the test: ",
 "Descargada: ":"Downloaded: ",". Ábrela en Bambu Studio.":". Open it in Bambu Studio.",
-"Error al generar":"Error while generating","Esferas v1.1.1":"Spheres v1.1.1",
+"Error al generar":"Error while generating","Esferas v1.1.2":"Spheres v1.1.2",
 "Ajuste automático de contraste para litofanía":"Automatic lithophane contrast adjustment","Empalmar el borde izquierdo con el derecho":"Blend the left edge into the right edge",
 "Mejor en PNG que en JPG: el JPG deja manchitas que se notan con la luz.":"PNG is better than JPG: JPG leaves small marks that show up with the light.",
 "Para Photoshop":"For Photoshop","Guías de la esfera":"Sphere guides","Exportar PNG para la esfera":"Export PNG for the sphere",
@@ -218,10 +217,12 @@ const CAMPOS=[
  ['ys','Y Shift','mover la foto en vertical, grados',1,-90,90]];
 const LEDCAMPOS=['cylD','cylH','cylT','ledD'];
 const BASE={res:0.25,diam:60,angH:165,angW:360,tmax:2.4,tmin:0.8,hole:0,xs:0,ys:0};
-const LEDDEFS={rgb:{cylD:14.5,cylH:4,cylT:2,ledD:16},calida:{cylD:15.5,cylH:4,cylT:2,ledD:17}};
-const LEDTXT={rgb:'LED de 10 mm',calida:'LED de 11 mm'};
+const LEDDEFS={rgb:{cylD:15.5,cylH:4,cylT:2,ledD:17},calida:{cylD:15.5,cylH:4,cylT:2,ledD:17}};
+const LEDTXT={rgb:'LED de 11 mm',calida:'LED de 11 mm'};
 let st={...BASE,autoC:true,seam:true,led:'calida',leds:{rgb:{...LEDDEFS.rgb},calida:{...LEDDEFS.calida}}};
 try{const s=JSON.parse(localStorage.getItem('t3d-lito')||'null');if(s)st={...st,...s,leds:{rgb:{...LEDDEFS.rgb,...(s.leds||{}).rgb},calida:{...LEDDEFS.calida,...(s.leds||{}).calida}}}}catch(e){}
+// El RGB medido con calibre es de 10,95 mm (no 10): si quedó guardado el cuello antiguo del RGB, se pasa al nuevo
+if(st.leds.rgb.cylD===14.5&&st.leds.rgb.ledD===16){st.leds.rgb={...LEDDEFS.rgb,aj:st.leds.rgb.aj||0}}
 const save=()=>{try{localStorage.setItem('t3d-lito',JSON.stringify(st))}catch(e){}};
 const get=k=>LEDCAMPOS.includes(k)?st.leds[st.led][k]:st[k];
 const set=(k,v)=>{if(LEDCAMPOS.includes(k))st.leds[st.led][k]=v;else st[k]=v};
@@ -314,9 +315,21 @@ $('gen').addEventListener('click',async()=>{if(!gray)return;const p=params();p.a
     bajar(r.stl,(imgName||'esfera')+'_'+(st.led==='rgb'?'LED-RGB':'LED-calida')+'_op'+op+'.stl',$('estado'))}
   catch(e){$('estado').textContent=t('No se pudo generar: ')+e.message;prog(0)}
   $('gen').disabled=false});
+// Prueba de encaje: solo el cuello del LED (tubo con su reborde), sin nada de esfera. Se imprime tal cual: reborde en la cama.
+// Mismas medidas que en la esfera: el tubo es tan largo como lo que entra el LED dentro de la esfera.
+function cuelloSTL(dv){const p=params(),L=st.leds[st.led],R=p.diam/2,rc=(L.cylD+dv)/2,ri=rc-L.cylT,lw=L.ledD>L.cylD?(L.ledD-L.cylD)/2:0,rl=rc+lw,lh=lw>0.05?L.cylT:0,
+  Ro=R+p.tmax,zO=Math.sqrt(Math.max(0,Ro*Ro-rc*rc)),zI=Math.sqrt(Math.max(0,R*R-ri*ri)),zTop=Math.max(R+L.cylH,zO+1,zI+1),H=Math.max(lh+1,zTop-zI);
+  const prof=lh>0?[[ri,0],[rl,0],[rl,lh],[rc,lh],[rc,H],[ri,H]]:[[ri,0],[rc,0],[rc,H],[ri,H]];
+  const N=Math.max(96,Math.round(2*Math.PI*Math.max(rl,rc)/0.25)),M=prof.length,nTri=2*N*M,buf=new ArrayBuffer(84+50*nTri),w=new DataView(buf);
+  w.setUint32(80,nTri,true);let off=84;
+  const P=(k,j)=>{const a=j/N*2*Math.PI;return[prof[k][0]*Math.cos(a),prof[k][0]*Math.sin(a),prof[k][1]]};
+  const tri=(A,B,C)=>{const nx=(B[1]-A[1])*(C[2]-A[2])-(B[2]-A[2])*(C[1]-A[1]),ny=(B[2]-A[2])*(C[0]-A[0])-(B[0]-A[0])*(C[2]-A[2]),nz=(B[0]-A[0])*(C[1]-A[1])-(B[1]-A[1])*(C[0]-A[0]),l=Math.hypot(nx,ny,nz)||1;
+    for(const v of[nx/l,ny/l,nz/l,...A,...B,...C]){w.setFloat32(off,v,true);off+=4}w.setUint16(off,0,true);off+=2};
+  for(let k=0;k<M;k++){const k2=(k+1)%M;for(let j=0;j<N;j++){const j1=(j+1)%N,a=P(k,j),a1=P(k,j1),b=P(k2,j),b1=P(k2,j1);tri(a,a1,b1);tri(a,b1,b)}}
+  return{stl:buf,nTri}}
 $('prueba').addEventListener('click',async()=>{const el=$('estadoP'),btn=$('prueba');btn.disabled=true;el.textContent=t('Haciendo la prueba…');
-  try{const tam=parseFloat($('pTam').value),vars=$('pVar').value==='3'?[-0.2,0,0.2]:[0],L=st.leds[st.led],partes=[];
-    for(const dv of vars){const p=params();p.prueba=tam;p.cylDiam=L.cylD+dv;p.ledgeW=L.ledD>L.cylD?(L.ledD-L.cylD)/2:0;partes.push(await runW(p,new Float32Array(4),2,2))}
+  try{const vars=$('pVar').value==='3'?[-0.2,0,0.2]:[0],L=st.leds[st.led],partes=[];
+    for(const dv of vars)partes.push(cuelloSTL(dv));
     const tot=partes.reduce((a,r)=>a+r.nTri,0),out=new ArrayBuffer(84+50*tot),o8=new Uint8Array(out),dvw=new DataView(out);
     const hdr='Prueba de encaje LED';for(let i=0;i<80;i++)o8[i]=i<hdr.length?hdr.charCodeAt(i):32;dvw.setUint32(80,tot,true);
     let off=84;const paso=L.ledD+2*st.tmax+6;
