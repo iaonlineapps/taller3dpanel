@@ -201,13 +201,15 @@ function createTelegram({ getMeta, setMeta, allData, livePrinters, appName: appN
   const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const STOP = new Set('cuantos cuantas cuanto cuanta quedan queda quedado tengo tienes tenemos hay me te nos dime dimelo dame decir digas di quiero saber que de del la las el los un una unos unas y o en con para por mi mis tu stock producto productos buscar busca p how many much left are is have i do the of a an any my in me show tell find product products'.split(' '));
   const stem = w => w.length > 4 ? w.replace(/(es|s)$/, '') : w.length > 3 ? w.replace(/s$/, '') : w;
+  const SYN = { bombilla: 'led', bombillita: 'led', luce: 'led', luz: 'led', lucecita: 'led', bulb: 'led', light: 'led', glue: 'pegament', cola: 'pegament', pegamento: 'pegament', magnet: 'iman', imane: 'iman', keychain: 'llavero', llaverito: 'llavero', ring: 'anilla', anillo: 'anilla', anilla: 'anilla', tag: 'nfc', chip: 'nfc', abridor: 'abrebotella', abrebotella: 'abrebotella', opener: 'abrebotella', badge: 'chapa' };
+  const has = (h, w) => h.includes(w) || (SYN[w] && h.includes(SYN[w]));
   function findProducts(q) {
     const words = norm(q).replace(/[^a-z0-9ñ×x.,\s-]/g, ' ').split(/\s+/).filter(w => w && !STOP.has(w)).map(stem);
     if (!words.length) return { words, list: [] };
     const all = Object.values(allData().products || {}).filter(x => !x.archived);
     const hay = x => norm([x.name, x.code, x.longName, x.cat, ...(Array.isArray(x.variants) ? x.variants.map(v => v.color) : [])].join(' '));
-    let list = all.filter(x => { const h = hay(x); return words.every(w => h.includes(w)); });
-    if (!list.length && words.length > 1) list = all.filter(x => { const h = norm(x.name); return words.filter(w => h.includes(w)).length >= words.length - 1; });
+    let list = all.filter(x => { const h = hay(x); return words.every(w => has(h, w)); });
+    if (!list.length && words.length > 1) list = all.filter(x => { const h = norm(x.name); return words.filter(w => has(h, w)).length >= Math.max(1, words.length - 1); });
     return { words, list: list.sort((a, b) => (a.off ? 1 : 0) - (b.off ? 1 : 0) || byName(a, b)) };
   }
   function productText(q) {
