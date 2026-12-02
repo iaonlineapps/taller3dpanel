@@ -3,7 +3,7 @@
 <title>Esferas litofanía · Taller3D Panel</title>
 <script>(function(){var r=document.documentElement,m=null;try{m=localStorage.getItem('t3d-mode')}catch(e){}if(m==='dark'||m==='light')r.setAttribute('data-theme',m);
 var q=(location.search.match(/[?&]lang=(es|en)\b/)||[])[1],l=q;if(!l&&window.parent!==window){try{l=window.parent.T3D_LANG||window.parent.document.documentElement.lang}catch(e){}}if(!l){try{l=localStorage.getItem('t3d-lang')}catch(e){}}if(l!=='es'&&l!=='en')l=/^es\b/i.test(navigator.language||'es')?'es':'en';window.LANG=l;r.lang=l;
-if(window.parent!==window)r.classList.add('emb')})()</script>
+if(window.parent!==window){r.classList.add('emb');window.__tema=function(){try{var p=window.parent.document.documentElement,cs=getComputedStyle(p);r.setAttribute('data-theme',p.classList.contains('dark')?'dark':'light');['bg','card','ink','mute','line','soft','pri','pri2','btn'].forEach(function(k){var v=cs.getPropertyValue('--'+k).trim();if(v)r.style.setProperty('--p-'+k,v)})}catch(e){}};__tema();try{new MutationObserver(__tema).observe(window.parent.document.documentElement,{attributes:true,attributeFilter:['class','style','data-theme']})}catch(e){}}})()</script>
 <style>
 /* Esferas litofanía: generador de esferas litofanía para LED de globo, dentro de Taller3D Panel. */
 :root{color-scheme:light dark;--bg:light-dark(#f6f1e7,#0f1a16);--ink:light-dark(#1d2420,#efe8da);--card:light-dark(#fffaf1,#16241f);--line:light-dark(#e2d8c6,#2a3b34);--mut:light-dark(#5d675f,#a9b3ab);--acc:#d9473b;--glow:#ffb25c;--pine:#1f4a3b}
@@ -60,11 +60,29 @@ details{margin-top:16px}.chk{display:flex!important;grid-template-columns:none;g
 ol.tips{margin:0;padding-left:20px}ol.tips li{margin:4px 0}
 @media(max-width:860px){.grid,.two{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+.emb{--p-bg:#f3f4f8;--p-card:#fff;--p-ink:#111427;--p-mute:#646b80;--p-line:#e6e8ef;--p-soft:#f1f2f8;--p-pri:#5750f1;--p-pri2:#eeedfe;--p-btn:#5750f1;--ink:var(--p-ink);--mut:var(--p-mute);--line:var(--p-line);--card:var(--p-card)}
+.emb h1,.emb h2,.emb .step>b{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:-.01em}
+.emb h1{font-size:clamp(24px,3vw,32px)}.emb h2{font-size:19px}
+.emb .hero{background:var(--p-card);color:var(--p-ink);border:1px solid var(--p-line)}
+.emb .hero .lead,.emb .step .help,.emb .step label span.u,.emb #fotoName,.emb .hero [style*="color:#c9d6cd"]{color:var(--p-mute)!important}
+.emb .hero [style*="color:#fff"],.emb .step>b,.emb .chk{color:var(--p-ink)!important}
+.emb .step{background:var(--p-soft);border-color:var(--p-line)}
+.emb .step input,.emb .step select{background:var(--p-card);border-color:var(--p-line);color:var(--p-ink)}
+.emb .seg button{background:var(--p-card);border-color:var(--p-line);color:var(--p-ink)}
+.emb .seg button[aria-pressed=true]{background:var(--p-pri);border-color:var(--p-pri);color:#fff}
+.emb .btn{background:var(--p-btn);color:#fff;border-radius:11px}
+.emb .btn.sec,.emb #prueba{background:var(--p-card);color:var(--p-pri)!important;border:1px solid var(--p-line)}
+.emb .btn:focus-visible,.emb input:focus-visible,.emb select:focus-visible,.emb .seg button:focus-visible{outline-color:var(--p-pri)}
+.emb .chk input{accent-color:var(--p-pri)}
+.emb .vtag{background:var(--p-pri2);color:var(--p-pri);border-color:transparent}
+.emb .bar{background:var(--p-line)}.emb .bar i{background:var(--p-pri)}
+.emb .card{background:var(--p-card);border-color:var(--p-line)}
+.emb section.band:not(.hero){padding-left:0;padding-right:0}
 </style></head><body>
 <section class="band hero"><div class="wrap">
 <div class="top"><div><h1>Esferas litofanía para LED de globo</h1>
 <p class="lead">Sube la foto, elige el LED y descarga la esfera. Sale con el cuello abajo y la imagen boca abajo, lista para Bambu Studio, con grosores buenos para boquilla de 0,4.</p></div>
-<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="vtag" id="litover" title="Versión de Esferas litofanía">Esferas v1.1.0</span><div class="lang" role="group" aria-label="Idioma"><button type="button" data-l="es">ES</button><button type="button" data-l="en">EN</button></div></div></div>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="vtag" id="litover" title="Versión de Esferas litofanía">Esferas v1.1.1</span><div class="lang" role="group" aria-label="Idioma"><button type="button" data-l="es">ES</button><button type="button" data-l="en">EN</button></div></div></div>
 <div class="grid">
   <div class="stage" id="stage"><canvas id="view"></canvas>
     <div class="empty" id="empty"><div><strong style="font:700 20px Georgia,serif;color:#fff">Aquí verás tu esfera encendida</strong><br>Sube una foto para empezar.</div></div>
@@ -171,7 +189,7 @@ const EN={
 "Construyendo la esfera… (puede tardar unos segundos)":"Building the sphere… (it may take a few seconds)",
 "Haciendo la prueba…":"Making the test…","No se pudo generar: ":"Could not generate: ","No se pudo hacer la prueba: ":"Could not make the test: ",
 "Descargada: ":"Downloaded: ",". Ábrela en Bambu Studio.":". Open it in Bambu Studio.",
-"Error al generar":"Error while generating","Esferas v1.1.0":"Spheres v1.1.0",
+"Error al generar":"Error while generating","Esferas v1.1.1":"Spheres v1.1.1",
 "Ajuste automático de contraste para litofanía":"Automatic lithophane contrast adjustment","Empalmar el borde izquierdo con el derecho":"Blend the left edge into the right edge",
 "Mejor en PNG que en JPG: el JPG deja manchitas que se notan con la luz.":"PNG is better than JPG: JPG leaves small marks that show up with the light.",
 "Para Photoshop":"For Photoshop","Guías de la esfera":"Sphere guides","Exportar PNG para la esfera":"Export PNG for the sphere",
