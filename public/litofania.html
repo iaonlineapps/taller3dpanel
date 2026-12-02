@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bolas litofanía · Taller3D Panel</title>
+<script>(function(){var r=document.documentElement,m=null;try{m=localStorage.getItem('t3d-mode')}catch(e){}if(m==='dark'||m==='light')r.setAttribute('data-theme',m);
+var q=(location.search.match(/[?&]lang=(es|en)\b/)||[])[1],l=q;if(!l&&window.parent!==window){try{l=window.parent.T3D_LANG||window.parent.document.documentElement.lang}catch(e){}}if(!l){try{l=localStorage.getItem('t3d-lang')}catch(e){}}if(l!=='es'&&l!=='en')l=/^es\b/i.test(navigator.language||'es')?'es':'en';window.LANG=l;r.lang=l;
+if(window.parent!==window)r.classList.add('emb')})()</script>
+<style>
+/* Bolas litofanía: generador de esferas litofanía para LED de globo, dentro de Taller3D Panel. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f1e7,#0f1a16);--ink:light-dark(#1d2420,#efe8da);--card:light-dark(#fffaf1,#16241f);--line:light-dark(#e2d8c6,#2a3b34);--mut:light-dark(#5d675f,#a9b3ab);--acc:#d9473b;--glow:#ffb25c;--pine:#1f4a3b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.emb body{background:transparent}
+.band{padding:clamp(20px,3.5vw,48px) max(4vw,14px)}
+.emb .band{padding:clamp(14px,2.4vw,28px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:700 clamp(28px,4vw,44px)/1.08 Georgia,"Times New Roman",serif;margin:0 0 8px;text-wrap:balance}
+h2{font:700 21px/1.2 Georgia,"Times New Roman",serif;margin:0 0 12px}
+.lead{color:var(--mut);max-width:64ch;margin:0}
+.hero{background:var(--pine);color:#f3ecdf;border-radius:0}
+.emb .hero{border-radius:18px}
+.hero .lead{color:#c9d6cd}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.lang{display:flex;gap:6px}.emb .lang{display:none!important}.lang button{min-height:36px;min-width:44px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#f3ecdf;font:600 14px system-ui,sans-serif;cursor:pointer}
+.lang button[aria-pressed=true]{background:#f3ecdf;color:#14231d}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start;margin-top:20px}
+.stage{position:relative;aspect-ratio:1;max-width:520px;width:100%;margin:0 auto;border-radius:24px;background:radial-gradient(circle at 50% 55%,#1b2e27,#08100d 70%);overflow:hidden;touch-action:none;cursor:grab}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.stage .hint{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:13px;color:#c9d6cd}
+.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#c9d6cd}
+.steps{display:grid;gap:14px}
+.step{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:16px}
+.step>b{display:block;font:700 18px/1.2 Georgia,serif;margin-bottom:8px;color:#fff}
+.drop{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.btn{appearance:none;border:0;border-radius:12px;min-height:44px;padding:10px 18px;font:600 16px system-ui,sans-serif;cursor:pointer;background:var(--glow);color:#2a1606}
+.btn.sec{background:transparent;color:inherit;border:1px solid currentColor}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn:focus-visible,input:focus-visible,select:focus-visible,.seg button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.seg button{min-height:52px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#f3ecdf;font:500 15px system-ui,sans-serif;cursor:pointer;padding:8px}
+.seg button[aria-pressed=true]{background:#f3ecdf;color:#14231d;border-color:#f3ecdf}
+.seg small{display:block;font-size:13px;opacity:.75}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 20px}
+label{display:grid;gap:4px;font-size:14px;font-weight:600}
+label span.u{color:var(--mut);font-weight:400}
+input,select{font:16px system-ui,sans-serif;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+.step input,.step select{background:rgba(0,0,0,.25);border-color:rgba(255,255,255,.2);color:#fff}
+.step label span.u{color:#c9d6cd}
+.help{font-size:13px;color:var(--mut);margin:4px 0 0}
+.step .help{color:#c9d6cd}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.4vw,28px)}
+.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:start}
+.warn{border-left:4px solid var(--acc);padding:8px 12px;background:light-dark(#fbe9e5,#2c1a17);border-radius:6px;font-size:15px;margin:10px 0 0}
+.ok{border-left:4px solid #3f9a6e;padding:8px 12px;background:light-dark(#e6f3ec,#15291f);border-radius:6px;font-size:15px;margin:10px 0 0}
+.sum{display:grid;gap:6px;margin:0;padding:0;list-style:none;font-size:15px}
+.sum li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding:4px 0}
+.sum li span:last-child{font-weight:600;text-align:right}
+.bar{height:8px;border-radius:4px;background:rgba(255,255,255,.2);overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;width:0;background:var(--glow);transition:width .2s}
+details{margin-top:16px}summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+ol.tips{margin:0;padding-left:20px}ol.tips li{margin:4px 0}
+@media(max-width:860px){.grid,.two{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style></head><body>
+<section class="band hero"><div class="wrap">
+<div class="top"><div><h1>Bolas litofanía para LED de globo</h1>
+<p class="lead">Sube la foto, elige el LED y descarga la bola. Sale igual que en lithophanemaker (cuello abajo e imagen boca abajo, lista para Bambu Studio), con grosores buenos para boquilla de 0,4.</p></div>
+<div class="lang" role="group" aria-label="Idioma"><button type="button" data-l="es">ES</button><button type="button" data-l="en">EN</button></div></div>
+<div class="grid">
+  <div class="stage" id="stage"><canvas id="view"></canvas>
+    <div class="empty" id="empty"><div><strong style="font:700 20px Georgia,serif;color:#fff">Aquí verás tu bola encendida</strong><br>Sube una foto para empezar.</div></div>
+    <div class="hint" id="hint" hidden>Vista colgada para verla bien · arrastra para girar</div></div>
+  <div class="steps">
+    <div class="step"><b>1 · La foto</b>
+      <div class="drop"><label class="btn" style="display:inline-flex;align-items:center" for="foto">Elegir foto</label>
+      <input id="foto" type="file" accept="image/*" hidden><span id="fotoName" style="font-size:14px;color:#c9d6cd">Ninguna foto todavía</span></div></div>
+    <div class="step"><b>2 · Tu LED</b>
+      <div class="seg" id="leds">
+        <button type="button" data-led="rgb" aria-pressed="false">LED RGB<small id="sRgb"></small></button>
+        <button type="button" data-led="calida" aria-pressed="true">Luz cálida / blanca<small id="sCal"></small></button>
+      </div>
+      <div style="margin-top:12px;font-size:14px;font-weight:600;color:#fff">Agujero para el LED <span style="font-weight:400;color:#c9d6cd">(según tu prueba de encaje)</span></div>
+      <div class="seg" id="ajs" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:6px">
+        <button type="button" data-a="-0.2">Opción 1<small></small></button>
+        <button type="button" data-a="0">Opción 2<small></small></button>
+        <button type="button" data-a="0.2">Opción 3<small></small></button>
+      </div>
+      <p class="help">Cada LED rellena solo los parámetros del cuello (Cylinder). Si cambias esos valores en la zona avanzada, se guardan para ese LED.</p></div>
+    <div class="step"><b>3 · Generar</b>
+      <button class="btn" id="gen" disabled>Generar y descargar la bola</button>
+      <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+      <p id="estado" class="help" aria-live="polite">Sube una foto para poder generar.</p></div>
+    <div class="step"><b>Prueba de encaje del LED</b>
+      <p class="help" style="margin:0 0 10px">Solo el cuello con un trozo de bola, para comprobar que el LED entra bien antes de imprimir la bola entera. No necesita foto.</p>
+      <div class="fields">
+        <label>Trozo de bola alrededor<select id="pTam"><option value="5">5 mm · rápida</option><option value="10" selected>1 cm</option><option value="20">2 cm</option></select></label>
+        <label>Agujeros<select id="pVar"><option value="3">Las 3 opciones a la vez</option><option value="1">Solo la opción 2 (normal)</option></select></label>
+      </div>
+      <button class="btn sec" id="prueba" style="margin-top:12px;color:#f3ecdf">Descargar prueba de encaje</button>
+      <p id="estadoP" class="help" aria-live="polite"></p></div>
+  </div>
+</div></div></section>
+
+<section class="band"><div class="wrap two">
+  <div class="card"><h2>Parámetros automáticos</h2>
+    <p class="lead" style="font-size:16px">Al subir la foto se ponen solos: bola de 60 mm por dentro, pared de 0,8 a 2,4 mm y la altura de la foto calculada. No hace falta tocar nada.</p>
+    <div id="aviso"></div>
+    <details><summary>Zona avanzada · parámetros de lithophanemaker</summary>
+      <div class="fields" id="campos"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+        <button class="btn sec" id="reset">Volver a los valores recomendados</button>
+        <button class="btn sec" id="copiar">Copiar parámetros</button></div>
+      <p class="help" id="copiado" aria-live="polite"></p>
+    </details>
+  </div>
+  <div class="card"><h2>Resumen</h2><ul class="sum" id="sum"></ul>
+    <h2 style="margin-top:22px">Al imprimir en Bambu Studio</h2>
+    <ol class="tips"><li>Abre el .stl tal cual: ya viene con el cuello abajo, apoyado en la cama.</li><li>Boquilla de 0,4 mm y altura de capa de 0,2 mm (0,12 si quieres más detalle).</li><li>Generador de paredes «Arachne» y 6 bucles de pared: así toda la bola es pared y la luz pasa igual en todas partes.</li><li>PLA blanco para litofanía (por ejemplo, Winkle PLA HD Blanco Fantasma).</li></ol></div>
+</div></section>
+
+<script>
+{
+const LANG=window.LANG;
+const EN={
+"Bolas litofanía · Taller3D Panel":"Lithophane balls · Taller3D Panel",
+"Bolas litofanía para LED de globo":"Lithophane balls for balloon LEDs",
+"Sube la foto, elige el LED y descarga la bola. Sale igual que en lithophanemaker (cuello abajo e imagen boca abajo, lista para Bambu Studio), con grosores buenos para boquilla de 0,4.":"Upload the photo, pick the LED and download the ball. It comes out just like lithophanemaker (neck down and picture upside down, ready for Bambu Studio), with thicknesses that suit a 0.4 nozzle.",
+"Aquí verás tu bola encendida":"Your lit ball will show here",
+"Sube una foto para empezar.":"Upload a photo to start.",
+"Vista colgada para verla bien · arrastra para girar":"Shown hanging so it is easy to see · drag to turn",
+"1 · La foto":"1 · The photo","Elegir foto":"Choose photo","Ninguna foto todavía":"No photo yet",
+"2 · Tu LED":"2 · Your LED","LED RGB":"RGB LED","Luz cálida / blanca":"Warm / white light",
+"Agujero para el LED":"Hole for the LED","(según tu prueba de encaje)":"(from your fit test)",
+"Opción 1":"Option 1","Opción 2":"Option 2","Opción 3":"Option 3",
+"Cada LED rellena solo los parámetros del cuello (Cylinder). Si cambias esos valores en la zona avanzada, se guardan para ese LED.":"Each LED fills in only the neck parameters (Cylinder). If you change them in the advanced area, they are saved for that LED.",
+"3 · Generar":"3 · Generate","Generar y descargar la bola":"Generate and download the ball","Sube una foto para poder generar.":"Upload a photo to be able to generate.",
+"Prueba de encaje del LED":"LED fit test",
+"Solo el cuello con un trozo de bola, para comprobar que el LED entra bien antes de imprimir la bola entera. No necesita foto.":"Just the neck with a piece of ball, to check the LED fits before printing the whole ball. No photo needed.",
+"Trozo de bola alrededor":"Piece of ball around it","5 mm · rápida":"5 mm · quick","1 cm":"1 cm","2 cm":"2 cm",
+"Agujeros":"Holes","Las 3 opciones a la vez":"All 3 options at once","Solo la opción 2 (normal)":"Only option 2 (normal)",
+"Descargar prueba de encaje":"Download fit test",
+"Parámetros automáticos":"Automatic parameters",
+"Al subir la foto se ponen solos: bola de 60 mm por dentro, pared de 0,8 a 2,4 mm y la altura de la foto calculada. No hace falta tocar nada.":"They are set on their own when you upload the photo: 60 mm ball inside, walls from 0.8 to 2.4 mm and the photo height worked out. No need to touch anything.",
+"Zona avanzada · parámetros de lithophanemaker":"Advanced area · lithophanemaker parameters",
+"Volver a los valores recomendados":"Back to recommended values","Copiar parámetros":"Copy parameters",
+"Resumen":"Summary","Al imprimir en Bambu Studio":"When printing in Bambu Studio",
+"Abre el .stl tal cual: ya viene con el cuello abajo, apoyado en la cama.":"Open the .stl as it is: it already has the neck down, resting on the bed.",
+"Boquilla de 0,4 mm y altura de capa de 0,2 mm (0,12 si quieres más detalle).":"0.4 mm nozzle and 0.2 mm layer height (0.12 for more detail).",
+"Generador de paredes «Arachne» y 6 bucles de pared: así toda la bola es pared y la luz pasa igual en todas partes.":"«Arachne» wall generator and 6 wall loops: that way the whole ball is wall and the light comes through evenly.",
+"PLA blanco para litofanía (por ejemplo, Winkle PLA HD Blanco Fantasma).":"White lithophane PLA (for example, Winkle PLA HD Ghost White).",
+"resolución, mm":"resolution, mm","diámetro de la esfera por dentro, mm":"inner sphere diameter, mm","alto de la foto, grados (se calcula solo)":"photo height, degrees (worked out on its own)","ancho de la foto, grados":"photo width, degrees",
+"grosor máximo, mm (zonas oscuras)":"maximum thickness, mm (dark areas)","grosor mínimo, mm (zonas claras)":"minimum thickness, mm (light areas)",
+"diámetro exterior del cuello, mm · LED":"outer neck diameter, mm · LED","alto del cuello, mm · LED":"neck height, mm · LED","pared del cuello, mm · LED":"neck wall, mm · LED",
+"diámetro del reborde, mm (0 = sin reborde) · LED":"ledge diameter, mm (0 = no ledge) · LED","agujero del otro extremo, mm (0 = cerrada)":"hole at the other end, mm (0 = closed)",
+"mover la foto en horizontal, grados":"move the photo sideways, degrees","mover la foto en vertical, grados":"move the photo up or down, degrees",
+"LED de 10 mm":"10 mm LED","LED de 11 mm":"11 mm LED",
+" · agujero ":" · hole "," · normal":" · normal",
+"Lista para generar.":"Ready to generate.","No se pudo abrir esa imagen.":"That image could not be opened.",
+"LED":"LED","RGB":"RGB","Cálida / blanca":"Warm / white","Cuello":"Neck","Bola por fuera":"Ball outside","Pared de la bola":"Ball wall","Foto":"Photo",
+"opción":"option","reborde":"ledge",
+"Parámetros correctos para imprimir sin huecos con boquilla de 0,4.":"Parameters are right to print without gaps with a 0.4 nozzle.",
+"Poca diferencia entre el grosor mínimo y el máximo: la foto se verá con poco contraste.":"Little difference between minimum and maximum thickness: the photo will look low in contrast.",
+"El cuello no deja agujero para el LED: revisa Cylinder Outer Diameter y Cylinder Thickness.":"The neck leaves no hole for the LED: check Cylinder Outer Diameter and Cylinder Thickness.",
+"El cuello es demasiado ancho para esta esfera.":"The neck is too wide for this sphere.",
+"Parámetros copiados.":"Parameters copied.","No se pudo copiar automáticamente.":"Could not copy automatically.",
+"Construyendo la bola… (puede tardar unos segundos)":"Building the ball… (it may take a few seconds)",
+"Haciendo la prueba…":"Making the test…","No se pudo generar: ":"Could not generate: ","No se pudo hacer la prueba: ":"Could not make the test: ",
+"Descargada: ":"Downloaded: ",". Ábrela en Bambu Studio.":". Open it in Bambu Studio.",
+"Error al generar":"Error while generating"
+};
+const t=s=>LANG==='en'&&EN[s]!=null?EN[s]:s;
+const tf=(es,en)=>LANG==='en'?en:es;
+if(LANG==='en'){document.title=t(document.title);const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const k=n.nodeValue.trim();if(k&&EN[k]!=null)n.nodeValue=n.nodeValue.replace(k,EN[k])}}
+const $=id=>document.getElementById(id);
+for(const b of document.querySelectorAll('.lang button')){b.setAttribute('aria-pressed',b.dataset.l===LANG);b.onclick=()=>{try{localStorage.setItem('t3d-lang',b.dataset.l)}catch(e){}
+  try{if(window.parent!==window&&window.parent.setLang){window.parent.setLang(b.dataset.l);return}}catch(e){}location.replace(location.pathname+'?lang='+b.dataset.l)}}
+const CAMPOS=[
+ ['res','Lithophane Resolution','resolución, mm',0.05,0.1,0.5],
+ ['diam','Sphere Diameter','diámetro de la esfera por dentro, mm',1,30,150],
+ ['angH','Picture Angular Height','alto de la foto, grados (se calcula solo)',0.01,10,179],
+ ['angW','Picture Angular Width','ancho de la foto, grados',1,30,360],
+ ['tmax','Maximum Thickness','grosor máximo, mm (zonas oscuras)',0.1,1,6],
+ ['tmin','Minimum Thickness','grosor mínimo, mm (zonas claras)',0.1,0.2,3],
+ ['cylD','Cylinder Outer Diameter','diámetro exterior del cuello, mm · LED',0.1,6,60],
+ ['cylH','Cylinder Height','alto del cuello, mm · LED',0.5,0,30],
+ ['cylT','Cylinder Thickness','pared del cuello, mm · LED',0.1,0.8,6],
+ ['ledD','Cylinder Ledge Outer Diameter','diámetro del reborde, mm (0 = sin reborde) · LED',0.1,0,70],
+ ['hole','Top Hole Outer Diameter','agujero del otro extremo, mm (0 = cerrada)',0.5,0,40],
+ ['xs','X Shift','mover la foto en horizontal, grados',1,-180,180],
+ ['ys','Y Shift','mover la foto en vertical, grados',1,-90,90]];
+const LEDCAMPOS=['cylD','cylH','cylT','ledD'];
+const BASE={res:0.25,diam:60,angH:165,angW:360,tmax:2.4,tmin:0.8,hole:0,xs:0,ys:0};
+const LEDDEFS={rgb:{cylD:14.5,cylH:4,cylT:2,ledD:16},calida:{cylD:15.5,cylH:4,cylT:2,ledD:17}};
+const LEDTXT={rgb:'LED de 10 mm',calida:'LED de 11 mm'};
+let st={...BASE,led:'calida',leds:{rgb:{...LEDDEFS.rgb},calida:{...LEDDEFS.calida}}};
+try{const s=JSON.parse(localStorage.getItem('t3d-lito')||'null');if(s)st={...st,...s,leds:{rgb:{...LEDDEFS.rgb,...(s.leds||{}).rgb},calida:{...LEDDEFS.calida,...(s.leds||{}).calida}}}}catch(e){}
+const save=()=>{try{localStorage.setItem('t3d-lito',JSON.stringify(st))}catch(e){}};
+const get=k=>LEDCAMPOS.includes(k)?st.leds[st.led][k]:st[k];
+const set=(k,v)=>{if(LEDCAMPOS.includes(k))st.leds[st.led][k]=v;else st[k]=v};
+$('campos').innerHTML=CAMPOS.map(c=>`<label translate="no">${c[1]} <span class="u">${t(c[2])}</span><input id="f_${c[0]}" type="number" inputmode="decimal" step="${c[3]}" min="${c[4]}" max="${c[5]}"></label>`).join('');
+let img=null,imgName='',gray=null,gw=0,gh=0;
+const fmt=v=>{const s=String(Math.round(v*100)/100);return LANG==='en'?s:s.replace('.',',')};
+const aj=k=>st.leds[k||st.led].aj||0;
+function fill(){for(const c of CAMPOS)$('f_'+c[0]).value=get(c[0]);
+  for(const b of document.querySelectorAll('#leds button'))b.setAttribute('aria-pressed',b.dataset.led===st.led);
+  const h=k=>t(LEDTXT[k])+t(' · agujero ')+fmt(st.leds[k].cylD+aj(k)-2*st.leds[k].cylT)+' mm';$('sRgb').textContent=h('rgb');$('sCal').textContent=h('calida');
+  const Lc=st.leds[st.led];for(const b of document.querySelectorAll('#ajs button')){const a=parseFloat(b.dataset.a);b.setAttribute('aria-pressed',Math.abs(a-aj())<1e-6);b.querySelector('small').textContent=fmt(Lc.cylD+a-2*Lc.cylT)+' mm'+(a===0?t(' · normal'):'')}}
+function params(){const L=st.leds[st.led];return{diam:st.diam,res:st.res,tmin:st.tmin,tmax:st.tmax,angW:st.angW,angH:st.angH,cylDiam:L.cylD+aj(),cylWall:L.cylT,cylH:L.cylH,ledgeW:L.ledD>L.cylD?(L.ledD-L.cylD)/2:0,ledgeH:L.cylT,hole:st.hole,xs:st.xs,ys:st.ys}}
+function maxH(){const p=params(),Ro=p.diam/2+p.tmax,D=180/Math.PI;return Math.acos(Math.min(.999,p.cylDiam/2/Ro))*D-1+(p.hole>0.6?Math.acos(Math.min(.999,p.hole/2/Ro))*D:90)}
+function autoH(){if(img)st.angH=Math.round(Math.min(maxH(),st.angW*img.height/img.width)*100)/100}
+function update(){const p=params(),m=maxH(),av=[];let info='';
+  if(st.tmin<0.8-1e-6)av.push(`<p class="warn">${tf(`Minimum Thickness de ${fmt(st.tmin)} mm: con boquilla de 0,4 mm pon al menos 0,8 mm, o Bambu Studio quitará las zonas claras (letras, detalles).`,`Minimum Thickness of ${fmt(st.tmin)} mm: with a 0.4 mm nozzle use at least 0.8 mm, or Bambu Studio will drop the light areas (letters, details).`)}</p>`);
+  if(st.tmax-st.tmin<1.2)av.push(`<p class="warn">${t('Poca diferencia entre el grosor mínimo y el máximo: la foto se verá con poco contraste.')}</p>`);
+  if(p.cylDiam-2*p.cylWall<=1)av.push(`<p class="warn">${t('El cuello no deja agujero para el LED: revisa Cylinder Outer Diameter y Cylinder Thickness.')}</p>`);
+  if(p.cylDiam>=p.diam*0.8)av.push(`<p class="warn">${t('El cuello es demasiado ancho para esta esfera.')}</p>`);
+  if(st.angH>m+0.05)av.push(`<p class="warn">${tf(`Picture Angular Height no puede pasar de ${fmt(m)}° con este cuello: se usará ${fmt(m)}°.`,`Picture Angular Height cannot go over ${fmt(m)}° with this neck: ${fmt(m)}° will be used.`)}</p>`);
+  if(img){const need=st.angW*img.height/img.width;if(need>m+0.5){const pc=Math.round((1-Math.min(st.angH,m)/need)*100);if(pc>0)info=`<p class="ok">${tf(`Tu foto necesitaría ${need.toFixed(0)}° de alto y caben ${m.toFixed(0)}°: se encaja aplastándola un ${pc} %, igual que en lithophanemaker.`,`Your photo would need ${need.toFixed(0)}° of height and ${m.toFixed(0)}° fit: it is squeezed ${pc}% to fit, just like lithophanemaker.`)}</p>`}}
+  if(!av.length)av.push(`<p class="ok">${t('Parámetros correctos para imprimir sin huecos con boquilla de 0,4.')}</p>`);
+  $('aviso').innerHTML=av.join('')+info;
+  const L=st.leds[st.led],op=aj()<-0.1?1:aj()>0.1?3:2;
+  $('sum').innerHTML=[[t('LED'),st.led==='rgb'?t('RGB'):t('Cálida / blanca')],[t('Agujero para el LED'),fmt(L.cylD+aj()-2*L.cylT)+' mm ('+t('opción')+' '+op+')'],[t('Cuello'),fmt(L.cylD+aj())+' mm, '+t('reborde')+' '+fmt(L.ledD+aj())+' mm'],[t('Bola por fuera'),'≈ '+fmt(st.diam+2*st.tmax)+' mm'],[t('Pared de la bola'),fmt(st.tmin)+' – '+fmt(st.tmax)+' mm'],[t('Foto'),fmt(st.angW)+'° × '+fmt(Math.min(st.angH,m))+'°']].map(r=>`<li><span>${r[0]}</span><span>${r[1]}</span></li>`).join('');
+  prepGray();draw();altura()}
+function prepGray(){if(!img)return;const p=params(),R=p.diam/2,N=Math.round(2*Math.PI*(R+p.tmax)/p.res);
+  gw=Math.max(32,Math.round(N*Math.min(360,p.angW)/360));gh=Math.max(16,Math.round(Math.min(p.angH,maxH())*Math.PI/180*R/p.res));
+  const c=document.createElement('canvas');c.width=gw;c.height=gh;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(img,0,0,gw,gh);
+  const d=x.getImageData(0,0,gw,gh).data;gray=new Float32Array(gw*gh);for(let i=0;i<gw*gh;i++)gray[i]=(0.2126*d[4*i]+0.7152*d[4*i+1]+0.0722*d[4*i+2])/255}
+let rot=0,tilt=0.25,hue=0;const cv=$('view');
+function tint(){if(st.led==='calida')return[255,178,92];const h=hue,f=n=>{const k=(n+h/60)%6;return 255*(1-Math.max(0,Math.min(k,4-k,1)))};return[f(5),f(3),f(1)]}
+function draw(){const s=$('stage'),W=s.clientWidth,dpr=Math.min(2,devicePixelRatio||1),S=Math.max(120,Math.round(W*dpr*0.6));cv.width=S;cv.height=S;const x=cv.getContext('2d');
+  if(!gray){x.clearRect(0,0,S,S);return}
+  const p=params(),R=p.diam/2,m=maxH(),D=Math.PI/180,H=Math.min(p.angH,m)*D,W2=Math.min(360,p.angW)*D,top0=Math.acos(Math.min(.999,p.cylDiam/2/(R+p.tmax)))-D,top=top0-p.ys*D;
+  const im=x.createImageData(S,S),o=im.data,r=S*0.38,cx=S/2,cy=S/2,col=tint(),ct=Math.cos(tilt),stt=Math.sin(tilt),k=1.25;
+  for(let py=0;py<S;py++)for(let px=0;px<S;px++){const X=(px-cx)/r,Y=(cy-py)/r,q=X*X+Y*Y,i=4*(py*S+px);
+    if(q>1){const g=Math.max(0,1-(Math.sqrt(q)-1)*3);o[i]=col[0];o[i+1]=col[1];o[i+2]=col[2];o[i+3]=g*60;continue}
+    const Z=Math.sqrt(1-q),y2=Y*ct+Z*stt,z2=-Y*stt+Z*ct,lat=Math.asin(Math.max(-1,Math.min(1,y2)));let lon=Math.atan2(X,z2)+rot-p.xs*D;lon=((lon+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
+    let t2=p.tmax;if(lat<=top&&lat>=top-H&&Math.abs(lon)<=W2/2){const u=(lon+W2/2)/W2,v=(top-lat)/H;const g=gray[Math.min(gh-1,v*gh|0)*gw+Math.min(gw-1,u*gw|0)];t2=p.tmax-(p.tmax-p.tmin)*g}
+    const L=Math.exp(-k*(t2-p.tmin))*(0.55+0.45*Z);o[i]=col[0]*L;o[i+1]=col[1]*L;o[i+2]=col[2]*L;o[i+3]=255}
+  x.putImageData(im,0,0);drawNeck(x,S,r,p)}
+function drawNeck(x,S,r,p){const R=p.diam/2,Ro=R+p.tmax,sc=r/Ro,cx=S/2,cy=S/2,ct=Math.cos(tilt),stt=Math.sin(tilt);
+  const rc=p.cylDiam/2,ri=rc-p.cylWall,rl=rc+p.ledgeW,zO=Math.sqrt(Math.max(0,Ro*Ro-rc*rc)),zTop=Math.max(R+p.cylH,zO+1),zL=p.ledgeW>0.05?Math.max(zO+0.3,zTop-p.ledgeH):zTop;
+  const Y=z=>cy-z*ct*sc,ry=rho=>Math.max(.5,rho*sc*Math.abs(stt)),ell=(z,rho)=>{x.beginPath();x.ellipse(cx,Y(z),rho*sc,ry(rho),0,0,2*Math.PI)};
+  const body=(z0,z1,rho,c1,c2)=>{const g=x.createLinearGradient(cx-rho*sc,0,cx+rho*sc,0);g.addColorStop(0,c2);g.addColorStop(.45,c1);g.addColorStop(1,c2);x.fillStyle=g;
+    x.beginPath();x.moveTo(cx-rho*sc,Y(z0));x.lineTo(cx-rho*sc,Y(z1));x.ellipse(cx,Y(z1),rho*sc,ry(rho),0,Math.PI,0,stt<0);x.lineTo(cx+rho*sc,Y(z0));x.ellipse(cx,Y(z0),rho*sc,ry(rho),0,0,Math.PI,stt<0);x.fill()};
+  x.save();body(zO-1.2,zL,rc,'#e9e4da','#8f8a82');
+  if(zL<zTop)body(zL,zTop,rl,'#f4efe6','#9a958c');
+  if(stt>0){ell(zTop,zL<zTop?rl:rc);x.fillStyle='#fbf8f2';x.fill();ell(zTop,ri);x.fillStyle='#1a1d1b';x.fill()}
+  x.strokeStyle='rgba(0,0,0,.25)';x.lineWidth=1;ell(zTop,zL<zTop?rl:rc);x.stroke();
+  const fs=Math.max(11,S*0.028);x.font=`600 ${fs}px system-ui,sans-serif`;x.fillStyle='#f3ecdf';x.textAlign='left';
+  const l1='LED '+fmt(ri*2)+' mm',l2=t('Cuello').toLowerCase()+' '+fmt(rc*2)+' mm',ww=Math.max(x.measureText(l1).width,x.measureText(l2).width),rr=(zL<zTop?rl:rc)*sc+fs*0.8;
+  const tx=cx+rr,k2=Math.min(1,(S-6-tx)/ww),f2=fs*k2;if(k2<1)x.font=`600 ${f2}px system-ui,sans-serif`;
+  x.fillText(l1,tx,Y(zTop)+f2*0.4);x.globalAlpha=.75;x.fillText(l2,tx,Y(zTop)+f2*1.7);x.restore()}
+let drag=null;const sg=$('stage');
+sg.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,r:rot,t:tilt};sg.setPointerCapture(e.pointerId)});
+sg.addEventListener('pointermove',e=>{if(!drag)return;rot=drag.r-(e.clientX-drag.x)/120;tilt=Math.max(-1.2,Math.min(1.2,drag.t+(e.clientY-drag.y)/160));draw()});
+sg.addEventListener('pointerup',()=>drag=null);
+const ro=new ResizeObserver(()=>draw());ro.observe(sg);
+setInterval(()=>{if(st.led==='rgb'&&gray&&!drag&&!matchMedia('(prefers-reduced-motion: reduce)').matches){hue=(hue+4)%360;draw()}},400);
+// Dentro del panel: avisa al panel de la altura para que no haya doble barra de scroll
+function altura(){if(window.parent!==window){try{window.parent.postMessage({litoH:document.documentElement.scrollHeight},location.origin)}catch(e){}}}
+const ro2=new ResizeObserver(altura);ro2.observe(document.body);
+$('foto').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{img=im;imgName=f.name.replace(/\.[^.]+$/,'');Object.assign(st,BASE);autoH();save();fill();$('fotoName').textContent=f.name;$('empty').hidden=true;$('hint').hidden=false;$('gen').disabled=false;$('estado').textContent=t('Lista para generar.');update()};
+  im.onerror=()=>{$('fotoName').textContent=t('No se pudo abrir esa imagen.')};im.src=u});
+for(const b of document.querySelectorAll('#ajs button'))b.addEventListener('click',()=>{st.leds[st.led].aj=parseFloat(b.dataset.a);autoH();save();fill();update()});
+for(const b of document.querySelectorAll('#leds button'))b.addEventListener('click',()=>{st.led=b.dataset.led;autoH();save();fill();update()});
+for(const c of CAMPOS)$('f_'+c[0]).addEventListener('change',e=>{const v=parseFloat(String(e.target.value).replace(',','.'));if(!isFinite(v)){fill();return}set(c[0],v);if(c[0]!=='angH'&&c[0]!=='xs'&&c[0]!=='ys')autoH();save();fill();update()});
+$('reset').addEventListener('click',()=>{Object.assign(st,BASE);st.leds[st.led]={...LEDDEFS[st.led]};autoH();save();fill();update()});
+$('copiar').addEventListener('click',async()=>{const L=st.leds[st.led];
+  const tx=[['Lithophane Resolution',st.res],['Sphere Diameter',st.diam],['Picture Angular Height',Math.min(st.angH,maxH()).toFixed(2)],['Picture Angular Width',Number(st.angW).toFixed(2)],['Maximum Thickness',st.tmax],['Minimum Thickness',st.tmin],['Cylinder Outer Diameter',Math.round((L.cylD+aj())*100)/100],['Cylinder Height',L.cylH],['Cylinder Thickness',L.cylT],['Cylinder Ledge Outer Diameter',Math.round((L.ledD+aj())*100)/100],['Top Hole Outer Diameter',st.hole],['X Shift',Number(st.xs).toFixed(2)],['Y Shift',Number(st.ys).toFixed(2)]].map(r=>r[0]+': '+r[1]).join('\n');
+  try{await navigator.clipboard.writeText(tx);$('copiado').textContent=t('Parámetros copiados.')}catch(e){$('copiado').textContent=t('No se pudo copiar automáticamente.')}});
+// Construcción en segundo plano (litofania-worker.js) y descarga directa del .stl
+const runW=(p,g,gw_,gh_)=>new Promise((ok,ko)=>{const w=new Worker('litofania-worker.js');w.onmessage=e=>{w.terminate();e.data.error?ko(new Error(e.data.error)):ok(e.data)};w.onerror=e=>{w.terminate();ko(new Error(e.message||t('Error al generar')))};w.postMessage({p,g,gw:gw_,gh:gh_})});
+function bajar(buf,nombre,el,pre){const u=URL.createObjectURL(new Blob([buf],{type:'model/stl'})),a=document.createElement('a');a.href=u;a.download=nombre;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+  el.textContent=(pre||'')+t('Descargada: ')+nombre+' ('+fmt(buf.byteLength/1048576)+' MB)'+t('. Ábrela en Bambu Studio.')}
+const prog=v=>$('prog').style.width=v+'%';
+$('gen').addEventListener('click',async()=>{if(!gray)return;const p=params();p.angH=Math.min(p.angH,maxH());
+  $('gen').disabled=true;prog(20);$('estado').textContent=t('Construyendo la bola… (puede tardar unos segundos)');
+  try{const r=await runW(p,gray,gw,gh);prog(100);const op=aj()<-0.1?1:aj()>0.1?3:2;
+    bajar(r.stl,(imgName||'bola')+'_'+(st.led==='rgb'?'LED-RGB':'LED-calida')+'_op'+op+'.stl',$('estado'))}
+  catch(e){$('estado').textContent=t('No se pudo generar: ')+e.message;prog(0)}
+  $('gen').disabled=false});
+$('prueba').addEventListener('click',async()=>{const el=$('estadoP'),btn=$('prueba');btn.disabled=true;el.textContent=t('Haciendo la prueba…');
+  try{const tam=parseFloat($('pTam').value),vars=$('pVar').value==='3'?[-0.2,0,0.2]:[0],L=st.leds[st.led],partes=[];
+    for(const dv of vars){const p=params();p.prueba=tam;p.cylDiam=L.cylD+dv;p.ledgeW=L.ledD>L.cylD?(L.ledD-L.cylD)/2:0;partes.push(await runW(p,new Float32Array(4),2,2))}
+    const tot=partes.reduce((a,r)=>a+r.nTri,0),out=new ArrayBuffer(84+50*tot),o8=new Uint8Array(out),dvw=new DataView(out);
+    const hdr='Prueba de encaje LED';for(let i=0;i<80;i++)o8[i]=i<hdr.length?hdr.charCodeAt(i):32;dvw.setUint32(80,tot,true);
+    let off=84;const paso=L.ledD+2*st.tmax+6;
+    partes.forEach((r,k)=>{o8.set(new Uint8Array(r.stl,84),off);const dx=k*paso;
+      for(let q=0;q<r.nTri;q++){const b=off+50*q;for(const z of[12,24,36])dvw.setFloat32(b+z,dvw.getFloat32(b+z,true)+dx,true)}off+=50*r.nTri});
+    const ag=v=>fmt(L.cylD+v-2*L.cylT);
+    const pre=vars.length>1?tf(`De izquierda a derecha: opción 1 (${ag(-0.2)} mm), opción 2 (${ag(0)} mm) y opción 3 (${ag(0.2)} mm). Luego elige arriba la opción que encaje. `,`Left to right: option 1 (${ag(-0.2)} mm), option 2 (${ag(0)} mm) and option 3 (${ag(0.2)} mm). Then pick the option that fits above. `):tf(`Opción 2: agujero de ${ag(0)} mm. `,`Option 2: ${ag(0)} mm hole. `);
+    bajar(out,'prueba-encaje_'+(st.led==='rgb'?'LED-RGB':'LED-calida')+'.stl',el,pre)}
+  catch(e){el.textContent=t('No se pudo hacer la prueba: ')+e.message}
+  btn.disabled=false});
+fill();update();
+}
+</script></body></html>
