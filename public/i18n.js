@@ -17,6 +17,21 @@ window.setLang=function(l){if(l!=='es'&&l!=='en')return;try{localStorage.setItem
  try{window.T3DApp&&T3DApp.setLang&&T3DApp.setLang(l)}catch(e){}
  if(l!==LANG){var u=location.href.replace(/([?&])lang=(es|en)&?/,'$1').replace(/[?&]$/,'');location.replace(u)}};
 var EN={
+"**Crear varias piezas iguales de golpe.** En la ficha de una pieza (o con el botón derecho / dedo pulsado) toca **«Crear varias como esta»**, pega los nombres, uno por línea (por ejemplo una chapa por equipo), o **elige las fotos** y cada foto crea su pieza con el nombre del archivo, y se crean todas con el mismo precio, coste, categoría y extras (inserto, imanes…). Cada una sale con su propio código y QR. Los nombres que ya existen se saltan.":"**Create several identical pieces at once.** In a piece's page (or with right-click / long press) tap **«Create several like this»**, paste the names, one per line (for example one badge per team), or **choose the photos** and each photo creates its piece named after the file, and they are all created with the same price, cost, category and extras (insert, magnets…). Each one gets its own code and QR. Names that already exist are skipped.",
+"Crear varias como esta":"Create several like this",
+"Se copia todo de «{}»: precio, coste, categoría y lo que lleva. Solo cambia el nombre.":"Everything is copied from «{}»: price, cost, category and what it carries. Only the name changes.",
+"lleva":"carries",
+"Nombres (uno por línea)":"Names (one per line)",
+"Chapa Real Madrid\nChapa Barça\nChapa bandera España":"Badge Team A\nBadge Team B\nBadge Spain flag",
+"Stock de cada una":"Stock of each",
+"Copiar también la foto":"Copy the photo too",
+"Elegir fotos (una por pieza)":"Choose photos (one per piece)",
+"Si eliges las fotos, cada una crea su pieza con esa foto. El nombre sale del nombre del archivo y lo puedes cambiar arriba.":"If you choose photos, each one creates its piece with that photo. The name comes from the file name and you can change it above.",
+"Se crearán {} piezas":"{} pieces will be created",
+"Crear {}":"Create {}",
+"Esos nombres ya existen":"Those names already exist",
+"{} piezas creadas":"{} pieces created",
+
 "**Nueva categoría «Mini LED para globos»** (códigos **LED-001**…), para las bombillitas que metes en los globos, de luz blanca o RGB. Si pegas el título de Amazon, el nombre corto sale solo: «Mini LED blanco para globo» o «Mini LED RGB para globo».":"**New category «Mini LEDs for balloons»** (codes **LED-001**…), for the tiny bulbs you put inside balloons, white or RGB. If you paste the Amazon title, the short name is set automatically: «Mini LED blanco para globo» or «Mini LED RGB para globo».",
 "Mini LED para globos":"Mini LEDs for balloons",
 
