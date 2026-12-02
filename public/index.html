@@ -90,7 +90,7 @@ aside.side{background:var(--side);border-right:1px solid var(--line);position:st
 .me{display:flex;align-items:center;gap:10px;padding:3px 8px 3px 4px;font-weight:600;font-size:14px;border-radius:999px;color:var(--ink)}.me:hover{background:var(--soft)}
 .av{width:38px;height:38px;border-radius:50%;background:var(--btn);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
 .burger{display:none}
-main{padding:clamp(16px,2.4vw,28px);display:flex;flex-direction:column;gap:20px;max-width:1500px;width:100%;margin:0 auto}
+main{padding:clamp(16px,2.4vw,28px);display:flex;flex-direction:column;gap:20px;max-width:1900px;width:100%;margin:0 auto}
 .ph{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
 .sub{color:var(--mute);font-size:14px;margin-top:5px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
@@ -233,6 +233,9 @@ tr.ck{cursor:pointer}tr.ck:hover td{background:var(--soft)}
 .ov.show{display:flex}
 .dlg{background:var(--card);border-radius:20px;padding:22px;width:min(560px,100%);max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:14px}
 .dlg.w{width:min(880px,100%)}
+.wgrid{display:grid;gap:12px}
+/* Ordenador y tablet: fichas más anchas para no tener que bajar tanto */
+@media(min-width:1024px){.dlg{width:min(760px,94vw);max-height:94vh}.dlg.w{width:min(1180px,94vw)}.wgrid{grid-template-columns:1fr 1fr;align-items:start}.wgrid>#wbox{grid-column:2;grid-row:1/span 2}}
 .det{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}.det .ph2{border-radius:16px}
 .specs{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px;margin:0}.specs dt{color:var(--mute)}.specs dd{margin:0;font-weight:600}
 .codes{display:flex;gap:12px;align-items:center;background:var(--soft);border-radius:14px;padding:12px}
@@ -1319,7 +1322,7 @@ function editProduct(id,pre={}){
   try{const nid=await put('products',id,d);
    if(vOn){const np={...d,id:id||nid,variants:vbase.map(x=>({...x}))};for(const v of vl){const cur=varStock(np,v.color),df=v.stock-cur;if(df)await stockMove(np,df,'ajuste',id?'Cambiado al editar':'Stock inicial',{color:v.color})}}
    else{if(!id&&d.stock&&nid){const np={...d,id:nid,stock:0};await stockMove(np,d.stock,'ajuste','Stock inicial')}
-   const ns=Math.max(0,Math.round(+f.stock.value||0));if(id&&ns!==(+p.stock||0))await stockMove({...d,id},ns-(+p.stock||0),'ajuste','Cambiado al editar')}if(id&&oldFid&&oldFid!==d.fileId)dropFile(oldFid,id);closeModal();toast('Pieza guardada')}catch(_){$('#savep').disabled=false}};
+   const ns=Math.max(0,Math.round(+f.stock.value||0));if(id&&ns!==(+p.stock||0))await stockMove({...d,id},ns-(+p.stock||0),'ajuste','Cambiado al editar')}if(id&&oldFid&&oldFid!==d.fileId)dropFile(oldFid,id);if(pre.onSaved){const cb=pre.onSaved,pid=id||nid;S._mback={sel:'#fp',fn:()=>cb(pid,d)}}closeModal();toast('Pieza guardada')}catch(_){$('#savep').disabled=false}};
  const dp=$('#delp');if(dp)dp.onclick=()=>confirmBox('¿Borrar «'+p.name+'»? Los tickets y movimientos pasados se conservan.',async()=>{await del('products',id);if(p.fileId)dropFile(p.fileId,id);toast('Pieza borrada')});
 }
 /* Color de la pieza: puntos con el tono de cada bobina, o por el nombre del color si se escribió a mano */
@@ -1337,7 +1340,7 @@ function uploadFile(file,prog){return new Promise((ok,ko)=>{const x=new XMLHttpR
  x.upload.onprogress=e=>{if(e.lengthComputable&&prog)prog(Math.round(e.loaded/e.total*100))};
  x.onload=()=>{let j={};try{j=JSON.parse(x.responseText)}catch(_){}x.status===200&&j.id?ok(j):ko(new Error(j.error||(x.status===413?'El archivo es demasiado grande (máximo 300 MB)':'No se pudo subir el archivo')))};
  x.onerror=()=>ko(new Error('No se pudo subir el archivo'));x.send(file)})}
-function dropFile(fid,exceptId){if(!fid||IN_ARTIFACT||S.products.some(q=>q.id!==exceptId&&q.fileId===fid))return;fetch('api/files/'+encodeURIComponent(fid),{method:'DELETE',credentials:'same-origin'}).catch(()=>{})}
+function dropFile(fid,exceptId){if(!fid||IN_ARTIFACT||S.products.some(q=>q.id!==exceptId&&q.fileId===fid)||(S.orders||[]).some(o=>o.id!==exceptId&&(o.files||[]).some(x=>x.id===fid)))return;fetch('api/files/'+encodeURIComponent(fid),{method:'DELETE',credentials:'same-origin'}).catch(()=>{})}
 const fileChip=(pf,rm)=>`<div class="fchip">${ico('box')}<div class="fcn"><b>${esc(pf.name)}</b><div class="note">${pf.size?fsize(pf.size):''}${pf.id?'':(pf.size?' · ':'')+'solo el nombre (esta versión no guarda archivos)'}</div></div>${pf.id?`<a class="btn gh" href="api/files/${esc(pf.id)}" download="${esc(pf.name)}">Descargar</a>`:''}${rm?'<button type="button" class="btn rd" id="p3dq" aria-label="Quitar el archivo">✕</button>':''}</div>`;
 function dupProduct(id){const p=S.products.find(x=>x.id===id);if(!p)return;closeCtx();closeModal();
  const c=JSON.parse(JSON.stringify(p));delete c.id;Object.assign(c,{name:p.name+' (copia)',code:codeFor(p.cat||'Otros'),stock:0,fav:false,created:Date.now(),dupOf:id});if(Array.isArray(c.variants))c.variants=c.variants.map(v=>({color:v.color,stock:0}));delete c.off;
@@ -1518,7 +1521,7 @@ function vFilamentos(){
  return `<div class="ph"><div><h1>Filamentos</h1><div class="sub">Tus bobinas: marca, tipo, color, cuántas tienes, cuáles están empezadas y lo que queda</div></div><div class="btns">${S.spools.length>1?sortSel('filamentos'):''}<button class="btn sf" id="scansp">${ico('qr')}Leer código de bobina</button><button class="btn" id="newsp">+ Nueva bobina</button><button class="btn gh" id="newspo">+ Bobina empezada</button></div></div>
  <div class="sum"><div class="sm"><div class="l">Filamento disponible</div><div class="v">${num(tot/1000,2)} kg</div><div class="note">≈ ${num(S.spools.reduce((t,s)=>t+fMeters(spTotal(s),spoolDens(s),s.diameter),0))} m</div></div><div class="sm" style="border-left-color:var(--pri)"><div class="l">Bobinas</div><div class="v">${op.length+nCl}</div><div class="note">${op.length} empezadas · ${nCl} cerradas</div></div><div class="sm" style="border-left-color:var(--or)"><div class="l">Gastado en 30 días</div><div class="v">${num(used/1000,2)} kg</div></div><div class="sm" style="border-left-color:var(--inc)"><div class="l">Valor del filamento</div><div class="v">${money(val)}</div></div></div>
  <p class="note" style="margin:0">Pasa tu lector por el código de barras o el QR de una bobina: si ya tienes esa bobina, te suma <b>una cerrada más</b> (llena) con todos sus datos; si es nueva, se crea con lo que traiga el código.</p>
- <p class="note" style="margin:0">¿Tienes bobinas ya abiertas en el AMS o en una caja antihumedad? Pulsa <b>«+ Bobina empezada»</b>, elige dónde está, pésala (sola o dentro de su caja) y escribe el peso: te resto la caja y el carrete vacío de su marca.</p>
+ <p class="note" style="margin:0">¿Se ha terminado una bobina? Ábrela y pulsa <b>«Se ha gastado una»</b>. ¿Tienes bobinas ya abiertas en el AMS o en una caja antihumedad? Pulsa <b>«+ Bobina empezada»</b>, elige dónde está, pésala (sola o dentro de su caja) y escribe el peso: te resto la caja y el carrete vacío de su marca.</p>
  ${S.spools.length?`<h3 style="margin:6px 0 0">Empezadas (${op.length})</h3><div style="${G}">${op.map(s=>spCard(s,'open')).join('')||'<div class="card empty" style="grid-column:1/-1">Ninguna bobina empezada. Abre la ficha de una y marca «Esta bobina está empezada».</div>'}</div>
  <h3 style="margin:6px 0 0">Cerradas (${nCl})</h3><div style="${G}">${cl.map(s=>spCard(s,'closed')).join('')||'<div class="card empty" style="grid-column:1/-1">No tienes bobinas cerradas.</div>'}</div>
  ${em.length?`<h3 style="margin:6px 0 0">Agotadas (${em.length})</h3><div style="${G}">${em.map(s=>spCard(s,'empty')).join('')}</div>`:''}
@@ -1541,10 +1544,10 @@ function editSpool(id,pre={}){const s=Object.assign({brand:'',line:'',material:'
  <div class="f3" id="mcol" style="display:none;align-items:end"><label>Tono 2<input name="hex2" type="color" value="${esc(okHex(s.hex2)?s.hex2:'#7b2cbf')}" style="padding:4px"></label><label>Tono 3 (si tiene 3)<input name="hex3" type="color" value="${esc(okHex(s.hex3)?s.hex3:'#c9a227')}" style="padding:4px"></label><div style="display:grid;gap:6px"><label style="flex-direction:row;display:flex;gap:8px;align-items:center"><input type="checkbox" name="tri" ${okHex(s.hex3)?'checked':''} style="width:18px;height:18px;min-height:0">Tiene 3 colores</label><button type="button" class="btn gh" id="mswap">↔ Cambiar el orden</button></div></div>
  <div class="note" id="swt"></div><div class="chips" id="sw" style="max-height:190px;overflow:auto;flex-wrap:wrap"></div>
  <div class="f3"><label>Tamaño de la bobina (g)<input name="size" type="number" min="1" value="${esc(s.size)}"></label><label>Quedan en esta (g)<input name="left" type="number" min="0" value="${esc(s.left)}"></label><label>Precio por kg<input name="priceKg" type="number" step="0.01" min="0" value="${esc(s.priceKg)}"></label></div>
- <div class="wbox"><div class="wh">${ico('spool')}<b>Cuántas tienes</b></div>
+ <div class="wgrid"><div class="wbox"><div class="wh">${ico('spool')}<b>Cuántas tienes</b></div>
   <div class="f2"><label>Cerradas y llenas, además de esta<input name="closed" type="number" min="0" step="1" inputmode="numeric" value="${esc(spClosedN(s))}"></label><label style="flex-direction:row;display:flex;gap:8px;align-items:center;align-self:end"><input type="checkbox" name="started" ${started?'checked':''} style="width:18px;height:18px;min-height:0">Esta bobina está empezada</label></div>
   <div class="note" id="stk"></div>
-  ${id?`<div class="btns"><button type="button" class="btn sf" id="sp1">+1 cerrada</button>${spClosedN(s)>0||!started?'<button type="button" class="btn gh" id="spopen">Abrir una cerrada</button>':''}</div>`:''}
+  ${id?`<div class="btns"><button type="button" class="btn sf" id="sp1">+1 cerrada</button><button type="button" class="btn gh" id="spgone">Se ha gastado una</button>${spClosedN(s)>0||!started?'<button type="button" class="btn gh" id="spopen">Abrir una cerrada</button>':''}</div>`:''}
   <div class="wh" style="margin-top:6px">${ico('cart')}<b>Fechas de compra</b></div>
   <div class="note" style="margin:0">Si compraste bobinas iguales en días distintos, pon una línea por cada compra.</div>
   <div id="buyl" style="display:grid;gap:8px"></div><div class="btns"><button type="button" class="btn gh" id="buyadd">+ Otra compra</button></div><div class="note" id="buysum"></div></div>
@@ -1555,13 +1558,13 @@ function editSpool(id,pre={}){const s=Object.assign({brand:'',line:'',material:'
   <label>Carrete vacío (de bobina de 1 kg)<select name="tareKey">${TARAS.map(t=>`<option value="${t[0]}" ${t[0]===s.tareKey?'selected':''}>${esc(taraLabel(t))}</option>`).join('')}</select></label><div class="btns" id="sptb"></div><div class="note" id="tinfo"></div>
   <label>¿Cómo la pesas?<select name="wIn">${sel(s.loc==='dry'?'dry':'none',[['none','Sola (la bobina sin caja, también si viene del AMS)'],['box','Dentro de su caja de cartón'],['dry','Dentro de la caja antihumedad']])}</select></label>
   <div class="f3"><label>Peso en la báscula (g)<input name="gross" type="number" min="0" step="1" inputmode="decimal" placeholder="Ej.: 860"></label><label>Carrete vacío (g)<input name="tare" type="number" min="0" step="1" inputmode="decimal" value="${esc(s.tare)}"></label><label id="boxl" style="display:none">Caja de cartón vacía (g)<input name="boxW" type="number" min="0" step="1" inputmode="decimal" value="${esc(box)}"></label><label id="dryWl" style="display:none">Caja antihumedad vacía (g)<input name="dryW" type="number" min="0" step="1" inputmode="decimal" value="${esc(+s.dryW>0?s.dryW:dryFor(s.dryName))}" placeholder="Pésala vacía"></label></div>
-  <div class="wres" id="wres"></div></div>
+  <div class="wres" id="wres"></div></div></div>
  <div class="f3"><label>Boquilla (°C)<input name="tNozzle" value="${esc(s.tNozzle)}" placeholder="200-220"></label><label>Cama (°C)<input name="tBed" value="${esc(s.tBed)}" placeholder="60"></label><label>Avisar bajo (g)<input name="min" type="number" min="0" value="${esc(s.min)}"></label></div>
  <label>Código de barras / QR de la bobina<input name="code" value="${esc(s.code)}" placeholder="Se rellena al leer el código"></label>${s.url&&/^https:\/\//.test(s.url)?`<a class="note" href="${esc(s.url)}" target="_blank" rel="noopener">Abrir la página del fabricante ↗</a>`:''}
  <div id="perf" style="display:grid;gap:6px"></div>
  <label>Notas<input name="notes" value="${esc(s.notes)}"></label>
  ${id?'':`<label style="flex-direction:row;display:flex;gap:8px;align-items:center"><input type="checkbox" name="asexp" ${pre.noExp?'':'checked'} style="width:18px;height:18px;min-height:0">Apuntarlo también como gasto</label>`}
- <div class="acts">${id?'<button type="button" class="btn rd" id="dels" style="margin-right:auto">Borrar</button>':''}<button type="button" class="btn gh" data-close>Cancelar</button><button class="btn" id="okspool">Guardar</button></div></form>`);
+ <div class="acts">${id?'<button type="button" class="btn rd" id="dels" style="margin-right:auto">Borrar</button>':''}<button type="button" class="btn gh" data-close>Cancelar</button><button class="btn" id="okspool">Guardar</button></div></form>`,true);
  const f=$('#fs');
  const brandV=()=>f.brand.value==='__otra'?f.brandx.value.trim():f.brand.value,lineV=()=>f.line.value==='__otra'?f.linex.value.trim():f.line.value;
  const bxv=()=>f.wIn.value==='box'?(+f.boxW.value||0):f.wIn.value==='dry'?(+f.dryW.value||0):0;
@@ -1614,6 +1617,9 @@ function editSpool(id,pre={}){const s=Object.assign({brand:'',line:'',material:'
   const twin=d.code&&S.spools.find(x=>x.id!==id&&x.code===d.code&&(x.brand!==d.brand||x.color!==d.color||(x.line||'')!==d.line));
   if(twin){toast('Ese código ya es de otra bobina: '+spoolName(twin));$('#okspool').disabled=false;return}
   await put('spools',id,d);if(!id&&f.asexp&&f.asexp.checked&&d.priceKg)await put('expenses','',{date:Date.now(),concept:`Bobina ${[d.brand,d.line||d.material,d.color].filter(Boolean).join(' ')}`,cat:'Filamento',amount:+(d.priceKg*d.size/1000*(spUnits(d)||1)).toFixed(2),paidBy:'',settled:true,note:'',area:'3d'});closeModal();toast('Bobina guardada')};
+ const gone=$('#spgone');if(gone)gone.onclick=()=>{const l=+f.left.value||0,c=+f.closed.value||0;
+  if(l>0){f.left.value=0;f.started.checked=false;f.gross.value=''}else if(c>0)f.closed.value=c-1;else{toast('Ya no te queda ninguna de esta');return}
+  wpaint();bsum();toast((+f.closed.value||0)+(+f.left.value>0?1:0)?'Quitada 1 bobina gastada: pulsa Guardar':'Ya no te queda ninguna: pulsa Guardar')};
  const one=$('#sp1');if(one)one.onclick=()=>{f.closed.value=(+f.closed.value||0)+1;buys.push({d:Date.now(),n:1});paintBuys();stk();toast('Sumada 1 cerrada: pulsa Guardar')};
  const op=$('#spopen');if(op)op.onclick=async()=>{const d=collect();
   if(spOpen(d)&&d.closed>0){confirmBox('Ya tienes una empezada de esta. ¿Abres otra y la apunto aparte como empezada?',async()=>{await put('spools',id,{...d,closed:d.closed-1});const {closed,...rest}=d;await put('spools','',{...rest,closed:0,left:d.size,started:true,weighed:0});toast('Abierta otra bobina: ahora tienes 2 empezadas')});return}
@@ -3115,17 +3121,36 @@ function vPedidos(){const all=(S.orders||[]).slice(),tab=S.ordf||'abiertos',open
  <div class="tabs" style="margin-bottom:12px">${[['abiertos','Por entregar ('+open.length+')'],['entregados','Entregados'],['todos','Todos']].map(([k,t])=>`<button data-ordf="${k}" class="${tab===k?'on':''}">${t}</button>`).join('')}</div>
  ${tab==='abiertos'&&nl.length?`<div class="card" style="margin-bottom:12px"><h2 style="margin:0 0 8px">Para hacer</h2><div class="scroll"><table class="stack"><thead><tr><th>Pieza</th><th class="n">Pedidas</th><th class="n">En stock</th><th class="n">Faltan</th></tr></thead><tbody>${nl.map(n=>`<tr><td><b>${esc(n.name)}</b></td><td class="n">${num(n.q)}</td><td class="n">${num(n.st)}</td><td class="n"><b class="${n.falta?'dn':'up'}">${n.falta?num(n.falta):'✓'}</b></td></tr>`).join('')}</tbody></table></div></div>`:''}
  <div class="card"><div class="lst">${l.map(o=>{const late=oOpen(o)&&o.due&&o.due<today;return `<button class="li" data-ord="${esc(o.id)}"><div class="th" style="background:var(--pri2);color:var(--pri);font-size:12px">#${esc(o.num||'')}</div><div><b>${esc(o.customerName||'Sin cliente')}</b><small>${esc((o.lines||[]).map(x=>num(x.qty)+'× '+x.name+(x.note?' ('+x.note+')':'')).join(', ').slice(0,120))}${o.due?` · <span class="${late?'dn':''}">${late?'¡atrasado! ':''}para el ${esc(fdate(o.due))}</span>`:''}</small></div><div class="rt"><b>${money(oTot(o))}</b><br><small style="color:${sc[o.status]||'var(--mut)'}">${esc(ostL(o.status))}</small></div></button>`}).join('')||`<div class="empty">${tab==='abiertos'?'No tienes pedidos por entregar':'Todavía no hay pedidos'}</div>`}</div></div>`}
-function editOrder(id){const o0=(S.orders||[]).find(x=>x.id===id),o={date:Date.now(),due:0,customerId:'',customerName:'',phone:'',lines:[],notes:'',status:'pendiente',...(o0||{})};
- let L=(o.lines||[]).map(x=>({...x}));if(!L.length)L=[{pid:'',name:'',qty:1,price:'',note:''}];
+function editOrder(id,dr){const o0=(S.orders||[]).find(x=>x.id===id),o={date:Date.now(),due:0,customerId:'',customerName:'',phone:'',lines:[],notes:'',status:'pendiente',files:[],...(o0||{}),...(dr||{})};
+ let L=(dr&&dr.L?dr.L:(o.lines||[])).map(x=>({...x}));let files=(o.files||[]).map(x=>({...x}));if(!L.length)L=[{pid:'',name:'',qty:1,price:'',note:''}];
  const prods=catalog().slice().sort((a,b)=>a.name.localeCompare(b.name,'es'));
  modal(`<h2>${id?'Pedido #'+esc(o.num):'Nuevo pedido'}</h2>${id?`<div class="sub">Apuntado el ${esc(fdateY(o.date))}${o.saleId?' · ya cobrado':''}</div>`:''}<form id="fo" style="display:grid;gap:12px">
  <div class="f2"><label>Cliente<input name="cn" list="ocl" value="${esc(o.customerName)}" placeholder="Nombre del cliente" autocomplete="off"><datalist id="ocl">${S.customers.map(c=>`<option value="${esc(c.name)}">`).join('')}</datalist></label><label>Teléfono (opcional)<input name="ph" value="${esc(o.phone||'')}" inputmode="tel"></label></div>
  <div class="f2"><label>Para cuándo (opcional)<input name="due" type="date" value="${o.due?ymdL(o.due):''}"></label><label>Estado<select name="st">${OST.map(([k,t])=>`<option value="${k}" ${k===o.status?'selected':''}>${t}</option>`).join('')}</select></label></div>
- <div><b>Qué te han pedido</b><div class="note">Pieza, cuántas y precio de cada una</div><div id="olines" style="display:grid;gap:8px;margin-top:6px"></div><button type="button" class="btn sf" id="oadd" style="margin-top:8px">+ Añadir otra pieza</button></div>
+ <div><b>Qué te han pedido</b><div class="note">Pieza, cuántas y precio de cada una</div><div id="olines" style="display:grid;gap:8px;margin-top:6px"></div><div class="btns" style="margin-top:8px"><button type="button" class="btn sf" id="oadd">+ Añadir otra pieza</button><button type="button" class="btn gh" id="onew">⚖ Pieza nueva (no está en el catálogo)</button></div>
+ <div class="wbox" id="onewb" hidden><div class="wh">${ico('box')}<b>Pieza nueva para este pedido</b></div><div class="note" style="margin:0">Pésala y escribe el peso. Al pulsar «Crear la pieza» te sale la ficha de pieza nueva con el peso puesto; al guardarla vuelves aquí con la pieza ya añadida al pedido.</div>
+  <div class="f2"><label>Nombre de la pieza<input id="onn" placeholder="Ej.: Soporte de móvil"></label><label>Peso en la báscula (g)<input id="ong" type="number" min="0" step="0.1" inputmode="decimal" placeholder="Ej.: 38"></label></div>
+  <div class="btns"><button type="button" class="btn" id="onok">Crear la pieza</button></div></div></div>
+ <div><b>Archivos del pedido</b><div class="note">El archivo 3D del encargo (.stl, .3mf, .step…), una foto o un PDF</div><div id="ofl" style="display:grid;gap:8px;margin-top:6px"></div>
+  <div class="btns" style="margin-top:8px;align-items:center"><span class="btn sf filebtn" id="ofbtn">${ico('box')}Subir archivo<input type="file" id="ofile" multiple accept=".stl,.3mf,.step,.stp,.obj,.gcode,.bgcode,.zip,.f3d,.scad,.blend,.pdf,.png,.jpg,.jpeg,.webp,.dxf,.svg,.txt"></span><span class="note" id="ofst"></span></div></div>
  <label>Notas<textarea name="notes" rows="2" placeholder="Personalizada con foto, nombre, color…">${esc(o.notes||'')}</textarea></label>
  <div class="note" id="otot"></div>
  <div class="acts">${id?'<button type="button" class="btn rd" id="delo" style="margin-right:auto">Borrar</button>':''}<button type="button" class="btn gh" data-close>Cancelar</button>${id&&oOpen(o)?'<button type="button" class="btn sf" id="osell">Entregar y cobrar</button>':''}<button class="btn" id="oko">Guardar</button></div></form>`,true);
  const f=$('#fo'),box=$('#olines');
+ const is3d=x=>/\.(stl|3mf|step|stp|obj)$/i.test(x.name||'');
+ const paintFiles=()=>{$('#ofl').innerHTML=files.map((x,k)=>`<div class="fchip">${ico('box')}<div class="fcn"><b>${esc(x.name)}</b><div class="note">${x.size?fsize(x.size):''}</div></div>${x.id?`<a class="btn gh" href="api/files/${esc(x.id)}" download="${esc(x.name)}">Descargar</a>`:''}${is3d(x)?`<button type="button" class="btn gh" data-ofp="${k}">Crear pieza con este archivo</button>`:''}<button type="button" class="btn rd" data-ofx="${k}" aria-label="Quitar el archivo">✕</button></div>`).join('')||'<div class="note">Sin archivos.</div>'};paintFiles();
+ $('#ofile').onchange=async e=>{const fl=[...e.target.files];e.target.value='';if(!fl.length)return;const st=$('#ofst'),bt=$('#ofbtn');bt.classList.add('busy');
+  for(const x of fl){if(IN_ARTIFACT){files.push({id:'',name:x.name,size:x.size});continue}try{const up=await uploadFile(x,pc=>{st.textContent=x.name+': '+(pc<100?'subiendo… '+pc+' %':'guardando…')});files.push({id:up.id,name:up.name,size:up.size})}catch(err){toast(err.message||'No se pudo subir el archivo')}}
+  bt.classList.remove('busy');st.textContent='';paintFiles()};
+ $('#ofl').onclick=e=>{const x=e.target.closest('[data-ofx]');if(x){files.splice(+x.dataset.ofx,1);paintFiles();return}const c=e.target.closest('[data-ofp]');if(c)newPiece(files[+c.dataset.ofp])};
+ /* Pieza que no está en el catálogo: se crea con su ficha normal y vuelve al pedido ya añadida */
+ const draft=()=>{const b=build();return {...b,L:L.map(x=>({...x})),files:files.map(x=>({...x})),customerName:f.cn.value,status:f.st.value}};
+ const newPiece=fl=>{const g=+$('#ong').value||0,nm=$('#onn').value.trim()||(fl?fl.name.replace(/(\.gcode)?\.(stl|3mf|step|stp|obj)$/i,'').replace(/[_-]+/g,' '):''),dr=draft();
+  const back=(pid,d)=>{const q=S.products.find(z=>z.id===pid)||{...d,id:pid};dr.L=dr.L.filter(x=>x.pid);dr.L.push({pid,name:q.name||d.name,qty:1,price:+(q.price||d.price)||0,note:''});editOrder(id,dr);toast('Pieza creada y añadida al pedido')};
+  S._mback={sel:'#fp',fn:()=>editOrder(id,dr)};
+  editProduct('',{name:nm,estado:'listo',...(g?{grams:g}:{}),...(fl&&fl.id?{fileId:fl.id,fileName:fl.name,fileSize:fl.size}:{}),notes:'Pieza creada desde el pedido'+(o.num?' #'+o.num:'')+(f.cn.value.trim()?' de '+f.cn.value.trim():''),onSaved:back})};
+ $('#onew').onclick=()=>{const b=$('#onewb');b.hidden=!b.hidden;if(!b.hidden)$('#onn').focus()};
+ $('#onok').onclick=()=>{if(!$('#onn').value.trim()&&!(+$('#ong').value>0)){toast('Escribe el nombre o el peso de la pieza');return}newPiece(null)};
  const tot=()=>{const t=L.reduce((a,x)=>a+(+x.qty||0)*(+x.price||0),0),u=L.reduce((a,x)=>a+(x.pid?(+x.qty||0):0),0);$('#otot').innerHTML=`${num(u)} piezas · total <b>${money(t)}</b>`};
  const draw=()=>{box.innerHTML=L.map((x,k)=>`<div class="olrow"><select data-ok="${k}" data-of="pid" aria-label="Pieza"><option value="">— Elige una pieza —</option>${prods.map(q=>`<option value="${esc(q.id)}" ${q.id===x.pid?'selected':''}>${esc(q.name)}</option>`).join('')}${x.pid&&!prods.some(q=>q.id===x.pid)?`<option value="${esc(x.pid)}" selected>${esc(x.name)}</option>`:''}</select><input data-ok="${k}" data-of="qty" type="number" min="1" step="1" inputmode="numeric" value="${esc(x.qty)}" aria-label="Cantidad"><input data-ok="${k}" data-of="price" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(x.price)}" placeholder="€ c/u" aria-label="Precio de cada una"><button type="button" class="btn gh" data-odel="${k}" aria-label="Quitar" style="padding:0;min-height:40px">×</button><input class="oln" data-ok="${k}" data-of="note" value="${esc(x.note||'')}" placeholder="Detalle (opcional): Valencia, con foto, nombre…"></div>`).join('');tot()};
  box.addEventListener('change',e=>{const t=e.target;if(t.dataset.of!=='pid')return;const x=L[+t.dataset.ok],q=S.products.find(z=>z.id===t.value);x.pid=t.value;x.name=q?q.name:'';if(q)x.price=+q.price||0;draw()});
@@ -3134,10 +3159,10 @@ function editOrder(id){const o0=(S.orders||[]).find(x=>x.id===id),o={date:Date.n
  $('#oadd').onclick=()=>{L.push({pid:'',name:'',qty:1,price:'',note:''});draw();const s2=box.querySelectorAll('select');if(s2.length)s2[s2.length-1].focus()};
  draw();
  const build=()=>{const cn=f.cn.value.trim().slice(0,120),c=S.customers.find(x=>ntxt(x.name)===ntxt(cn)),ls=L.filter(x=>x.pid).map(x=>({pid:x.pid,name:x.name,qty:Math.max(1,Math.round(+x.qty||1)),price:+(+x.price||0).toFixed(2),note:String(x.note||'').trim().slice(0,120)})),st=f.st.value;
-  return {num:o.num||Math.max(0,...(S.orders||[]).map(x=>+x.num||0))+1,date:o.date||Date.now(),due:f.due.value?(([y,m,d])=>new Date(y,m-1,d,12).getTime()||0)(f.due.value.split('-').map(Number)):0,customerId:c?c.id:'',customerName:c?c.name:cn,phone:f.ph.value.trim().slice(0,30),lines:ls,notes:f.notes.value.trim().slice(0,500),status:st,...(st==='entregado'&&!o.doneAt?{doneAt:Date.now()}:{}),...(o.saleId?{saleId:o.saleId}:{})}};
- const save=async()=>{const n=build();if(!n.lines.length){toast('Elige al menos una pieza');return null}const nid=await put('orders',id,n);return {...n,id:id||nid}};
+  return {num:o.num||Math.max(0,...(S.orders||[]).map(x=>+x.num||0))+1,date:o.date||Date.now(),due:f.due.value?(([y,m,d])=>new Date(y,m-1,d,12).getTime()||0)(f.due.value.split('-').map(Number)):0,customerId:c?c.id:'',customerName:c?c.name:cn,phone:f.ph.value.trim().slice(0,30),lines:ls,notes:f.notes.value.trim().slice(0,500),status:st,files:files.filter(x=>x.name).map(x=>({id:x.id||'',name:x.name,size:+x.size||0})),...(st==='entregado'&&!o.doneAt?{doneAt:Date.now()}:{}),...(o.saleId?{saleId:o.saleId}:{})}};
+ const save=async()=>{const n=build();if(!n.lines.length){toast('Elige al menos una pieza');return null}const nid=await put('orders',id,n);((o0&&o0.files)||[]).filter(x=>x.id&&!n.files.some(y=>y.id===x.id)).forEach(x=>dropFile(x.id,id||nid));return {...n,id:id||nid}};
  f.onsubmit=async e=>{e.preventDefault();$('#oko').disabled=true;try{if(await save()){closeModal();toast('Pedido guardado');if(S.view!=='pedidos')go('pedidos')}else $('#oko').disabled=false}catch(_){$('#oko').disabled=false}};
- const ds=$('#delo');if(ds)ds.onclick=()=>confirmBox('¿Borrar este pedido? No toca ventas ni stock.',async()=>{await del('orders',id);toast('Pedido borrado')});
+ const ds=$('#delo');if(ds)ds.onclick=()=>confirmBox('¿Borrar este pedido? No toca ventas ni stock.',async()=>{const fs0=(o0&&o0.files)||[];await del('orders',id);fs0.forEach(x=>dropFile(x.id,id));toast('Pedido borrado')});
  const sl=$('#osell');if(sl)sl.onclick=async()=>{sl.disabled=true;try{const n=await save();if(!n){sl.disabled=false;return}closeModal();sellOrder(n)}catch(_){sl.disabled=false}};
 }
 /* «Entregar y cobrar»: pone las piezas del pedido en el ticket con su precio. Al cobrar, el pedido queda como entregado. */
@@ -3395,7 +3420,7 @@ function editUser(u){const isNew=!u;u=u||{name:'',username:'',role:'editor',acti
  const d=$('#delu');if(d)d.onclick=()=>confirmBox('¿Borrar el usuario @'+u.username+'?',async()=>{if(IN_ARTIFACT){if(u.role==='admin'&&S.appusers.filter(x=>x.role==='admin').length<=1){toast('Tiene que quedar al menos un administrador');return}await del('appusers',u.id);return}await api('DELETE','api/users/'+encodeURIComponent(u.id))})}
 
 /* ======================= AJUSTES ======================= */
-const WEB_VERSION='1.0.70';
+const WEB_VERSION='1.0.71';
 const appVersion=()=>(navigator.userAgent.match(/Taller3DPanelAndroid\/([\d.]+)/)||[])[1];
 const REPO_URL='https://github.com/iaonlineapps/taller3dpanel',APK_URL='app/Taller3DPanel.apk';
 /* La APK viaja con la web (public/app/): version.json dice cuál es la última. Si abres la web desde una app
@@ -3408,6 +3433,7 @@ async function appUpdateCheck(){const mine=appVersion();if(!mine)return;let v=''
 const webVer=()=>SRV.version||WEB_VERSION;
 /* Novedades de la web (las de la app Android van en android/NOVEDADES.md) */
 const NEWS=[
+ ['1.0.71',["**«Se ha gastado una».** En la ficha de una bobina hay un botón nuevo para decir que ya terminaste una. Si tenías 2 y gastaste una, pulsa el botón, luego Guardar, y te queda 1.","**Pantallas más anchas en ordenador y tablet.** Las fichas que se abren (bobinas, piezas, clientes…) ocupan más ancho y la de la bobina pone **Cuántas tienes**, **Dónde está** y **la báscula** una al lado de otra, así bajas mucho menos. En el móvil sigue igual.","**Pedidos: archivos y piezas nuevas.** En un pedido puedes **subir archivos** (el .stl o .3mf del encargo, una foto o un PDF) y descargarlos luego. Si te piden una pieza que no tienes en el catálogo, pulsa **«⚖ Pieza nueva»**, pésala y escribe el peso: te sale la ficha de pieza nueva con el peso puesto y, al guardarla, vuelves al pedido con la pieza ya añadida. Con un archivo 3D subido también puedes pulsar **«Crear pieza con este archivo»**."]],
  ['1.0.70',['**«Informática» ahora se llama «Servicios»**, porque también haces de **manitas** (carpintería, fontanería, electricidad…). Si marcas **«Manitas»**, el trabajo te pide **«Dónde»** (casa, cocina, baño…) y **«Qué es»** (lámpara, grifo, enchufe…) en vez de equipo y marca. Lo que hiciste lo escribes en **«Qué hay que hacer / qué se hizo»** y sale en el resguardo, que pone «Servicio de manitas».']],
  ['1.0.69',['**Nueva categoría «Manitas» en los servicios.** Al crear un trabajo, en «Qué se le hace» tienes **«Manitas»** para los arreglos y chapuzas (montar un mueble, colgar una estantería…). Ponle el precio que cobres. Si quieres un precio habitual, cámbialo en **Ajustes → Categorías de informática**.','**Servicios informáticos por hora trabajada: mínimo 10 € la hora.** En el trabajo pon las **«Horas trabajadas»** (0,5 = media hora) y el precio se pone solo: 1 hora 10 €, media hora 5 €, hora y media 15 €. Si marcas una categoría con precio fijo que sale más cara (por ejemplo formatear, 40 €), se queda la más alta. Si cobras menos del mínimo te avisa en rojo. El precio por hora lo cambias en **Ajustes → Categorías de informática**.']],
  ['1.0.68',['**Desglose del precio fijo.** En la ficha de una pieza con extras sale de qué se compone su precio: por ejemplo, de los 5 € de una bola, el mini LED a su precio de venta (0,60 €, que te cuesta 0,30 €) y el resto es la impresión, con lo que ganas en cada parte. Pon a cada extra su precio de venta en «Productos». El total que cobras no cambia.','**Nueva sección «Pedidos».** Cuando alguien te encarga algo que aún no está hecho (por ejemplo 5 bolas de Navidad para el viernes), apúntalo como pedido: cliente, piezas, cuántas, precio, para cuándo y notas (personalizada con foto…). No cuenta como venta ni toca el stock. Arriba ves **«Para hacer»**: cuántas te piden de cada pieza, cuántas tienes y cuántas te faltan. Cuando lo entregues, pulsa **«Entregar y cobrar»**: pasa al ticket con sus precios y, al cobrar, queda como entregado.']],
@@ -3639,12 +3665,15 @@ $('#gres').addEventListener('mousedown',e=>{const b=e.target.closest('[data-gr]'
 /* Atrás: cada sección y cada ventana abierta se apuntan en el historial, así el botón «atrás» del móvil
    (o de la app Android) vuelve a donde estabas en vez de salir de la aplicación. */
 let skipPop=0;
-function modal(h,wide){const d=$('#dlg'),ov=$('#ov');d.className='dlg'+(wide?' w':'');d.innerHTML=h;
+function modal(h,wide){const d=$('#dlg'),ov=$('#ov');d.className='dlg'+(wide?' w':'');d.innerHTML=h;if(S._mback&&!d.querySelector(S._mback.sel))S._mback=null;
  if(!ov.classList.contains('show')){try{history.pushState({v:S.view,m:1,d:navD()},'','#'+S.view)}catch(e){}}ov.classList.add('show');d.scrollTop=0}
-function closeModal(){const ov=$('#ov');if(!ov.classList.contains('show'))return;ov.classList.remove('show');
+function closeModal(){const ov=$('#ov');if(!ov.classList.contains('show'))return;
+ /* Volver a la ventana anterior (p. ej. al pedido después de crear una pieza nueva desde él) */
+ const bk=S._mback;if(bk&&$('#dlg '+bk.sel)){S._mback=null;setTimeout(bk.fn,0);return}
+ ov.classList.remove('show');
  if(history.state&&history.state.m){skipPop++;history.back()}}
 addEventListener('popstate',e=>{if(skipPop){skipPop--;return}
- const ov=$('#ov');if(ov.classList.contains('show')){ov.classList.remove('show');return}
+ const ov=$('#ov');if(ov.classList.contains('show')){ov.classList.remove('show');S._mback=null;return}
  if($('#side').classList.contains('open')){closeSide()}
  const v=(e.state&&e.state.v)||location.hash.slice(1)||'panel';if(V[v]&&v!==S.view){S.view=v;S.q='';render();scrollTo(0,0)}});
 function confirmBox(msg,fn){modal(`<h2>¿Seguro?</h2><p style="margin:0">${esc(msg)}</p><div class="acts"><button class="btn gh" data-close>Cancelar</button><button class="btn" id="yes" style="background:var(--exp)">Sí, continuar</button></div>`);$('#yes').onclick=async()=>{$('#yes').disabled=true;try{await fn()}finally{closeModal();render()}}}

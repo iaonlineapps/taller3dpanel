@@ -150,7 +150,7 @@ const MAX_ACCOUNTS = 8;
 const FILES = path.join(DATA, 'files');
 fs.mkdirSync(FILES, { recursive: true });
 const MAX_FILE = 300 * 1024 * 1024;
-const FILE_EXT = /\.(stl|3mf|step|stp|obj|gcode|bgcode|zip|f3d|scad|blend)$/i;
+const FILE_EXT = /\.(stl|3mf|step|stp|obj|gcode|bgcode|zip|f3d|scad|blend|pdf|png|jpe?g|webp|dxf|svg|txt)$/i;
 const fileMeta = id => { try { return JSON.parse(fs.readFileSync(path.join(FILES, id + '.json'), 'utf8')); } catch { return null; } };
 function saveUpload(req, id) {
   return new Promise((ok, ko) => {
@@ -462,7 +462,7 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/files' && M === 'POST') {
       if (!canWrite(me)) return send(res, 403, { error: 'Tu usuario solo puede ver, no cambiar datos' });
       const name = String(url.searchParams.get('name') || 'pieza.stl').replace(/[\\/:*?"<>|\0-\x1f]/g, '_').trim().slice(0, 120);
-      if (!FILE_EXT.test(name)) return send(res, 400, { error: 'Sube un archivo .stl, .3mf o .step' });
+      if (!FILE_EXT.test(name)) return send(res, 400, { error: 'Ese tipo de archivo no se puede subir (vale .stl, .3mf, .step, .obj, .gcode, .zip, .pdf o una foto)' });
       const id = crypto.randomBytes(12).toString('base64url'); const size = await saveUpload(req, id);
       const meta = { id, name, size, date: Date.now(), user: me.id };
       fs.writeFileSync(path.join(FILES, id + '.json'), JSON.stringify(meta)); return send(res, 200, meta);
