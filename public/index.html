@@ -989,7 +989,7 @@ function showProduct(id){
   ${soldByColor(p)}
   ${mv.length?`<div><h3 style="margin-bottom:4px">Últimos movimientos</h3>${mv.map(m=>`<div class="note" style="display:flex;justify-content:space-between;gap:8px"><span>${fdate(m.date)} · ${esc(MVT[m.type]||m.type)}${m.color?' · '+esc(m.color):''}</span><b class="${m.qty>=0?'up':'dn'}">${m.qty>0?'+':''}${m.qty}</b></div>`).join('')}</div>`:''}
  </div></div>
- <div class="acts"><button class="btn gh" data-edit="${esc(id)}">Editar</button><button class="btn gh" data-dup="${esc(id)}">Duplicar</button><button class="btn gh" data-toff="${esc(id)}" style="margin-right:auto">${p.off?'Activar':'Desactivar'}</button><button class="btn gh" data-lab1="p:${esc(id)}">${ico('qr')}Etiqueta</button><button class="btn gh" data-adj="${esc(id)}">Ajustar stock</button><button class="btn gh" data-ig="${esc(id)}">${ico('ig')}Post Instagram · compartir</button><button class="btn sf" data-print="${esc(id)}">Registrar impresión</button><button class="btn" data-sell="${esc(id)}" ${(+p.stock||0)>0?'':'disabled'}>Vender</button></div>`,true);
+ <div class="acts"><button class="btn gh" data-edit="${esc(id)}">Editar</button><button class="btn gh" data-dup="${esc(id)}">Duplicar</button><button class="btn gh" data-dupn="${esc(id)}">${esc(T('Crear varias como esta'))}</button><button class="btn gh" data-toff="${esc(id)}" style="margin-right:auto">${p.off?'Activar':'Desactivar'}</button><button class="btn gh" data-lab1="p:${esc(id)}">${ico('qr')}Etiqueta</button><button class="btn gh" data-adj="${esc(id)}">Ajustar stock</button><button class="btn gh" data-ig="${esc(id)}">${ico('ig')}Post Instagram · compartir</button><button class="btn sf" data-print="${esc(id)}">Registrar impresión</button><button class="btn" data-sell="${esc(id)}" ${(+p.stock||0)>0?'':'disabled'}>Vender</button></div>`,true);
  paintBarcodes($('#dlg'));bindPh2(p);
 }
 /* ======================= PRODUCTOS DE REVENTA ======================= */
@@ -1334,10 +1334,27 @@ const fileChip=(pf,rm)=>`<div class="fchip">${ico('box')}<div class="fcn"><b>${e
 function dupProduct(id){const p=S.products.find(x=>x.id===id);if(!p)return;closeCtx();closeModal();
  const c=JSON.parse(JSON.stringify(p));delete c.id;Object.assign(c,{name:p.name+' (copia)',code:codeFor(p.cat||'Otros'),stock:0,fav:false,created:Date.now(),dupOf:id});if(Array.isArray(c.variants))c.variants=c.variants.map(v=>({color:v.color,stock:0}));delete c.off;
  setTimeout(()=>editProduct('',c),30)}
+/* Crear muchas piezas iguales de golpe (p. ej. una chapa por equipo): se copia todo (precio, coste, extras, gramos…) y solo cambia el nombre */
+function dupMany(id){const p=S.products.find(x=>x.id===id);if(!p)return;closeCtx();closeModal();const cs=compsOf(p);
+ modal(`<h2>${esc(T('Crear varias como esta'))}</h2><div class="sub">${esc(T('Se copia todo de «{}»: precio, coste, categoría y lo que lleva. Solo cambia el nombre.').replace('{}',p.name))}</div><form id="fdn" style="display:grid;gap:12px">
+ <div class="note">${esc(money(+p.price||0))} · ${esc(p.cat||'')}${cs.length?' · '+esc(T('lleva'))+' '+cs.map(c=>esc(compName(c))+(+c.qty>1?' ×'+num(c.qty):'')).join(', '):''}</div>
+ <label>${esc(T('Nombres (uno por línea)'))}<textarea name="names" rows="9" required placeholder="${esc(T('Chapa Real Madrid\nChapa Barça\nChapa bandera España'))}"></textarea></label>
+ <label class="btn sf" style="justify-self:start;cursor:pointer">${esc(T('Elegir fotos (una por pieza)'))}<input type="file" name="fotos" accept="image/*" multiple hidden></label><div class="note" style="margin-top:-6px">${esc(T('Si eliges las fotos, cada una crea su pieza con esa foto. El nombre sale del nombre del archivo y lo puedes cambiar arriba.'))}</div>
+ <div class="f2"><label>${esc(T('Stock de cada una'))}<input name="st" type="number" min="0" step="1" value="0" inputmode="numeric"></label><label style="display:flex;gap:8px;align-items:center;align-self:end"><input type="checkbox" name="ph" style="width:auto"> ${esc(T('Copiar también la foto'))}</label></div>
+ <div class="note" id="dnn"></div>
+ <div class="acts"><button type="button" class="btn gh" data-close>Cancelar</button><button class="btn" id="dnok">${esc(T('Crear'))}</button></div></form>`);
+ const f=$('#fdn'),phs={},w0=(p.name.split(' ')[0]||'');f.fotos.onchange=async e=>{const fs=[...e.target.files];e.target.value='';const add=[];for(const fl of fs){let n=fl.name.replace(/\.[a-z0-9]+$/i,'').replace(/[_-]+/g,' ').replace(/\s+/g,' ').trim();if(!n)continue;if(w0&&!ntxt(n).startsWith(ntxt(w0)))n=w0+' '+n;try{phs[ntxt(n)]=await shrink(fl);add.push(n)}catch(_){}}const cur=f.names.value.trim();f.names.value=(cur?cur+'\n':'')+add.join('\n');cnt()};
+ const list=()=>{const seen=new Set(),have=new Set(S.products.map(x=>ntxt(x.name)));return f.names.value.split('\n').map(x=>x.trim().slice(0,120)).filter(x=>{const k=ntxt(x);if(!x||seen.has(k)||have.has(k))return false;seen.add(k);return true})};
+ const cnt=()=>{const n=list().length;$('#dnn').textContent=n?T('Se crearán {} piezas').replace('{}',num(n)):'';$('#dnok').textContent=n?T('Crear {}').replace('{}',num(n)):T('Crear')};f.names.oninput=cnt;setTimeout(()=>f.names.focus(),50);
+ f.onsubmit=async e=>{e.preventDefault();const ns=list();if(!ns.length){toast(T('Esos nombres ya existen'));return}$('#dnok').disabled=true;const st=Math.max(0,Math.round(+f.st.value||0)),taken=S.products.flatMap(x=>[x.code,...(x.oldCodes||[])]);let ok=0;
+  try{for(const n of ns){const c=JSON.parse(JSON.stringify(p));for(const k of ['id','off','fav','dupOf','oldCodes','review','longName'])delete c[k];const code=codeFor(p.cat||'Otros',taken);taken.push(code);
+    Object.assign(c,{name:n,code,stock:hasVars(p)?0:st,created:Date.now()});if(phs[ntxt(n)]){c.photo=phs[ntxt(n)];c.photo2=''}else if(!f.ph.checked){c.photo='';c.photo2=''}if(Array.isArray(c.variants))c.variants=c.variants.map(v=>({...v,stock:0}));
+    const nid=await put('products','',c);if(st&&nid&&!hasVars(p))await stockMove({...c,id:nid,stock:0},st,'ajuste','Stock inicial');ok++}
+   closeModal();render();toast(T('{} piezas creadas').replace('{}',num(ok)))}catch(_){$('#dnok').disabled=false;toast(T('{} piezas creadas').replace('{}',num(ok)))}}}
 /* Menú del botón derecho (o pulsación larga) sobre una pieza: Ver, Editar, Duplicar */
 function closeCtx(){const m=$('#ctxm');if(m)m.remove()}
 function openCtx(pid,x,y){closeCtx();const p=S.products.find(q=>q.id===pid);if(!p)return;const m=document.createElement('div');m.id='ctxm';m.className='ctxm';m.setAttribute('role','menu');
- m.innerHTML=`<div class="ctxh">${esc(p.name)}${dots(p)}</div><button role="menuitem" data-show="${esc(pid)}">Ver ficha</button><button role="menuitem" data-edit="${esc(pid)}">Editar</button><button role="menuitem" data-dup="${esc(pid)}">Duplicar</button>${(p.estado||'listo')==='listo'?`<button role="menuitem" data-toff="${esc(pid)}">${p.off?'Activar':'Desactivar'}</button>`:''}`;
+ m.innerHTML=`<div class="ctxh">${esc(p.name)}${dots(p)}</div><button role="menuitem" data-show="${esc(pid)}">Ver ficha</button><button role="menuitem" data-edit="${esc(pid)}">Editar</button><button role="menuitem" data-dup="${esc(pid)}">Duplicar</button><button role="menuitem" data-dupn="${esc(pid)}">${esc(T('Crear varias como esta'))}</button>${(p.estado||'listo')==='listo'?`<button role="menuitem" data-toff="${esc(pid)}">${p.off?'Activar':'Desactivar'}</button>`:''}`;
  document.body.appendChild(m);const r=m.getBoundingClientRect();m.style.left=Math.max(8,Math.min(x,innerWidth-r.width-8))+'px';m.style.top=Math.max(8,Math.min(y,innerHeight-r.height-8))+'px';m.querySelector('button').focus()}
 const ctxPid=t=>{const el=t&&t.closest&&t.closest('[data-show],[data-dz]');if(!el||el.closest('#ctxm'))return '';return el.dataset.show||el.dataset.dz||''};
 document.addEventListener('contextmenu',e=>{const pid=ctxPid(e.target);if(!pid||!roOK('products'))return;e.preventDefault();openCtx(pid,e.clientX,e.clientY)});
@@ -3307,7 +3324,7 @@ function editUser(u){const isNew=!u;u=u||{name:'',username:'',role:'editor',acti
  const d=$('#delu');if(d)d.onclick=()=>confirmBox('¿Borrar el usuario @'+u.username+'?',async()=>{if(IN_ARTIFACT){if(u.role==='admin'&&S.appusers.filter(x=>x.role==='admin').length<=1){toast('Tiene que quedar al menos un administrador');return}await del('appusers',u.id);return}await api('DELETE','api/users/'+encodeURIComponent(u.id))})}
 
 /* ======================= AJUSTES ======================= */
-const WEB_VERSION='1.0.61';
+const WEB_VERSION='1.0.62';
 const appVersion=()=>(navigator.userAgent.match(/Taller3DPanelAndroid\/([\d.]+)/)||[])[1];
 const REPO_URL='https://github.com/iaonlineapps/taller3dpanel',APK_URL='app/Taller3DPanel.apk';
 /* La APK viaja con la web (public/app/): version.json dice cuál es la última. Si abres la web desde una app
@@ -3320,6 +3337,7 @@ async function appUpdateCheck(){const mine=appVersion();if(!mine)return;let v=''
 const webVer=()=>SRV.version||WEB_VERSION;
 /* Novedades de la web (las de la app Android van en android/NOVEDADES.md) */
 const NEWS=[
+ ['1.0.62',['**Crear varias piezas iguales de golpe.** En la ficha de una pieza (o con el botón derecho / dedo pulsado) toca **«Crear varias como esta»**, pega los nombres, uno por línea (por ejemplo una chapa por equipo), o **elige las fotos** y cada foto crea su pieza con el nombre del archivo, y se crean todas con el mismo precio, coste, categoría y extras (inserto, imanes…). Cada una sale con su propio código y QR. Los nombres que ya existen se saltan.']],
  ['1.0.61',['**Nueva categoría «Mini LED para globos»** (códigos **LED-001**…), para las bombillitas que metes en los globos, de luz blanca o RGB. Si pegas el título de Amazon, el nombre corto sale solo: «Mini LED blanco para globo» o «Mini LED RGB para globo».']],
  ['1.0.60',["**💜 Piezas solidarias: «Donación DANA».** En «Editar pieza» marca **«Pieza solidaria: todo lo que se cobra se dona»** y escribe lo que pone (por defecto **Donación DANA**) y, si quieres, a qué asociación va. Si la categoría lleva «Donación» o «DANA», se marca sola.", "**No es ganancia de nadie.** Lo que se cobra de esas piezas **no cuenta como ganancia tuya** en el Panel ni en «De dónde sale el beneficio», y **los colaboradores no se llevan margen**. A cada uno sí se le cuentan **las unidades que vendió** para la donación, con 0 € de ganancia.", "**Tu aportación.** El material, la luz y el desgaste de la impresora los pones tú: la app lo enseña como **«Tu aportación»** en la ficha de la pieza, en el Panel y en **«Ver donaciones»** (lo donado, por causa, quién las vendió, por pieza y los tickets).", "**Apuntar las ventas antiguas.** En el Panel o en la ficha de la pieza pulsa **«+ Apuntar ventas antiguas»**: eliges la pieza, el precio (2 €), la fecha y cuántas vendió cada persona (tú y tus colaboradores). Se guardan con esa fecha, **no tocan tu stock** y el ticket dice **«💜 Donación DANA»**."]],
  ['1.0.59',['**Los extras ya no suben el precio.** Al añadir una anilla, un chip o un inserto a una pieza en la caja, el precio de venta se queda como está (tu precio ya lo incluye todo). El extra solo se descuenta del stock y se resta de lo que ganas.']],
@@ -3662,7 +3680,7 @@ document.addEventListener('click',async e=>{
  else if('low' in d){S.lowOnly=!S.lowOnly;S.showOff=false;render()}
  else if('lowp' in d){go('productos');S.lowOnly=true;render()}
  else if(d.showr)showResale(d.showr);else if(d.editr){closeModal();editResale(d.editr)}else if(d.packr)buyPack(d.packr);
- else if(d.dup)dupProduct(d.dup);else if(d.show)showProduct(d.show);else if(d.edit)editProduct(d.edit);else if(d.print)registerPrint(d.print);else if(d.adj)adjustStock(d.adj);
+ else if(d.dupn)dupMany(d.dupn);else if(d.dup)dupProduct(d.dup);else if(d.show)showProduct(d.show);else if(d.edit)editProduct(d.edit);else if(d.print)registerPrint(d.print);else if(d.adj)adjustStock(d.adj);
  else if(d.sell){const p=S.products.find(x=>x.id===d.sell);closeModal();if(p&&S.cart.filter(l=>l.id===p.id&&!l.custom).reduce((t,l)=>t+l.qty,0)<(+p.stock||0)){go('vender');addCart(p.id,1)}else toast('No queda más stock')}
  else if(d.dz)designCard(d.dz);else if(d.sp)editSpool(d.sp);
  else if(d.tk){S.tksel=d.tk;if(matchMedia('(max-width:860px)').matches){const s=S.sales.find(x=>x.id===d.tk);if(s)receiptModal(s)}else render()}
