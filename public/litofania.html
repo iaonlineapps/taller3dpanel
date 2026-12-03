@@ -83,7 +83,7 @@ ol.tips{margin:0;padding-left:20px}ol.tips li{margin:4px 0}
 <section class="band hero"><div class="wrap">
 <div class="top"><div><h1>Esferas litofanía para LED de globo</h1>
 <p class="lead">Sube la foto, elige el LED y descarga la esfera. Sale con el cuello abajo y la imagen boca abajo, lista para Bambu Studio, con grosores buenos para boquilla de 0,4.</p></div>
-<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="vtag" id="litover" title="Versión de Esferas litofanía">Esferas v1.1.7</span><div class="lang" role="group" aria-label="Idioma"><button type="button" data-l="es">ES</button><button type="button" data-l="en">EN</button></div></div></div>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="vtag" id="litover" title="Versión de Esferas litofanía">Esferas v1.1.8</span><div class="lang" role="group" aria-label="Idioma"><button type="button" data-l="es">ES</button><button type="button" data-l="en">EN</button></div></div></div>
 <div class="grid">
   <div class="stage" id="stage"><canvas id="view"></canvas>
     <div class="empty" id="empty"><div><strong style="font:700 20px Georgia,serif;color:#fff">Aquí verás tu esfera encendida</strong><br>Sube una foto para empezar.</div></div>
@@ -189,7 +189,7 @@ const EN={
 "Construyendo la esfera… (puede tardar unos segundos)":"Building the sphere… (it may take a few seconds)",
 "Haciendo la prueba…":"Making the test…","No se pudo generar: ":"Could not generate: ","No se pudo hacer la prueba: ":"Could not make the test: ",
 "Descargada: ":"Downloaded: ",". Ábrela en Bambu Studio.":". Open it in Bambu Studio.",
-"Error al generar":"Error while generating","Esferas v1.1.7":"Spheres v1.1.7",
+"Error al generar":"Error while generating","Esferas v1.1.8":"Spheres v1.1.8",
 "Ajuste automático de contraste para litofanía":"Automatic lithophane contrast adjustment","Empalmar el borde izquierdo con el derecho":"Blend the left edge into the right edge",
 "Mejor en PNG que en JPG: el JPG deja manchitas que se notan con la luz.":"PNG is better than JPG: JPG leaves small marks that show up with the light.",
 "Para Photoshop":"For Photoshop","Guías de la esfera":"Sphere guides","Exportar PNG para la esfera":"Export PNG for the sphere",
@@ -321,7 +321,7 @@ $('gen').addEventListener('click',async()=>{if(!gray)return;const p=params();p.a
 // Marcas: la opción 1 lleva 1 pestañita en el reborde, la 2 lleva 2 y la 3 lleva 3, para distinguirlas fuera de la cama.
 function cuelloSTL(dv,marcas){marcas=marcas||0;const p=params(),L=st.leds[st.led],R=p.diam/2,rc=(L.cylD+dv)/2,ri=rc-L.cylT,lw=L.ledD>L.cylD?(L.ledD-L.cylD)/2:0,rl=rc+lw,lh=lw>0.05?L.cylT:0,
   Ro=R+p.tmax,zO=Math.sqrt(Math.max(0,Ro*Ro-rc*rc)),zI=Math.sqrt(Math.max(0,R*R-ri*ri)),zTop=Math.max(R+L.cylH,zO+1,zI+1),H=Math.max(lh+1,zTop-zI);
-  const prof=lh>0?[[ri,0],[rl,0],[rl,lh],[rc,lh],[rc,H],[ri,H]]:[[ri,0],[rc,0],[rc,H],[ri,H]];
+  const ch=0.5,prof=lh>0?[[ri+ch,0],[rl,0],[rl,lh],[rc,lh],[rc,H],[ri,H],[ri,ch]]:[[ri+ch,0],[rc,0],[rc,H],[ri,H],[ri,ch]];
   const N=Math.max(96,Math.round(2*Math.PI*Math.max(rl,rc)/0.25)),M=prof.length,nTri=2*N*M+12*marcas,buf=new ArrayBuffer(84+50*nTri),w=new DataView(buf);
   w.setUint32(80,nTri,true);let off=84;
   const P=(k,j)=>{const a=j/N*2*Math.PI;return[prof[k][0]*Math.cos(a),prof[k][0]*Math.sin(a),prof[k][1]]};
