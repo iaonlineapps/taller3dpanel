@@ -17,6 +17,11 @@ window.setLang=function(l){if(l!=='es'&&l!=='en')return;try{localStorage.setItem
  try{window.T3DApp&&T3DApp.setLang&&T3DApp.setLang(l)}catch(e){}
  if(l!==LANG){var u=location.href.replace(/([?&])lang=(es|en)&?/,'$1').replace(/[?&]$/,'');location.replace(u)}};
 var EN={
+"Vida útil total (horas que aguanta)":"Total lifespan (hours it lasts)",
+"La vida útil no son las horas que ya lleva. Las horas que marca tu impresora se ponen en «Impresoras 3D», en cada impresora:":"Lifespan is not the hours it already has. The hours shown on your printer go in «3D printers», on each printer:",
+"Poner las horas de «{}»":"Enter the hours of «{}»",
+"Ir a Impresoras 3D":"Go to 3D printers",
+"**«Vida útil» ya no se confunde con las horas que lleva.** En el perfil de la impresora (Ajustes), «Vida útil total» acepta cualquier número (antes solo de 100 en 100) y debajo te explica que **las horas que ya lleva tu impresora se ponen en «Impresoras 3D»**, con un botón que te lleva directo a esa casilla.":"**«Lifespan» is no longer confused with the hours it has.** In the printer profile (Settings), «Total lifespan» accepts any number (before only steps of 100) and below it explains that **the hours your printer already has go in «3D printers»**, with a button that takes you straight to that field.",
 "Limpiar y engrasar ejes y varillas":"Clean and grease axes and rods",
 "Limpiar la boquilla y el hotend":"Clean the nozzle and hotend",
 "Revisar la tensión de las correas":"Check belt tension",
