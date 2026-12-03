@@ -106,6 +106,7 @@ Hecho con Node.js (un solo archivo, sin dependencias, SQLite integrado) y JavaSc
 - **Vender desde la pieza** te lleva al ticket y te pregunta **a quién** se lo vendes. Con **fecha pasada** apuntas ventas antiguas, y sin stock te deja venderla igual o sumarla y venderla en un paso.
 - **Compartir** cada pieza por **Instagram, WhatsApp y Telegram** con su foto.
 - **Pedidos:** el **teléfono** del cliente guardado se pone solo, y desde la calculadora se **actualiza la línea** del pedido en vez de repetirla.
+- **Esferas litofanía:** en «3 · Generar» eliges la **impresora** y el **nombre**, y descargas un zip con el **3MF y el STL** ([más abajo](#esferas-litofanía)).
 - **Horas de cada impresora:** pones las que ya lleva y se suman solas. **Avisos de mantenimiento** cada X horas (engrasar ejes y **husillos**, boquilla, correas, ventiladores, PTFE) en la impresora, en el Panel y en Telegram; «Hecho» reinicia solo esa tarea.
 
 | | |
@@ -202,6 +203,17 @@ services:
 ```
 
 Funciona en PC (amd64), Raspberry Pi 4/5 (arm64) y Raspberry Pi de 32 bits (armv7).
+
+## Esferas litofanía
+
+Generador de **esferas litofanía para LED de globo**, dentro de la app (menú **«Esferas litofanía»**). Subes una foto, eliges tu **LED** (RGB o luz cálida/blanca, con 3 tamaños de agujero según tu prueba de encaje) y en **«3 · Generar»** eliges la **impresora** con la que la vas a imprimir y el **nombre de la pieza**. Descargas un **.zip con el 3MF** (ya con los ajustes de esa impresora) **y el STL**. Sale con el cuello abajo y la imagen boca abajo, lista para el laminador, con grosores pensados para boquilla de 0,4. También hay una **prueba de encaje del LED** (solo el cuello, sin esfera) para comprobar el agujero antes de imprimir la esfera entera. En español y en inglés.
+
+| | |
+|---|---|
+| ![Esferas litofanía](docs/capturas/litofania-pc-es.png) | ![Lithophane spheres](docs/capturas/litofania-pc-en.png) |
+| **Esferas litofanía** en el PC | **In English** |
+| <img src="docs/capturas/litofania-movil-es-generar.png" width="260" alt="Generar la esfera en el móvil"> | <img src="docs/capturas/litofania-movil-en-generar.png" width="260" alt="Generate the sphere on mobile"> |
+| **«3 · Generar»**: impresora y nombre | **«3 · Generate»** on mobile |
 
 ## Granja de impresoras y servidor de impresión
 
@@ -315,6 +327,8 @@ customers, expenses, collaborators, an optional **printer farm** (QR per printer
 **USB label and receipt printers** installed automatically on update (Brother QL with DK rolls: 62 mm, 54 mm, 62 × 29, 62 × 100 and 29 × 90 mm two-in-one labels; ESC/POS thermal 80/58 mm receipt printers), labels and receipts printed straight to them, scanning a receipt or farm printer barcode opens it, printer catalogue with profiles, customer orders (photos of the finished piece, made-to-order parts, batches sent to the workshop queue, payments on account), IT and handyman jobs with payments on account (overpayment counts as a tip) and unlimited photos, which can be switched on or off in Administration, stock movements, sales on credit, Instagram post generator, users
 with roles, CSV export and full backups. Light and dark mode, Android app, and all data in its own
 SQLite database inside your installation. The interface is in Spanish.
+
+**Lithophane spheres:** a built-in generator of lithophane spheres for globe LEDs: upload a photo, pick your LED and hole size, choose the printer and the part name in «3 · Generate» and download a zip with the 3MF (with that printer's settings) and the STL, plus an LED fit test.
 
 **Recent additions:** multi-colour 3MF (each colour with its spool and price per kg, colour changes, purge and time, cost worked out on upload), 3MF beds (plates) saved with each part and created in an order with one button, duplicate orders/jobs/parts, profit per part (€ and %), sell from a part asking who it is for and with a past date, share by Instagram, WhatsApp and Telegram, printer hours and **maintenance reminders** every X hours (axes, lead screws, nozzle, belts, fans, PTFE) on the dashboard and Telegram.
 
