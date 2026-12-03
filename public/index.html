@@ -9,7 +9,7 @@
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="i18n.js?v=1.0.106"></script>
+<script src="i18n.js?v=1.0.107"></script>
 <script>window.T=window.T||(s=>s);window.TL=window.TL||(s=>s);window.T3D_LANG=window.T3D_LANG||'es';window.T3D_LOCALE=window.T3D_LOCALE||T3D_LOCALE;window.setLang=window.setLang||(()=>{})</script>
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/JsBarcode.all.min.js"></script>
@@ -3116,6 +3116,7 @@ async function analyzeModel(file){
  let tot=null;for(const n of z.names.filter(n=>/\.model$/i.test(n))){const s=parseModelXML(td.decode(await z.get(n)));if(s.tris){tot=tot||{vol:0,area:0,box:[0,0,0],tris:0};tot.vol+=s.vol;tot.area+=s.area;tot.tris+=s.tris;tot.box=tot.box.map((b,i)=>Math.max(b,s.box[i]))}}
  if(tot)Object.assign(r,tot);
  if(!r.sliced&&!tot)throw new Error('El 3MF no tiene ninguna pieza ni datos de laminado');
+ if(!r.sliced)try{Object.assign(r,await mf3Colors(z))}catch(_){}
  return r}
 /* Plates (camas) de un 3MF de Bambu Studio u Orca: objetos de cada plate (model_settings.config), su imagen (Metadata/plate_N.png)
    y, si está laminado, gramos y tiempo (slice_info.config) */
@@ -3133,6 +3134,30 @@ async function read3mfPlates(file){const z=await unzip(await file.arrayBuffer())
  return pl}
 function shrinkThumb(buf){return new Promise((ok,ko)=>{const u=URL.createObjectURL(new Blob([buf],{type:'image/png'})),img=new Image();img.onerror=()=>{URL.revokeObjectURL(u);ko()};
  img.onload=()=>{const k=Math.min(1,240/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.82))};img.src=u})}
+/* Colores de un 3MF sin laminar (Bambu Studio / Orca): los filamentos del proyecto (project_settings.config),
+   el filamento de cada objeto o cuerpo (model_settings.config, «extruder») y lo pintado a mano (paint_color de los triángulos).
+   Devuelve qué parte del volumen va con cada filamento para repartir los gramos estimados. */
+async function mf3Colors(z){const td=new TextDecoder(),X=t=>new DOMParser().parseFromString(t,'application/xml');
+ const ps=z.names.find(n=>/project_settings\.config$/i.test(n));if(!ps)return {};
+ const j=JSON.parse(td.decode(await z.get(ps))),cols=[].concat(j.filament_colour||[]),types=[].concat(j.filament_type||[]);if(cols.length<2)return {};
+ const md=(el,k)=>{const e=[...el.children].find(x=>x.tagName==='metadata'&&x.getAttribute('key')===k);return e?e.getAttribute('value'):''};
+ const ext={},pext={},ms=z.names.find(n=>/model_settings\.config$/i.test(n));
+ if(ms){const d=X(td.decode(await z.get(ms)));[...d.documentElement.children].filter(e=>e.tagName==='object').forEach(o=>{const id=o.getAttribute('id');ext[id]=+md(o,'extruder')||1;[...o.children].filter(e=>e.tagName==='part').forEach(p=>{const e=+md(p,'extruder');if(e)pext[id+'|'+p.getAttribute('id')]=e})})}
+ /* volumen de cada malla y reparto por color pintado (por superficie) */
+ const objs={};const dec=v=>{v=String(v||'').toUpperCase();if(!v)return 0;if(v.length===1){const n=parseInt(v,16);return n%4===0?n/4:0}if(v.length===2&&v[1]==='C'){const n=parseInt(v[0],16);return isNaN(n)?0:n+3}return 0};
+ for(const n of z.names.filter(n=>/\.model$/i.test(n))){const d=X(td.decode(await z.get(n))),path='/'+n.replace(/^\//,'');
+  d.querySelectorAll('object').forEach(o=>{const key=path+'#'+o.getAttribute('id'),me=o.querySelector('mesh'),comps=[...o.querySelectorAll('component')].map(c=>({path:c.getAttribute('p:path')||c.getAttribute('path')||path,id:c.getAttribute('objectid')}));
+   if(!me){objs[key]={comps};return}
+   const V=[];me.querySelectorAll('vertex').forEach(v=>V.push(+v.getAttribute('x'),+v.getAttribute('y'),+v.getAttribute('z')));const T=[],pa={};let paTot=0;
+   me.querySelectorAll('triangle').forEach(t=>{const a=+t.getAttribute('v1'),b=+t.getAttribute('v2'),c=+t.getAttribute('v3');T.push(a,b,c);const pc=t.getAttribute('paint_color');if(pc){const e=dec(pc);const ax=V[b*3]-V[a*3],ay=V[b*3+1]-V[a*3+1],az=V[b*3+2]-V[a*3+2],bx=V[c*3]-V[a*3],by=V[c*3+1]-V[a*3+1],bz=V[c*3+2]-V[a*3+2],ar=Math.hypot(ay*bz-az*by,az*bx-ax*bz,ax*by-ay*bx)/2;if(e){pa[e]=(pa[e]||0)+ar;paTot+=ar}}});
+   const st=T.length?meshStats(V,T):{vol:0,area:0};objs[key]={vol:Math.abs(st.vol),area:st.area,pa,paTot}})}
+ const main=z.names.find(n=>/^3D\/3dmodel\.model$/i.test(n));if(!main)return {};const mp='/'+main,d=X(td.decode(await z.get(main)));
+ const share={};let painted=false;const add=(e,v)=>{if(v>0)share[e]=(share[e]||0)+v};
+ const put1=(o,e)=>{if(!o||!o.vol)return;if(o.paTot>0&&o.area>0){painted=true;const f=Math.min(1,o.paTot/o.area);Object.entries(o.pa).forEach(([k,a])=>add(+k,o.vol*f*a/o.paTot));add(e,o.vol*(1-f))}else add(e,o.vol)};
+ d.querySelectorAll('build > item').forEach(it=>{const id=it.getAttribute('objectid'),o=objs[mp+'#'+id],e0=ext[id]||1;if(!o)return;
+  if(o.comps&&o.comps.length)o.comps.forEach(c=>{const p='/'+String(c.path).replace(/^\//,'');put1(objs[p+'#'+c.id],pext[id+'|'+c.id]||e0)});else put1(o,e0)});
+ const tot=Object.values(share).reduce((a,b)=>a+b,0);const used=Object.keys(share).map(Number).filter(e=>share[e]>0&&cols[e-1]).sort((a,b)=>a-b);if(!tot||used.length<2)return {};
+ return {filU:used.map(e=>({type:types[e-1]||types[0]||'PLA',color:String(cols[e-1]).slice(0,7),share:share[e]/tot})),painted}}
 function estimate(m,pr,dens,supp){ // gramos y horas aproximados a partir del volumen y el perfil de la impresora
  const wallT=Math.max(.4,(+pr.walls||2)*(+pr.nozzle||.4)*1.05),shell=Math.min(m.vol,m.area*wallT),inf=Math.max(0,m.vol-shell)*(+pr.infill||15)/100;
  const g=(shell+inf)/1000*(dens||1.24)*(1+(supp?0.15:0.04)),h=pr.gh?g/pr.gh+0.15:0;return {grams:g,hours:h}}
@@ -3217,7 +3242,7 @@ function vCalc(){
 function modelInfo(m){if(!m)return '';const pr=fleet().find(x=>x.id===(S.calc||{}).printer)||fleet()[0];const vol=(pr&&pr.v||'').split('×').map(Number),fits=vol.length===3&&m.box?m.box.every((b,i)=>b<=vol[i]+.01)||[m.box[1],m.box[0],m.box[2]].every((b,i)=>b<=vol[i]+.01):null;
  return `<div class="card" style="display:grid;grid-template-columns:${m.thumb?'84px ':''}minmax(0,1fr);gap:14px;align-items:center;background:var(--soft)">${m.thumb?`<img src="${m.thumb}" alt="" style="width:84px;height:84px;object-fit:contain;background:#fff;border-radius:12px">`:''}<div><b>${esc(m.name)}</b>
  <div class="note">${m.box?`${m.box.map(v=>num(v,1)).join(' × ')} mm · `:''}${m.vol?num(m.vol/1000,2)+' cm³':''}${m.tris?' · '+num(m.tris)+' triángulos':''}${m.parts>1?' · '+m.parts+' cuerpos':''}</div>
- ${m.sliced?`<div class="note"><b class="up">Laminado en Bambu Studio:</b> ${num(m.grams,1)} g · ${hhmm(m.hours)}${m.plates.length>1?' · '+m.plates.length+' placas':''}${m.fil&&m.fil.length?' · '+esc([...new Set(m.fil.map(f=>f.type))].join(', ')):''}</div>`:`<div class="note">Estimación con el perfil de <b>${esc(pr?pr.alias:'tu impresora')}</b> (relleno ${num(pr&&pr.infill)}%, ${num(pr&&pr.walls)} paredes). Para el dato exacto, súbelo laminado (.3mf de Bambu Studio).</div>`}
+ ${m.sliced?`<div class="note"><b class="up">Laminado en Bambu Studio:</b> ${num(m.grams,1)} g · ${hhmm(m.hours)}${m.plates.length>1?' · '+m.plates.length+' placas':''}${m.fil&&m.fil.length?' · '+esc([...new Set(m.fil.map(f=>f.type))].join(', ')):''}</div>`:`<div class="note">Estimación con el perfil de <b>${esc(pr?pr.alias:'tu impresora')}</b> (relleno ${num(pr&&pr.infill)}%, ${num(pr&&pr.walls)} paredes). Para el dato exacto, súbelo laminado (.3mf de Bambu Studio).</div>`}${m.filU&&m.filU.length>1?`<div class="note"><b class="up">${esc(T('Colores del 3MF:'))}</b> ${m.filU.map(x=>`<span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:${esc(x.color)};border:1px solid var(--line);vertical-align:-1px"></span> ${esc(x.type)} ${num(x.share*100)}%`).join(' · ')}${m.painted?' · '+esc(T('lo pintado a mano es aproximado')):''}</div>`:''}
  ${fits===false?`<div class="note dn">Ojo: no cabe en ${esc(pr.alias)} (${esc(pr.v)} mm)</div>`:''}</div></div>`}
 const hhmm=h=>{const m=Math.round((+h||0)*60);return Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')+' min'};
 function calcOut(){const c=S.calc||calcDefaults(),r=calcCompute(c),mx=Math.max(...r.parts.map(p=>p[1]),0.0001),pal=['#5750f1','#9b97ff','#e0a100','#fb6b2b','#ef4b4b','#12a150','#06b6d4'];
@@ -3236,8 +3261,9 @@ async function loadModel(file){
  if(!file)return;const mi=$('#minfo');if(mi)mi.innerHTML=`<div class="note">${/\.(step|stp)$/i.test(file.name)?'Leyendo el STEP… la primera vez descarga el lector (unos 8 MB)':'Leyendo el archivo…'}</div>`;
  try{const m=await analyzeModel(file);lastModel=m;const c=calcRead();const pr=fleet().find(x=>x.id===c.printer)||fleet()[0]||PDEF;
   if(m.sliced){c.grams=+m.grams.toFixed(1);c.hours=+m.hours.toFixed(2);const t=(m.fil[0]||{}).type;if(t&&DENS[t])c.material=t;const cl=colsFromFil(m.fil);c.cols=cl.length>1?cl:null;c.sliced=true}
-  else{c.sliced=false;if(Array.isArray(c.cols)&&c.cols.length>1)c.cols=null;const e=estimate(m,pr,DENS[c.material],c.supp);c.grams=+e.grams.toFixed(1);c.hours=+e.hours.toFixed(2)}
-  c.name=m.name.replace(/(\.gcode)?\.(stl|3mf|step|stp)$/i,'');S.calc=c;render();toast(m.sliced?'Datos de Bambu Studio cargados':'Estimación calculada')}
+  else{c.sliced=false;if(Array.isArray(c.cols)&&c.cols.length>1)c.cols=null;if(m.filU&&m.filU.length>1){const t=m.filU[0].type;if(t&&DENS[t])c.material=t}const e=estimate(m,pr,DENS[c.material],c.supp);c.grams=+e.grams.toFixed(1);c.hours=+e.hours.toFixed(2);
+   if(m.filU&&m.filU.length>1){const cl=colsFromFil(m.filU.map(x=>({type:x.type,color:x.color,g:e.grams*x.share})));if(cl.length>1)c.cols=cl}}
+  c.name=m.name.replace(/(\.gcode)?\.(stl|3mf|step|stp)$/i,'');S.calc=c;render();toast(m.sliced?'Datos de Bambu Studio cargados':m.filU&&m.filU.length>1?T('Estimación calculada con {} colores del 3MF').replace('{}',m.filU.length):'Estimación calculada')}
  catch(e){lastModel=null;if(mi)mi.innerHTML=`<div class="note dn">${esc(e.message||'No se pudo leer el archivo')}</div>`}}
 function calcPieceData(){const c=S.calc,r=calcCompute(c);
  const pr=fleet().find(x=>x.id===c.printer);const fil=lastModel&&lastModel.sliced&&lastModel.fil&&lastModel.fil.filter(x=>x.g>0),lc=v=>String(v||'').toLowerCase().slice(0,7);
@@ -3768,7 +3794,7 @@ function editUser(u){const isNew=!u;u=u||{name:'',username:'',role:'editor',acti
  const d=$('#delu');if(d)d.onclick=()=>confirmBox('¿Borrar el usuario @'+u.username+'?',async()=>{if(IN_ARTIFACT){if(u.role==='admin'&&S.appusers.filter(x=>x.role==='admin').length<=1){toast('Tiene que quedar al menos un administrador');return}await del('appusers',u.id);return}await api('DELETE','api/users/'+encodeURIComponent(u.id))})}
 
 /* ======================= AJUSTES ======================= */
-const WEB_VERSION='1.0.106';
+const WEB_VERSION='1.0.107';
 const appVersion=()=>(navigator.userAgent.match(/Taller3DPanelAndroid\/([\d.]+)/)||[])[1];
 const REPO_URL='https://github.com/iaonlineapps/taller3dpanel',APK_URL='app/Taller3DPanel.apk';
 /* La APK viaja con la web (public/app/): version.json dice cuál es la última. Si abres la web desde una app
@@ -3781,6 +3807,7 @@ async function appUpdateCheck(){const mine=appVersion();if(!mine)return;let v=''
 const webVer=()=>SRV.version||WEB_VERSION;
 /* Novedades de la web (las de la app Android van en android/NOVEDADES.md) */
 const NEWS=[
+ ['1.0.107',["**La calculadora saca los colores del 3MF.** Al subir un 3MF de varios colores (aunque no esté laminado, como los que bajas de MakerWorld), lee los **filamentos del proyecto** y **qué color lleva cada objeto o cuerpo** (y lo pintado a mano), y reparte los gramos entre los colores solo. Si tienes una bobina de ese color, la elige. Si el 3MF está laminado, los gramos de cada color son los exactos de Bambu Studio."]],
  ['1.0.106',["**Pieza nueva sin salir del pedido.** En «¿Qué te han pedido?» el desplegable tiene arriba **«＋ Pieza nueva (no está en el catálogo)…»**: escribes el **nombre**, la **categoría** (por ejemplo «Lampara LightBox») y el **precio**, pulsas **«Añadir al pedido»** y la pieza queda creada y puesta en el pedido.","**Desde el 3MF, todo de una vez.** Si subes el 3MF y el pedido aún no tiene pieza, te pregunta qué pieza es (con el nombre del archivo ya escrito) y con **«Crear la pieza y las 2 camas»** se crea la pieza y sus camas.","Si pulsas «2 camas» sin pieza, se abre solo «Pieza nueva»."]],
  ['1.0.105',["**Las camas salen del 3MF.** Al subir el 3MF del pedido (o al pulsar **«Ver las camas del 3MF»**), la app lee los **plates de Bambu Studio** y te enseña cada cama con su **imagen**, **qué objetos lleva** (por ejemplo «Cama 1: Base, Tapa» y «Cama 2: Pantalla») y, si está laminado, sus gramos y su tiempo. Pulsa **«Crear las 2 camas»** y quedan creadas, cada una con su QR.","Eliges si es **una sola pieza partida en camas** (una lámpara: se suma al stock cuando están todas) o si **cada objeto es una pieza entera** (5 bolas en una cama y 4 en otra).","En el Modo taller cada cama sale con **su imagen y sus objetos**, en la cola y en la impresora.","Al crear una **pieza nueva** desde el pedido ya puedes poner su **categoría** (por ejemplo «Lampara LightBox»)."]],
  ['1.0.104',["**Una pieza en varias camas.** Si una sola pieza (por ejemplo una **lámpara**) viene partida en 2 camas, en **«Camas»** del pedido pulsa **«2 camas»**: salen **Cama 1 · parte 1 de 2** y **Cama 2 · parte 2 de 2**, cada una con su QR. Las marcas como impresas por separado y la lámpara **se suma al stock cuando están las dos**."]],

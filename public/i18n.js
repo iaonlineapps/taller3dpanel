@@ -17,6 +17,10 @@ window.setLang=function(l){if(l!=='es'&&l!=='en')return;try{localStorage.setItem
  try{window.T3DApp&&T3DApp.setLang&&T3DApp.setLang(l)}catch(e){}
  if(l!==LANG){var u=location.href.replace(/([?&])lang=(es|en)&?/,'$1').replace(/[?&]$/,'');location.replace(u)}};
 var EN={
+"Estimación calculada con {} colores del 3MF":"Estimate calculated with {} colours from the 3MF",
+"Colores del 3MF:":"Colours in the 3MF:",
+"lo pintado a mano es aproximado":"hand painting is approximate",
+"**La calculadora saca los colores del 3MF.** Al subir un 3MF de varios colores (aunque no esté laminado, como los que bajas de MakerWorld), lee los **filamentos del proyecto** y **qué color lleva cada objeto o cuerpo** (y lo pintado a mano), y reparte los gramos entre los colores solo. Si tienes una bobina de ese color, la elige. Si el 3MF está laminado, los gramos de cada color son los exactos de Bambu Studio.":"**The calculator takes the colours from the 3MF.** When you upload a multi-colour 3MF (even unsliced, like the ones you download from MakerWorld), it reads the **project's filaments** and **which colour each object or body uses** (and hand painting), and splits the grams between the colours by itself. If you have a spool of that colour, it picks it. If the 3MF is sliced, each colour's grams are Bambu Studio's exact ones.",
 "Escribe cómo se llama (y si quieres su categoría, su precio y su peso) y pulsa «Añadir al pedido». La pieza se crea y queda puesta en el pedido. Si quieres rellenar más datos, pulsa «Abrir la ficha completa».":"Type its name (and if you like its category, price and weight) and press «Add to the order». The part is created and put in the order. To fill in more details, press «Open the full form».",
 "Precio de venta de cada una (€, opcional)":"Selling price of each (€, optional)",
 "Añadir al pedido":"Add to the order",
