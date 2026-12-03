@@ -97,6 +97,26 @@ una base de datos SQLite propia, dentro de tu instalación.
 
 Hecho con Node.js (un solo archivo, sin dependencias, SQLite integrado) y JavaScript sin frameworks.
 
+## Novedades recientes
+
+- **3MF de varios colores:** la calculadora y la ficha de la pieza leen **cada color** del 3MF (también lo pintado a mano), con su **bobina y su precio por kilo**, cuántos **cambios de color** hay, la **purga** y el tiempo de cada cambio. Te dice qué color es cada uno y te propone tu bobina más parecida. El **coste se calcula solo** al subir el archivo.
+- **Camas del 3MF:** al subir un 3MF (en un pedido o en la pieza) salen sus **camas (plates)** con su imagen, objetos, gramos y tiempo. Se guardan con la pieza y en el pedido se crean **con un botón**. En el Modo taller, **«+ Añadir una cama»**.
+- **Duplicar** pedidos, trabajos de servicios, piezas y productos para cambiar solo lo que haga falta.
+- **Beneficio en la ficha de la pieza:** coste 6 €, venta 20 € → **beneficio 14 € (70 %)**, y en rojo si pierdes.
+- **Vender desde la pieza** te lleva al ticket y te pregunta **a quién** se lo vendes. Con **fecha pasada** apuntas ventas antiguas, y sin stock te deja venderla igual o sumarla y venderla en un paso.
+- **Compartir** cada pieza por **Instagram, WhatsApp y Telegram** con su foto.
+- **Pedidos:** el **teléfono** del cliente guardado se pone solo, y desde la calculadora se **actualiza la línea** del pedido en vez de repetirla.
+- **Horas de cada impresora:** pones las que ya lleva y se suman solas. **Avisos de mantenimiento** cada X horas (engrasar ejes y **husillos**, boquilla, correas, ventiladores, PTFE) en la impresora, en el Panel y en Telegram; «Hecho» reinicia solo esa tarea.
+
+| | |
+|---|---|
+| ![Colores del 3MF](docs/capturas/calculadora-colores-3mf.png) | ![Camas del 3MF en la pieza](docs/capturas/pieza-camas-3mf.png) |
+| **Colores del 3MF** con su coste | **Camas del 3MF** en la pieza |
+| ![Beneficio de la pieza](docs/capturas/pieza-beneficio.png) | ![Mantenimiento de la impresora](docs/capturas/impresora-mantenimiento.png) |
+| **Beneficio** de cada pieza | **Mantenimiento** cada X horas |
+| <img src="docs/capturas/movil-horas-impresora.png" width="260" alt="Horas de la impresora en el móvil"> | <img src="docs/capturas/movil-mantenimiento.png" width="260" alt="Mantenimiento en el móvil"> |
+| **Horas de impresión** en el móvil | **Mantenimiento** en el móvil |
+
 ![Panel](docs/capturas/panel.png)
 
 ![Vender con lector QR](docs/capturas/vender.png)
@@ -295,6 +315,8 @@ customers, expenses, collaborators, an optional **printer farm** (QR per printer
 **USB label and receipt printers** installed automatically on update (Brother QL with DK rolls: 62 mm, 54 mm, 62 × 29, 62 × 100 and 29 × 90 mm two-in-one labels; ESC/POS thermal 80/58 mm receipt printers), labels and receipts printed straight to them, scanning a receipt or farm printer barcode opens it, printer catalogue with profiles, customer orders (photos of the finished piece, made-to-order parts, batches sent to the workshop queue, payments on account), IT and handyman jobs with payments on account (overpayment counts as a tip) and unlimited photos, which can be switched on or off in Administration, stock movements, sales on credit, Instagram post generator, users
 with roles, CSV export and full backups. Light and dark mode, Android app, and all data in its own
 SQLite database inside your installation. The interface is in Spanish.
+
+**Recent additions:** multi-colour 3MF (each colour with its spool and price per kg, colour changes, purge and time, cost worked out on upload), 3MF beds (plates) saved with each part and created in an order with one button, duplicate orders/jobs/parts, profit per part (€ and %), sell from a part asking who it is for and with a past date, share by Instagram, WhatsApp and Telegram, printer hours and **maintenance reminders** every X hours (axes, lead screws, nozzle, belts, fans, PTFE) on the dashboard and Telegram.
 
 **Install:** `git clone https://github.com/iaonlineapps/taller3dpanel.git && cd taller3dpanel && ./install.sh`
 (it creates `.env`, builds and starts). Open `http://YOUR-IP:8095` and
