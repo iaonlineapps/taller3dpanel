@@ -9,7 +9,7 @@
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="i18n.js?v=1.0.60"></script>
+<script src="i18n.js?v=1.0.102"></script>
 <script>window.T=window.T||(s=>s);window.TL=window.TL||(s=>s);window.T3D_LANG=window.T3D_LANG||'es';window.T3D_LOCALE=window.T3D_LOCALE||T3D_LOCALE;window.setLang=window.setLang||(()=>{})</script>
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/JsBarcode.all.min.js"></script>
@@ -79,7 +79,7 @@ aside.side{background:var(--side);border-right:1px solid var(--line);position:st
 @media(max-width:560px){.kz-pr{grid-template-columns:64px minmax(0,1fr)}.kz-ph{width:64px;height:64px}.kz-clock{font-size:22px;margin-left:auto}.kz-pct{font-size:32px}.kz-row .kz-btn{font-size:15px;padding:0 8px}.kz-stats{order:3;flex-basis:100%;font-size:13px;gap:10px}.kz-actions{margin-left:auto}.kz-top{gap:10px}}
 .kz-q{display:grid;gap:10px}.kz-qi{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 .kz-qth{width:52px;height:52px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-size:24px;overflow:hidden}.kz-qth img{width:100%;height:100%;object-fit:cover}
-.kz-qtx b{display:block;font-size:16px}.kz-qtx span{font-size:13px;color:var(--mut)}.kz-qb{display:flex;gap:6px}.kz-urg{background:#ef4b4b;color:#fff;font-size:11px;padding:2px 6px;border-radius:6px;vertical-align:middle}
+.kz-qtx b{display:block;font-size:16px}.kz-qtx span{font-size:13px;color:var(--mut)}.kz-qb{display:flex;gap:6px}.kz-qtx .kz-cama{display:block}.kz-qi3{grid-template-columns:52px minmax(0,1fr)}.kz-qi3 .kz-qb{grid-column:1/-1;justify-content:flex-end}.kz-side{display:grid;gap:14px;align-content:start;min-width:0}.kz-cama{color:var(--pri);font-weight:700;font-size:14px;margin-top:2px}.kz-cdots{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.kz-cd{min-height:44px;border-radius:12px;padding:0 12px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font-weight:700;font-size:15px;cursor:pointer;touch-action:manipulation}.kz-cd.done{background:#12a150;border-color:#12a150;color:#fff}.kz-cd.print{background:#5750f1;border-color:#5750f1;color:#fff}.ocama{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.ocama img{width:64px;height:64px;background:#fff;border-radius:8px;image-rendering:pixelated;cursor:pointer}.ocama .btns{flex-wrap:nowrap}@media(max-width:560px){.ocama{grid-template-columns:56px minmax(0,1fr)}.ocama img{width:56px;height:56px}.ocama .btns{grid-column:1/-1}}.cst{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;vertical-align:middle;background:var(--soft);color:var(--mute)}.cst.done{background:#12a150;color:#fff}.cst.print{background:#5750f1;color:#fff}.kz-urg{background:#ef4b4b;color:#fff;font-size:11px;padding:2px 6px;border-radius:6px;vertical-align:middle}
 .backb{margin:0 0 12px;min-height:38px;padding:0 14px;font-size:14px;width:auto!important;display:inline-flex!important;justify-self:start;align-self:start}
 .pfoot{margin:28px 0 8px;text-align:center;font-size:12.5px;color:var(--mut);line-height:1.8}.pfoot a,.pfoot button{color:var(--pri);font-weight:600;background:none;border:0;padding:0;font-size:inherit;min-height:0;cursor:pointer}
 .pfoot .madeby{display:block;font-size:11.5px;line-height:1.6;opacity:.85}.pfoot .madeby a{font-weight:500}
@@ -598,6 +598,7 @@ let actx=null;function beep(ok=true){if(!S.beep)return;try{actx=actx||new (windo
 const findCode=c=>S.products.find(p=>String(p.code||'').toLowerCase()===c.toLowerCase()||p.id===c)||S.products.find(p=>(p.oldCodes||[]).some(o=>String(o).toLowerCase()===c.toLowerCase()));
 async function handleScan(raw,mode=S.scanMode){
  const code=fixScan(raw).replace(/^TALLER3D:/i,'');if(!code)return;
+ if(/CAMA['\-_ ]?\d{1,6}['\-_ ]\d{1,3}\s*$/i.test(code)){camaScan(code);return}
  {const fm=farmFromCode(code);if(fm){beep();if(S.view!=='granja')go('granja');farmDetail(fm.id);return}}
  if(S.view==='filamentos'||S.spools.some(s=>s.code&&s.code===code)){spoolFromQR(code);return}
  {const jb=S.jobs.find(j=>jnum(j.num)===code.toUpperCase());if(jb){beep();jobReceiptModal(jb.id);return}}
@@ -1852,6 +1853,7 @@ const labSz=()=>{try{const v=localStorage.getItem('t3d-labsz');if(LABSZ[v])retur
 const LAB_CMD=()=>'curl -fsSL '+REPO_URL.replace('https://github.com/','https://raw.githubusercontent.com/')+'/main/update.sh | bash';
 function labelData(kind,id){
  if(kind==='f'){const f=S.farm.find(x=>x.id===id);if(!f)return null;return {qr:farmQR(f),title:f.name,line:farmCode(f)+(f.model?' · '+f.model:''),bc:farmCode(f),file:'etiqueta-'+farmCode(f)}}
+ if(kind==='c'){const q=(S.queue||[]).find(x=>x.id===id),c=camaInfo(q);if(!c)return null;return {qr:camaQR(c.code),title:camaLbl(q),line:num(q.qty)+' × '+q.name+(c.o.customerName?' · '+c.o.customerName:''),bc:c.code,file:'etiqueta-'+c.code}}
  const p=S.products.find(x=>x.id===id);if(!p)return null;const c=p.code||p.id;
  return {qr:c,title:p.name,line:(p.code?p.code+' · ':'')+money(p.price),bc:c,file:'etiqueta-'+(p.code||'pieza')}}
 function labelHTML(k,o,o2){const [w,h]=LABSZ[k],big=k==='l',tall=k==='d',items=tall?[o,o2||o]:[o],anyBc=items.some(x=>x.bc);
@@ -2183,18 +2185,18 @@ function vTaller(){
   return `<div class="kz-card kz-pr" style="--c:${s.col}">
   <div class="kz-ph" data-fm="${esc(f.id)}">${prPic(f)}</div>
   <div class="kz-body"><div class="kz-head"><b>${esc(f.name)}</b><span class="kz-badge">${s.live?'● ':''}${esc(s.t)}</span></div>
-   ${f.job||l&&l.file?`<div class="kz-job">${esc(f.job||l.file)}</div>${jobChip(f)?`<div class="kz-mut">${esc(jobChip(f))}</div>`:''}`:'<div class="kz-job kz-mut">Sin trabajo</div>'}
+   ${f.job||l&&l.file?`<div class="kz-job">${esc(f.job||l.file)}</div>${jobChip(f)?`<div class="kz-mut">${esc(jobChip(f))}</div>`:''}${camaTag(f.jobQ)}`:'<div class="kz-job kz-mut">Sin trabajo</div>'}
    ${pct!=null&&printing?`<div class="kz-pct">${pct}%</div><div class="kz-bar"><i style="width:${pct}%"></i></div><div class="kz-mut">Quedan ${fmtMin(l.remaining)}${l.layers?' · capa '+l.layer+'/'+l.layers:''}</div>`
     :printing&&mins!=null?`<div class="kz-mut">Imprimiendo desde hace ${fmtMin(mins)}</div>`:''}
    <div class="kz-row">${printing||fin||f.job?`<button class="kz-btn ok" data-kdone="${esc(f.id)}">✓ Terminada</button><button class="kz-btn bad" data-kfail="${esc(f.id)}">✕ Falló</button>${printing?'':`<button class="kz-btn" data-kasg="${esc(f.id)}">Poner otra pieza</button>`}`
     :f.status==='averiada'||f.status==='mantenimiento'?`<button class="kz-btn" data-kfree="${esc(f.id)}">Ya está bien</button>`
     :`<button class="kz-btn" data-kasg="${esc(f.id)}">Asignar pieza</button>`}</div></div></div>`}).join('')}</div>
- <div class="kz-card kz-q"><div class="kz-head"><b>Cola de impresión</b><button class="kz-btn ksm" id="kq2">+ Añadir</button></div>
+ <div class="kz-side">${kCamasHTML()}<div class="kz-card kz-q"><div class="kz-head"><b>Cola de impresión</b><button class="kz-btn ksm" id="kq2">+ Añadir</button></div>
   ${qs.length?qs.map(q=>{const p=S.products.find(x=>x.id===q.pid),inp=S.farm.filter(f=>f.jobQ===q.id).length;
-   return `<div class="kz-qi"><div class="kz-qth">${p&&okImg(p.photo)?`<img src="${p.photo}" alt="">`:'🧩'}</div><div class="kz-qtx"><b>${esc(q.name)}${q.prio?' <span class="kz-urg">Urgente</span>':''}</b><span>Faltan ${qLeft(q)} de ${q.qty}${inp?' · '+inp+' imprimiendo':''}${q.note?' · '+esc(q.note):''}${q.fid&&S.farm.find(x=>x.id===q.fid)?' · '+esc(T('para {}').replace('{}',S.farm.find(x=>x.id===q.fid).name)):''}</span><div class="kz-bar ksm"><i style="width:${Math.round((+q.done||0)/(+q.qty||1)*100)}%"></i></div></div>
-   <div class="kz-qb"><button class="kz-btn ksm" data-kqp="${esc(q.id)}">Imprimir</button><button class="kz-btn ksm gh" data-kqd="${esc(q.id)}" aria-label="Quitar">✕</button></div></div>`}).join('')
+   return `<div class="kz-qi${q.orderId?' kz-qi3':''}"><div class="kz-qth">${p&&okImg(p.photo)?`<img src="${p.photo}" alt="">`:'🧩'}</div><div class="kz-qtx"><b>${esc(q.name)}${q.prio?' <span class="kz-urg">Urgente</span>':''}</b>${camaLbl(q)?`<span class="kz-cama">${esc(camaLbl(q))}</span>`:''}<span>Faltan ${qLeft(q)} de ${q.qty}${inp?' · '+inp+' imprimiendo':''}${q.note?' · '+esc(q.note):''}${q.fid&&S.farm.find(x=>x.id===q.fid)?' · '+esc(T('para {}').replace('{}',S.farm.find(x=>x.id===q.fid).name)):''}</span><div class="kz-bar ksm"><i style="width:${Math.round((+q.done||0)/(+q.qty||1)*100)}%"></i></div></div>
+   <div class="kz-qb">${q.orderId?`<button class="kz-btn ksm ok" data-kcama="${esc(q.id)}">✓ Impresa</button>`:''}<button class="kz-btn ksm" data-kqp="${esc(q.id)}">Imprimir</button><button class="kz-btn ksm gh" data-kqd="${esc(q.id)}" aria-label="Quitar">✕</button></div></div>`}).join('')
   :'<div class="kz-mut" style="padding:10px 0">No hay piezas en cola. Añade lo que tengas que imprimir y ve asignándolo a las impresoras libres.</div>'}
- </div></div></div>`}
+ </div></div></div></div>`}
 function kioskEnter(){try{localStorage.setItem('t3d-kiosk','1')}catch(e){}go('taller');kioskWake()}
 function kioskExit(){try{localStorage.removeItem('t3d-kiosk')}catch(e){}try{kWake&&kWake.release()}catch(e){}kWake=null;go('granja')}
 async function kioskWake(){try{if('wakeLock' in navigator&&!kWake){kWake=await navigator.wakeLock.request('screen');kWake.addEventListener('release',()=>{kWake=null})}}catch(e){}}
@@ -2215,7 +2217,7 @@ function kQueueAdd(){const ps=pieces().slice().sort((a,b)=>a.name.localeCompare(
   await put('queue','',{pid:p?p.id:'',name,qty:Math.max(1,Math.round(+f.qty.value||1)),done:0,note:f.note.value.trim(),prio:f.prio.checked,date:Date.now()});closeModal();toast('Añadido a la cola')}}
 /* Modo taller: piezas de los pedidos sin entregar que aún faltan (lo pedido menos lo que ya tienes en stock) */
 function kOrdNeed(){const need={};(S.orders||[]).filter(oOpen).forEach(o=>(o.lines||[]).forEach(x=>{if(!x.pid)return;const n=need[x.pid]=need[x.pid]||{q:0,os:[]};n.q+=Math.max(0,Math.max(1,+x.qty||1)-oMade(x));if(!n.os.some(y=>y.id===o.id))n.os.push(o)}));
- return Object.entries(need).map(([pid,n])=>{const p=S.products.find(z=>z.id===pid);return p?{p,q:n.q,os:n.os,falta:Math.max(0,n.q-(+p.stock||0))}:null}).filter(n=>n&&n.falta>0).sort((a,b)=>(Math.min(...a.os.map(o=>o.due||9e15)))-(Math.min(...b.os.map(o=>o.due||9e15))))}
+ return Object.entries(need).map(([pid,n])=>{const p=S.products.find(z=>z.id===pid);return p?{p,q:n.q,os:n.os,falta:Math.max(0,n.q-(+p.stock||0)-qOrdLeft(pid))}:null}).filter(n=>n&&n.falta>0).sort((a,b)=>(Math.min(...a.os.map(o=>o.due||9e15)))-(Math.min(...b.os.map(o=>o.due||9e15))))}
 function kOrdHTML(){const l=kOrdNeed();if(!l.length)return '';
  return `<div style="margin:0 0 12px"><b>Para los pedidos</b><div class="note">Toca una y luego «Empezar». Puedes cambiar cuántas van en esta tanda.</div><div id="kord" style="display:grid;gap:8px;margin-top:8px">${l.map(n=>`<button type="button" class="kz-btn gh big" data-kord="${esc(n.p.id)}|${n.falta}" style="white-space:normal;text-align:left;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 14px"><span style="min-width:0">${esc(n.p.name)}<br><small style="font-weight:500;color:var(--mut)">${n.os.map(o=>'#'+esc(o.num||'')+' '+esc(o.customerName||'Sin cliente')+(o.due?' · '+esc(fdate(o.due)):'')).join(' · ')}</small></span><small style="white-space:nowrap;flex:none">faltan ${num(n.falta)}</small></button>`).join('')}</div></div>`}
 /* La tanda de la cola que corresponde a un trabajo: la de esa impresora y ese número de piezas, si la hay, y que no se esté imprimiendo ya */
@@ -2226,7 +2228,7 @@ function kAssign(fid,qid){const f=S.farm.find(x=>x.id===fid);const qs=S.queue.fi
  const free=S.farm.filter(x=>x.status!=='imprimiendo'&&!x.job&&x.status!=='averiada'&&x.status!=='mantenimiento'&&(!q0||!q0.fid||q0.fid===x.id));
  if(qid&&!fid){if(!free.length){const w=q0&&q0.fid&&S.farm.find(x=>x.id===q0.fid);toast(w?T('Esta tanda es para {}: espera a que termine lo que está imprimiendo').replace('{}',w.name):'No hay impresoras libres');return}
   modal(`<h2>¿En qué impresora?</h2><div style="display:grid;gap:10px">${free.map(x=>`<button class="kz-btn big" data-kpick="${esc(x.id)}|${esc(qid)}">${esc(x.name)}</button>`).join('')}</div><div class="acts"><button class="btn gh" data-close>Cancelar</button></div>`);return}
- modal(`<h2>¿Qué imprime ${esc(f.name)}?</h2><button class="kz-btn big" data-pfile="${esc(fid)}" style="width:100%;margin-bottom:10px;white-space:normal;padding:10px 14px">${ico('box')} Subir un archivo (3MF, G-code, STL…)</button>${kOrdHTML()}<div style="display:grid;gap:10px">${qs.map(q=>`<button class="kz-btn big" data-kpick="${esc(fid)}|${esc(q.id)}" style="white-space:normal;padding:10px 14px">${esc(q.name)} <small>· faltan ${qLeft(q)}</small></button>`).join('')||'<p class="note">La cola está vacía.</p>'}</div>
+ modal(`<h2>¿Qué imprime ${esc(f.name)}?</h2><button class="kz-btn big" data-pfile="${esc(fid)}" style="width:100%;margin-bottom:10px;white-space:normal;padding:10px 14px">${ico('box')} Subir un archivo (3MF, G-code, STL…)</button>${kOrdHTML()}<div style="display:grid;gap:10px">${qs.map(q=>`<button class="kz-btn big" data-kpick="${esc(fid)}|${esc(q.id)}" style="white-space:normal;padding:10px 14px">${esc(q.name)}${camaLbl(q)?' <small>· '+esc(camaLbl(q))+'</small>':''} <small>· faltan ${qLeft(q)}</small></button>`).join('')||'<p class="note">La cola está vacía.</p>'}</div>
  <form id="fka" style="display:grid;gap:10px;margin-top:12px"><div class="f2"><label>U otra pieza tuya<select name="pid"><option value="">— Elegir —</option>${kOrdNeed().filter(n=>!catalog().some(p=>p.id===n.p.id)).map(n=>`<option value="${esc(n.p.id)}">${esc(n.p.name)}</option>`).join('')}${catalog().map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></label><label>Cantidad en esta tanda<input name="qty" type="number" min="1" value="1"></label></div>
  <label>O escribe lo que imprime (aunque no sea una pieza tuya)<input name="free" placeholder="Ej.: Soporte de un amigo, prueba de calibración…" autocomplete="off"></label>
  <label>O lee el QR de la pieza<input name="qr" placeholder="Pasa el lector por la etiqueta" autocomplete="off"></label><button class="btn">Empezar</button></form>
@@ -2238,14 +2240,15 @@ async function kStart(fid,qid,p0,qty0){{const f0=S.farm.find(x=>x.id===fid);if(f
  const q=qid&&S.queue.find(x=>x.id===qid),p=p0||(q&&S.products.find(x=>x.id===q.pid)),name=q?q.name:p.name;
  const qty=qty0||(q?(q.orderId?qLeft(q):Math.min(qLeft(q),Math.max(1,+(p&&p.perPlate)||1))):1);
  await patch('farm',fid,{...JCLR,status:'imprimiendo',endAck:ackOf(fid),job:name+(qty>1?' ×'+qty:''),jobPid:p&&p.id?p.id:'',jobQty:qty,jobQ:q?q.id:'',since:Date.now()});
- farmLog(fid,'start',{file:name+(qty>1?' ×'+qty:'')});closeModal();toast(name+' → '+(S.farm.find(x=>x.id===fid)||{}).name)}
+ farmLog(fid,'start',{file:name+(qty>1?' ×'+qty:'')});closeModal();toast(name+' → '+(S.farm.find(x=>x.id===fid)||{}).name);
+ if(q&&q.orderId){const o=(S.orders||[]).find(x=>x.id===q.orderId);if(o&&o.status==='pendiente')patch('orders',o.id,{status:'imprimiendo'}).catch(()=>{})}}
 async function kDone(fid){const f=S.farm.find(x=>x.id===fid);if(!f)return;const p=S.products.find(x=>x.id===f.jobPid),qty=+f.jobQty||1,fl=fleet().find(x=>x.id===f.fleetId);
  const mins=f.since?Math.round((Date.now()-f.since)/60000):null;
  try{if(p){await put('prints','',{pid:p.id,name:p.name,qty,printer:fl?fl.alias:f.name,grams:(+p.grams||0)*qty,hours:mins!=null?mins/60:(+p.hours||0)*qty,date:Date.now(),spool:''});await stockMove(p,qty,'impresion',fl?fl.alias:f.name)}
-  const q=f.jobQ&&S.queue.find(x=>x.id===f.jobQ);if(q)await patch('queue',q.id,{done:Math.min(+q.qty||0,(+q.done||0)+qty)});
+  const q=f.jobQ&&S.queue.find(x=>x.id===f.jobQ);if(q)await patch('queue',q.id,{done:Math.min(+q.qty||0,(+q.done||0)+qty),doneAt:Date.now()});
   if(!p)await jobSpend(f,false);
   await farmLog(fid,'finish',{file:f.job||'',mins,...jobLogX(f)});await patch('farm',fid,{...JCLR,status:'libre',job:'',since:0,last:f.job||'',lastAt:Date.now(),endAck:ackOf(fid)});
-  kChime(true);toast(p?'+'+qty+' '+p.name+' al stock':'Terminada')}catch(e){}}
+  kChime(true);toast(p?'+'+qty+' '+p.name+' al stock':'Terminada');if(q&&q.orderId)ordAfterCama(q.orderId,q.id)}catch(e){}}
 function kFail(fid){const f=S.farm.find(x=>x.id===fid);if(!f)return;confirmBox('¿Marcar como fallida la impresión de '+f.name+'? Lo de la cola vuelve a quedar pendiente.',async()=>{
  await jobSpend(f,true);await farmLog(fid,'fail',{file:f.job||'',mins:f.since?Math.round((Date.now()-f.since)/60000):null,...jobLogX(f)});await patch('farm',fid,{...JCLR,status:'libre',job:'',since:0,endAck:ackOf(fid)});kChime(false)})}
 
@@ -3246,12 +3249,12 @@ const ostL=k=>(OST.find(x=>x[0]===k)||OST[0])[1],oOpen=o=>!['entregado','cancela
 function vPedidos(){const all=(S.orders||[]).slice(),tab=S.ordf||'abiertos',open=all.filter(oOpen).sort((a,b)=>(a.due||9e15)-(b.due||9e15)||a.date-b.date);
  const l=tab==='abiertos'?open:tab==='entregados'?all.filter(o=>o.status==='entregado').sort((a,b)=>(b.doneAt||b.date)-(a.doneAt||a.date)):all.sort((a,b)=>b.date-a.date);
  const need={};open.forEach(o=>(o.lines||[]).forEach(x=>{if(!x.pid)return;const n=need[x.pid]=need[x.pid]||{q:0,name:x.name};n.q+=Math.max(0,(+x.qty||0)-oMade(x))}));
- const nl=Object.entries(need).map(([pid,n])=>{const pr=S.products.find(x=>x.id===pid),st=pr?(+pr.stock||0):0;return {name:pr?pr.name:n.name,q:n.q,st,falta:Math.max(0,n.q-st)}}).sort((a,b)=>b.falta-a.falta||a.name.localeCompare(b.name));
+ const nl=Object.entries(need).map(([pid,n])=>{const pr=S.products.find(x=>x.id===pid),st=pr?(+pr.stock||0):0,tq=qOrdLeft(pid);return {name:pr?pr.name:n.name,q:n.q,st,tq,falta:Math.max(0,n.q-st-tq)}}).sort((a,b)=>b.falta-a.falta||a.name.localeCompare(b.name));
  const today=day0(Date.now()),sc={pendiente:'var(--mut)',imprimiendo:'var(--or)',listo:'var(--inc)',entregado:'var(--pri)',cancelado:'var(--exp)'};
  return `<div class="ph"><div><h1>Pedidos</h1><div class="sub">Encargos que todavía no has entregado. No cuentan como venta hasta que los entregas y cobras.</div></div><div class="btns"><button class="btn" data-newo>+ Nuevo pedido</button></div></div>
  <div class="tabs" style="margin-bottom:12px">${[['abiertos','Por entregar ('+open.length+')'],['entregados','Entregados'],['todos','Todos']].map(([k,t])=>`<button data-ordf="${k}" class="${tab===k?'on':''}">${t}</button>`).join('')}</div>
- ${tab==='abiertos'&&nl.length?`<div class="card" style="margin-bottom:12px"><h2 style="margin:0 0 8px">Para hacer</h2><div class="scroll"><table class="stack"><thead><tr><th>Pieza</th><th class="n">Pedidas</th><th class="n">En stock</th><th class="n">Faltan</th></tr></thead><tbody>${nl.map(n=>`<tr><td><b>${esc(n.name)}</b></td><td class="n">${num(n.q)}</td><td class="n">${num(n.st)}</td><td class="n"><b class="${n.falta?'dn':'up'}">${n.falta?num(n.falta):'✓'}</b></td></tr>`).join('')}</tbody></table></div></div>`:''}
- <div class="card"><div class="lst">${l.map(o=>{const late=oOpen(o)&&o.due&&o.due<today;return `<button class="li" data-ord="${esc(o.id)}">${isPh((o.photos||[])[0])?`<div class="th"><img src="${o.photos[0]}" alt="" loading="lazy"></div>`:`<div class="th" style="background:var(--pri2);color:var(--pri);font-size:12px">#${esc(o.num||'')}</div>`}<div><b>${esc(o.customerName||'Sin cliente')}</b><small>${esc((o.lines||[]).map(x=>num(x.qty)+'× '+x.name+(x.note?' ('+x.note+')':'')+(oMade(x)?' · '+T('{} ya hechas').replace('{}',num(oMade(x))):'')).join(', ').slice(0,120))}${o.due?` · <span class="${late?'dn':''}">${late?'¡atrasado! ':''}para el ${esc(fdate(o.due))}</span>`:''}${(o.photos||[]).length?` · 📷 ${(o.photos||[]).length}`:''}${depSum(o.deps)?' · <b>'+esc(depLine(o.deps,oTot(o)))+'</b>':''}</small></div><div class="rt"><b>${money(oTot(o))}</b><br><small style="color:${sc[o.status]||'var(--mut)'}">${esc(ostL(o.status))}</small></div></button>`}).join('')||`<div class="empty">${tab==='abiertos'?'No tienes pedidos por entregar':'Todavía no hay pedidos'}</div>`}</div></div>`}
+ ${tab==='abiertos'&&nl.length?`<div class="card" style="margin-bottom:12px"><h2 style="margin:0 0 8px">Para hacer</h2><div class="scroll"><table class="stack"><thead><tr><th>Pieza</th><th class="n">Pedidas</th><th class="n">En stock</th><th class="n">En el taller</th><th class="n">Faltan</th></tr></thead><tbody>${nl.map(n=>`<tr><td><b>${esc(n.name)}</b></td><td class="n">${num(n.q)}</td><td class="n">${num(n.st)}</td><td class="n">${num(n.tq)}</td><td class="n"><b class="${n.falta?'dn':'up'}">${n.falta?num(n.falta):'✓'}</b></td></tr>`).join('')}</tbody></table></div></div>`:''}
+ <div class="card"><div class="lst">${l.map(o=>{const late=oOpen(o)&&o.due&&o.due<today;return `<button class="li" data-ord="${esc(o.id)}">${isPh((o.photos||[])[0])?`<div class="th"><img src="${o.photos[0]}" alt="" loading="lazy"></div>`:`<div class="th" style="background:var(--pri2);color:var(--pri);font-size:12px">#${esc(o.num||'')}</div>`}<div><b>${esc(o.customerName||'Sin cliente')}</b><small>${esc((o.lines||[]).map(x=>num(x.qty)+'× '+x.name+(x.note?' ('+x.note+')':'')+(oMade(x)?' · '+T('{} ya hechas').replace('{}',num(oMade(x))):'')).join(', ').slice(0,120))}${o.due?` · <span class="${late?'dn':''}">${late?'¡atrasado! ':''}para el ${esc(fdate(o.due))}</span>`:''}${(o.photos||[]).length?` · 📷 ${(o.photos||[]).length}`:''}${oCamas(o).length?' · <b>'+esc(camaSum(o))+'</b>':''}${depSum(o.deps)?' · <b>'+esc(depLine(o.deps,oTot(o)))+'</b>':''}</small></div><div class="rt"><b>${money(oTot(o))}</b><br><small style="color:${sc[o.status]||'var(--mut)'}">${esc(ostL(o.status))}</small></div></button>`}).join('')||`<div class="empty">${tab==='abiertos'?'No tienes pedidos por entregar':'Todavía no hay pedidos'}</div>`}</div></div>`}
 function editOrder(id,dr){const o0=(S.orders||[]).find(x=>x.id===id),o={date:Date.now(),due:0,customerId:'',customerName:'',phone:'',lines:[],notes:'',status:'pendiente',files:[],...(o0||{}),...(dr||{})};
  let L=(dr&&dr.L?dr.L:(o.lines||[])).map(x=>({...x}));let files=(o.files||[]).map(x=>({...x}));let photos=(o.photos||[]).filter(isPh);const deps=(o.deps||[]).map(x=>({...x}));if(!L.length)L=[{pid:'',name:'',qty:1,price:'',note:''}];
  const prods=catalog().slice().sort((a,b)=>a.name.localeCompare(b.name,'es'));
@@ -3262,6 +3265,7 @@ function editOrder(id,dr){const o0=(S.orders||[]).find(x=>x.id===id),o={date:Dat
  <div class="wbox" id="onewb" hidden><div class="wh">${ico('box')}<b>Pieza nueva para este pedido</b></div><div class="note" style="margin:0">Pésala y escribe el peso. Al pulsar «Crear la pieza» te sale la ficha de pieza nueva con el peso puesto; al guardarla vuelves aquí con la pieza ya añadida al pedido.</div>
   <div class="f2"><label>Nombre de la pieza<input id="onn" placeholder="Ej.: Soporte de móvil"></label><label>Peso en la báscula (g)<input id="ong" type="number" min="0" step="0.1" inputmode="decimal" placeholder="Ej.: 38"></label></div>
   <div class="btns"><button type="button" class="btn" id="onok">Crear la pieza</button></div></div></div>
+ ${oOpen(o)||(id&&oCamas({id}).length)?'<div id="ocamas" class="wbox" style="display:block"></div>':''}
  <div><b>Archivos del pedido</b><div class="note">El archivo 3D del encargo (.stl, .3mf, .step…), una foto o un PDF</div><div id="ofl" style="display:grid;gap:8px;margin-top:6px"></div>
   <div class="btns" style="margin-top:8px;align-items:center"><span class="btn sf filebtn" id="ofbtn">${ico('box')}Subir archivo<input type="file" id="ofile" multiple accept=".stl,.3mf,.step,.stp,.obj,.gcode,.bgcode,.zip,.f3d,.scad,.blend,.pdf,.png,.jpg,.jpeg,.webp,.dxf,.svg,.txt"></span><span class="note" id="ofst"></span></div></div>
  <div><b>Fotos de cómo ha quedado</b><div class="note">Fotos del diseño terminado o de la pieza ya impresa (hasta ${OPH_MAX})</div><div class="ophs" id="ophs" style="margin-top:6px"></div>
@@ -3306,6 +3310,18 @@ function editOrder(id,dr){const o0=(S.orders||[]).find(x=>x.id===id),o={date:Dat
  const save=async()=>{const n=build();if(!n.lines.length){toast('Elige al menos una pieza');return null}const nid=await put('orders',id,n);((o0&&o0.files)||[]).filter(x=>x.id&&!n.files.some(y=>y.id===x.id)).forEach(x=>dropFile(x.id,id||nid));return {...n,id:id||nid}};
  f.onsubmit=async e=>{e.preventDefault();$('#oko').disabled=true;try{const n=await save();if(n){closeModal();toast('Pedido guardado');if(S.view!=='pedidos')go('pedidos');if(n.status==='listo'&&!n.stocked&&(!o0||o0.status!=='listo'))setTimeout(()=>orderToStock(n),250)}else $('#oko').disabled=false}catch(_){$('#oko').disabled=false}};
  const ds=$('#delo');if(ds)ds.onclick=()=>confirmBox('¿Borrar este pedido? No toca ventas ni stock.',async()=>{const fs0=(o0&&o0.files)||[];await del('orders',id);fs0.forEach(x=>dropFile(x.id,id));toast('Pedido borrado')});
+ /* Camas del pedido: cuántas, cuáles están impresas, su QR y el botón para marcarlas */
+ const paintCamas=()=>{const b=$('#ocamas');if(!b)return;const l=id?oCamas({id}):[],cur=(S.orders||[]).find(x=>x.id===id)||o;
+  if(!l.length){b.innerHTML=`<b>${esc(T('Camas'))}</b><div class="note">${esc(T('Si es un pedido grande y lo imprimes en varias camas, elige en cuántas. Se reparte solo y cada cama tendrá su QR para marcarla como impresa.'))}</div><div class="btns" style="margin-top:8px">${[1,2,3,4,5,6].map(n=>`<button type="button" class="btn sf" data-ocn="${n}">${esc(T(n===1?'1 cama':'{} camas').replace('{}',n))}</button>`).join('')}</div>`;return}
+  const done=l.filter(q=>qLeft(q)<=0).length,left=l.length-done,more=oOpen(cur)&&ordMissing(cur).some(x=>x.falta-(S.queue||[]).filter(q=>q.orderId===id&&q.pid===x.p.id).reduce((t,q)=>t+qLeft(q),0)>0);
+  b.innerHTML=`<div><b>${esc(T('Camas'))}</b> <span class="note">· ${esc(camaSum(cur))}${left?'':' ✓'}</span></div><div class="kz-bar ksm" style="margin:6px 0 4px"><i style="width:${Math.round(done/l.length*100)}%"></i></div>
+  ${l.map((q,i)=>{const s=camaSt(q),fp=camaPrinter(q),c=camaInfo(q),fq=q.fid&&S.farm.find(x=>x.id===q.fid);return `<div class="ocama"><img src="${qrURL(camaQR(c.code))}" alt="QR" data-lab1="c:${esc(q.id)}" title="${esc(T('Imprimir etiqueta'))}"><div style="min-width:0"><b>${esc(T('Cama {}').replace('{}',i+1))}</b> <span class="cst ${s}">${esc(s==='done'?T('✓ Impresa'):s==='print'?T('Imprimiendo en {}').replace('{}',fp.name):fq?T('En cola para {}').replace('{}',fq.name):T('En cola'))}</span><div class="note">${esc(num(q.qty)+' × '+q.name)} · ${esc(c.code)}</div></div><div class="btns">${s==='done'?`<button type="button" class="btn gh" data-ocu="${esc(q.id)}">${esc(T('Desmarcar'))}</button>`:`<button type="button" class="btn" data-ocd="${esc(q.id)}">${esc(T('✓ Impresa'))}</button>`}<button type="button" class="btn gh" data-lab1="c:${esc(q.id)}">${ico('qr')}${esc(T('Etiqueta'))}</button></div></div>`}).join('')}
+  ${more?`<div class="btns" style="margin-top:8px"><button type="button" class="btn sf" data-ocadd="1">${esc(T('+ Añadir camas'))}</button></div>`:''}`};
+ paintCamas();
+ {const cb=$('#ocamas');if(cb)cb.addEventListener('click',async e=>{const t=e.target.closest('[data-ocn],[data-ocd],[data-ocu],[data-ocadd],[data-lab1]');if(!t)return;e.preventDefault();e.stopPropagation();
+  if(t.dataset.lab1){const dr=draft();S._mback={sel:'#lbprev',fn:()=>editOrder(id,dr)};labelModal('c',t.dataset.lab1.slice(2));return}
+  if(t.dataset.ocd||t.dataset.ocu){t.disabled=true;try{if(t.dataset.ocd)await camaDone(t.dataset.ocd);else await camaUndo(t.dataset.ocu)}catch(_){toast('No se pudo guardar')}setTimeout(paintCamas,900);return}
+  t.disabled=true;try{const n=await save();if(!n){t.disabled=false;return}closeModal();await orderToShop(n,+t.dataset.ocn||0)}catch(_){t.disabled=false}})}
  const tb=$('#otall');if(tb)tb.onclick=async()=>{tb.disabled=true;try{const n=await save();if(!n){tb.disabled=false;return}closeModal();await orderToShop(n)}catch(_){tb.disabled=false}};
  const sl=$('#osell');if(sl)sl.onclick=async()=>{sl.disabled=true;try{const n=await save();if(!n){sl.disabled=false;return}closeModal();sellOrder(n)}catch(_){sl.disabled=false}};
 }
@@ -3321,31 +3337,90 @@ function orderToStock(o){const l=ordMissing(o).filter(x=>x.falta>0);if(!l.length
  <div class="acts"><button class="btn gh" data-close>Ahora no</button><button class="btn" id="otsok">Sumar al stock</button></div>`);
  $('#otsok').onclick=async()=>{$('#otsok').disabled=true;try{document.querySelectorAll('[data-ots]').forEach(i=>{l[+i.dataset.ots].n=+i.value||0});await ordAddStock(o,l.map(x=>({p:x.p,n:x.n})));toast('Sumadas al stock');closeModal();render()}catch(_){$('#otsok').disabled=false;toast('No se pudo sumar al stock')}}}
 /* «Pasar a taller»: las piezas que faltan del pedido van a la cola del Modo taller (sin repetir las que ya están en la cola) */
-async function orderToShop(o){const l=ordMissing(o).map(x=>{const inQ=(S.queue||[]).filter(q=>q.orderId===o.id&&q.pid===x.p.id).reduce((t,q)=>t+qLeft(q),0);return {...x,add:Math.max(0,x.falta-inQ)}}).filter(x=>x.add>0);
+async function orderToShop(o,nc){const l=ordMissing(o).map(x=>{const inQ=(S.queue||[]).filter(q=>q.orderId===o.id&&q.pid===x.p.id).reduce((t,q)=>t+qLeft(q),0);return {...x,add:Math.max(0,x.falta-inQ)}}).filter(x=>x.add>0);
  if(!l.length){toast('Ya está todo en la cola del taller o en el stock');return}
  /* Se puede repartir en tandas (p. ej. 5 + 4) y decir que una ya se está imprimiendo en una impresora */
- const prs=pid=>(S.farm||[]).filter(f=>f.status!=='averiada'&&f.status!=='mantenimiento'&&(!f.jobPid||f.jobPid===pid));
- const T0=l.map(x=>[{n:x.add,f:''}]);
- const row=(k,t,b)=>`<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:end"><label style="width:100px;flex:none">${esc(T('Tanda {}').replace('{}',t+1))}<input type="number" min="1" step="1" inputmode="numeric" data-tn="${k}|${t}" value="${b.n}"></label><label style="flex:1 1 220px;min-width:0">¿Dónde?<select data-tf="${k}|${t}"><option value="">A la cola (cualquier impresora)</option>${(S.farm||[]).filter(f=>f.status!=='averiada').map(f=>`<option value="q:${esc(f.id)}" ${b.f==='q:'+f.id?'selected':''}>${esc(T('A la cola, solo para {}').replace('{}',f.name))}</option>`).join('')}${prs(l[k].p.id).map(f=>`<option value="p:${esc(f.id)}" ${b.f==='p:'+f.id?'selected':''}>${esc(T('Ya se está imprimiendo en {}').replace('{}',f.name))}</option>`).join('')}</select></label>${t?`<button type="button" class="btn gh" data-tx="${k}|${t}" aria-label="Quitar tanda" style="padding:0;min-height:44px;width:44px;flex:none">×</button>`:''}</div>`;
- const paint=()=>{$('#otsb').innerHTML=l.map((x,k)=>{const sum=T0[k].reduce((a,b)=>a+(+b.n||0),0);return `<div class="card" style="display:grid;gap:8px;padding:12px"><div><b>${esc(x.p.name)}</b><div class="note">${esc(T('Faltan {}').replace('{}',num(x.add)))}${sum!==x.add?` · <span class="dn">${esc(T('Repartidas {}').replace('{}',num(sum)))}</span>`:''}</div></div>${T0[k].map((b,t)=>row(k,t,b)).join('')}<div><button type="button" class="btn sf" data-ta="${k}">+ Otra tanda</button></div></div>`}).join('')};
+ const prs=pid=>(S.farm||[]).filter(f=>f.status!=='averiada'&&f.status!=='mantenimiento'&&(!f.jobPid||f.jobPid===pid)&&!(f.jobQ&&(S.queue||[]).some(q=>q.id===f.jobQ&&qLeft(q)>0)));
+ const split=(n,c)=>{c=Math.max(1,Math.min(+c||1,n));const b=Math.floor(n/c),r=n%c;return Array.from({length:c},(_,i)=>({n:b+(i<r?1:0),f:''}))};
+ const T0=l.map(x=>split(x.add,nc||1));
+ const row=(k,t,b)=>`<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:end"><label style="width:100px;flex:none">${esc(T('Cama {}').replace('{}',t+1))}<input type="number" min="1" step="1" inputmode="numeric" data-tn="${k}|${t}" value="${b.n}"></label><label style="flex:1 1 220px;min-width:0">¿Dónde?<select data-tf="${k}|${t}"><option value="">A la cola (cualquier impresora)</option>${(S.farm||[]).filter(f=>f.status!=='averiada').map(f=>`<option value="q:${esc(f.id)}" ${b.f==='q:'+f.id?'selected':''}>${esc(T('A la cola, solo para {}').replace('{}',f.name))}</option>`).join('')}${prs(l[k].p.id).map(f=>`<option value="p:${esc(f.id)}" ${b.f==='p:'+f.id?'selected':''}>${esc(T('Ya se está imprimiendo en {}').replace('{}',f.name))}</option>`).join('')}</select></label>${t?`<button type="button" class="btn gh" data-tx="${k}|${t}" aria-label="Quitar cama" style="padding:0;min-height:44px;width:44px;flex:none">×</button>`:''}</div>`;
+ const paint=()=>{$('#otsb').innerHTML=l.map((x,k)=>{const sum=T0[k].reduce((a,b)=>a+(+b.n||0),0);return `<div class="card" style="display:grid;gap:8px;padding:12px"><div><b>${esc(x.p.name)}</b><div class="note">${esc(T('Faltan {}').replace('{}',num(x.add)))}${sum!==x.add?` · <span class="dn">${esc(T('Repartidas {}').replace('{}',num(sum)))}</span>`:''}</div></div><div class="btns" style="align-items:center"><span class="note">${esc(T('¿En cuántas camas?'))}</span>${[1,2,3,4,5,6].filter(c=>c<=Math.max(1,x.add)).map(c=>`<button type="button" class="btn ${T0[k].length===c?'':'gh'}" data-tc="${k}|${c}" style="min-width:44px;padding:0 12px">${c}</button>`).join('')}</div>${T0[k].map((b,t)=>row(k,t,b)).join('')}<div><button type="button" class="btn sf" data-ta="${k}">+ Otra cama</button></div></div>`}).join('')};
  await new Promise(r=>setTimeout(r,200));/* deja que se cierre la ventana del pedido */
- modal(`<h2>Pasar a taller</h2><p class="note" style="margin:0">Si lo imprimes en varias camas, repártelo en tandas (por ejemplo 5 y 4). Si una tanda ya está en la impresora, elige «Ya se está imprimiendo en…»; si el archivo es para una impresora, elige «A la cola, solo para…».</p><div id="otsb" style="display:grid;gap:10px"></div><div class="acts"><button class="btn gh" data-close>Cancelar</button><button class="btn" id="otsgo">Pasar a taller</button></div>`);
+ modal(`<h2>Pasar a taller</h2><p class="note" style="margin:0">Elige en cuántas camas lo imprimes y se reparte solo (por ejemplo 9 piezas en 2 camas = 5 y 4). Cada cama tendrá su QR para marcarla como impresa. Si una cama ya está en la impresora, elige «Ya se está imprimiendo en…»; si el archivo es para una impresora, elige «A la cola, solo para…».</p><div id="otsb" style="display:grid;gap:10px"></div><div class="acts"><button class="btn gh" data-close>Cancelar</button><button class="btn" id="otsgo">Pasar a taller</button></div>`);
  paint();const box=$('#otsb');
  box.addEventListener('input',e=>{const t=e.target;if(t.dataset.tn){const [k,i]=t.dataset.tn.split('|').map(Number);T0[k][i].n=Math.max(0,Math.round(+t.value||0));const c=t.closest('.card').querySelector('.note');const x=l[k],sum=T0[k].reduce((a,b)=>a+(+b.n||0),0);c.innerHTML=esc(T('Faltan {}').replace('{}',num(x.add)))+(sum!==x.add?` · <span class="dn">${esc(T('Repartidas {}').replace('{}',num(sum)))}</span>`:'')}});
  box.addEventListener('change',e=>{const t=e.target;if(t.dataset.tf){const [k,i]=t.dataset.tf.split('|').map(Number);T0[k][i].f=t.value}});
- box.addEventListener('click',e=>{const a=e.target.closest('[data-ta]'),x=e.target.closest('[data-tx]');
+ box.addEventListener('click',e=>{const a=e.target.closest('[data-ta]'),x=e.target.closest('[data-tx]'),tc=e.target.closest('[data-tc]');
+  if(tc){const [k,c]=tc.dataset.tc.split('|').map(Number);T0[k]=split(l[k].add,c);paint();return}
   if(a){const k=+a.dataset.ta,sum=T0[k].reduce((s2,b)=>s2+(+b.n||0),0),last=T0[k][T0[k].length-1];T0[k].push({n:Math.max(1,l[k].add-sum),f:last&&last.f?'q:'+last.f.slice(2):''});paint()}
   if(x){const [k,i]=x.dataset.tx.split('|').map(Number);T0[k].splice(i,1);paint()}});
- $('#otsgo').onclick=async()=>{const b=$('#otsgo');b.disabled=true;try{let n=0;const used=new Set();
+ $('#otsgo').onclick=async()=>{const b=$('#otsgo');b.disabled=true;try{let n=0,ci=oCamas(o).reduce((m,q)=>Math.max(m,+q.cama||0),0)||oCamas(o).length;const used=new Set();
   for(const [k,x] of l.entries())for(const t of T0[k]){const q=Math.round(+t.n||0);if(q<1)continue;
    if(/^p:/.test(t.f)&&used.has(t.f)){toast('Cada impresora solo puede imprimir una tanda a la vez');b.disabled=false;return}if(/^p:/.test(t.f))used.add(t.f)}
   for(const [k,x] of l.entries())for(const t of T0[k]){const q=Math.round(+t.n||0);if(q<1)continue;
-   const fid=String(t.f||'').slice(2);const qid=await put('queue','',{pid:x.p.id,name:x.p.name,qty:q,done:0,note:'Pedido #'+(o.num||'')+(o.customerName?' · '+o.customerName:''),prio:false,date:Date.now(),orderId:o.id,...(fid?{fid}:{})});n++;
+   const fid=String(t.f||'').slice(2);const qid=await put('queue','',{pid:x.p.id,name:x.p.name,qty:q,done:0,note:'Pedido #'+(o.num||'')+(o.customerName?' · '+o.customerName:''),prio:false,date:Date.now()+n,orderId:o.id,cama:++ci,code:'CAMA-'+camaPad(o.num)+'-'+ci,...(fid?{fid}:{})});n++;
    const f=/^p:/.test(t.f)&&S.farm.find(z=>z.id===fid);
    if(f){if(f.job)await patch('farm',f.id,{jobPid:x.p.id,jobQty:q,jobQ:qid});
     else{await patch('farm',f.id,{...JCLR,status:'imprimiendo',endAck:ackOf(f.id),job:x.p.name+(q>1?' ×'+q:''),jobPid:x.p.id,jobQty:q,jobQ:qid,since:Date.now()});farmLog(f.id,'start',{file:x.p.name+(q>1?' ×'+q:'')})}}}
   if(o.status==='pendiente'&&o.id){try{if(db)await db.doc('orders/'+o.id).update({status:'imprimiendo'})}catch(_){}}
-  closeModal();toast(T('Pasado al taller en {} tandas').replace('{}',n));render()}catch(_){b.disabled=false;toast('No se pudo pasar al taller')}}}
+  closeModal();toast(T(n===1?'Pasado al taller en 1 cama':'Pasado al taller en {} camas').replace('{}',n));render();if(o.id)setTimeout(()=>editOrder(o.id),700)}catch(_){b.disabled=false;toast('No se pudo pasar al taller')}}}
+/* ======================= CAMAS DE UN PEDIDO =======================
+   Cada tanda que pasa al taller es una «cama» (placa) con su número y su QR (CAMA-0012-2).
+   Se marca como impresa con su botón, al escanear su QR o al pulsar «✓ Terminada» en la impresora.
+   Cuando están todas impresas y no falta nada, el pedido pasa solo a «Listo para entregar». */
+const oCamas=o=>(S.queue||[]).filter(q=>o&&q.orderId&&q.orderId===o.id).sort((a,b)=>(+a.cama||0)-(+b.cama||0)||(a.date||0)-(b.date||0));
+const camaPad=n=>String(+n||0).padStart(4,'0');
+function camaInfo(q){if(!q||!q.orderId)return null;const o=(S.orders||[]).find(x=>x.id===q.orderId);if(!o)return null;const l=oCamas(o),i=l.findIndex(x=>x.id===q.id);
+ return {o,l,i,n:l.length,code:q.code||('CAMA-'+camaPad(o.num)+'-'+(i+1))}}
+const camaPrinter=q=>q&&(S.farm||[]).find(f=>f.jobQ===q.id);
+const camaSt=q=>qLeft(q)<=0?'done':camaPrinter(q)?'print':'wait';
+const camaLbl=q=>{const c=camaInfo(q);return c?T('Pedido #{} · Cama {} de {}').replace('{}',c.o.num||'').replace('{}',c.i+1).replace('{}',c.n):''};
+const camaSum=o=>{const l=oCamas(o),d=l.filter(q=>qLeft(q)<=0).length,f=l.length-d;return T('{} de {} camas impresas').replace('{}',d).replace('{}',l.length)+(f?' · '+T(f===1?'falta 1':'faltan {}').replace('{}',f):'')};
+const camaQR=c=>IN_ARTIFACT?c:location.origin+location.pathname.replace(/[^/]*$/,'')+'#cama/'+c;
+const camaTag=qid=>{const q=qid&&(S.queue||[]).find(x=>x.id===qid),t=q&&camaLbl(q);return t?`<div class="kz-cama">${esc(t)}</div>`:''};
+/* Lo que ya está en la cola (o imprimiéndose) para los pedidos sin entregar */
+const qOrdLeft=pid=>(S.queue||[]).filter(q=>q.pid===pid&&q.orderId&&(S.orders||[]).some(o=>o.id===q.orderId&&oOpen(o))).reduce((t,q)=>t+qLeft(q),0);
+function camaFromCode(code){const m=String(code||'').match(/CAMA['\-_ ]?(\d{1,6})['\-_ ](\d{1,3})\s*$/i);if(!m)return null;const want='CAMA-'+camaPad(m[1])+'-'+(+m[2]);
+ return (S.queue||[]).find(q=>{const c=camaInfo(q);return c&&c.code.toUpperCase()===want})||null}
+async function camaDone(qid){const q=(S.queue||[]).find(x=>x.id===qid);if(!q||qLeft(q)<=0)return false;
+ const f=camaPrinter(q);if(f){await kDone(f.id);return true}/* estaba en una impresora: como «✓ Terminada» */
+ const p=S.products.find(x=>x.id===q.pid),n=qLeft(q),c=camaInfo(q),fl=q.fid&&S.farm.find(x=>x.id===q.fid),ref=c?T('Cama {} del pedido #{}').replace('{}',c.i+1).replace('{}',c.o.num||''):q.name;let printId='';
+ if(p){printId=await put('prints','',{pid:p.id,name:p.name,qty:n,printer:fl?fl.name:'',grams:(+p.grams||0)*n,hours:(+p.hours||0)*n,date:Date.now(),spool:''}).catch(()=>'');await stockMove(p,n,'impresion',ref)}
+ await patch('queue',q.id,{done:+q.qty||0,doneAt:Date.now(),...(printId?{printId}:{})});
+ toast(p?'+'+n+' '+p.name+' al stock':T('Cama impresa'));if(q.orderId)ordAfterCama(q.orderId,q.id);return true}
+async function camaUndo(qid){const q=(S.queue||[]).find(x=>x.id===qid);if(!q||!(+q.done>0))return;const p=S.products.find(x=>x.id===q.pid),n=+q.done||0,c=camaInfo(q);
+ if(p)await stockMove(p,-n,'ajuste',c?T('Cama {} del pedido #{} sin imprimir').replace('{}',c.i+1).replace('{}',c.o.num||''):q.name);
+ if(q.printId)await del('prints',q.printId).catch(()=>{});
+ await patch('queue',q.id,{done:0,doneAt:0,printId:''});
+ if(c&&c.o.status==='listo')await patch('orders',c.o.id,{status:'imprimiendo'}).catch(()=>{});toast(T('Cama sin marcar'))}
+/* Después de imprimir una cama: cuántas faltan y, si ya están todas, el pedido queda «Listo para entregar» */
+async function ordAfterCama(oid,qid){await new Promise(r=>setTimeout(r,700));const o=(S.orders||[]).find(x=>x.id===oid);if(!o||!oOpen(o))return;
+ const l=oCamas(o),left=l.filter(q=>q.id!==qid&&qLeft(q)>0);
+ if(left.length){const i=l.findIndex(x=>x.id===qid);toast(T('Pedido #{}: cama {} impresa · faltan {}').replace('{}',o.num||'').replace('{}',i+1).replace('{}',left.length));return}
+ const cov=pid=>l.filter(q=>q.pid===pid).reduce((t,q)=>t+(+q.qty||0),0);
+ if(ordMissing(o).some(x=>x.falta>0&&cov(x.p.id)<x.q))return;
+ if(o.status==='pendiente'||o.status==='imprimiendo'){try{await patch('orders',o.id,{status:'listo'})}catch(_){}}
+ toast(T('Pedido #{}: todas las camas impresas. Listo para entregar').replace('{}',o.num||''))}
+/* Al escanear el QR de una cama (con el lector o con la cámara del móvil) */
+async function camaScan(code){const q=camaFromCode(code);if(!q){beep(false);toast(T('No encuentro la cama {}').replace('{}',String(code).replace(/^.*#cama\//i,'')));return}
+ beep();const was=qLeft(q)<=0;if(!was)await camaDone(q.id);setTimeout(()=>camaResult(q.id,was),900)}
+function camaDots(o){return `<div class="kz-cdots">${oCamas(o).map((q,i)=>{const s=camaSt(q),fp=camaPrinter(q);return `<button type="button" class="kz-cd ${s}" data-kcama="${esc(q.id)}" title="${esc(num(q.qty)+' × '+q.name)}">${s==='done'?'✓ ':s==='print'?'▶ ':''}${esc(T('Cama {}').replace('{}',i+1))}${s==='print'&&fp?' · '+esc(fp.name):''}</button>`}).join('')}</div>`}
+function camaResult(qid,was){const q=(S.queue||[]).find(x=>x.id===qid),c=camaInfo(q);if(!c)return;const left=c.l.filter(x=>x.id!==qid&&qLeft(x)>0).length;
+ modal(`<h2>${was?esc(T('Esta cama ya estaba impresa')):'✓ '+esc(T('Cama impresa'))}</h2><p style="margin:0"><b>${esc(camaLbl(q))}</b><br>${esc(num(q.qty)+' × '+q.name)}${c.o.customerName?' · '+esc(c.o.customerName):''}</p>${camaDots(c.o)}
+ <p style="margin:0"><b>${esc(left?T(left===1?'Falta 1 cama':'Faltan {} camas').replace('{}',left):T('Ya están todas las camas impresas'))}</b></p>
+ <div class="acts">${was?'':`<button class="btn gh" id="cmundo" style="margin-right:auto">${esc(T('Deshacer'))}</button>`}<button class="btn gh" data-ord="${esc(c.o.id)}">${esc(T('Abrir el pedido'))}</button><button class="btn" data-close>${esc(T('Vale'))}</button></div>`);
+ const u=$('#cmundo');if(u)u.onclick=async()=>{u.disabled=true;await camaUndo(qid);closeModal()}}
+/* Modo taller: tocar una cama */
+function camaAsk(qid){const q=(S.queue||[]).find(x=>x.id===qid),c=camaInfo(q);if(!c)return;const s=camaSt(q),fp=camaPrinter(q);
+ modal(`<h2>${esc(camaLbl(q))}</h2><p style="margin:0">${esc(num(q.qty)+' × '+q.name)}${c.o.customerName?' · '+esc(c.o.customerName):''}</p>
+ <p class="note" style="margin:0">${esc(s==='done'?T('Ya está impresa.'):s==='print'?T('Se está imprimiendo en {}.').replace('{}',fp.name):T('Está en la cola, sin impresora.'))}</p>
+ <div style="display:grid;gap:10px">${s==='done'?`<button class="kz-btn gh big" id="cmu">${esc(T('No estaba impresa (desmarcar)'))}</button>`:`<button class="kz-btn ok big" id="cmd">${esc(T('✓ Ya está impresa'))}</button>${s==='wait'?`<button class="kz-btn big" data-kqp="${esc(q.id)}">${esc(T('Mandarla a una impresora'))}</button>`:''}`}</div>
+ <div class="acts"><button class="btn gh" data-ord="${esc(c.o.id)}">${esc(T('Abrir el pedido'))}</button><button class="btn gh" data-close>${esc(T('Cancelar'))}</button></div>`);
+ const d=$('#cmd');if(d)d.onclick=async()=>{d.disabled=true;closeModal();await camaDone(qid)};
+ const u=$('#cmu');if(u)u.onclick=async()=>{u.disabled=true;await camaUndo(qid);closeModal()}}
+function kCamasHTML(){const os=(S.orders||[]).filter(o=>oOpen(o)&&oCamas(o).length).sort((a,b)=>(a.due||9e15)-(b.due||9e15)||(a.num||0)-(b.num||0));if(!os.length)return '';
+ return `<div class="kz-card kz-q"><div class="kz-head"><b>${esc(T('Pedidos por camas'))}</b></div>${os.map(o=>`<div class="kz-qi" style="grid-template-columns:minmax(0,1fr)"><div class="kz-qtx"><b>#${esc(o.num||'')} · ${esc(o.customerName||T('Sin cliente'))}</b><span>${esc(camaSum(o))}</span>${camaDots(o)}</div></div>`).join('')}</div>`}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-kcama]');if(!t)return;e.preventDefault();e.stopPropagation();camaAsk(t.dataset.kcama)});
 async function sellOrder(o){try{const l=ordMissing(o,true).filter(x=>x.falta>0);if(l.length){await ordAddStock(o,l.map(x=>({p:x.p,n:x.falta})));toast('Sumadas al stock las piezas impresas para el pedido')}}catch(_){}
  await new Promise(r=>setTimeout(r,80));/* deja que se cierre la ventana del pedido antes de ir a Vender */
  S._ordAdd=true;try{for(const x of o.lines||[]){const before=S.cart.find(c=>c.id===x.pid&&!c.custom);addCart(x.pid,Math.max(1,+x.qty||1));const l=S.cart.find(c=>c.id===x.pid&&!c.custom);if(l&&!before)l.price=+x.price||0}}finally{S._ordAdd=false}
@@ -3602,7 +3677,7 @@ function editUser(u){const isNew=!u;u=u||{name:'',username:'',role:'editor',acti
  const d=$('#delu');if(d)d.onclick=()=>confirmBox('¿Borrar el usuario @'+u.username+'?',async()=>{if(IN_ARTIFACT){if(u.role==='admin'&&S.appusers.filter(x=>x.role==='admin').length<=1){toast('Tiene que quedar al menos un administrador');return}await del('appusers',u.id);return}await api('DELETE','api/users/'+encodeURIComponent(u.id))})}
 
 /* ======================= AJUSTES ======================= */
-const WEB_VERSION='1.0.101';
+const WEB_VERSION='1.0.102';
 const appVersion=()=>(navigator.userAgent.match(/Taller3DPanelAndroid\/([\d.]+)/)||[])[1];
 const REPO_URL='https://github.com/iaonlineapps/taller3dpanel',APK_URL='app/Taller3DPanel.apk';
 /* La APK viaja con la web (public/app/): version.json dice cuál es la última. Si abres la web desde una app
@@ -3615,6 +3690,7 @@ async function appUpdateCheck(){const mine=appVersion();if(!mine)return;let v=''
 const webVer=()=>SRV.version||WEB_VERSION;
 /* Novedades de la web (las de la app Android van en android/NOVEDADES.md) */
 const NEWS=[
+ ['1.0.102',["**Camas en los pedidos.** Si un pedido es grande y lo imprimes en varias camas, dentro del pedido hay una sección nueva, **«Camas»**: eliges **en cuántas** (1, 2, 3, 4…) y se reparte solo (por ejemplo 9 piezas en 2 camas = 5 y 4). Cada cama sale con su estado (**en cola**, **imprimiendo en la A1** o **✓ impresa**), un botón **«✓ Impresa»** y su **QR** (también para imprimirlo en etiqueta). Arriba ves **cuántas camas están impresas y cuántas faltan**.","**Escanea el QR de la cama.** Al leerlo con el lector o con la cámara del móvil, la cama queda **impresa**, se suman sus piezas al stock y te dice cuántas faltan. Si te equivocas, pulsa **«Deshacer»**.","**Modo taller con camas.** A la derecha sale **«Pedidos por camas»** con cada cama (✓ impresa, ▶ imprimiendo, o pendiente); tócala para marcarla. Cada impresora dice qué cama del pedido está imprimiendo.","**Arreglado:** al terminar una cama y poner la última en la impresora, el taller seguía pidiendo otra cama. Ahora cuenta lo que ya está en la cola o imprimiéndose (en «Para hacer» sale la columna **«En el taller»**), y cuando están **todas las camas impresas** el pedido pasa solo a **«Listo para entregar»**."]],
  ['1.0.101',["**El bot de Telegram te avisa de tus Servicios.** Cuando apuntas un **trabajo nuevo** (Manitas o informática) te llega un mensaje con el número, el cliente, el aparato y el precio. También te avisa cuando un trabajo pasa a **en curso, terminado o entregado**, cuando apuntas un **pago a cuenta** (por ejemplo «a cuenta 20 € · faltan 10 € por cobrar») y cuando queda **cobrado**. Un solo mensaje cada vez que guardas, nada repetido.","**Recordatorio cada mañana.** A las **9:00**, si tienes trabajos **abiertos** o **por cobrar**, el bot te manda **un** mensaje con la lista y lo que te deben. Si no hay nada pendiente, no manda nada. Solo uno al día, aunque reinicies o actualices.","**Nueva orden /servicios** en el bot: te dice los trabajos abiertos y los que faltan por cobrar, con cuánto falta en cada uno. También sale en **/resumen**.","Puedes quitar estos avisos en **Administración → Bot de Telegram** (casillas «Servicios» y «Servicios pendientes»). Si tienes desactivados los servicios de informática o de manitas en Ajustes, esos trabajos no avisan."]],
  ['1.0.100',["**Pagos a cuenta de más = propina.** En un trabajo de Servicios, si lo que te han pagado a cuenta llega al precio, el trabajo queda **cobrado** solo. Si es más, lo que pasa del precio cuenta como **propina** y suma al beneficio. Por ejemplo, cobras **30 €** (3 h × 10 €) y te da **60 €**: sale «Pagado 60 € de 30 € · 30 € de propina», y esos 30 € de más se suman al beneficio como propina. «Pendiente de cobrar» ya descuenta lo pagado a cuenta.","**Activar o quitar los servicios.** En **Administración** hay un apartado nuevo, **«Servicios»**, con dos interruptores: **«Servicios de informática»** y **«Servicios de manitas»**. Si solo imprimes en 3D, desactiva los dos: la sección **«Servicios»** desaparece del menú y del Panel. Con uno solo activado, al crear un trabajo solo salen sus tipos (con manitas solo, el trabajo nuevo ya sale como Manitas). Los trabajos que ya tengas no se borran y vuelven al activarlo. Por defecto los dos siguen activados."]],
  ['1.0.99',["**Pagos a cuenta (señal).** En los **pedidos** y en los **trabajos de Servicios** (Manitas, informática…) hay un apartado nuevo, **«Pagos a cuenta»**: pones lo que te ha dado y cómo (por ejemplo **50 €** en efectivo) y pulsas **«+ Apuntar pago a cuenta»**. Sale **«Pagado 50 € de 60 € · faltan 10 €»**, también en la lista. Puedes apuntar más pagos hasta que esté todo. En un pedido, al pulsar «Entregar y cobrar», el ticket te dice **lo que ya te pagó y lo que falta por cobrar**, y el botón cobra solo lo que falta. El ticket sigue siendo por el total, así que la ganancia cuenta entera ese día.","**Fotos en los trabajos de Servicios.** Al abrir un trabajo (Manitas, informática…), también los ya terminados, hay un apartado nuevo, **«Fotos del trabajo»**: pulsa **«📷 Añadir fotos»** y elige las fotos de lo que has hecho (todas las que quieras). Tócalas para verlas en grande y quítalas con la ✕. Quedan guardadas con el trabajo, y en la lista sale 📷 con cuántas tiene. Con **«📤 Enviar las fotos»** se las mandas al cliente desde el móvil."]],
@@ -3924,7 +4000,7 @@ function go(v){if(v==='servicios'&&!svcOn())v='panel';if(!V[v])return;const from
  if((from==='piezas'||from==='productos')&&v!==from){S.lowOnly=false;S.showOff=false}S.view=v;S.q='';closeSide();render();scrollTo(0,0)}
 const navD=()=>(history.state&&+history.state.d)||0;
 const backBtn=()=>navD()>0?`<button class="btn gh backb" id="backb" type="button">← Volver</button>`:'';
-addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(/^granja\/IMP-\d+$/i.test(v)){const f=farmFromCode(v);go('granja');if(f)farmDetail(f.id);return}if(V[v]&&v!==S.view)go(v)});
+addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(/^cama\//i.test(v)){try{history.replaceState({v:S.view,d:0},'','#'+S.view)}catch(e){}camaScan(v.slice(5));return}if(/^granja\/IMP-\d+$/i.test(v)){const f=farmFromCode(v);go('granja');if(f)farmDetail(f.id);return}if(V[v]&&v!==S.view)go(v)});
 
 /* ======================= EVENTOS ======================= */
 $('#theme').onclick=toggleTheme;
@@ -4054,7 +4130,7 @@ document.addEventListener('click',async e=>{
   case 'delej':confirmBox('Se borrarán solo los registros de ejemplo. Lo que hayas creado tú se queda.',async()=>{for(const k of ['sales','moves','prints','expenses','jobs','quotes','products','customers','collabs','spools'])for(const x of S[k].filter(x=>/^ej/.test(x.id)))await del(k,x.id);toast('Datos de ejemplo borrados')});break;
  }
 });
-const h=location.hash.slice(1);if(V[h])S.view=h;else if(/^granja\/IMP-\d+$/i.test(h)){S.view='granja';S.pendingFarm=h.slice(7)}
+const h=location.hash.slice(1);if(V[h])S.view=h;else if(/^granja\/IMP-\d+$/i.test(h)){S.view='granja';S.pendingFarm=h.slice(7)}else if(/^cama\//i.test(h)){S.pendingCama=h.slice(5)}
 try{if(localStorage.getItem('t3d-kiosk')==='1'&&!location.hash.slice(1))S.view='taller'}catch(e){}
 try{history.replaceState({v:S.view,d:0},'','#'+S.view)}catch(e){}
 doRender();
@@ -4067,7 +4143,7 @@ function subscribeAll(){
  const timer=setTimeout(()=>{if(!live)status(false,'Sin conexión todavía…')},10000);
  const ok=snap=>{if(!snap.metadata.fromCache&&!live){live=true;clearTimeout(timer);status(true,IN_ARTIFACT?'Todo guardado en la nube':'Guardado en tu servidor')}else if(!snap.metadata.fromCache)clearTimeout(timer)};
  const fail=()=>{clearTimeout(timer);status(false,'Error de conexión')};
- const sub=(col,q)=>q.onSnapshot(snap=>{S[col]=snap.docs.map(d=>({id:d.id,...d.data()}));if(col==='spools')fixOpenSpools();if(col==='farmlog')farmNotify();ok(snap);if(col==='farm'&&S.pendingFarm){const pf=farmFromCode(S.pendingFarm);if(pf){S.pendingFarm='';setTimeout(()=>farmDetail(pf.id),50)}}if(col==='products')S.cart=S.cart.filter(l=>l.custom||S.products.some(p=>p.id===l.id));render()},fail);
+ const sub=(col,q)=>q.onSnapshot(snap=>{S[col]=snap.docs.map(d=>({id:d.id,...d.data()}));if(col==='spools')fixOpenSpools();if(col==='farmlog')farmNotify();ok(snap);if(col==='farm'&&S.pendingFarm){const pf=farmFromCode(S.pendingFarm);if(pf){S.pendingFarm='';setTimeout(()=>farmDetail(pf.id),50)}}if((col==='queue'||col==='orders')&&S.pendingCama&&camaFromCode(S.pendingCama)){const pc=S.pendingCama;S.pendingCama='';setTimeout(()=>camaScan(pc),400)}if(col==='products')S.cart=S.cart.filter(l=>l.custom||S.products.some(p=>p.id===l.id));render()},fail);
  if(IN_ARTIFACT)db.collection('appusers').onSnapshot(snap=>{if(snap.metadata.fromCache&&snap.empty&&!authReady)return;S.appusers=snap.docs.map(d=>({id:d.id,...d.data()}));checkLocalAuth()},()=>{authReady=true;$('#login').hidden=true});
  ['products','customers','collabs','spools','quotes','orders','profiles','farm','queue'].forEach(c=>sub(c,db.collection(c)));
  ['sales','expenses','prints','moves','jobs','farmlog'].forEach(c=>sub(c,db.collection(c).orderBy('date','desc').limit(1000)));
