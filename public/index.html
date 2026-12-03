@@ -9,7 +9,7 @@
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="i18n.js?v=1.0.119"></script>
+<script src="i18n.js?v=1.0.120"></script>
 <script>window.T=window.T||(s=>s);window.TL=window.TL||(s=>s);window.T3D_LANG=window.T3D_LANG||'es';window.T3D_LOCALE=window.T3D_LOCALE||T3D_LOCALE;window.setLang=window.setLang||(()=>{})</script>
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/JsBarcode.all.min.js"></script>
@@ -1026,7 +1026,7 @@ function showProduct(id){
   ${soldByColor(p)}
   ${mv.length?`<div><h3 style="margin-bottom:4px">Últimos movimientos</h3>${mv.map(m=>`<div class="note" style="display:flex;justify-content:space-between;gap:8px"><span>${fdate(m.date)} · ${esc(MVT[m.type]||m.type)}${m.color?' · '+esc(m.color):''}</span><b class="${m.qty>=0?'up':'dn'}">${m.qty>0?'+':''}${m.qty}</b></div>`).join('')}</div>`:''}
  </div></div>
- <div class="acts"><button class="btn gh" data-edit="${esc(id)}">Editar</button><button class="btn gh" data-dup="${esc(id)}">Duplicar</button><button class="btn gh" data-dupn="${esc(id)}">${esc(T('Crear varias como esta'))}</button><button class="btn gh" data-toff="${esc(id)}" style="margin-right:auto">${p.off?'Activar':'Desactivar'}</button><button class="btn gh" data-lab1="p:${esc(id)}">${ico('qr')}Etiqueta</button><button class="btn gh" data-adj="${esc(id)}">Ajustar stock</button><button class="btn gh" data-ig="${esc(id)}">${ico('ig')}Instagram</button><button class="btn gh" data-ig="${esc(id)}|wa" style="color:#128c4b;border-color:#25d366">WhatsApp</button><button class="btn gh" data-ig="${esc(id)}|tg" style="color:#1b7fb3;border-color:#229ed9">Telegram</button><button class="btn sf" data-print="${esc(id)}">Registrar impresión</button><button class="btn" data-sell="${esc(id)}" ${(+p.stock||0)>0?'':'disabled'}>Vender</button></div>`,true);
+ <div class="acts"><button class="btn gh" data-edit="${esc(id)}">Editar</button><button class="btn gh" data-dup="${esc(id)}">Duplicar</button><button class="btn gh" data-dupn="${esc(id)}">${esc(T('Crear varias como esta'))}</button><button class="btn gh" data-toff="${esc(id)}" style="margin-right:auto">${p.off?'Activar':'Desactivar'}</button><button class="btn gh" data-lab1="p:${esc(id)}">${ico('qr')}Etiqueta</button><button class="btn gh" data-adj="${esc(id)}">Ajustar stock</button><button class="btn gh" data-ig="${esc(id)}">${ico('ig')}Instagram</button><button class="btn gh" data-ig="${esc(id)}|wa" style="color:#128c4b;border-color:#25d366">WhatsApp</button><button class="btn gh" data-ig="${esc(id)}|tg" style="color:#1b7fb3;border-color:#229ed9">Telegram</button><button class="btn sf" data-print="${esc(id)}">Registrar impresión</button><button class="btn" data-sell="${esc(id)}">Vender</button></div>`,true);
  paintBarcodes($('#dlg'));bindPh2(p);
 }
 /* ======================= PRODUCTOS DE REVENTA ======================= */
@@ -1101,7 +1101,7 @@ function showResale(id){const p=S.products.find(x=>x.id===id);if(!p)return;if(!S
   ${buyHist(p)}
   ${mv.length?`<div><h3 style="margin-bottom:4px">Últimos movimientos</h3>${mv.map(m=>`<div class="note" style="display:flex;justify-content:space-between;gap:8px"><span>${fdate(m.date)} · ${esc(MVT[m.type]||m.type)}${m.color?' · '+esc(m.color):''}</span><b class="${m.qty>=0?'up':'dn'}">${m.qty>0?'+':''}${m.qty}</b></div>`).join('')}</div>`:''}
  </div></div>
- <div class="acts"><button class="btn gh" data-editr="${esc(id)}">Editar</button><button class="btn gh" data-toff="${esc(id)}" style="margin-right:auto">${p.off?'Activar':'Desactivar'}</button><button class="btn gh" data-lab1="p:${esc(id)}">${ico('qr')}Etiqueta</button>${roOK0()?`<button class="btn ${p.own?'sf':'gh'}" data-rgone="${esc(id)}">Se ha gastado una</button>`:''}<button class="btn gh" data-adj="${esc(id)}">Ajustar stock</button><button class="btn gh" data-ig="${esc(id)}">${ico('ig')}Instagram</button><button class="btn gh" data-ig="${esc(id)}|wa" style="color:#128c4b;border-color:#25d366">WhatsApp</button><button class="btn gh" data-ig="${esc(id)}|tg" style="color:#1b7fb3;border-color:#229ed9">Telegram</button><button class="btn sf" data-packr="${esc(id)}">+ Compré otro pack</button>${p.own?'':`<button class="btn" data-sell="${esc(id)}" ${(+p.stock||0)>0?'':'disabled'}>Vender</button>`}</div>`,true);
+ <div class="acts"><button class="btn gh" data-editr="${esc(id)}">Editar</button><button class="btn gh" data-toff="${esc(id)}" style="margin-right:auto">${p.off?'Activar':'Desactivar'}</button><button class="btn gh" data-lab1="p:${esc(id)}">${ico('qr')}Etiqueta</button>${roOK0()?`<button class="btn ${p.own?'sf':'gh'}" data-rgone="${esc(id)}">Se ha gastado una</button>`:''}<button class="btn gh" data-adj="${esc(id)}">Ajustar stock</button><button class="btn gh" data-ig="${esc(id)}">${ico('ig')}Instagram</button><button class="btn gh" data-ig="${esc(id)}|wa" style="color:#128c4b;border-color:#25d366">WhatsApp</button><button class="btn gh" data-ig="${esc(id)}|tg" style="color:#1b7fb3;border-color:#229ed9">Telegram</button><button class="btn sf" data-packr="${esc(id)}">+ Compré otro pack</button>${p.own?'':`<button class="btn" data-sell="${esc(id)}">Vender</button>`}</div>`,true);
  paintBarcodes($('#dlg'));bindPh2(p)}
 function editResale(id,pre={}){
  const p=Object.assign({name:'',cat:'Pilas',price:2,packPrice:'',packUnits:'',stock:'',min:5,code:'',noRestock:false,buy:'',notes:'',photo:''},S.products.find(x=>x.id===id)||{},pre);let ph=p.photo||'';
@@ -3894,7 +3894,7 @@ function editUser(u){const isNew=!u;u=u||{name:'',username:'',role:'editor',acti
  const d=$('#delu');if(d)d.onclick=()=>confirmBox('¿Borrar el usuario @'+u.username+'?',async()=>{if(IN_ARTIFACT){if(u.role==='admin'&&S.appusers.filter(x=>x.role==='admin').length<=1){toast('Tiene que quedar al menos un administrador');return}await del('appusers',u.id);return}await api('DELETE','api/users/'+encodeURIComponent(u.id))})}
 
 /* ======================= AJUSTES ======================= */
-const WEB_VERSION='1.0.119';
+const WEB_VERSION='1.0.120';
 const appVersion=()=>(navigator.userAgent.match(/Taller3DPanelAndroid\/([\d.]+)/)||[])[1];
 const REPO_URL='https://github.com/iaonlineapps/taller3dpanel',APK_URL='app/Taller3DPanel.apk';
 /* La APK viaja con la web (public/app/): version.json dice cuál es la última. Si abres la web desde una app
@@ -3907,6 +3907,7 @@ async function appUpdateCheck(){const mine=appVersion();if(!mine)return;let v=''
 const webVer=()=>SRV.version||WEB_VERSION;
 /* Novedades de la web (las de la app Android van en android/NOVEDADES.md) */
 const NEWS=[
+ ['1.0.120',["**Arreglado el botón «Vender» de la ficha de la pieza.** En el PC te dejaba en «Piezas y stock» sin abrir la venta; ahora te lleva al ticket con la pieza puesta y a **Cliente**. Y si la pieza **no tiene stock**, ya no se queda gris: te pregunta si **ya la vendiste hace tiempo** (pones la fecha y se apunta sin tocar el stock) o si **la acabas de imprimir** (la suma al stock y la vende en un solo paso, sin pasar por «Registrar impresión»)."]],
  ['1.0.119',["**Las camas del 3MF también en la pieza.** Al subir un 3MF en «Nueva pieza» o «Editar pieza», la app lee sus camas (plates de Bambu Studio) y te enseña **«Se imprime en 2 camas»** con la imagen, los objetos, los gramos y el tiempo de cada una. Se guarda con la pieza y sale en su ficha. Cuando pongas esa pieza en un pedido, en **«Camas»** tienes el botón **«Crear las 2 camas del 3MF de…»** y se crean solas, sin volver a subir el archivo."]],
  ['1.0.118',["**Beneficio en la ficha de la pieza.** Debajo del precio y el coste ves cuánto ganas por pieza, en euros y en porcentaje del precio de venta (por ejemplo coste 6 €, venta 20 € → beneficio 14 €, 70 %). Cambia al momento si tocas el precio, el coste o los extras, y sale en rojo si pierdes dinero.","**«Vender» desde la ficha te pregunta a quién.** Al pulsar «Vender» en una pieza se abre el ticket con la pieza ya puesta y te lleva directo a **Cliente** para que elijas a quién se lo vendes (o lo crees con el «+»). Luego pulsas «Cobrar».","**WhatsApp y Telegram a la vista.** En la ficha de la pieza ahora hay tres botones: **Instagram**, **WhatsApp** y **Telegram**. Cada uno abre directamente su mensaje con la foto de la pieza, listo para mandar."]],
  ['1.0.117',["**Coste de imprimir la pieza, siempre solo.** Cuando una pieza nueva lleva un archivo 3D (desde un pedido, con «Pieza nueva» o al crear las camas desde el 3MF), la app lo lee sola igual que la calculadora: **gramos de cada color, cambios de color y purga, horas, luz, máquina y fallos**, y deja el **coste completo** en la ficha con su desglose. Si no pones precio de venta, pone el sugerido.","**Ficha de la pieza más grande.** La ventana de crear o editar una pieza (y los productos de reventa) es ahora **más ancha y más alta** en el ordenador, con letra más grande en los campos."]],
@@ -4190,6 +4191,20 @@ $('#gres').addEventListener('mousedown',e=>{const b=e.target.closest('[data-gr]'
 let skipPop=0;
 function modal(h,wide){const d=$('#dlg'),ov=$('#ov');d.className='dlg'+(wide==='big'?' w dlgxl':wide?' w':'');d.innerHTML=h;if(S._mback&&!d.querySelector(S._mback.sel))S._mback=null;
  if(!ov.classList.contains('show')){try{history.pushState({v:S.view,m:1,d:navD()},'','#'+S.view)}catch(e){}}ov.classList.add('show');d.scrollTop=0}
+/* Cierra la ventana y luego hace fn: espera a que el «atrás» del historial termine, si no, te devolvería a la sección anterior */
+function afterClose(fn){closeModal();if(!skipPop){fn();return}let done=false;const run=()=>{if(done)return;done=true;fn()};addEventListener('popstate',()=>setTimeout(run,0),{once:true});setTimeout(run,600)}
+/* «Vender» desde la ficha de la pieza: abre el ticket con la pieza y te lleva a Cliente. Sin stock, pregunta cuándo la vendiste. */
+function sellFromCard(pid){const p=S.products.find(x=>x.id===pid);if(!p)return;
+ const inCart=S.cart.filter(l=>l.id===p.id&&!l.custom).reduce((t,l)=>t+l.qty,0),left=(+p.stock||0)-inCart;
+ const open=()=>{go('vender');addCart(p.id,1);setTimeout(()=>{const tk=$('#ticket');if(!tk)return;tk.classList.add('open');const cs=$('#cust');(cs||tk).scrollIntoView({block:'center',behavior:'smooth'});if(cs){cs.focus();const w=cs.closest('div[style*="gap:5px"]')||cs;w.style.transition='box-shadow .3s';w.style.boxShadow='0 0 0 3px color-mix(in srgb,var(--pri) 45%,transparent)';w.style.borderRadius='12px';setTimeout(()=>{w.style.boxShadow=''},2600)}toast(T('Elige a quién se lo vendes y pulsa Cobrar'))},350)};
+ if(left>0||pastFree()){afterClose(open);return}
+ const y=dtLocal(Date.now()-864e5);
+ modal(`<h2>${esc(T('No te queda stock de «{}»').replace('{}',p.name))}</h2><p class="note" style="margin:0">${esc(T('Si ya la vendiste hace tiempo, pon cuándo y la apunto con esa fecha sin tocar el stock. Si la acabas de imprimir, pulsa «La acabo de imprimir» y la sumo al stock y la vendo en un paso.'))}</p>
+ <label>${esc(T('¿Cuándo la vendiste?'))}<input type="datetime-local" id="sfdt" value="${esc(y)}" max="${esc(dtLocal(Date.now()))}"></label>
+ <div class="acts"><button type="button" class="btn gh" data-close>${esc(T('Cancelar'))}</button><button type="button" class="btn sf" id="sfok">${esc(T('Vender con esa fecha'))}</button><button type="button" class="btn" id="sfpr">${esc(T('La acabo de imprimir: súmala y véndela'))}</button></div>`);
+ $('#sfpr').onclick=async()=>{if(hasVars(p)){afterClose(()=>registerPrint(p.id));return}const b=$('#sfpr');b.disabled=true;
+  try{await put('prints','',{pid:p.id,name:p.name,qty:1,printer:p.printer||'',grams:+p.grams||0,hours:+p.hours||0,date:Date.now(),spool:''});await stockMove(p,1,'impresion',p.printer||'');S.sdate='';afterClose(open)}catch(_){b.disabled=false;toast('No se pudo guardar')}};
+ $('#sfok').onclick=()=>{const v=$('#sfdt').value,t=new Date(v).getTime();if(!isFinite(t)||t>Date.now()-6e5){toast(T('Pon una fecha pasada'));return}S.sdate=v;S.sstock=false;afterClose(open)}}
 function closeModal(){const ov=$('#ov');if(!ov.classList.contains('show'))return;
  /* Volver a la ventana anterior (p. ej. al pedido después de crear una pieza nueva desde él) */
  const bk=S._mback;if(bk&&$('#dlg '+bk.sel)){S._mback=null;setTimeout(bk.fn,0);return}
@@ -4317,7 +4332,7 @@ document.addEventListener('click',async e=>{
  else if(d.showr)showResale(d.showr);else if(d.editr){closeModal();editResale(d.editr)}else if(d.packr)buyPack(d.packr);
  else if(d.dupn)dupMany(d.dupn);else if(d.dup)dupProduct(d.dup);else if(d.show)showProduct(d.show);else if(d.edit)editProduct(d.edit);else if(d.print)registerPrint(d.print);else if(d.rgone){const q=S.products.find(x=>x.id===d.rgone);if(!q)return;if(!(+q.stock>0)){toast('Ya no te queda ninguna');return}const c=hasVars(q)?(q.variants.find(v=>+v.stock>0)||{}).color:'';stockMove({...q,...(hasVars(q)?{variants:q.variants.map(v=>({...v}))}:{})},-1,'uso','Gastada',c?{color:c}:{}).then(()=>{toast(T('Apuntada 1 gastada: te quedan {}').replace('{}',num(Math.max(0,(+q.stock||0)-1))));setTimeout(()=>showResale(q.id),150)}).catch(()=>toast('No se pudo guardar'))}
  else if(d.adj)adjustStock(d.adj);
- else if(d.sell){const p=S.products.find(x=>x.id===d.sell);closeModal();if(p&&S.cart.filter(l=>l.id===p.id&&!l.custom).reduce((t,l)=>t+l.qty,0)<(+p.stock||0)){go('vender');addCart(p.id,1);setTimeout(()=>{const tk=$('#ticket');if(!tk)return;tk.classList.add('open');const cs=$('#cust');(cs||tk).scrollIntoView({block:'center',behavior:'smooth'});if(cs){cs.focus();const w=cs.closest('div[style*="gap:5px"]')||cs;w.style.transition='box-shadow .3s';w.style.boxShadow='0 0 0 3px color-mix(in srgb,var(--pri) 45%,transparent)';w.style.borderRadius='12px';setTimeout(()=>{w.style.boxShadow=''},2600)}toast(T('Elige a quién se lo vendes y pulsa Cobrar'))},350)}else toast('No queda más stock')}
+ else if(d.sell)sellFromCard(d.sell)
  else if(d.dz)designCard(d.dz);else if(d.sp)editSpool(d.sp);
  else if(d.mostr)mostrModal();else if(d.rcp){const s=S.sales.find(x=>x.id===d.rcp);if(s){closeModal();receiptModal(s)}}
  else if(d.ordf){S.ordf=d.ordf;render()}else if(d.ord)editOrder(d.ord);else if('newo' in d)editOrder('');
