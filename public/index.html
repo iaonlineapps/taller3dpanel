@@ -9,7 +9,7 @@
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="i18n.js?v=1.0.113"></script>
+<script src="i18n.js?v=1.0.114"></script>
 <script>window.T=window.T||(s=>s);window.TL=window.TL||(s=>s);window.T3D_LANG=window.T3D_LANG||'es';window.T3D_LOCALE=window.T3D_LOCALE||T3D_LOCALE;window.setLang=window.setLang||(()=>{})</script>
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/JsBarcode.all.min.js"></script>
@@ -3321,11 +3321,13 @@ function applyToPiece(){const c=S.calc,r=calcCompute(c);
 /* Calculadora → pedido: la pieza (nueva o una que ya está en el pedido) se guarda con su coste, material y precio y queda puesta en el pedido */
 function calcToOrder(){const c=calcRead(),r=calcCompute(c),d=calcPieceData(),ords=(S.orders||[]).filter(oOpen).sort((a,b)=>(+b.num||0)-(+a.num||0)),co=S.calcOrder;
  const lines=o=>(o&&o.lines||[]).filter(l=>l.pid);
+ /* la pieza del pedido que más probablemente es: la del mismo archivo, la del mismo nombre o, si solo hay una, esa */
+ const def=(o,ls)=>{if(!ls.length)return -1;const fid=co&&co.file&&co.file.id,nm=ntxt(c.name);let i=ls.findIndex(l=>{const p=S.products.find(q=>q.id===l.pid);return fid&&p&&p.fileId===fid});if(i<0&&nm)i=ls.findIndex(l=>ntxt(l.name)===nm);return i>=0?i:0};
  modal(`<h2>${esc(T('Añadir a un pedido'))}</h2><p class="note" style="margin:0">${esc(T('La pieza se guarda con su coste ({}), su material, sus gramos y sus horas, y entra en el pedido con el precio de venta ({}).').replace('{}',money(r.unit)).replace('{}',money(r.price)))}</p>
  <label>${esc(T('Pedido'))}<select id="c2oo"><option value="">${esc(T('＋ Pedido nuevo'))}</option>${ords.map(o=>`<option value="${esc(o.id)}" ${co&&co.id===o.id||(!co&&o===ords[0])?'selected':''}>#${esc(o.num)} · ${esc(o.customerName||T('Sin cliente'))} · ${esc(ostL(o.status))}</option>`).join('')}</select></label>
  <div id="c2ol"></div>
  <div class="acts"><button class="btn gh" data-close>${esc(T('Cancelar'))}</button><button class="btn" id="c2ook">${esc(T('Seguir'))}</button></div>`);
- const paint=()=>{const o=ords.find(x=>x.id===$('#c2oo').value),ls=lines(o);$('#c2ol').innerHTML=`<label>${esc(T('¿Qué pieza es?'))}<select id="c2op"><option value="">${esc(T('Una pieza nueva con estos datos'))}</option>${ls.map((l,i)=>`<option value="${i}">${esc(T('Es «{}», que ya está en el pedido').replace('{}',l.name))}</option>`).join('')}</select></label>`};
+ const paint=()=>{const o=ords.find(x=>x.id===$('#c2oo').value),ls=lines(o);$('#c2ol').innerHTML=`<label>${esc(T('¿Qué pieza es?'))}<select id="c2op"><option value="">${esc(T('Una pieza nueva con estos datos'))}</option>${ls.map((l,i)=>`<option value="${i}" ${i===def(o,ls)?'selected':''}>${esc(T('Es «{}», que ya está en el pedido').replace('{}',l.name))}</option>`).join('')}</select></label>${ls.length?`<div class="note">${esc(T('Si es la que ya está, se actualiza con los nuevos costes y no se repite.'))}</div>`:''}`};
  $('#c2oo').onchange=paint;paint();
  $('#c2ook').onclick=async()=>{const oid=$('#c2oo').value,o=ords.find(x=>x.id===oid),li=$('#c2op').value,base=co&&co.id===oid&&co.dr?co.dr:null;
   const L0=base&&base.L?base.L.filter(z=>z.pid):(o?o.lines||[]:[]).map(x=>({...x}));
@@ -3389,6 +3391,7 @@ function editOrder(id,dr){const o0=(S.orders||[]).find(x=>x.id===id),o={date:Dat
  const calcFromOrder=async fl=>{const dr=draft();try{toast('Abriendo el archivo en la calculadora…');const r=await fetch('api/files/'+encodeURIComponent(fl.id));if(!r.ok)throw 0;const file=new File([await r.blob()],fl.name);
   S.calcOrder={id,dr,num:o.num||'',file:{id:fl.id,name:fl.name,size:fl.size},cn:f.cn.value.trim()};closeModal();await new Promise(ok=>setTimeout(ok,250));S.qtab='calc';S.calc=calcDefaults();lastModel=null;go('presupuestos');for(let k=0;k<20&&!$('#calcf');k++)await new Promise(ok=>setTimeout(ok,50));await loadModel(file)}catch(e){toast('No se pudo abrir el archivo')}};
  /* Pieza que no está en el catálogo: se crea con su ficha normal y vuelve al pedido ya añadida */
+ {const fillPh=()=>{const c=S.customers.find(x=>ntxt(x.name)===ntxt(f.cn.value));if(c&&c.phone&&!f.ph.value.trim())f.ph.value=c.phone};f.cn.addEventListener('change',fillPh);f.cn.addEventListener('input',fillPh)}
  const draft=()=>{const b=build();return {...b,L:L.map(x=>({...x})),files:files.map(x=>({...x})),customerName:f.cn.value,status:f.st.value}};
  const newPiece=fl=>{const g=+$('#ong').value||0,nm=$('#onn').value.trim()||(fl?fl.name.replace(/(\.gcode)?\.(stl|3mf|step|stp|obj)$/i,'').replace(/[_-]+/g,' '):''),dr=draft();
   const back=(pid,d)=>{const q=S.products.find(z=>z.id===pid)||{...d,id:pid};dr.L=dr.L.filter(x=>x.pid);dr.L.push({pid,name:q.name||d.name,qty:1,price:+(q.price||d.price)||0,note:''});editOrder(id,dr);toast('Pieza creada y añadida al pedido')};
@@ -3864,7 +3867,7 @@ function editUser(u){const isNew=!u;u=u||{name:'',username:'',role:'editor',acti
  const d=$('#delu');if(d)d.onclick=()=>confirmBox('¿Borrar el usuario @'+u.username+'?',async()=>{if(IN_ARTIFACT){if(u.role==='admin'&&S.appusers.filter(x=>x.role==='admin').length<=1){toast('Tiene que quedar al menos un administrador');return}await del('appusers',u.id);return}await api('DELETE','api/users/'+encodeURIComponent(u.id))})}
 
 /* ======================= AJUSTES ======================= */
-const WEB_VERSION='1.0.113';
+const WEB_VERSION='1.0.114';
 const appVersion=()=>(navigator.userAgent.match(/Taller3DPanelAndroid\/([\d.]+)/)||[])[1];
 const REPO_URL='https://github.com/iaonlineapps/taller3dpanel',APK_URL='app/Taller3DPanel.apk';
 /* La APK viaja con la web (public/app/): version.json dice cuál es la última. Si abres la web desde una app
@@ -3877,6 +3880,7 @@ async function appUpdateCheck(){const mine=appVersion();if(!mine)return;let v=''
 const webVer=()=>SRV.version||WEB_VERSION;
 /* Novedades de la web (las de la app Android van en android/NOVEDADES.md) */
 const NEWS=[
+ ['1.0.114',["**Teléfono del cliente solo.** En un pedido, al poner un cliente que ya tienes guardado, se rellena su **teléfono**.","**Calculadora → pedido sin repetir.** Al pulsar «Añadir a un pedido», si el pedido ya tiene esa pieza, sale elegida para **actualizarla con los nuevos costes** en vez de crear otra."]],
  ['1.0.113',["**Con el nombre del cliente.** En «Añadir a la cola» del Modo taller, las piezas de los pedidos salen con el **nombre del cliente** (por ejemplo «Esfera Navidad Mini Led RGB Personalizada · Vilma»), en los botones de arriba y en la lista «Pieza», en el grupo «Para un pedido»."]],
  ['1.0.112',["**Pedidos en «Añadir a la cola».** En el Modo taller, al pulsar «+ Añadir» en la cola, arriba salen tus **pedidos abiertos**: pulsas uno y lo añades como su **cama siguiente** (en cola, imprimiéndose ya en una impresora o ya impresa)."]],
  ['1.0.111',["**Añadir una cama desde el Modo taller.** En «Pedidos por camas» cada pedido tiene ahora el botón **«+ Añadir una cama»**: pones cuántas piezas lleva y cómo está (en cola, imprimiéndose ya en una impresora o ya impresa), igual que en el pedido."]],
