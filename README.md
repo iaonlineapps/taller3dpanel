@@ -73,7 +73,9 @@ una base de datos SQLite propia, dentro de tu instalación.
   lo que cobras, lo que te cuesta y si está cobrado. Resguardo con código de barras. También
   **trabajos de manitas** (carpintería, fontanería, electricidad…) con el material aparte. En cada trabajo,
   **pagos a cuenta** y **todas las fotos que quieras** de lo que has hecho (se guardan como archivos en
-  tu instalación, junto a los de los pedidos).
+  tu instalación, junto a los de los pedidos). Si te pagan **más del precio**, lo de más cuenta como **propina**. Los servicios de
+  informática y de manitas se **activan o se quitan** en Administración (por defecto, activados): si solo
+  imprimes en 3D, la sección «Servicios» desaparece.
 - **Clientes** (lo que ha gastado y lo que debe cada uno), **colaboradores** (lo que pagan, lo que
   venden y lo que les debes devolver) y **gastos** por categoría y por área.
 - **Granja de impresoras** (opcional, se activa en Ajustes): cada impresora con su **QR** para
@@ -289,7 +291,7 @@ printed parts with photos, a point of sale with **QR / barcode scanner** support
 with your company logo and tax details, a **print cost calculator** that reads **STL and 3MF** files
 (exact grams and time from sliced Bambu Studio 3MF files, or an estimate from your printer profile),
 customers, expenses, collaborators, an optional **printer farm** (QR per printer, live status and control of Bambu Lab printers in LAN Only + Developer Mode over MQTT; the install itself acts as the print server, see docs/GRANJA.md), filament spools (with a brand catalogue and spool QR reading), Klipper (Moonraker), OctoPrint and PrusaLink printers in the farm too, an optional **Telegram bot** that alerts you when a print starts, reaches 25/50/75 %, finishes or fails, when stock runs out and when a sale comes in, and answers `/status`, `/stock`, `/sales` (see docs/TELEGRAM.md), an **Administration** section for the owner (users, farm, Telegram bot, backups),
-**USB label and receipt printers** installed automatically on update (Brother QL with DK rolls: 62 mm, 54 mm, 62 × 29, 62 × 100 and 29 × 90 mm two-in-one labels; ESC/POS thermal 80/58 mm receipt printers), labels and receipts printed straight to them, scanning a receipt or farm printer barcode opens it, printer catalogue with profiles, customer orders (photos of the finished piece, made-to-order parts, batches sent to the workshop queue, payments on account), IT and handyman jobs with payments on account and unlimited photos, stock movements, sales on credit, Instagram post generator, users
+**USB label and receipt printers** installed automatically on update (Brother QL with DK rolls: 62 mm, 54 mm, 62 × 29, 62 × 100 and 29 × 90 mm two-in-one labels; ESC/POS thermal 80/58 mm receipt printers), labels and receipts printed straight to them, scanning a receipt or farm printer barcode opens it, printer catalogue with profiles, customer orders (photos of the finished piece, made-to-order parts, batches sent to the workshop queue, payments on account), IT and handyman jobs with payments on account (overpayment counts as a tip) and unlimited photos, which can be switched on or off in Administration, stock movements, sales on credit, Instagram post generator, users
 with roles, CSV export and full backups. Light and dark mode, Android app, and all data in its own
 SQLite database inside your installation. The interface is in Spanish.
 
