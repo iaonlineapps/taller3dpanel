@@ -17,6 +17,14 @@ window.setLang=function(l){if(l!=='es'&&l!=='en')return;try{localStorage.setItem
  try{window.T3DApp&&T3DApp.setLang&&T3DApp.setLang(l)}catch(e){}
  if(l!==LANG){var u=location.href.replace(/([?&])lang=(es|en)&?/,'$1').replace(/[?&]$/,'');location.replace(u)}};
 var EN={
+"Se imprime en 1 cama":"Printed on 1 bed",
+"Se imprime en {} camas":"Printed on {} beds",
+"{} objetos":"{} objects",
+"Se guarda con la pieza: cuando la pongas en un pedido, en «Camas» te salen ya estas camas para crearlas con un botón.":"Saved with the piece: when you add it to an order, «Beds» already shows these beds so you can create them with one button.",
+"Crear la cama del 3MF de «{}»":"Create the bed from the 3MF of «{}»",
+"Crear las {} camas del 3MF de «{}»":"Create the {} beds from the 3MF of «{}»",
+"Ver las camas del 3MF de «{}»":"See the beds in the 3MF of «{}»",
+"**Las camas del 3MF también en la pieza.** Al subir un 3MF en «Nueva pieza» o «Editar pieza», la app lee sus camas (plates de Bambu Studio) y te enseña **«Se imprime en 2 camas»** con la imagen, los objetos, los gramos y el tiempo de cada una. Se guarda con la pieza y sale en su ficha. Cuando pongas esa pieza en un pedido, en **«Camas»** tienes el botón **«Crear las 2 camas del 3MF de…»** y se crean solas, sin volver a subir el archivo.":"**3MF beds in the piece too.** When you upload a 3MF in «New piece» or «Edit piece», the app reads its beds (Bambu Studio plates) and shows **«Printed on 2 beds»** with the picture, objects, grams and time of each one. It is saved with the piece and shown on its card. When you add that piece to an order, «Beds» has the button **«Create the 2 beds from the 3MF of…»** and they are created by themselves, without uploading the file again.",
 "Elige a quién se lo vendes y pulsa Cobrar":"Choose who you are selling it to and tap Charge",
 "**«Vender» desde la ficha te pregunta a quién.** Al pulsar «Vender» en una pieza se abre el ticket con la pieza ya puesta y te lleva directo a **Cliente** para que elijas a quién se lo vendes (o lo crees con el «+»). Luego pulsas «Cobrar».":"**«Sell» from the piece form asks who it's for.** When you tap «Sell» on a piece, the ticket opens with the piece already in it and takes you straight to **Customer** so you choose who you are selling it to (or create them with «+»). Then tap «Charge».",
 "**WhatsApp y Telegram a la vista.** En la ficha de la pieza ahora hay tres botones: **Instagram**, **WhatsApp** y **Telegram**. Cada uno abre directamente su mensaje con la foto de la pieza, listo para mandar.":"**WhatsApp and Telegram in sight.** The piece form now has three buttons: **Instagram**, **WhatsApp** and **Telegram**. Each one opens its message straight away with the piece photo, ready to send.",
