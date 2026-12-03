@@ -17,6 +17,10 @@ window.setLang=function(l){if(l!=='es'&&l!=='en')return;try{localStorage.setItem
  try{window.T3DApp&&T3DApp.setLang&&T3DApp.setLang(l)}catch(e){}
  if(l!==LANG){var u=location.href.replace(/([?&])lang=(es|en)&?/,'$1').replace(/[?&]$/,'');location.replace(u)}};
 var EN={
+"— Sin categoría —":"— No category —",
+"＋ Categoría nueva…":"＋ New category…",
+"Nombre de la categoría nueva":"Name of the new category",
+"**Categoría de la pieza nueva en un desplegable.** Al crear una pieza desde el pedido, la categoría ya no hay que escribirla: eliges una de tus categorías (ya sale **Lampara LightBox**) o pulsas «＋ Categoría nueva…». La categoría nueva se guarda para la próxima vez y se recuerda la última que usaste.":"**New piece category in a drop-down.** When you create a piece from the order, you no longer have to type the category: pick one of your categories (**Lampara LightBox** is already there) or tap «＋ New category…». The new category is saved for next time and the last one you used is remembered.",
 "Estimación calculada con {} colores del 3MF":"Estimate calculated with {} colours from the 3MF",
 "Colores del 3MF:":"Colours in the 3MF:",
 "lo pintado a mano es aproximado":"hand painting is approximate",
