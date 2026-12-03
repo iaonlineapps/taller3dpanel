@@ -211,12 +211,32 @@ function pushLive(id) {
 // empieza, se pausa, termina o falla cada impresión (aunque nadie tenga la web abierta).
 const tracks = new Map(); // id -> { online, state, file, startAt }
 const delOldLog = db.prepare("DELETE FROM docs WHERE col='farmlog' AND id IN (SELECT id FROM docs WHERE col='farmlog' ORDER BY updated DESC LIMIT -1 OFFSET 5000)");
+// Horas de impresión de cada impresora: se guardan en la propia impresora (el historial se recorta y no sirve para sumarlas)
+function addPrintH(pid, mins) {
+  mins = +mins || 0; if (!pid || mins <= 0) return;
+  const row = q.getDoc.get('farm', pid); if (!row) return;
+  let d; try { d = JSON.parse(row.data); } catch { return; }
+  d.printH = +((+d.printH || 0) + mins / 60).toFixed(3);
+  q.putDoc.run('farm', pid, JSON.stringify(d), Date.now(), 'farm'); broadcast({ col: 'farm', id: pid, data: d });
+  try { bot.maintCheck(pid, d); } catch (e) { console.error('Telegram:', e.message); }
+}
+// Una vez: las impresoras sin printH lo sacan del historial que haya
+try {
+  const logs = db.prepare("SELECT data FROM docs WHERE col='farmlog'").all().map(r => { try { return JSON.parse(r.data); } catch { return {}; } });
+  for (const r of db.prepare("SELECT id,data FROM docs WHERE col='farm'").all()) {
+    let d; try { d = JSON.parse(r.data); } catch { continue; }
+    if (d.printH != null) continue;
+    d.printH = +(logs.filter(e => e.pid === r.id && (e.ev === 'finish' || e.ev === 'fail')).reduce((t, e) => t + (+e.mins || 0), 0) / 60).toFixed(3);
+    q.putDoc.run('farm', r.id, JSON.stringify(d), Date.now(), 'farm');
+  }
+} catch (e) { console.error('printH:', e.message); }
 function logEv(pid, ev, extra = {}) {
   let name = ''; try { name = JSON.parse((q.getDoc.get('farm', pid) || {}).data || '{}').name || ''; } catch { }
   const id = 'L' + Date.now().toString(36) + crypto.randomBytes(3).toString('hex');
   const d = { pid, name, ev, date: Date.now(), auto: true, ...extra };
   q.putDoc.run('farmlog', id, JSON.stringify(d), Date.now(), 'farm'); broadcast({ col: 'farmlog', id, data: d });
   if (Math.random() < 0.02) delOldLog.run();
+  if (ev === 'finish' || ev === 'fail') addPrintH(pid, extra.mins);
   { const l = links.get(pid); bot.printerEvent(ev, d, l ? l.link.summary() : null); }
 }
 const RUN = new Set(['RUNNING', 'PREPARE', 'SLICING']);
@@ -454,7 +474,11 @@ const server = http.createServer(async (req, res) => {
         let d = cleanDoc(await readBody(req));
         const prevRow = q.getDoc.get(col, id);
         if (M === 'PATCH') { if (!prevRow) return send(res, 404, { error: 'No existe' }); d = { ...JSON.parse(prevRow.data), ...d }; }
+        // Las horas de impresión las lleva el servidor: una ficha vieja del navegador no las puede bajar
+        if (col === 'farm' && prevRow) { try { const pv = JSON.parse(prevRow.data); if (pv.printH != null) d.printH = pv.printH; } catch { } }
         q.putDoc.run(col, id, JSON.stringify(d), Date.now(), me.id);
+        if (col === 'farmlog' && !prevRow && (d.ev === 'finish' || d.ev === 'fail')) addPrintH(d.pid, d.mins);
+        if (col === 'farm') { try { bot.maintCheck(id, d); } catch (e) { console.error('Telegram:', e.message); } }
         if (col === 'products' || col === 'sales' || col === 'jobs') { try { bot.docChanged(col, prevRow ? JSON.parse(prevRow.data) : null, d); } catch (e) { console.error('Telegram:', e.message); } } broadcast({ col, id, data: d }); if (col === 'farm') farmSync(); return send(res, 200, { ok: true });
       }
       if (M === 'DELETE') { q.delDoc.run(col, id); broadcast({ col, id, data: null }); if (col === 'farm') { delSecret.run(id); farmSync(); } return send(res, 200, { ok: true }); }

@@ -17,6 +17,23 @@ window.setLang=function(l){if(l!=='es'&&l!=='en')return;try{localStorage.setItem
  try{window.T3DApp&&T3DApp.setLang&&T3DApp.setLang(l)}catch(e){}
  if(l!==LANG){var u=location.href.replace(/([?&])lang=(es|en)&?/,'$1').replace(/[?&]$/,'');location.replace(u)}};
 var EN={
+"Limpiar y engrasar ejes y varillas":"Clean and grease axes and rods",
+"Limpiar la boquilla y el hotend":"Clean the nozzle and hotend",
+"Revisar la tensión de las correas":"Check belt tension",
+"Engrasar los husillos del eje Z":"Grease the Z-axis lead screws",
+"Limpiar ventiladores y quitar el polvo":"Clean fans and remove dust",
+"Revisar o cambiar el tubo PTFE":"Check or replace the PTFE tube",
+"Toca: {}":"Due: {}",
+"Tocan {} mantenimientos":"{} maintenance tasks due",
+"cada":"every",
+"toca ya":"due now",
+"{} h de más":"{} h over",
+"faltan {} h":"{} h left",
+"Hecho":"Done",
+"Cuenta las horas de impresión. Al pulsar «Hecho» vuelve a empezar. Los avisos que manda la propia impresora salen arriba y en Telegram.":"It counts printing hours. Tap «Done» to start again. Alerts sent by the printer itself show above and on Telegram.",
+"Apuntado: mantenimiento hecho":"Saved: maintenance done",
+"Toca hacer mantenimiento":"Maintenance due",
+"**Avisos de mantenimiento de cada impresora.** En la ficha de cada impresora hay un apartado nuevo, **«🔧 Mantenimiento»**: engrasar ejes y varillas, limpiar la boquilla, revisar las correas, engrasar los **husillos del eje Z**, limpiar ventiladores y revisar el tubo PTFE. Cada tarea va **cada X horas de impresión** (valores orientativos que puedes cambiar) y te dice cuántas faltan. Cuando toca, sale en la tarjeta de la impresora, en el **Panel** y te llega por **Telegram**. Al pulsar **«Hecho»** vuelve a empezar solo el contador de esa tarea: **las horas totales de la impresora no se tocan**. Además, las horas de impresión ahora se guardan en la propia impresora, así no se pierden aunque se borre el historial antiguo.":"**Maintenance reminders for each printer.** Each printer's details have a new **«🔧 Maintenance»** section: grease axes and rods, clean the nozzle, check the belts, grease the **Z-axis lead screws**, clean the fans and check the PTFE tube. Each task is **every X hours of printing** (suggested values you can change) and tells you how many are left. When one is due it shows on the printer's card, on the **Dashboard** and on **Telegram**. Tapping **«Done»** restarts only that task's counter: **the printer's total hours are never touched**. Printing hours are now also saved on the printer itself, so they are not lost when old history is cleared.",
 "Horas de impresión que ya lleva":"Print hours it already has",
 "Míralas en la pantalla de la impresora (en las Bambu: Ajustes → Dispositivo). A partir de ahora se suman solas las de cada impresión que termine.":"Check them on the printer's screen (on Bambu: Settings → Device). From now on the hours of each finished print are added by themselves.",
 "Ahora lleva {} h en total.":"It now has {} h in total.",
