@@ -7,7 +7,7 @@ Taller3D Panel puede tener **su propio bot de Telegram**. Es opcional y gratis. 
 - **Te avisa solo** en el móvil cuando una impresora **empieza**, va por el **25, 50 y 75 %**, se
   **pausa**, **termina**, **falla** o tiene un **aviso**; cuando una pieza **se agota** o le queda poco
   stock, y cuando **entra una venta**.
-- **Te responde** si le preguntas: `/estado`, `/stock`, `/poco`, `/ventas`, `/resumen` y `/ayuda`.
+- **Te responde** si le preguntas: `/estado`, `/stock`, `/poco`, `/ventas`, `/servicios`, `/resumen` y `/ayuda`.
 - **Solo te habla a ti.** Contesta únicamente al chat que guardas en la app. Si otra persona encuentra
   tu bot y le escribe, no le cuenta nada.
 
@@ -68,8 +68,15 @@ a cualquiera que esté en él.
 | Se enciende (después de estar apagada) | 🟢 **MK4** se ha encendido |
 | Una pieza se agota o baja del mínimo | 📦 Queda poco de **Llavero gato**: 1 (aviso en 2) · 📦 **Llavero gato** se ha agotado |
 | Entra una venta | 🛒 Venta nueva **#0042**: **12,50 €** · 👤 Laura · Bizum · • 2× Llavero gato |
+| Apuntas un servicio nuevo (Manitas o informática) | 🧰 Servicio nuevo **S-0012**: **Formateo e instalación de Windows** · 👤 Laura · 💻 Portátil HP · 💶 precio 40 € |
+| Un servicio pasa a en curso, terminado o entregado | 🧰 Servicio **S-0012** (Formateo… · Laura): **terminado** · 💶 precio 40 € · a cuenta 30 € · faltan **10 €** por cobrar |
+| Apuntas un pago a cuenta | 💶 Pago a cuenta de **30 €** en el servicio **S-0012** · faltan **10 €** por cobrar |
+| Un servicio queda cobrado | 💶 Servicio **S-0012** (Formateo… · Laura) cobrado: **40 €** |
+| Cada mañana a las 9:00, solo si hay servicios abiertos o por cobrar | 📋 **Recordatorio**: tienes servicios pendientes, con la lista y lo que falta en cada uno |
 
 Cuando una impresora **se apaga no te manda nada**: solo te avisa una vez cuando se vuelve a encender (si lleva 5 minutos o más apagada). Actualizar o reiniciar el servidor no manda avisos.
+
+De los **servicios** te llega un solo mensaje cada vez que guardas un trabajo (el más importante: cobrado, cambio de estado o pago a cuenta). El recordatorio de la mañana sale **una vez al día** como mucho, y nada si no hay pendientes. La hora se cambia con la variable `TELEGRAM_DAY_HOUR` (por defecto 9). Si tienes desactivados los servicios de informática o de manitas en Ajustes, esos trabajos no avisan.
 
 Los avisos de impresoras salen de las que están **conectadas en directo** en la Granja. Las que llevas
 a mano (estado «libre», «imprimiendo»… que marcas tú) salen en `/estado` pero no mandan avisos solas.
@@ -82,10 +89,11 @@ a mano (estado «libre», «imprimiendo»… que marcas tú) salen en `/estado` 
 | `/stock` | Todo tu stock: cada pieza que te queda con sus unidades (y aparte las agotadas) |
 | `/poco` | Solo las piezas agotadas o por debajo de su mínimo (sin las marcadas «No la voy a reponer») |
 | `/ventas` | Ventas de hoy y del mes, lo que te deben y la última venta |
+| `/servicios` | Trabajos abiertos (pendientes o en curso) y los terminados que faltan por cobrar, con cuánto falta en cada uno |
 | `/resumen` | Todo lo anterior junto |
 | `/ayuda` | Lo que sabe hacer |
 
-También entiende las órdenes en inglés (`/status`, `/sales`, `/summary`, `/help`). Al guardar el bot,
+También entiende las órdenes en inglés (`/status`, `/sales`, `/services`, `/summary`, `/help`). Al guardar el bot,
 la app le pone el **menú de órdenes** para que salgan al escribir `/`.
 
 ## 5. Impresoras que avisan
@@ -130,7 +138,7 @@ Taller3D Panel can have **its own Telegram bot**. It is optional and free. Once 
 - **It alerts you** on your phone when a printer **starts**, reaches **25, 50 and 75 %**, **pauses**,
   **finishes**, **fails** or shows a **warning**; when a part **runs out** or runs low; and when **a
   sale comes in**.
-- **It answers** when you ask: `/status`, `/stock`, `/low`, `/sales`, `/summary` and `/help` (the Spanish
+- **It answers** when you ask: `/status`, `/stock`, `/low`, `/sales`, `/services`, `/summary` and `/help` (the Spanish
   commands work too).
 - **It only talks to you.** It only answers the chat saved in the app.
 
@@ -172,6 +180,10 @@ number (starting with `-`) appears.
 | Turned on (after being off) | 🟢 **MK4** has been turned on |
 | Low or no stock | 📦 **Keyring cat** is running low: 1 (warning at 2) |
 | New sale | 🛒 New sale **#0042**: **€12.50** |
+| New service job (handyman or IT) | 🧰 New service **S-0012**: **Windows reinstall** · 👤 Laura · 💶 price €40 |
+| Job in progress, finished or delivered | 🧰 Service **S-0012**: **finished** · paid on account €30 · **€10** still owed |
+| Payment on account / fully paid | 💶 Payment on account of **€30** for service **S-0012** · 💶 Service **S-0012** paid: **€40** |
+| Every morning at 9:00, only if something is pending | 📋 **Reminder**: you have pending services, with the list and what is owed |
 
 | Command | Answer |
 |---|---|
@@ -179,6 +191,7 @@ number (starting with `-`) appears.
 | `/stock` | All your stock: every part you have left with its units (and the out-of-stock ones apart) |
 | `/low` | Only parts out of stock or below their minimum (except those marked «I won't restock it») |
 | `/sales` | Sales today and this month, unpaid amount and the last sale |
+| `/services` | Open jobs (pending or in progress) and finished ones still to be paid, with what is owed on each |
 | `/summary` | All of the above |
 
 ### 4. Supported printers

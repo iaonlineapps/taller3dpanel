@@ -6,7 +6,7 @@
  * su chat. Desde ese momento el servidor:
  *   · AVISA solo: una impresora empieza, va por el 25/50/75 %, se pausa, termina, falla, tiene un
  *     aviso o se apaga; una pieza se queda sin stock; entra una venta nueva.
- *   · RESPONDE a lo que le preguntes: /estado, /stock, /bobinas, /ventas, /resumen, /ayuda.
+ *   · RESPONDE a lo que le preguntes: /estado, /stock, /bobinas, /ventas, /servicios, /resumen, /ayuda.
  *
  * Solo contesta a TU chat (el que está guardado). Si le escribe otra persona, no le cuenta nada.
  * El token se guarda en la base de datos del servidor (tabla meta, clave «telegram») y NUNCA se
@@ -15,10 +15,10 @@
 
 const TOKEN_RE = /^\d{5,15}:[A-Za-z0-9_-]{30,64}$/;
 const CHAT_RE = /^(-?\d{1,20}|@[A-Za-z0-9_]{5,32})$/;
-const EVENTS = ['start', 'progress', 'pause', 'finish', 'fail', 'alert', 'offline', 'stock', 'sale'];
+const EVENTS = ['start', 'progress', 'pause', 'finish', 'fail', 'alert', 'offline', 'stock', 'sale', 'jobs', 'jobsDay'];
 // «offline» es ahora «se enciende»: cuando una impresora se apaga no se manda nada; solo un mensaje cuando
 // vuelve a encenderse. El progreso (25/50/75 %) viene apagado: ya sabes que está imprimiendo.
-const DEFAULT_ON = { start: true, progress: false, pause: true, finish: true, fail: true, alert: true, offline: true, stock: true, sale: true };
+const DEFAULT_ON = { start: true, progress: false, pause: true, finish: true, fail: true, alert: true, offline: true, stock: true, sale: true, jobs: true, jobsDay: true };
 const STEPS = [25, 50, 75];
 const API = (process.env.TELEGRAM_API || 'https://api.telegram.org').replace(/\/+$/, ''); // para pruebas o un servidor propio de la Bot API
 
@@ -37,7 +37,7 @@ const TXT = {
     file: '📄 {file}', left: '⏱️ Quedan {t}', took: '⏱️ Ha tardado {t}', layer: 'capa {a} de {b}', at: 'al {pct} %',
     stockOut: '📦 <b>{name}</b> se ha agotado', stockLow: '📦 Queda poco de <b>{name}</b>: {n} (aviso en {min})',
     sale: '🛒 Venta nueva <b>{num}</b>: <b>{total}</b>', saleBy: 'vendida por {who}', salePend: 'a deber',
-    help: '👋 Soy el bot de <b>{app}</b>. Te aviso cuando una impresora empieza, va por la mitad, termina o falla, cuando se acaba el stock de una pieza y cuando entra una venta.\n\nPuedes preguntarme:\n/estado · cómo están las impresoras\n/stock · todo tu stock (lo que queda de cada pieza)\n/bobinas · tus bobinas: marca, color, kilos y si están empezadas\n/poco · solo lo que hay que reponer\n/ventas · ventas de hoy y del mes\n/resumen · todo junto\n/ayuda · este mensaje\n\n🔎 También puedes preguntarme por un producto con tus palabras, por ejemplo: <i>¿cuántos llaveros del Valencia me quedan?</i> o <i>/p imán Betis</i>',
+    help: '👋 Soy el bot de <b>{app}</b>. Te aviso cuando una impresora empieza, va por la mitad, termina o falla, cuando se acaba el stock de una pieza, cuando entra una venta y de tus servicios (trabajos nuevos, terminados y lo que falta por cobrar).\n\nPuedes preguntarme:\n/estado · cómo están las impresoras\n/stock · todo tu stock (lo que queda de cada pieza)\n/bobinas · tus bobinas: marca, color, kilos y si están empezadas\n/poco · solo lo que hay que reponer\n/ventas · ventas de hoy y del mes\n/servicios · trabajos abiertos y lo que te deben\n/resumen · todo junto\n/ayuda · este mensaje\n\n🔎 También puedes preguntarme por un producto con tus palabras, por ejemplo: <i>¿cuántos llaveros del Valencia me quedan?</i> o <i>/p imán Betis</i>',
     who: 'Hola. Tu número de chat es <code>{id}</code>.\nPara que te avise, pon este número en Taller3D Panel → Ajustes → Bot de Telegram (o pulsa «Buscar mi chat» allí).',
     noPrinters: 'No hay impresoras en la granja todavía.', printers: '🖨️ <b>Impresoras</b>',
     idle: 'libre', printing: 'imprimiendo', paused: 'en pausa', done: 'terminada', failed: 'fallida', prep: 'preparando', off: 'apagada',
@@ -46,9 +46,13 @@ const TXT = {
     salesToday: '🛒 <b>Hoy</b>: {n} · {total}', salesMonth: '📅 <b>Este mes</b>: {n} · {total}', one: 'venta', many: 'ventas', salesPend: '💶 A deber: {total}', last: 'Última: {num} · {total} · {when}',
     pNone: '🔎 No encuentro ningún producto con «{q}». Prueba con otra palabra (por ejemplo solo «Valencia»).', pMany: '🔎 Hay {n} productos con «{q}»:', pMore: 'Dime alguno más concreto para ver el detalle.', pAsk: '🔎 Dime qué producto buscas, por ejemplo: <i>/p llavero Valencia</i>',
     pStock: '📦 Te quedan <b>{n}</b>', pMin: 'aviso en {n}', pPrice: '💶 Precio {p} · coste {c} · ganas {g}', pSold: '🛒 Vendidas: {m} este mes · {t} en total ({e})', pLast: 'última venta el {d}', pNever: '🛒 Todavía no se ha vendido', pComps: '🔗 Lleva: {l}', pBuy: '🧾 Última compra: {d}', pOff: 'desactivada', pIdea: 'idea de diseño',
+    job: '🧰 Servicio nuevo <b>{num}</b>: <b>{what}</b>', jobSt: '🧰 Servicio <b>{num}</b> ({what}): <b>{st}</b>', jobPaid: '💶 Servicio <b>{num}</b> ({what}) cobrado: <b>{total}</b>', jobDep: '💶 Pago a cuenta de <b>{a}</b> en el servicio <b>{num}</b> ({what})',
+    jobOwe: 'faltan <b>{n}</b> por cobrar', jobDeps: 'a cuenta {n}', jobPrice: 'precio {n}', jobNoPrice: 'sin precio todavía', jobIsPaid: 'cobrado', st: { pendiente: 'pendiente', curso: 'en curso', listo: 'terminado', entregado: 'entregado' },
+    svT: '🧰 <b>Servicios</b>', svOpen: '🔧 <b>Abiertos</b> ({n})', svOwe: '💶 <b>Por cobrar</b> ({n}): faltan <b>{total}</b>', svNone: '🧰 No tienes servicios pendientes: todo terminado y cobrado. 👌', svOff: '🧰 Los servicios están desactivados en Ajustes.',
+    svDay: '📋 <b>Recordatorio</b>: tienes servicios pendientes',
     test: '✅ ¡Funciona! A partir de ahora {app} te avisará aquí.', unknown: 'No entiendo esa orden. Escribe /ayuda.',
     spT: '🧵 <b>Bobinas</b>: {n} · <b>{kg} kg</b> de filamento ({o} empezadas, {c} cerradas)', noSp: '🧵 No tienes bobinas apuntadas. Añádelas en Filamentos.', spOpen: 'empezada, quedan {g} g', spClosed: '{n} cerrada(s) de {g} g', spEmpty: 'agotada', spLowT: '⚠️ Quedan menos de {g} g', noBrand: 'sin marca',
-    cmds: [['estado', 'Cómo están las impresoras'], ['stock', 'Todo tu stock'], ['bobinas', 'Tus bobinas de filamento'], ['poco', 'Lo que hay que reponer'], ['ventas', 'Ventas de hoy y del mes'], ['resumen', 'Todo junto'], ['p', 'Buscar un producto (ej. /p llavero Valencia)'], ['ayuda', 'Qué sé hacer']],
+    cmds: [['estado', 'Cómo están las impresoras'], ['stock', 'Todo tu stock'], ['bobinas', 'Tus bobinas de filamento'], ['poco', 'Lo que hay que reponer'], ['ventas', 'Ventas de hoy y del mes'], ['servicios', 'Trabajos abiertos y lo que te deben'], ['resumen', 'Todo junto'], ['p', 'Buscar un producto (ej. /p llavero Valencia)'], ['ayuda', 'Qué sé hacer']],
   },
   en: {
     start: '🖨️ <b>{name}</b> has started printing',
@@ -64,7 +68,7 @@ const TXT = {
     file: '📄 {file}', left: '⏱️ {t} left', took: '⏱️ It took {t}', layer: 'layer {a} of {b}', at: 'at {pct} %',
     stockOut: '📦 <b>{name}</b> is out of stock', stockLow: '📦 <b>{name}</b> is running low: {n} (warning at {min})',
     sale: '🛒 New sale <b>{num}</b>: <b>{total}</b>', saleBy: 'sold by {who}', salePend: 'unpaid',
-    help: '👋 I am the <b>{app}</b> bot. I let you know when a printer starts, reaches the halfway mark, finishes or fails, when a part runs out of stock and when a sale comes in.\n\nYou can ask me:\n/status · how the printers are doing\n/stock · all your stock (what is left of each part)\n/spools · your spools: brand, colour, kilos and whether they are open\n/low · only what needs restocking\n/sales · sales today and this month\n/summary · everything at once\n/help · this message\n\n🔎 You can also ask me about a product in your own words, for example: <i>how many Valencia keychains are left?</i> or <i>/p magnet Betis</i>',
+    help: '👋 I am the <b>{app}</b> bot. I let you know when a printer starts, reaches the halfway mark, finishes or fails, when a part runs out of stock, when a sale comes in and about your services (new jobs, finished ones and what is still owed).\n\nYou can ask me:\n/status · how the printers are doing\n/stock · all your stock (what is left of each part)\n/spools · your spools: brand, colour, kilos and whether they are open\n/low · only what needs restocking\n/sales · sales today and this month\n/services · open jobs and what you are owed\n/summary · everything at once\n/help · this message\n\n🔎 You can also ask me about a product in your own words, for example: <i>how many Valencia keychains are left?</i> or <i>/p magnet Betis</i>',
     who: 'Hi. Your chat number is <code>{id}</code>.\nTo get alerts, put this number in Taller3D Panel → Settings → Telegram bot (or press «Find my chat» there).',
     noPrinters: 'There are no printers in the farm yet.', printers: '🖨️ <b>Printers</b>',
     idle: 'idle', printing: 'printing', paused: 'paused', done: 'finished', failed: 'failed', prep: 'preparing', off: 'off',
@@ -73,12 +77,16 @@ const TXT = {
     salesToday: '🛒 <b>Today</b>: {n} · {total}', salesMonth: '📅 <b>This month</b>: {n} · {total}', one: 'sale', many: 'sales', salesPend: '💶 Unpaid: {total}', last: 'Last one: {num} · {total} · {when}',
     pNone: '🔎 I can\'t find any product with «{q}». Try another word (for example just «Valencia»).', pMany: '🔎 There are {n} products with «{q}»:', pMore: 'Tell me a more specific one to see the details.', pAsk: '🔎 Tell me which product you are looking for, for example: <i>/p keychain Valencia</i>',
     pStock: '📦 You have <b>{n}</b> left', pMin: 'alert at {n}', pPrice: '💶 Price {p} · cost {c} · profit {g}', pSold: '🛒 Sold: {m} this month · {t} in total ({e})', pLast: 'last sale on {d}', pNever: '🛒 Not sold yet', pComps: '🔗 Includes: {l}', pBuy: '🧾 Last purchase: {d}', pOff: 'deactivated', pIdea: 'design idea',
+    job: '🧰 New service <b>{num}</b>: <b>{what}</b>', jobSt: '🧰 Service <b>{num}</b> ({what}): <b>{st}</b>', jobPaid: '💶 Service <b>{num}</b> ({what}) paid: <b>{total}</b>', jobDep: '💶 Payment on account of <b>{a}</b> for service <b>{num}</b> ({what})',
+    jobOwe: '<b>{n}</b> still owed', jobDeps: 'paid on account {n}', jobPrice: 'price {n}', jobNoPrice: 'no price yet', jobIsPaid: 'paid', st: { pendiente: 'pending', curso: 'in progress', listo: 'finished', entregado: 'delivered' },
+    svT: '🧰 <b>Services</b>', svOpen: '🔧 <b>Open</b> ({n})', svOwe: '💶 <b>To be paid</b> ({n}): <b>{total}</b> owed', svNone: '🧰 No pending services: everything is finished and paid. 👌', svOff: '🧰 Services are turned off in Settings.',
+    svDay: '📋 <b>Reminder</b>: you have pending services',
     test: '✅ It works! From now on {app} will send its alerts here.', unknown: "I don't understand that command. Type /help.",
     spT: '🧵 <b>Spools</b>: {n} · <b>{kg} kg</b> of filament ({o} open, {c} sealed)', noSp: '🧵 You have no spools yet. Add them in Filaments.', spOpen: 'open, {g} g left', spClosed: '{n} sealed of {g} g', spEmpty: 'empty', spLowT: '⚠️ Less than {g} g left', noBrand: 'no brand',
-    cmds: [['status', 'How the printers are doing'], ['stock', 'All your stock'], ['spools', 'Your filament spools'], ['low', 'What needs restocking'], ['sales', 'Sales today and this month'], ['summary', 'Everything at once'], ['p', 'Find a product (e.g. /p keychain Valencia)'], ['help', 'What I can do']],
+    cmds: [['status', 'How the printers are doing'], ['stock', 'All your stock'], ['spools', 'Your filament spools'], ['low', 'What needs restocking'], ['sales', 'Sales today and this month'], ['services', 'Open jobs and what you are owed'], ['summary', 'Everything at once'], ['p', 'Find a product (e.g. /p keychain Valencia)'], ['help', 'What I can do']],
   },
 };
-const ALIAS = { estado: 'status', impresoras: 'status', granja: 'status', status: 'status', printers: 'status', stock: 'stock', inventario: 'stock', inventory: 'stock', poco: 'low', low: 'low', reponer: 'low', ventas: 'sales', sales: 'sales', bobinas: 'spools', bobina: 'spools', filamento: 'spools', filamentos: 'spools', spools: 'spools', spool: 'spools', filament: 'spools', resumen: 'summary', summary: 'summary', ayuda: 'help', help: 'help', start: 'help', p: 'product', producto: 'product', productos: 'product', buscar: 'product', busca: 'product', cuantos: 'product', cuantas: 'product', product: 'product', find: 'product', id: 'id', chat: 'id' };
+const ALIAS = { estado: 'status', impresoras: 'status', granja: 'status', status: 'status', printers: 'status', stock: 'stock', inventario: 'stock', inventory: 'stock', poco: 'low', low: 'low', reponer: 'low', ventas: 'sales', sales: 'sales', servicios: 'services', servicio: 'services', trabajos: 'services', services: 'services', service: 'services', jobs: 'services', bobinas: 'spools', bobina: 'spools', filamento: 'spools', filamentos: 'spools', spools: 'spools', spool: 'spools', filament: 'spools', resumen: 'summary', summary: 'summary', ayuda: 'help', help: 'help', start: 'help', p: 'product', producto: 'product', productos: 'product', buscar: 'product', busca: 'product', cuantos: 'product', cuantas: 'product', product: 'product', find: 'product', id: 'id', chat: 'id' };
 
 const esc = s => String(s == null ? '' : s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
 const fill = (t, o) => t.replace(/\{(\w+)\}/g, (_, k) => o[k] == null ? '' : o[k]);
@@ -272,6 +280,54 @@ function createTelegram({ getMeta, setMeta, allData, livePrinters, appName: appN
     if (last) out.push(fill(t.last, { num: tnum(last.num), total: money(last.total), when: new Date(last.date).toLocaleString(cfg.lang === 'en' ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) }));
     return out.join('\n');
   }
+  // ---------- servicios (informática y manitas) ----------
+  const jnum = n => 'S-' + String(n || 0).padStart(4, '0');
+  const depSum = l => +((l || []).reduce((a, x) => a + (+x.a || 0), 0)).toFixed(2);
+  const jobOwed = j => j.paid ? 0 : Math.max(0, +((+j.price || 0) - depSum(j.deps)).toFixed(2));
+  const jobCats = j => Array.isArray(j.cats) && j.cats.length ? j.cats : (j.type ? [j.type] : ['Otro']);
+  const mainCfg = () => ((allData().config || {}).main || {});
+  /** Si tienes desactivados los de informática o los de manitas (Ajustes → Servicios), sus trabajos no avisan. */
+  function jobOn(j) {
+    const c = mainCfg(), it = c.itOn !== false, man = c.manOn !== false;
+    return jobCats(j).some(n => n === 'Otro' ? (it || man) : n === 'Manitas' ? man : it);
+  }
+  const svcOn = () => { const c = mainCfg(); return c.itOn !== false || c.manOn !== false; };
+  const jobWhat = j => esc(jobCats(j).join(' + ')) + (j.customerName ? ' · ' + esc(j.customerName) : '');
+  /** «precio 60 € · a cuenta 20 € · faltan 40 € por cobrar» */
+  function jobMoney(j) {
+    const t = L(), dep = depSum(j.deps), owe = jobOwed(j);
+    if (!(+j.price > 0)) return t.jobNoPrice;
+    if (j.paid) return fill(t.jobPrice, { n: money(j.price) }) + ' · ' + t.jobIsPaid;
+    return [fill(t.jobPrice, { n: money(j.price) }), dep > 0 && !j.paid ? fill(t.jobDeps, { n: money(dep) }) : '', owe > 0 ? fill(t.jobOwe, { n: money(owe) }) : ''].filter(Boolean).join(' · ');
+  }
+  const openJ = j => j.status === 'pendiente' || j.status === 'curso' || !j.status;
+  const oweJ = j => !openJ(j) && jobOwed(j) > 0;
+  function servicesText(compact) {
+    const t = L();
+    if (!svcOn()) return compact ? '' : t.svOff;
+    const js = Object.values(allData().jobs || {}).filter(jobOn).sort((a, b) => (a.date || 0) - (b.date || 0));
+    const open = js.filter(openJ), owe = js.filter(oweJ);
+    if (!open.length && !owe.length) return compact ? '' : t.svNone;
+    const d = x => x.date ? new Date(x.date).toLocaleDateString(cfg.lang === 'en' ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'short' }) : '';
+    const row = j => `• <b>${jnum(j.num)}</b> ${jobWhat(j)}${j.device ? ' · ' + esc(j.device) : ''}${d(j) ? ' · <i>' + d(j) + '</i>' : ''}\n    ${openJ(j) ? (t.st[j.status] || t.st.pendiente) + ' · ' : ''}${jobMoney(j)}`;
+    const out = [compact ? '' : t.svT];
+    if (open.length) out.push(fill(t.svOpen, { n: open.length }) + '\n' + open.slice(0, 25).map(row).join('\n') + (open.length > 25 ? '\n' + fill(t.more, { n: open.length - 25 }) : ''));
+    if (owe.length) out.push(fill(t.svOwe, { n: owe.length, total: money(owe.reduce((a, j) => a + jobOwed(j), 0)) }) + '\n' + owe.slice(0, 25).map(row).join('\n') + (owe.length > 25 ? '\n' + fill(t.more, { n: owe.length - 25 }) : ''));
+    return out.filter(Boolean).join('\n');
+  }
+  /** Un recordatorio al día (a las 9 de la mañana), solo si hay algo pendiente. La fecha se guarda: reiniciar no lo repite. */
+  const DAY_HOUR = Math.min(23, Math.max(0, parseInt(process.env.TELEGRAM_DAY_HOUR || '9', 10) || 9));
+  function dailyCheck() {
+    if (!ready() || !cfg.on.jobsDay) return;
+    const now = new Date(); if (now.getHours() < DAY_HOUR) return;
+    const day = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate();
+    if (getMeta('telegram_jobs_day') === day) return;
+    setMeta('telegram_jobs_day', day);
+    const txt = servicesText(true);
+    if (txt) notify(L().svDay + '\n' + txt);
+  }
+  setInterval(() => { try { dailyCheck(); } catch (e) { console.error('Telegram:', e.message); } }, 5 * 60000).unref();
+  setTimeout(() => { try { dailyCheck(); } catch { } }, 60000).unref();
   function answer(cmd, arg = '') {
     const t = L();
     switch (cmd) {
@@ -279,8 +335,9 @@ function createTelegram({ getMeta, setMeta, allData, livePrinters, appName: appN
       case 'stock': return stockText();
       case 'low': return lowText();
       case 'sales': return salesText();
+      case 'services': return servicesText();
       case 'spools': return spoolsText();
-      case 'summary': return [statusText(), salesText(), spoolsText(), lowText()].join('\n\n');
+      case 'summary': return [statusText(), salesText(), servicesText(true) ? L().svT + '\n' + servicesText(true) : '', spoolsText(), lowText()].filter(Boolean).join('\n\n');
       case 'help': return fill(t.help, { app: N() });
       case 'product': return productText(arg);
       default: return t.unknown;
@@ -372,7 +429,7 @@ function createTelegram({ getMeta, setMeta, allData, livePrinters, appName: appN
     if (n > a.n && !a.sent && cfg.on.alert) { a.sent = true; notify(fill(t.alert, { name }) + (sm.file ? '\n' + fill(t.file, { file: esc(sm.file) }) : '')); }
     a.n = n;
   }
-  /** Cambios en piezas y ventas (los llama server.js al guardar). */
+  /** Cambios en piezas, ventas y servicios (los llama server.js al guardar). */
   function docChanged(col, prev, next) {
     if (!ready() || !next) return;
     const t = L();
@@ -386,6 +443,20 @@ function createTelegram({ getMeta, setMeta, allData, livePrinters, appName: appN
       const items = (next.items || []).slice(0, 8).map(i => `• ${i.qty}× ${esc(i.name)}`).join('\n');
       const extra = [next.customerName ? '👤 ' + esc(next.customerName) : '', next.sellerName && next.sellerId ? fill(t.saleBy, { who: esc(next.sellerName) }) : '', next.method ? esc(next.method) : '', next.status === 'pendiente' ? t.salePend : ''].filter(Boolean).join(' · ');
       notify([fill(t.sale, { num: tnum(next.num), total: money(next.total) }), extra, items].filter(Boolean).join('\n'));
+    }
+    if (col === 'jobs' && cfg.on.jobs && jobOn(next)) {
+      const num = jnum(next.num), what = jobWhat(next);
+      if (!prev) {
+        if (Date.now() - (+next.date || Date.now()) > 3 * 864e5) return; // los trabajos antiguos que se pasan a mano no avisan
+        const st = next.status && next.status !== 'pendiente' ? (t.st[next.status] || next.status) : '';
+        notify([fill(t.job, { num, what: esc(jobCats(next).join(' + ')) }), [next.customerName ? '👤 ' + esc(next.customerName) : '', next.device ? (jobCats(next).includes('Manitas') ? '📍 ' : '💻 ') + esc([next.device, next.brand].filter(Boolean).join(' ')) : '', st].filter(Boolean).join(' · '), next.desc ? '📝 ' + esc(String(next.desc).slice(0, 200)) : '', '💶 ' + jobMoney(next)].filter(Boolean).join('\n'));
+        return;
+      }
+      // Un solo mensaje por guardado: cobrado > cambio de estado > pago a cuenta
+      if (next.paid && !prev.paid) return notify(fill(t.jobPaid, { num, what, total: money((+next.price || 0) + (+next.tip || 0)) }));
+      if (next.status !== prev.status && next.status && next.status !== 'pendiente') return notify(fill(t.jobSt, { num, what, st: t.st[next.status] || esc(next.status) }) + '\n💶 ' + jobMoney(next));
+      const dp = +(depSum(next.deps) - depSum(prev.deps)).toFixed(2);
+      if (dp > 0 && !next.paid) return notify(fill(t.jobDep, { a: money(dp), num, what }) + '\n💶 ' + jobMoney(next));
     }
   }
 
