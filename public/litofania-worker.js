@@ -61,7 +61,8 @@ function generarEsfera(p, gray, gw, gh) {
     rows.push(ringCyl(rl, zL));
     rows.push(ringCyl(rl, zTop));
   } else rows.push(ringCyl(rc, zTop));
-  rows.push(ringCyl(ri, zTop));
+  // Chaflán de 0,5 mm en la entrada del agujero (el lado que va en la cama): la primera capa sale aplastada y estrecha la entrada
+  const ch=Math.min(0.5,(zTop-zI)/3);rows.push(ringCyl(ri+ch, zTop));rows.push(ringCyl(ri, zTop-ch));
   // Interior: de arriba abajo (más grueso en latitud)
   const stepI = prueba ? Math.min(1.5 * D2R, (latTopI - latBotI) / 4) : 1.5 * D2R;
   const nI = Math.max(2, Math.ceil((latTopI - latBotI) / stepI));
