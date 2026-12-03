@@ -17,6 +17,9 @@ window.setLang=function(l){if(l!=='es'&&l!=='en')return;try{localStorage.setItem
  try{window.T3DApp&&T3DApp.setLang&&T3DApp.setLang(l)}catch(e){}
  if(l!==LANG){var u=location.href.replace(/([?&])lang=(es|en)&?/,'$1').replace(/[?&]$/,'');location.replace(u)}};
 var EN={
+"Las que marca la impresora ahora":"What the printer shows now",
+"No es lo mismo que la vida útil (las horas que aguanta en total).":"It is not the same as the lifespan (the hours it lasts in total).",
+"**Las horas que lleva la impresora, en «Impresoras 3D».** Al pulsar «Editar» en una impresora de «Impresoras 3D» tienes ahora la casilla **«Horas de impresión que ya lleva»**, justo debajo de la vida útil. Pon las que marca la pantalla de la impresora y desde ahí se suman solas. La tarjeta de cada impresora enseña sus horas y si le toca mantenimiento. Las impresiones que ya tenías apuntadas no se cuentan dos veces.":"**The printer's hours, in «3D printers».** When you tap «Edit» on a printer in «3D printers» there is now a **«Print hours it already has»** field, right under the lifespan. Enter what the printer's screen shows and from then on they add up by themselves. Each printer's card shows its hours and whether maintenance is due. Prints you had already recorded are not counted twice.",
 "Vida útil total (horas que aguanta)":"Total lifespan (hours it lasts)",
 "La vida útil no son las horas que ya lleva. Las horas que marca tu impresora se ponen en «Impresoras 3D», en cada impresora:":"Lifespan is not the hours it already has. The hours shown on your printer go in «3D printers», on each printer:",
 "Poner las horas de «{}»":"Enter the hours of «{}»",
