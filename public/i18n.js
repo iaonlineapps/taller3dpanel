@@ -1380,6 +1380,8 @@ var EN={
 "+ Añadir material":"+ Add material",
 "Total material: {}":"Total materials: {}",
 "Qué material":"Which material",
+"↺ Calcular con las horas y el material":"↺ Work it out from the hours and materials",
+"**Arreglado: el precio no seguía a las horas trabajadas.** En un trabajo ya guardado, al cambiar las horas (a mano o con la flechita) el precio se quedaba igual. Ahora se recalcula solo (horas × 10 € + material). Si cambias el precio a mano, se respeta y sale un botón **«↺ Calcular con las horas y el material»** para volver al precio calculado.":"**Fixed: the price did not follow the hours worked.** In a job already saved, changing the hours (by hand or with the arrows) left the price the same. Now it is recalculated on its own (hours × €10 + materials). If you change the price by hand, it is kept and a **«↺ Work it out from the hours and materials»** button appears to go back to the calculated price.",
 "Registro de compras":"Purchase log",
 "Qué pasó":"What happened",
 "Comprada":"Bought",
