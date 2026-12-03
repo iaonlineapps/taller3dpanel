@@ -9,7 +9,7 @@
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="i18n.js?v=1.0.103"></script>
+<script src="i18n.js?v=1.0.104"></script>
 <script>window.T=window.T||(s=>s);window.TL=window.TL||(s=>s);window.T3D_LANG=window.T3D_LANG||'es';window.T3D_LOCALE=window.T3D_LOCALE||T3D_LOCALE;window.setLang=window.setLang||(()=>{})</script>
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/JsBarcode.all.min.js"></script>
@@ -1853,7 +1853,7 @@ const labSz=()=>{try{const v=localStorage.getItem('t3d-labsz');if(LABSZ[v])retur
 const LAB_CMD=()=>'curl -fsSL '+REPO_URL.replace('https://github.com/','https://raw.githubusercontent.com/')+'/main/update.sh | bash';
 function labelData(kind,id){
  if(kind==='f'){const f=S.farm.find(x=>x.id===id);if(!f)return null;return {qr:farmQR(f),title:f.name,line:farmCode(f)+(f.model?' · '+f.model:''),bc:farmCode(f),file:'etiqueta-'+farmCode(f)}}
- if(kind==='c'){const q=(S.queue||[]).find(x=>x.id===id),c=camaInfo(q);if(!c)return null;return {qr:camaQR(c.code),title:camaLbl(q),line:num(q.qty)+' × '+q.name+(c.o.customerName?' · '+c.o.customerName:''),bc:c.code,file:'etiqueta-'+c.code}}
+ if(kind==='c'){const q=(S.queue||[]).find(x=>x.id===id),c=camaInfo(q);if(!c)return null;return {qr:camaQR(c.code),title:camaLbl(q),line:camaWhat(q)+(c.o.customerName?' · '+c.o.customerName:''),bc:c.code,file:'etiqueta-'+c.code}}
  const p=S.products.find(x=>x.id===id);if(!p)return null;const c=p.code||p.id;
  return {qr:c,title:p.name,line:(p.code?p.code+' · ':'')+money(p.price),bc:c,file:'etiqueta-'+(p.code||'pieza')}}
 function labelHTML(k,o,o2){const [w,h]=LABSZ[k],big=k==='l',tall=k==='d',items=tall?[o,o2||o]:[o],anyBc=items.some(x=>x.bc);
@@ -2239,16 +2239,19 @@ function kAssign(fid,qid){const f=S.farm.find(x=>x.id===fid);const qs=S.queue.fi
 async function kStart(fid,qid,p0,qty0){{const f0=S.farm.find(x=>x.id===fid);if(f0&&(f0.job||ackOf(fid)&&f0.endAck!==ackOf(fid))&&!/RUNNING|PREPARE|PAUSE/.test((farmLive(fid)||{}).state||''))await kDone(fid)}
  const q=qid&&S.queue.find(x=>x.id===qid),p=p0||(q&&S.products.find(x=>x.id===q.pid)),name=q?q.name:p.name;
  const qty=qty0||(q?(q.orderId?qLeft(q):Math.min(qLeft(q),Math.max(1,+(p&&p.perPlate)||1))):1);
- await patch('farm',fid,{...JCLR,status:'imprimiendo',endAck:ackOf(fid),job:name+(qty>1?' ×'+qty:''),jobPid:p&&p.id?p.id:'',jobQty:qty,jobQ:q?q.id:'',since:Date.now()});
- farmLog(fid,'start',{file:name+(qty>1?' ×'+qty:'')});closeModal();toast(name+' → '+(S.farm.find(x=>x.id===fid)||{}).name);
+ const jn=name+(q&&q.grp?' · '+T('parte {} de {}').replace('{}',q.part||1).replace('{}',q.parts||1):qty>1?' ×'+qty:'');
+ await patch('farm',fid,{...JCLR,status:'imprimiendo',endAck:ackOf(fid),job:jn,jobPid:p&&p.id?p.id:'',jobQty:qty,jobQ:q?q.id:'',since:Date.now()});
+ farmLog(fid,'start',{file:jn});closeModal();toast(name+' → '+(S.farm.find(x=>x.id===fid)||{}).name);
  if(q&&q.orderId){const o=(S.orders||[]).find(x=>x.id===q.orderId);if(o&&o.status==='pendiente')patch('orders',o.id,{status:'imprimiendo'}).catch(()=>{})}}
 async function kDone(fid){const f=S.farm.find(x=>x.id===fid);if(!f)return;const p=S.products.find(x=>x.id===f.jobPid),qty=+f.jobQty||1,fl=fleet().find(x=>x.id===f.fleetId);
  const mins=f.since?Math.round((Date.now()-f.since)/60000):null;
- try{if(p){await put('prints','',{pid:p.id,name:p.name,qty,printer:fl?fl.alias:f.name,grams:(+p.grams||0)*qty,hours:mins!=null?mins/60:(+p.hours||0)*qty,date:Date.now(),spool:''});await stockMove(p,qty,'impresion',fl?fl.alias:f.name)}
-  const q=f.jobQ&&S.queue.find(x=>x.id===f.jobQ);if(q)await patch('queue',q.id,{done:Math.min(+q.qty||0,(+q.done||0)+qty),doneAt:Date.now()});
+ try{const q=f.jobQ&&S.queue.find(x=>x.id===f.jobQ);let msg='';
+  if(q&&q.grp){const all=await partDone(q,p,fl?fl.alias:f.name);msg=all&&p?'+'+(+q.pq||1)+' '+p.name+' al stock':T('Parte {} de {} terminada').replace('{}',q.part||1).replace('{}',q.parts||1)}
+  else{if(p){await put('prints','',{pid:p.id,name:p.name,qty,printer:fl?fl.alias:f.name,grams:(+p.grams||0)*qty,hours:mins!=null?mins/60:(+p.hours||0)*qty,date:Date.now(),spool:''});await stockMove(p,qty,'impresion',fl?fl.alias:f.name)}
+  if(q)await patch('queue',q.id,{done:Math.min(+q.qty||0,(+q.done||0)+qty),doneAt:Date.now()})}
   if(!p)await jobSpend(f,false);
   await farmLog(fid,'finish',{file:f.job||'',mins,...jobLogX(f)});await patch('farm',fid,{...JCLR,status:'libre',job:'',since:0,last:f.job||'',lastAt:Date.now(),endAck:ackOf(fid)});
-  kChime(true);toast(p?'+'+qty+' '+p.name+' al stock':'Terminada');if(q&&q.orderId)ordAfterCama(q.orderId,q.id)}catch(e){}}
+  kChime(true);toast(msg||(p?'+'+qty+' '+p.name+' al stock':'Terminada'));if(q&&q.orderId)ordAfterCama(q.orderId,q.id)}catch(e){}}
 function kFail(fid){const f=S.farm.find(x=>x.id===fid);if(!f)return;confirmBox('¿Marcar como fallida la impresión de '+f.name+'? Lo de la cola vuelve a quedar pendiente.',async()=>{
  await jobSpend(f,true);await farmLog(fid,'fail',{file:f.job||'',mins:f.since?Math.round((Date.now()-f.since)/60000):null,...jobLogX(f)});await patch('farm',fid,{...JCLR,status:'libre',job:'',since:0,endAck:ackOf(fid)});kChime(false)})}
 
@@ -3313,7 +3316,7 @@ function editOrder(id,dr){const o0=(S.orders||[]).find(x=>x.id===id),o={date:Dat
  /* Camas del pedido: cuántas, cuáles están impresas, su QR y el botón para marcarlas. Cada cama puede llevar las piezas que quieras. */
  let camaNew=false;
  const paintCamas=()=>{const b=$('#ocamas');if(!b)return;const l=id?oCamas({id}):[],cur=(S.orders||[]).find(x=>x.id===id)||o,open=oOpen(cur);
-  const ls=(cur.lines||[]).filter(x=>x.pid),tot=ls.reduce((t,x)=>t+Math.max(1,+x.qty||1),0),made=ls.reduce((t,x)=>t+oMade(x),0),inC=l.reduce((t,q)=>t+(+q.qty||0),0),sin=tot-made-inC;
+  const ls=(cur.lines||[]).filter(x=>x.pid),tot=ls.reduce((t,x)=>t+Math.max(1,+x.qty||1),0),made=ls.reduce((t,x)=>t+oMade(x),0),inC=qPieces(l),sin=tot-made-inC;
   const sample=ls.filter(x=>oMade(x)).map(x=>`<div class="ocama"><div class="ocm0">✓</div><div style="min-width:0"><b>${esc(T('Muestra'))}</b> <span class="cst done">${esc(T('✓ Ya hecha'))}</span><div class="note">${esc(num(oMade(x))+' × '+x.name)}</div></div><div></div></div>`).join('');
   const busyF=f=>f.jobQ&&(S.queue||[]).some(q=>q.id===f.jobQ&&qLeft(q)>0);
   const form=camaNew&&open&&id?`<div class="card" style="display:grid;gap:8px;padding:12px;margin-top:8px"><b>${esc(T('Cama nueva'))}</b>
@@ -3326,7 +3329,7 @@ function editOrder(id,dr){const o0=(S.orders||[]).find(x=>x.id===id),o={date:Dat
   if(!l.length){b.innerHTML=`<b>${esc(T('Camas'))}</b><div class="note">${esc(T('Si es un pedido grande y lo imprimes en varias camas, elige en cuántas. Se reparte solo y cada cama tendrá su QR para marcarla como impresa.'))}</div>${open?`<div class="btns" style="margin-top:8px">${[1,2,3,4,5,6].map(n=>`<button type="button" class="btn sf" data-ocn="${n}">${esc(T(n===1?'1 cama':'{} camas').replace('{}',n))}</button>`).join('')}</div>`:''}${sample}${id&&open?addBtn+form:''}`;bindCN();return}
   const done=l.filter(q=>qLeft(q)<=0).length,left=l.length-done;
   b.innerHTML=`<div><b>${esc(T('Camas'))}</b> <span class="note">· ${esc(camaSum(cur))}${left?'':' ✓'}</span></div><div class="kz-bar ksm" style="margin:6px 0 4px"><i style="width:${Math.round(done/l.length*100)}%"></i></div>${sample}
-  ${l.map((q,i)=>{const s=camaSt(q),fp=camaPrinter(q),c=camaInfo(q),fq=q.fid&&S.farm.find(x=>x.id===q.fid);return `<div class="ocama"><img src="${qrURL(camaQR(c.code))}" alt="QR" data-lab1="c:${esc(q.id)}" title="${esc(T('Imprimir etiqueta'))}"><div style="min-width:0"><b>${esc(T('Cama {}').replace('{}',i+1))}</b> <span class="cst ${s}">${esc(s==='done'?T('✓ Impresa'):s==='print'?T('Imprimiendo en {}').replace('{}',fp.name):fq?T('En cola para {}').replace('{}',fq.name):T('En cola'))}</span><div class="note" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">${s==='done'?esc(num(q.qty)):`<input type="number" min="1" step="1" inputmode="numeric" data-ocq="${esc(q.id)}" value="${esc(q.qty)}" aria-label="${esc(T('Piezas en esta cama'))}" style="width:70px;min-height:36px;padding:4px 8px">`}<span>× ${esc(q.name)} · ${esc(c.code)}</span></div></div><div class="btns">${s==='done'?`<button type="button" class="btn gh" data-ocu="${esc(q.id)}">${esc(T('Desmarcar'))}</button>`:`<button type="button" class="btn" data-ocd="${esc(q.id)}">${esc(T('✓ Impresa'))}</button>`}<button type="button" class="btn gh" data-lab1="c:${esc(q.id)}">${ico('qr')}${esc(T('Etiqueta'))}</button>${s==='wait'?`<button type="button" class="btn rd" data-ocx="${esc(q.id)}" aria-label="${esc(T('Quitar cama'))}">✕</button>`:''}</div></div>`}).join('')}
+  ${l.map((q,i)=>{const s=camaSt(q),fp=camaPrinter(q),c=camaInfo(q),fq=q.fid&&S.farm.find(x=>x.id===q.fid);return `<div class="ocama"><img src="${qrURL(camaQR(c.code))}" alt="QR" data-lab1="c:${esc(q.id)}" title="${esc(T('Imprimir etiqueta'))}"><div style="min-width:0"><b>${esc(T('Cama {}').replace('{}',i+1))}</b> <span class="cst ${s}">${esc(s==='done'?T('✓ Impresa'):s==='print'?T('Imprimiendo en {}').replace('{}',fp.name):fq?T('En cola para {}').replace('{}',fq.name):T('En cola'))}</span><div class="note" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">${s==='done'||q.grp?'':`<input type="number" min="1" step="1" inputmode="numeric" data-ocq="${esc(q.id)}" value="${esc(q.qty)}" aria-label="${esc(T('Piezas en esta cama'))}" style="width:70px;min-height:36px;padding:4px 8px">`}<span>${esc(s==='done'||q.grp?camaWhat(q):'× '+q.name)} · ${esc(c.code)}</span></div></div><div class="btns">${s==='done'?`<button type="button" class="btn gh" data-ocu="${esc(q.id)}">${esc(T('Desmarcar'))}</button>`:`<button type="button" class="btn" data-ocd="${esc(q.id)}">${esc(T('✓ Impresa'))}</button>`}<button type="button" class="btn gh" data-lab1="c:${esc(q.id)}">${ico('qr')}${esc(T('Etiqueta'))}</button>${s==='wait'?`<button type="button" class="btn rd" data-ocx="${esc(q.id)}" aria-label="${esc(T('Quitar cama'))}">✕</button>`:''}</div></div>`}).join('')}
   ${tally}${addBtn}${form}`;bindCN()};
  const bindCN=()=>{const w=$('#cnw');if(!w)return;const sw=()=>{$('#cnsw').hidden=w.value!=='done'};w.onchange=sw;sw()};
  paintCamas();
@@ -3355,14 +3358,14 @@ function orderToStock(o){const l=ordMissing(o).filter(x=>x.falta>0);if(!l.length
  <div class="acts"><button class="btn gh" data-close>Ahora no</button><button class="btn" id="otsok">Sumar al stock</button></div>`);
  $('#otsok').onclick=async()=>{$('#otsok').disabled=true;try{document.querySelectorAll('[data-ots]').forEach(i=>{l[+i.dataset.ots].n=+i.value||0});await ordAddStock(o,l.map(x=>({p:x.p,n:x.n})));toast('Sumadas al stock');closeModal();render()}catch(_){$('#otsok').disabled=false;toast('No se pudo sumar al stock')}}}
 /* «Pasar a taller»: las piezas que faltan del pedido van a la cola del Modo taller (sin repetir las que ya están en la cola) */
-async function orderToShop(o,nc){const l=ordMissing(o).map(x=>{const inQ=(S.queue||[]).filter(q=>q.orderId===o.id&&q.pid===x.p.id).reduce((t,q)=>t+qLeft(q),0);return {...x,add:Math.max(0,x.falta-inQ)}}).filter(x=>x.add>0);
+async function orderToShop(o,nc){const l=ordMissing(o).map(x=>{const inQ=qPiecesLeft((S.queue||[]).filter(q=>q.orderId===o.id&&q.pid===x.p.id));return {...x,add:Math.max(0,x.falta-inQ)}}).filter(x=>x.add>0);
  if(!l.length){toast('Ya está todo en la cola del taller o en el stock');return}
  /* Se puede repartir en tandas (p. ej. 5 + 4) y decir que una ya se está imprimiendo en una impresora */
  const prs=pid=>(S.farm||[]).filter(f=>f.status!=='averiada'&&f.status!=='mantenimiento'&&(!f.jobPid||f.jobPid===pid)&&!(f.jobQ&&(S.queue||[]).some(q=>q.id===f.jobQ&&qLeft(q)>0)));
- const split=(n,c)=>{c=Math.max(1,Math.min(+c||1,n));const b=Math.floor(n/c),r=n%c;return Array.from({length:c},(_,i)=>({n:b+(i<r?1:0),f:''}))};
+ const split=(n,c)=>{c=Math.max(1,+c||1);if(c>n)return Array.from({length:c},(_,i)=>({n:1,f:'',part:i+1,parts:c}));const b=Math.floor(n/c),r=n%c;return Array.from({length:c},(_,i)=>({n:b+(i<r?1:0),f:''}))};
  const T0=l.map(x=>split(x.add,nc||1));
- const row=(k,t,b)=>`<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:end"><label style="width:100px;flex:none">${esc(T('Cama {}').replace('{}',t+1))}<input type="number" min="1" step="1" inputmode="numeric" data-tn="${k}|${t}" value="${b.n}"></label><label style="flex:1 1 220px;min-width:0">¿Dónde?<select data-tf="${k}|${t}"><option value="">A la cola (cualquier impresora)</option>${(S.farm||[]).filter(f=>f.status!=='averiada').map(f=>`<option value="q:${esc(f.id)}" ${b.f==='q:'+f.id?'selected':''}>${esc(T('A la cola, solo para {}').replace('{}',f.name))}</option>`).join('')}${prs(l[k].p.id).map(f=>`<option value="p:${esc(f.id)}" ${b.f==='p:'+f.id?'selected':''}>${esc(T('Ya se está imprimiendo en {}').replace('{}',f.name))}</option>`).join('')}</select></label>${t?`<button type="button" class="btn gh" data-tx="${k}|${t}" aria-label="Quitar cama" style="padding:0;min-height:44px;width:44px;flex:none">×</button>`:''}</div>`;
- const paint=()=>{$('#otsb').innerHTML=l.map((x,k)=>{const sum=T0[k].reduce((a,b)=>a+(+b.n||0),0);return `<div class="card" style="display:grid;gap:8px;padding:12px"><div><b>${esc(x.p.name)}</b><div class="note">${esc(T('Faltan {}').replace('{}',num(x.add)))}${sum!==x.add?` · <span class="dn">${esc(T('Repartidas {}').replace('{}',num(sum)))}</span>`:''}</div></div><div class="btns" style="align-items:center"><span class="note">${esc(T('¿En cuántas camas?'))}</span>${[1,2,3,4,5,6].filter(c=>c<=Math.max(1,x.add)).map(c=>`<button type="button" class="btn ${T0[k].length===c?'':'gh'}" data-tc="${k}|${c}" style="min-width:44px;padding:0 12px">${c}</button>`).join('')}</div>${T0[k].map((b,t)=>row(k,t,b)).join('')}<div><button type="button" class="btn sf" data-ta="${k}">+ Otra cama</button></div></div>`}).join('')};
+ const row=(k,t,b)=>`<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:end"><label style="width:100px;flex:none">${esc(T('Cama {}').replace('{}',t+1))}${b.part?`<span class="note" style="min-height:44px;display:flex;align-items:center">${esc(T('Parte {} de {}').replace('{}',b.part).replace('{}',b.parts))}</span>`:`<input type="number" min="1" step="1" inputmode="numeric" data-tn="${k}|${t}" value="${b.n}">`}</label><label style="flex:1 1 220px;min-width:0">¿Dónde?<select data-tf="${k}|${t}"><option value="">A la cola (cualquier impresora)</option>${(S.farm||[]).filter(f=>f.status!=='averiada').map(f=>`<option value="q:${esc(f.id)}" ${b.f==='q:'+f.id?'selected':''}>${esc(T('A la cola, solo para {}').replace('{}',f.name))}</option>`).join('')}${prs(l[k].p.id).map(f=>`<option value="p:${esc(f.id)}" ${b.f==='p:'+f.id?'selected':''}>${esc(T('Ya se está imprimiendo en {}').replace('{}',f.name))}</option>`).join('')}</select></label>${t?`<button type="button" class="btn gh" data-tx="${k}|${t}" aria-label="Quitar cama" style="padding:0;min-height:44px;width:44px;flex:none">×</button>`:''}</div>`;
+ const paint=()=>{$('#otsb').innerHTML=l.map((x,k)=>{const pm=T0[k][0]&&T0[k][0].part,sum=pm?x.add:T0[k].reduce((a,b)=>a+(+b.n||0),0);return `<div class="card" style="display:grid;gap:8px;padding:12px"><div><b>${esc(x.p.name)}</b><div class="note">${esc(T('Faltan {}').replace('{}',num(x.add)))}${sum!==x.add?` · <span class="dn">${esc(T('Repartidas {}').replace('{}',num(sum)))}</span>`:''}</div></div><div class="btns" style="align-items:center"><span class="note">${esc(T('¿En cuántas camas?'))}</span>${[1,2,3,4,5,6].map(c=>`<button type="button" class="btn ${T0[k].length===c?'':'gh'}" data-tc="${k}|${c}" style="min-width:44px;padding:0 12px">${c}</button>`).join('')}</div>${pm?`<div class="note">${esc(T(x.add===1?'La pieza va repartida en {} camas: cada cama es una parte. Se suma al stock cuando estén todas impresas.':'Las piezas van repartidas en {} camas: cada cama es una parte. Se suman al stock cuando estén todas impresas.').replace('{}',T0[k].length))}</div>`:''}${T0[k].map((b,t)=>row(k,t,b)).join('')}${pm?'':`<div><button type="button" class="btn sf" data-ta="${k}">+ Otra cama</button></div>`}</div>`}).join('')};
  await new Promise(r=>setTimeout(r,200));/* deja que se cierre la ventana del pedido */
  modal(`<h2>Pasar a taller</h2><p class="note" style="margin:0">Elige en cuántas camas lo imprimes y se reparte solo (por ejemplo 9 piezas en 2 camas = 5 y 4). Cada cama tendrá su QR para marcarla como impresa. Si una cama ya está en la impresora, elige «Ya se está imprimiendo en…»; si el archivo es para una impresora, elige «A la cola, solo para…».</p><div id="otsb" style="display:grid;gap:10px"></div><div class="acts"><button class="btn gh" data-close>Cancelar</button><button class="btn" id="otsgo">Pasar a taller</button></div>`);
  paint();const box=$('#otsb');
@@ -3371,15 +3374,16 @@ async function orderToShop(o,nc){const l=ordMissing(o).map(x=>{const inQ=(S.queu
  box.addEventListener('click',e=>{const a=e.target.closest('[data-ta]'),x=e.target.closest('[data-tx]'),tc=e.target.closest('[data-tc]');
   if(tc){const [k,c]=tc.dataset.tc.split('|').map(Number);T0[k]=split(l[k].add,c);paint();return}
   if(a){const k=+a.dataset.ta,sum=T0[k].reduce((s2,b)=>s2+(+b.n||0),0),last=T0[k][T0[k].length-1];T0[k].push({n:Math.max(1,l[k].add-sum),f:last&&last.f?'q:'+last.f.slice(2):''});paint()}
-  if(x){const [k,i]=x.dataset.tx.split('|').map(Number);T0[k].splice(i,1);paint()}});
+  if(x){const [k,i]=x.dataset.tx.split('|').map(Number);if(T0[k][0]&&T0[k][0].part)T0[k]=split(l[k].add,T0[k].length-1);else T0[k].splice(i,1);paint()}});
  $('#otsgo').onclick=async()=>{const b=$('#otsgo');b.disabled=true;try{let n=0,ci=oCamas(o).reduce((m,q)=>Math.max(m,+q.cama||0),0)||oCamas(o).length;const used=new Set();
   for(const [k,x] of l.entries())for(const t of T0[k]){const q=Math.round(+t.n||0);if(q<1)continue;
    if(/^p:/.test(t.f)&&used.has(t.f)){toast('Cada impresora solo puede imprimir una tanda a la vez');b.disabled=false;return}if(/^p:/.test(t.f))used.add(t.f)}
-  for(const [k,x] of l.entries())for(const t of T0[k]){const q=Math.round(+t.n||0);if(q<1)continue;
-   const fid=String(t.f||'').slice(2);const qid=await put('queue','',{pid:x.p.id,name:x.p.name,qty:q,done:0,note:'Pedido #'+(o.num||'')+(o.customerName?' · '+o.customerName:''),prio:false,date:Date.now()+n,orderId:o.id,cama:++ci,code:'CAMA-'+camaPad(o.num)+'-'+ci,...(fid?{fid}:{})});n++;
+  for(const [k,x] of l.entries()){const grp=T0[k][0]&&T0[k][0].part?'g'+Date.now().toString(36)+k:'';for(const t of T0[k]){const q=Math.round(+t.n||0);if(q<1)continue;
+   const fid=String(t.f||'').slice(2);const qid=await put('queue','',{pid:x.p.id,name:x.p.name,qty:q,...(grp?{grp,pq:x.add,part:t.part,parts:t.parts}:{}),done:0,note:'Pedido #'+(o.num||'')+(o.customerName?' · '+o.customerName:''),prio:false,date:Date.now()+n,orderId:o.id,cama:++ci,code:'CAMA-'+camaPad(o.num)+'-'+ci,...(fid?{fid}:{})});n++;
    const f=/^p:/.test(t.f)&&S.farm.find(z=>z.id===fid);
+   const jn=x.p.name+(grp?' · '+T('parte {} de {}').replace('{}',t.part).replace('{}',t.parts):q>1?' ×'+q:'');
    if(f){if(f.job)await patch('farm',f.id,{jobPid:x.p.id,jobQty:q,jobQ:qid});
-    else{await patch('farm',f.id,{...JCLR,status:'imprimiendo',endAck:ackOf(f.id),job:x.p.name+(q>1?' ×'+q:''),jobPid:x.p.id,jobQty:q,jobQ:qid,since:Date.now()});farmLog(f.id,'start',{file:x.p.name+(q>1?' ×'+q:'')})}}}
+    else{await patch('farm',f.id,{...JCLR,status:'imprimiendo',endAck:ackOf(f.id),job:jn,jobPid:x.p.id,jobQty:q,jobQ:qid,since:Date.now()});farmLog(f.id,'start',{file:jn})}}}}
   if(o.status==='pendiente'&&o.id){try{if(db)await db.doc('orders/'+o.id).update({status:'imprimiendo'})}catch(_){}}
   closeModal();toast(T(n===1?'Pasado al taller en 1 cama':'Pasado al taller en {} camas').replace('{}',n));render();if(o.id)setTimeout(()=>editOrder(o.id),700)}catch(_){b.disabled=false;toast('No se pudo pasar al taller')}}}
 /* ======================= CAMAS DE UN PEDIDO =======================
@@ -3396,18 +3400,25 @@ const camaLbl=q=>{const c=camaInfo(q);return c?T('Pedido #{} · Cama {} de {}').
 const camaSum=o=>{const l=oCamas(o),d=l.filter(q=>qLeft(q)<=0).length,f=l.length-d;return T('{} de {} camas impresas').replace('{}',d).replace('{}',l.length)+(f?' · '+T(f===1?'falta 1':'faltan {}').replace('{}',f):'')};
 const camaQR=c=>IN_ARTIFACT?c:location.origin+location.pathname.replace(/[^/]*$/,'')+'#cama/'+c;
 const camaTag=qid=>{const q=qid&&(S.queue||[]).find(x=>x.id===qid),t=q&&camaLbl(q);return t?`<div class="kz-cama">${esc(t)}</div>`:''};
+/* Piezas que hay en unas camas: una pieza repartida en varias camas (grp) cuenta una vez (pq piezas) */
+const qPieces=l=>{const g=new Set();let t=0;for(const q of l){if(q.grp){if(!g.has(q.grp)){g.add(q.grp);t+=+q.pq||1}}else t+=+q.qty||0}return t};
+const qPiecesLeft=l=>{const g=new Set();let t=0;for(const q of l){if(q.grp){if(qLeft(q)>0&&!g.has(q.grp)){g.add(q.grp);t+=+q.pq||1}}else t+=qLeft(q)}return t};
+const camaWhat=q=>q.grp?T('Parte {} de {}').replace('{}',q.part||1).replace('{}',q.parts||1)+' · '+(+q.pq>1?num(q.pq)+' × ':'')+q.name:num(q.qty)+" × "+q.name;
+/* Una parte de una pieza repartida en varias camas: se suma al stock cuando están todas las partes */
+async function partDone(q,p,ref){await patch('queue',q.id,{done:+q.qty||1,doneAt:Date.now()});const rest=(S.queue||[]).filter(x=>x.grp===q.grp&&x.id!==q.id&&qLeft(x)>0).length;if(!rest&&p)await stockMove(p,+q.pq||1,'impresion',ref);return !rest}
 /* Lo que ya está en la cola (o imprimiéndose) para los pedidos sin entregar */
-const qOrdLeft=pid=>(S.queue||[]).filter(q=>q.pid===pid&&q.orderId&&(S.orders||[]).some(o=>o.id===q.orderId&&oOpen(o))).reduce((t,q)=>t+qLeft(q),0);
+const qOrdLeft=pid=>qPiecesLeft((S.queue||[]).filter(q=>q.pid===pid&&q.orderId&&(S.orders||[]).some(o=>o.id===q.orderId&&oOpen(o))));
 function camaFromCode(code){const m=String(code||'').match(/CAMA['\-_ ]?(\d{1,6})['\-_ ](\d{1,3})\s*$/i);if(!m)return null;const want='CAMA-'+camaPad(m[1])+'-'+(+m[2]);
  return (S.queue||[]).find(q=>{const c=camaInfo(q);return c&&c.code.toUpperCase()===want})||null}
 async function camaDone(qid){const q=(S.queue||[]).find(x=>x.id===qid);if(!q||qLeft(q)<=0)return false;
  const f=camaPrinter(q);if(f){await kDone(f.id);return true}/* estaba en una impresora: como «✓ Terminada» */
  const p=S.products.find(x=>x.id===q.pid),n=qLeft(q),c=camaInfo(q),fl=q.fid&&S.farm.find(x=>x.id===q.fid),ref=c?T('Cama {} del pedido #{}').replace('{}',c.i+1).replace('{}',c.o.num||''):q.name;let printId='';
+ if(q.grp){const all=await partDone(q,p,ref);toast(all&&p?'+'+(+q.pq||1)+' '+p.name+' al stock':T('Parte {} de {} terminada').replace('{}',q.part||1).replace('{}',q.parts||1));if(q.orderId)ordAfterCama(q.orderId,q.id);return true}
  if(p){printId=await put('prints','',{pid:p.id,name:p.name,qty:n,printer:fl?fl.name:'',grams:(+p.grams||0)*n,hours:(+p.hours||0)*n,date:Date.now(),spool:''}).catch(()=>'');await stockMove(p,n,'impresion',ref)}
  await patch('queue',q.id,{done:+q.qty||0,doneAt:Date.now(),...(printId?{printId}:{})});
  toast(p?'+'+n+' '+p.name+' al stock':T('Cama impresa'));if(q.orderId)ordAfterCama(q.orderId,q.id);return true}
-async function camaUndo(qid){const q=(S.queue||[]).find(x=>x.id===qid);if(!q||!(+q.done>0))return;const p=S.products.find(x=>x.id===q.pid),n=+q.done||0,c=camaInfo(q);
- if(p)await stockMove(p,-n,'ajuste',c?T('Cama {} del pedido #{} sin imprimir').replace('{}',c.i+1).replace('{}',c.o.num||''):q.name);
+async function camaUndo(qid){const q=(S.queue||[]).find(x=>x.id===qid);if(!q||!(+q.done>0))return;const p=S.products.find(x=>x.id===q.pid),c=camaInfo(q),all=q.grp&&(S.queue||[]).filter(x=>x.grp===q.grp).every(x=>qLeft(x)<=0),n=q.grp?(all?+q.pq||1:0):+q.done||0;
+ if(p&&n)await stockMove(p,-n,'ajuste',c?T('Cama {} del pedido #{} sin imprimir').replace('{}',c.i+1).replace('{}',c.o.num||''):q.name);
  if(q.printId)await del('prints',q.printId).catch(()=>{});
  await patch('queue',q.id,{done:0,doneAt:0,printId:''});
  if(c&&c.o.status==='listo')await patch('orders',c.o.id,{status:'imprimiendo'}).catch(()=>{});toast(T('Cama sin marcar'))}
@@ -3421,22 +3432,22 @@ async function camaAdd(o,pid,n,w,stk){const p=S.products.find(x=>x.id===pid);if(
 async function ordAfterCama(oid,qid){await new Promise(r=>setTimeout(r,700));const o=(S.orders||[]).find(x=>x.id===oid);if(!o||!oOpen(o))return;
  const l=oCamas(o),left=l.filter(q=>q.id!==qid&&qLeft(q)>0);
  if(left.length){const i=l.findIndex(x=>x.id===qid);toast(T('Pedido #{}: cama {} impresa · faltan {}').replace('{}',o.num||'').replace('{}',i+1).replace('{}',left.length));return}
- const cov=pid=>l.filter(q=>q.pid===pid).reduce((t,q)=>t+(+q.qty||0),0);
+ const cov=pid=>qPieces(l.filter(q=>q.pid===pid));
  if(ordMissing(o).some(x=>x.falta>0&&cov(x.p.id)<x.q))return;
  if(o.status==='pendiente'||o.status==='imprimiendo'){try{await patch('orders',o.id,{status:'listo'})}catch(_){}}
  toast(T('Pedido #{}: todas las camas impresas. Listo para entregar').replace('{}',o.num||''))}
 /* Al escanear el QR de una cama (con el lector o con la cámara del móvil) */
 async function camaScan(code){const q=camaFromCode(code);if(!q){beep(false);toast(T('No encuentro la cama {}').replace('{}',String(code).replace(/^.*#cama\//i,'')));return}
  beep();const was=qLeft(q)<=0;if(!was)await camaDone(q.id);setTimeout(()=>camaResult(q.id,was),900)}
-function camaDots(o){return `<div class="kz-cdots">${oCamas(o).map((q,i)=>{const s=camaSt(q),fp=camaPrinter(q);return `<button type="button" class="kz-cd ${s}" data-kcama="${esc(q.id)}" title="${esc(num(q.qty)+' × '+q.name)}">${s==='done'?'✓ ':s==='print'?'▶ ':''}${esc(T('Cama {}').replace('{}',i+1))}${s==='print'&&fp?' · '+esc(fp.name):''}</button>`}).join('')}</div>`}
+function camaDots(o){return `<div class="kz-cdots">${oCamas(o).map((q,i)=>{const s=camaSt(q),fp=camaPrinter(q);return `<button type="button" class="kz-cd ${s}" data-kcama="${esc(q.id)}" title="${esc(camaWhat(q))}">${s==='done'?'✓ ':s==='print'?'▶ ':''}${esc(T('Cama {}').replace('{}',i+1))}${s==='print'&&fp?' · '+esc(fp.name):''}</button>`}).join('')}</div>`}
 function camaResult(qid,was){const q=(S.queue||[]).find(x=>x.id===qid),c=camaInfo(q);if(!c)return;const left=c.l.filter(x=>x.id!==qid&&qLeft(x)>0).length;
- modal(`<h2>${was?esc(T('Esta cama ya estaba impresa')):'✓ '+esc(T('Cama impresa'))}</h2><p style="margin:0"><b>${esc(camaLbl(q))}</b><br>${esc(num(q.qty)+' × '+q.name)}${c.o.customerName?' · '+esc(c.o.customerName):''}</p>${camaDots(c.o)}
+ modal(`<h2>${was?esc(T('Esta cama ya estaba impresa')):'✓ '+esc(T('Cama impresa'))}</h2><p style="margin:0"><b>${esc(camaLbl(q))}</b><br>${esc(camaWhat(q))}${c.o.customerName?' · '+esc(c.o.customerName):''}</p>${camaDots(c.o)}
  <p style="margin:0"><b>${esc(left?T(left===1?'Falta 1 cama':'Faltan {} camas').replace('{}',left):T('Ya están todas las camas impresas'))}</b></p>
  <div class="acts">${was?'':`<button class="btn gh" id="cmundo" style="margin-right:auto">${esc(T('Deshacer'))}</button>`}<button class="btn gh" data-ord="${esc(c.o.id)}">${esc(T('Abrir el pedido'))}</button><button class="btn" data-close>${esc(T('Vale'))}</button></div>`);
  const u=$('#cmundo');if(u)u.onclick=async()=>{u.disabled=true;await camaUndo(qid);closeModal()}}
 /* Modo taller: tocar una cama */
 function camaAsk(qid){const q=(S.queue||[]).find(x=>x.id===qid),c=camaInfo(q);if(!c)return;const s=camaSt(q),fp=camaPrinter(q);
- modal(`<h2>${esc(camaLbl(q))}</h2><p style="margin:0">${esc(num(q.qty)+' × '+q.name)}${c.o.customerName?' · '+esc(c.o.customerName):''}</p>
+ modal(`<h2>${esc(camaLbl(q))}</h2><p style="margin:0">${esc(camaWhat(q))}${c.o.customerName?' · '+esc(c.o.customerName):''}</p>
  <p class="note" style="margin:0">${esc(s==='done'?T('Ya está impresa.'):s==='print'?T('Se está imprimiendo en {}.').replace('{}',fp.name):T('Está en la cola, sin impresora.'))}</p>
  <div style="display:grid;gap:10px">${s==='done'?`<button class="kz-btn gh big" id="cmu">${esc(T('No estaba impresa (desmarcar)'))}</button>`:`<button class="kz-btn ok big" id="cmd">${esc(T('✓ Ya está impresa'))}</button>${s==='wait'?`<button class="kz-btn big" data-kqp="${esc(q.id)}">${esc(T('Mandarla a una impresora'))}</button>`:''}`}</div>
  <div class="acts"><button class="btn gh" data-ord="${esc(c.o.id)}">${esc(T('Abrir el pedido'))}</button><button class="btn gh" data-close>${esc(T('Cancelar'))}</button></div>`);
@@ -3701,7 +3712,7 @@ function editUser(u){const isNew=!u;u=u||{name:'',username:'',role:'editor',acti
  const d=$('#delu');if(d)d.onclick=()=>confirmBox('¿Borrar el usuario @'+u.username+'?',async()=>{if(IN_ARTIFACT){if(u.role==='admin'&&S.appusers.filter(x=>x.role==='admin').length<=1){toast('Tiene que quedar al menos un administrador');return}await del('appusers',u.id);return}await api('DELETE','api/users/'+encodeURIComponent(u.id))})}
 
 /* ======================= AJUSTES ======================= */
-const WEB_VERSION='1.0.103';
+const WEB_VERSION='1.0.104';
 const appVersion=()=>(navigator.userAgent.match(/Taller3DPanelAndroid\/([\d.]+)/)||[])[1];
 const REPO_URL='https://github.com/iaonlineapps/taller3dpanel',APK_URL='app/Taller3DPanel.apk';
 /* La APK viaja con la web (public/app/): version.json dice cuál es la última. Si abres la web desde una app
@@ -3714,6 +3725,7 @@ async function appUpdateCheck(){const mine=appVersion();if(!mine)return;let v=''
 const webVer=()=>SRV.version||WEB_VERSION;
 /* Novedades de la web (las de la app Android van en android/NOVEDADES.md) */
 const NEWS=[
+ ['1.0.104',["**Una pieza en varias camas.** Si una sola pieza (por ejemplo una **lámpara**) viene partida en 2 camas, en **«Camas»** del pedido pulsa **«2 camas»**: salen **Cama 1 · parte 1 de 2** y **Cama 2 · parte 2 de 2**, cada una con su QR. Las marcas como impresas por separado y la lámpara **se suma al stock cuando están las dos**."]],
  ['1.0.103',["**Camas del tamaño que quieras.** En la sección **«Camas»** del pedido ahora puedes **cambiar cuántas piezas lleva cada cama** (si aún no está impresa) y pulsar **«+ Añadir una cama»**: eliges cuántas piezas lleva y cómo está, **en cola**, **se está imprimiendo ahora en la A1** (se enlaza con lo que ya imprime) o **ya impresa**. Las que están en cola se pueden quitar con ✕.","La **muestra** («Ya hechas») sale también en «Camas», y abajo ves la cuenta: **piezas del pedido, muestra, en camas y las que aún no tienen cama**."]],
  ['1.0.102',["**Camas en los pedidos.** Si un pedido es grande y lo imprimes en varias camas, dentro del pedido hay una sección nueva, **«Camas»**: eliges **en cuántas** (1, 2, 3, 4…) y se reparte solo (por ejemplo 9 piezas en 2 camas = 5 y 4). Cada cama sale con su estado (**en cola**, **imprimiendo en la A1** o **✓ impresa**), un botón **«✓ Impresa»** y su **QR** (también para imprimirlo en etiqueta). Arriba ves **cuántas camas están impresas y cuántas faltan**.","**Escanea el QR de la cama.** Al leerlo con el lector o con la cámara del móvil, la cama queda **impresa**, se suman sus piezas al stock y te dice cuántas faltan. Si te equivocas, pulsa **«Deshacer»**.","**Modo taller con camas.** A la derecha sale **«Pedidos por camas»** con cada cama (✓ impresa, ▶ imprimiendo, o pendiente); tócala para marcarla. Cada impresora dice qué cama del pedido está imprimiendo.","**Arreglado:** al terminar una cama y poner la última en la impresora, el taller seguía pidiendo otra cama. Ahora cuenta lo que ya está en la cola o imprimiéndose (en «Para hacer» sale la columna **«En el taller»**), y cuando están **todas las camas impresas** el pedido pasa solo a **«Listo para entregar»**."]],
  ['1.0.101',["**El bot de Telegram te avisa de tus Servicios.** Cuando apuntas un **trabajo nuevo** (Manitas o informática) te llega un mensaje con el número, el cliente, el aparato y el precio. También te avisa cuando un trabajo pasa a **en curso, terminado o entregado**, cuando apuntas un **pago a cuenta** (por ejemplo «a cuenta 20 € · faltan 10 € por cobrar») y cuando queda **cobrado**. Un solo mensaje cada vez que guardas, nada repetido.","**Recordatorio cada mañana.** A las **9:00**, si tienes trabajos **abiertos** o **por cobrar**, el bot te manda **un** mensaje con la lista y lo que te deben. Si no hay nada pendiente, no manda nada. Solo uno al día, aunque reinicies o actualices.","**Nueva orden /servicios** en el bot: te dice los trabajos abiertos y los que faltan por cobrar, con cuánto falta en cada uno. También sale en **/resumen**.","Puedes quitar estos avisos en **Administración → Bot de Telegram** (casillas «Servicios» y «Servicios pendientes»). Si tienes desactivados los servicios de informática o de manitas en Ajustes, esos trabajos no avisan."]],
