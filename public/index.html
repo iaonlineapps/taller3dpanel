@@ -9,7 +9,7 @@
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="i18n.js?v=1.0.114"></script>
+<script src="i18n.js?v=1.0.115"></script>
 <script>window.T=window.T||(s=>s);window.TL=window.TL||(s=>s);window.T3D_LANG=window.T3D_LANG||'es';window.T3D_LOCALE=window.T3D_LOCALE||T3D_LOCALE;window.setLang=window.setLang||(()=>{})</script>
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/JsBarcode.all.min.js"></script>
@@ -1323,6 +1323,11 @@ function editProduct(id,pre={}){
     if(fil.length>1)mats=fil.map(x=>{const sp=S.spools.find(s=>lc(s.hex)===lc(x.color)&&(!x.type||String(s.material).toLowerCase()===x.type.toLowerCase()));return {spool:sp?sp.id:'',material:sp?sp.material:x.type,color:sp?sp.color:'',grams:+x.g.toFixed(1),priceKg:''}});
     else if(mats.length===1)mats[0].grams=+m.grams.toFixed(1);
     f.hours.value=+m.hours.toFixed(2);how='exactos de Bambu Studio'}
+   else if(m.filU&&m.filU.length>1){const t0=m.filU[0].type,e=estimate(m,pr,DENS[t0]||1.24,false),d0=mcDef(pr),ch=Math.max(m.filU.length-1,Math.round(+m.changes||0)),pg=ch*(+m.pg>0?+m.pg:d0.pg);
+    /* varios colores del 3MF: cada color con su bobina (si tienes una de ese color), sus gramos y su parte de la purga de los cambios de color */
+    const cl=colsFromFil(m.filU.map(x=>({type:x.type,color:x.color,g:e.grams*x.share+pg*x.share})));
+    mats=cl.map(x=>{const sp=x.spool&&S.spools.find(s=>s.id===x.spool);return {spool:sp?sp.id:'',material:sp?sp.material:(x.type||'PLA'),color:sp?sp.color:T(colName(x.color)||'')||x.color,grams:+(+x.g).toFixed(1),priceKg:''}});
+    f.hours.value=+((e.hours||0)+ch*d0.ps/3600).toFixed(2);how=T('{} colores del 3MF, con {} cambios de color').replace('{}',cl.length).replace('{}',ch)}
    else{const e=estimate(m,pr,DENS[(mats[0]||{}).material]||1.24,false);if(mats.length===1)mats[0].grams=+e.grams.toFixed(1);if(e.hours)f.hours.value=+e.hours.toFixed(2);how='estimados con tu impresora'}
    paintMats();paintCost();return how}).catch(()=>null);
   let up=null;if(!IN_ARTIFACT){try{up=await uploadFile(fl,pc=>{st.textContent=pc<100?'Subiendo… '+pc+' %':'Guardando…'})}catch(err){bt.classList.remove('busy');st.textContent='';toast(err.message||'No se pudo subir el archivo');return}}
@@ -3867,7 +3872,7 @@ function editUser(u){const isNew=!u;u=u||{name:'',username:'',role:'editor',acti
  const d=$('#delu');if(d)d.onclick=()=>confirmBox('¿Borrar el usuario @'+u.username+'?',async()=>{if(IN_ARTIFACT){if(u.role==='admin'&&S.appusers.filter(x=>x.role==='admin').length<=1){toast('Tiene que quedar al menos un administrador');return}await del('appusers',u.id);return}await api('DELETE','api/users/'+encodeURIComponent(u.id))})}
 
 /* ======================= AJUSTES ======================= */
-const WEB_VERSION='1.0.114';
+const WEB_VERSION='1.0.115';
 const appVersion=()=>(navigator.userAgent.match(/Taller3DPanelAndroid\/([\d.]+)/)||[])[1];
 const REPO_URL='https://github.com/iaonlineapps/taller3dpanel',APK_URL='app/Taller3DPanel.apk';
 /* La APK viaja con la web (public/app/): version.json dice cuál es la última. Si abres la web desde una app
@@ -3880,6 +3885,7 @@ async function appUpdateCheck(){const mine=appVersion();if(!mine)return;let v=''
 const webVer=()=>SRV.version||WEB_VERSION;
 /* Novedades de la web (las de la app Android van en android/NOVEDADES.md) */
 const NEWS=[
+ ['1.0.115',["**Colores del 3MF también en la ficha de la pieza.** Al subir un 3MF de varios colores en «Nueva pieza» o «Editar pieza», se rellenan solos **los colores** (cada uno con tu bobina si tienes una de ese color, o con su nombre y su precio por kilo para que lo pongas tú), **sus gramos con la purga de los cambios de color** y las **horas**. Ya no hace falta pasar por la calculadora ni hacer un pedido."]],
  ['1.0.114',["**Teléfono del cliente solo.** En un pedido, al poner un cliente que ya tienes guardado, se rellena su **teléfono**.","**Calculadora → pedido sin repetir.** Al pulsar «Añadir a un pedido», si el pedido ya tiene esa pieza, sale elegida para **actualizarla con los nuevos costes** en vez de crear otra."]],
  ['1.0.113',["**Con el nombre del cliente.** En «Añadir a la cola» del Modo taller, las piezas de los pedidos salen con el **nombre del cliente** (por ejemplo «Esfera Navidad Mini Led RGB Personalizada · Vilma»), en los botones de arriba y en la lista «Pieza», en el grupo «Para un pedido»."]],
  ['1.0.112',["**Pedidos en «Añadir a la cola».** En el Modo taller, al pulsar «+ Añadir» en la cola, arriba salen tus **pedidos abiertos**: pulsas uno y lo añades como su **cama siguiente** (en cola, imprimiéndose ya en una impresora o ya impresa)."]],
