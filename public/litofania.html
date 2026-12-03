@@ -4,14 +4,14 @@
 <title>Esferas litofanía · Taller3D Panel</title>
 <script>(function(){var r=document.documentElement,m=null;try{m=localStorage.getItem('t3d-mode')}catch(e){}if(m==='dark'||m==='light')r.setAttribute('data-theme',m);
 var q=(location.search.match(/[?&]lang=(es|en)\b/)||[])[1],l=q;if(!l&&window.parent!==window){try{l=window.parent.T3D_LANG||window.parent.document.documentElement.lang}catch(e){}}if(!l){try{l=localStorage.getItem('t3d-lang')}catch(e){}}if(l!=='es'&&l!=='en')l=/^es\b/i.test(navigator.language||'es')?'es':'en';window.LANG=l;r.lang=l;
-if(window.parent!==window){r.classList.add('emb');window.__tema=function(){try{var p=window.parent.document.documentElement,cs=getComputedStyle(p);r.setAttribute('data-theme',p.classList.contains('dark')?'dark':'light');['bg','card','ink','mute','line','soft','pri','pri2','btn'].forEach(function(k){var v=cs.getPropertyValue('--'+k).trim();if(v)r.style.setProperty('--p-'+k,v)})}catch(e){}};__tema();try{new MutationObserver(__tema).observe(window.parent.document.documentElement,{attributes:true,attributeFilter:['class','style','data-theme']})}catch(e){}}})()</script>
+r.classList.add('emb');if(window.parent!==window){r.classList.add('framed');window.__tema=function(){try{var p=window.parent.document.documentElement,cs=getComputedStyle(p);r.setAttribute('data-theme',p.classList.contains('dark')?'dark':'light');['bg','card','ink','mute','line','soft','pri','pri2','btn'].forEach(function(k){var v=cs.getPropertyValue('--'+k).trim();if(v)r.style.setProperty('--p-'+k,v)})}catch(e){}};__tema();try{new MutationObserver(__tema).observe(window.parent.document.documentElement,{attributes:true,attributeFilter:['class','style','data-theme']})}catch(e){}}})()</script>
 <style>
 /* Esferas litofanía: generador de esferas litofanía para LED de globo, dentro de Taller3D Panel. */
 :root{color-scheme:light dark;--bg:light-dark(#f6f1e7,#0f1a16);--ink:light-dark(#1d2420,#efe8da);--card:light-dark(#fffaf1,#16241f);--line:light-dark(#e2d8c6,#2a3b34);--mut:light-dark(#5d675f,#a9b3ab);--acc:#d9473b;--glow:#ffb25c;--pine:#1f4a3b}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
-.emb body{background:transparent}
+.emb body{background:var(--p-bg)}.framed body{background:transparent}
 .band{padding:clamp(20px,3.5vw,48px) max(4vw,14px)}
 .emb .band{padding:clamp(14px,2.4vw,28px)}
 .wrap{max-width:1240px;margin:0 auto}
@@ -22,10 +22,10 @@ h2{font:700 21px/1.2 Georgia,"Times New Roman",serif;margin:0 0 12px}
 .emb .hero{border-radius:18px}
 .hero .lead{color:#c9d6cd}
 .top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
-.vtag{display:inline-block;font:600 13px system-ui,sans-serif;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.12);color:#f3ecdf;border:1px solid rgba(255,255,255,.25);white-space:nowrap}.lang{display:flex;gap:6px}.emb .lang{display:none!important}.lang button{min-height:36px;min-width:44px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#f3ecdf;font:600 14px system-ui,sans-serif;cursor:pointer}
+.vtag{display:inline-block;font:600 13px system-ui,sans-serif;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.12);color:#f3ecdf;border:1px solid rgba(255,255,255,.25);white-space:nowrap}.lang{display:flex;gap:6px}.framed .lang{display:none!important}.lang button{min-height:36px;min-width:44px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#f3ecdf;font:600 14px system-ui,sans-serif;cursor:pointer}
 .lang button[aria-pressed=true]{background:#f3ecdf;color:#14231d}
 .grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start;margin-top:20px}
-.stage{position:relative;aspect-ratio:1;max-width:520px;width:100%;margin:0 auto;border-radius:24px;background:radial-gradient(circle at 50% 55%,#1b2e27,#08100d 70%);overflow:hidden;touch-action:none;cursor:grab}
+.stage{position:relative;aspect-ratio:1;max-width:520px;width:100%;margin:0 auto;border-radius:24px;background:radial-gradient(circle at 50% 55%,#232a48,#0b0e1a 70%);overflow:hidden;touch-action:none;cursor:grab}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%}
 .stage .hint{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:13px;color:#c9d6cd}
 .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#c9d6cd}
@@ -62,6 +62,7 @@ ol.tips{margin:0;padding-left:20px}ol.tips li{margin:4px 0}
 @media(max-width:860px){.grid,.two{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 .emb{--p-bg:#f3f4f8;--p-card:#fff;--p-ink:#111427;--p-mute:#646b80;--p-line:#e6e8ef;--p-soft:#f1f2f8;--p-pri:#5750f1;--p-pri2:#eeedfe;--p-btn:#5750f1;--ink:var(--p-ink);--mut:var(--p-mute);--line:var(--p-line);--card:var(--p-card)}
+:root.emb[data-theme=dark]{--p-bg:#0b0e1a;--p-card:#141a2e;--p-ink:#eceef7;--p-mute:#99a1b8;--p-line:#242b44;--p-soft:#1b2238;--p-pri:#7b75ff;--p-pri2:#232250;--p-btn:#7b75ff}
 .emb h1,.emb h2,.emb .step>b{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:-.01em}
 .emb h1{font-size:clamp(24px,3vw,32px)}.emb h2{font-size:19px}
 .emb .hero{background:var(--p-card);color:var(--p-ink);border:1px solid var(--p-line)}
@@ -78,7 +79,9 @@ ol.tips{margin:0;padding-left:20px}ol.tips li{margin:4px 0}
 .emb .vtag{background:var(--p-pri2);color:var(--p-pri);border-color:transparent}
 .emb .bar{background:var(--p-line)}.emb .bar i{background:var(--p-pri)}
 .emb .card{background:var(--p-card);border-color:var(--p-line)}
-.emb section.band:not(.hero){padding-left:0;padding-right:0}
+.framed section.band:not(.hero){padding-left:0;padding-right:0}
+.emb:not(.framed) .hero{border-radius:0;border:0;border-bottom:1px solid var(--p-line)}
+.emb .lang button{background:var(--p-card);color:var(--p-ink);border-color:var(--p-line)}.emb .lang button[aria-pressed=true]{background:var(--p-pri);color:#fff;border-color:var(--p-pri)}.emb .empty strong{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif!important}.emb .hero .stage [style*="color:#fff"]{color:#fff!important}
 </style></head><body>
 <section class="band hero"><div class="wrap">
 <div class="top"><div><h1>Esferas litofanía para LED de globo</h1>

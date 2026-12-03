@@ -289,10 +289,14 @@ function createTelegram({ getMeta, setMeta, allData, livePrinters, appName: appN
   const mainCfg = () => ((allData().config || {}).main || {});
   /** Si tienes desactivados los de informática o los de manitas (Ajustes → Servicios), sus trabajos no avisan. */
   function jobOn(j) {
-    const c = mainCfg(), it = c.itOn !== false, man = c.manOn !== false;
+    const c = mainCfg(), it = svcIt(c), man = svcMan(c);
     return jobCats(j).some(n => n === 'Otro' ? (it || man) : n === 'Manitas' ? man : it);
   }
-  const svcOn = () => { const c = mainCfg(); return c.itOn !== false || c.manOn !== false; };
+  // Módulos opcionales: si nunca se tocó el ajuste, solo cuentan si ya hay trabajos de ese tipo (instalación nueva: desactivados)
+  const svcHas = m => Object.values(allData().jobs || {}).some(j => { const c = jobCats(j); return m ? c.includes('Manitas') : c.some(n => n !== 'Manitas'); });
+  const svcIt = c => c.itOn == null ? svcHas(false) : c.itOn !== false;
+  const svcMan = c => c.manOn == null ? svcHas(true) : c.manOn !== false;
+  const svcOn = () => { const c = mainCfg(); return svcIt(c) || svcMan(c); };
   const jobWhat = j => esc(jobCats(j).join(' + ')) + (j.customerName ? ' · ' + esc(j.customerName) : '');
   /** «precio 60 € · a cuenta 20 € · faltan 40 € por cobrar» */
   function jobMoney(j) {
