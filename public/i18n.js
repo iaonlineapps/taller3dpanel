@@ -17,6 +17,15 @@ window.setLang=function(l){if(l!=='es'&&l!=='en')return;try{localStorage.setItem
  try{window.T3DApp&&T3DApp.setLang&&T3DApp.setLang(l)}catch(e){}
  if(l!==LANG){var u=location.href.replace(/([?&])lang=(es|en)&?/,'$1').replace(/[?&]$/,'');location.replace(u)}};
 var EN={
+"Calculado a partir del 3MF: cuántas capas llevan varios colores y la purga de tu proyecto. Bambu Studio te da el número exacto al laminar.":"Calculated from the 3MF: how many layers have several colours and your project's purge. Bambu Studio gives you the exact number when slicing.",
+"{} cambios de color":"{} colour changes",
+"**Colores y cambios de color del 3MF en la calculadora.** Ahora lee también lo **pintado a mano con pincel** (antes se perdía casi todo) y **cuenta los cambios de color**: mira qué capas llevan varios colores y pone solo el número de cambios, la **purga de cada cambio** (la de tu proyecto de Bambu Studio) y el **tiempo**. Todo eso se suma al coste, no solo el peso.":"**3MF colours and colour changes in the calculator.** It now also reads **brush hand painting** (most of it was lost before) and **counts the colour changes**: it checks which layers have several colours and fills in the number of changes, the **purge of each change** (from your Bambu Studio project) and the **time**. All of that is added to the cost, not just the weight.",
+"⧉ Duplicar":"⧉ Duplicate",
+"Copia del pedido #{}":"Copy of order #{}",
+"Copia del trabajo {}":"Copy of job {}",
+"Está todo copiado. Cambia el cliente, las piezas o lo que quieras y pulsa «Guardar». Se guarda como un pedido nuevo.":"Everything is copied. Change the customer, the parts or anything else and press «Save». It is saved as a new order.",
+"Está todo copiado. Cambia lo que quieras y pulsa «Guardar».":"Everything is copied. Change whatever you like and press «Save».",
+"**Duplicar pedidos, servicios y piezas.** En la ficha de un pedido y de un trabajo de Servicios hay un botón «⧉ Duplicar»: abre una copia con todo puesto (cliente, piezas, precios, notas…) para cambiar lo que quieras y guardarla como nueva. También está ahora al editar una pieza o un producto de reventa.":"**Duplicate orders, services and parts.** An order and a Services job now have a «⧉ Duplicate» button: it opens a copy with everything filled in (customer, parts, prices, notes…) so you can change what you want and save it as new. It is also there now when editing a part or a resale product.",
 "— Sin categoría —":"— No category —",
 "＋ Categoría nueva…":"＋ New category…",
 "Nombre de la categoría nueva":"Name of the new category",
