@@ -9,7 +9,7 @@
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="i18n.js?v=1.0.111"></script>
+<script src="i18n.js?v=1.0.112"></script>
 <script>window.T=window.T||(s=>s);window.TL=window.TL||(s=>s);window.T3D_LANG=window.T3D_LANG||'es';window.T3D_LOCALE=window.T3D_LOCALE||T3D_LOCALE;window.setLang=window.setLang||(()=>{})</script>
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/JsBarcode.all.min.js"></script>
@@ -2206,7 +2206,8 @@ async function kioskSeed(){const fl=fleet();if(!fl.length){toast('Primero añade
  let n=Math.max(0,...S.farm.map(x=>+x.n||0));for(const p of fl){n++;await put('farm','',{name:p.alias,model:[p.brand,p.model].filter(Boolean).join(' '),fleetId:p.id,k:p.k,lan:false,ip:'',serial:'',port:8883,notes:'',status:'libre',n,code:'IMP-'+String(n).padStart(4,'0')})}
  if(!S.cfg.farmOn&&(!ME||ME.role==='admin'))await saveCfg({farmOn:true}).catch(()=>{});toast('Impresoras añadidas al taller')}
 function kQueueAdd(){const ps=pieces().slice().sort((a,b)=>a.name.localeCompare(b.name));
- modal(`<h2>Añadir a la cola</h2><form id="fkq" style="display:grid;gap:12px">
+ const ko=(S.orders||[]).filter(o=>oOpen(o)&&(o.lines||[]).some(l=>l.pid)).sort((a,b)=>(+a.num||0)-(+b.num||0));
+ modal(`<h2>Añadir a la cola</h2>${ko.length?`<div style="display:grid;gap:8px;padding-bottom:12px;border-bottom:1px solid var(--line)"><b>${esc(T('¿Es una cama de un pedido?'))}</b><div class="note" style="margin:0">${esc(T('Elige el pedido y se añade como su cama siguiente (en cola, imprimiéndose ya o impresa).'))}</div><div class="btns" style="margin:0">${ko.map(o=>`<button type="button" class="btn sf" data-kcnew="${esc(o.id)}" style="white-space:normal;text-align:left">#${esc(o.num||'')} · ${esc(o.customerName||T('Sin cliente'))}${oCamas(o).length?' · '+esc(T('{} camas').replace('{}',oCamas(o).length)):''}</button>`).join('')}</div><b style="margin-top:6px">${esc(T('O una pieza suelta:'))}</b></div>`:''}<form id="fkq" style="display:grid;gap:12px">
  <label>Pieza<select name="pid" required>${ps.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}${p.stock!=null?' · '+num(p.stock)+' en stock':''}</option>`).join('')}<option value="">— Otra (escribir) —</option></select></label>
  <label id="kqn" hidden>Nombre<input name="name" placeholder="Pieza para cliente…"></label>
  <div class="f2"><label>Cantidad<input name="qty" type="number" min="1" step="1" value="1" required></label><label>Nota<input name="note" placeholder="Color, cliente…"></label></div>
@@ -3861,7 +3862,7 @@ function editUser(u){const isNew=!u;u=u||{name:'',username:'',role:'editor',acti
  const d=$('#delu');if(d)d.onclick=()=>confirmBox('¿Borrar el usuario @'+u.username+'?',async()=>{if(IN_ARTIFACT){if(u.role==='admin'&&S.appusers.filter(x=>x.role==='admin').length<=1){toast('Tiene que quedar al menos un administrador');return}await del('appusers',u.id);return}await api('DELETE','api/users/'+encodeURIComponent(u.id))})}
 
 /* ======================= AJUSTES ======================= */
-const WEB_VERSION='1.0.111';
+const WEB_VERSION='1.0.112';
 const appVersion=()=>(navigator.userAgent.match(/Taller3DPanelAndroid\/([\d.]+)/)||[])[1];
 const REPO_URL='https://github.com/iaonlineapps/taller3dpanel',APK_URL='app/Taller3DPanel.apk';
 /* La APK viaja con la web (public/app/): version.json dice cuál es la última. Si abres la web desde una app
@@ -3874,6 +3875,7 @@ async function appUpdateCheck(){const mine=appVersion();if(!mine)return;let v=''
 const webVer=()=>SRV.version||WEB_VERSION;
 /* Novedades de la web (las de la app Android van en android/NOVEDADES.md) */
 const NEWS=[
+ ['1.0.112',["**Pedidos en «Añadir a la cola».** En el Modo taller, al pulsar «+ Añadir» en la cola, arriba salen tus **pedidos abiertos**: pulsas uno y lo añades como su **cama siguiente** (en cola, imprimiéndose ya en una impresora o ya impresa)."]],
  ['1.0.111',["**Añadir una cama desde el Modo taller.** En «Pedidos por camas» cada pedido tiene ahora el botón **«+ Añadir una cama»**: pones cuántas piezas lleva y cómo está (en cola, imprimiéndose ya en una impresora o ya impresa), igual que en el pedido."]],
  ['1.0.110',["**Calculadora → pedido.** Nuevo botón **«Añadir a un pedido»**: eliges el pedido (o uno nuevo) y si es una **pieza nueva** o una que **ya está en el pedido**. La pieza se guarda con su **coste, material, gramos y horas**, y entra en el pedido con el **precio de venta** de la calculadora.","**Cada color con su filamento y su precio.** En la calculadora, cuando la pieza lleva varios colores, cada color tiene ahora su **bobina** (de cualquier marca: Smart 3D, Bambu…), su **precio por kilo** y su **coste**. Si eliges una de tus bobinas, coge su precio; si no, escribe tú el precio. El total suma cada color con su precio.","**Qué color es cada uno.** Si no tienes una bobina de un color del 3MF, la calculadora te dice **qué color es** (por ejemplo «Rojo oscuro #8B1A1A»), te propone **tu bobina más parecida** con un botón «Usar esta» y te enseña los **colores más parecidos del catálogo de filamentos** de todas las marcas."]],
  ['1.0.109',["**Colores y cambios de color del 3MF en la calculadora.** Ahora lee también lo **pintado a mano con pincel** (antes se perdía casi todo) y **cuenta los cambios de color**: mira qué capas llevan varios colores y pone solo el número de cambios, la **purga de cada cambio** (la de tu proyecto de Bambu Studio) y el **tiempo**. Todo eso se suma al coste, no solo el peso.","**Duplicar pedidos, servicios y piezas.** En la ficha de un pedido y de un trabajo de Servicios hay un botón «⧉ Duplicar»: abre una copia con todo puesto (cliente, piezas, precios, notas…) para cambiar lo que quieras y guardarla como nueva. También está ahora al editar una pieza o un producto de reventa."]],
