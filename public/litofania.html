@@ -82,8 +82,8 @@ ol.tips{margin:0;padding-left:20px}ol.tips li{margin:4px 0}
 </style></head><body>
 <section class="band hero"><div class="wrap">
 <div class="top"><div><h1>Esferas litofanía para LED de globo</h1>
-<p class="lead">Sube la foto, elige el LED y descarga la esfera. Sale con el cuello abajo y la imagen boca abajo, lista para Bambu Studio, con grosores buenos para boquilla de 0,4.</p></div>
-<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="vtag" id="litover" title="Versión de Esferas litofanía">Esferas v1.2.1</span><div class="lang" role="group" aria-label="Idioma"><button type="button" data-l="es">ES</button><button type="button" data-l="en">EN</button></div></div></div>
+<p class="lead">Sube la foto, elige el LED y descarga la esfera. Sale con el cuello abajo y la imagen boca abajo, lista para tu laminador, con grosores buenos para boquilla de 0,4.</p></div>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="vtag" id="litover" title="Versión de Esferas litofanía">Esferas v1.3.0</span><div class="lang" role="group" aria-label="Idioma"><button type="button" data-l="es">ES</button><button type="button" data-l="en">EN</button></div></div></div>
 <div class="grid">
   <div class="stage" id="stage"><canvas id="view"></canvas>
     <div class="empty" id="empty"><div><strong style="font:700 20px Georgia,serif;color:#fff">Aquí verás tu esfera encendida</strong><br>Sube una foto para empezar.</div></div>
@@ -108,7 +108,10 @@ ol.tips{margin:0;padding-left:20px}ol.tips li{margin:4px 0}
       </div>
       <p class="help">Cada LED rellena solo los parámetros del cuello (Cylinder). Si cambias esos valores en la zona avanzada, se guardan para ese LED.</p></div>
     <div class="step"><b>3 · Generar</b>
-      <label style="margin-bottom:10px">Formato de descarga<select id="fmt"><option value="3mf">3MF con tus ajustes de impresión (Bambu A1)</option><option value="stl">STL (solo la pieza)</option></select></label>
+      <label style="margin-bottom:10px">Impresora con la que lo vas a imprimir<select id="impr"></select></label>
+      <label id="otraL" style="margin-bottom:10px" hidden>Nombre de tu impresora<input id="otra" type="text" maxlength="30" placeholder="Ender 5"></label>
+      <label style="margin-bottom:10px">Nombre de la pieza<input id="nombre" type="text" maxlength="60"></label>
+      <p class="help" id="nomPrev" style="margin:0 0 10px"></p>
       <button class="btn" id="gen" disabled>Generar y descargar la esfera</button>
       <div class="bar" aria-hidden="true"><i id="prog"></i></div>
       <p id="estado" class="help" aria-live="polite">Sube una foto para poder generar.</p></div>
@@ -135,8 +138,8 @@ ol.tips{margin:0;padding-left:20px}ol.tips li{margin:4px 0}
     </details>
   </div>
   <div class="card"><h2>Resumen</h2><ul class="sum" id="sum"></ul>
-    <h2 style="margin-top:22px">Al imprimir en Bambu Studio</h2>
-    <ol class="tips"><li>Abre el archivo tal cual: ya viene con el cuello abajo, apoyado en la cama. El 3MF ya trae los ajustes de la A1 (Arachne, 6 paredes, capa de 0,2): solo laminar e imprimir.</li><li>Boquilla de 0,4 mm y altura de capa de 0,2 mm (0,12 si quieres más detalle).</li><li>Generador de paredes «Arachne» y 6 bucles de pared: así toda la esfera es pared y la luz pasa igual en todas partes.</li><li>PLA blanco para litofanía (por ejemplo, Winkle PLA HD Blanco Fantasma).</li></ol>
+    <h2 style="margin-top:22px" id="tipsT">Al imprimir</h2>
+    <ol class="tips"><li id="tip1"></li><li>Boquilla de 0,4 mm y altura de capa de 0,2 mm (0,12 si quieres más detalle).</li><li>Generador de paredes «Arachne» y 6 bucles de pared: así toda la esfera es pared y la luz pasa igual en todas partes.</li><li>PLA blanco para litofanía (por ejemplo, Winkle PLA HD Blanco Fantasma).</li></ol>
     <h2 style="margin-top:22px">Para Photoshop</h2>
     <p class="help" style="font-size:15px">Dos scripts para Photoshop: ábrelos en Archivo › Secuencias de comandos › Explorar. «Guías» marca las zonas de la esfera en tu diseño (no salen al exportar). «Exportar PNG» guarda el PNG listo para subirlo aquí, sin tocar tu archivo.</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><a class="btn sec" href="photoshop/Esferas-Guias.jsx" download="Esferas - Guias.jsx" style="text-decoration:none;display:inline-flex;align-items:center">Guías de la esfera</a><a class="btn sec" href="photoshop/Esferas-Exportar-PNG.jsx" download="Esferas - Exportar PNG.jsx" style="text-decoration:none;display:inline-flex;align-items:center">Exportar PNG para la esfera</a></div></div>
@@ -148,7 +151,7 @@ const LANG=window.LANG;
 const EN={
 "Esferas litofanía · Taller3D Panel":"Lithophane spheres · Taller3D Panel",
 "Esferas litofanía para LED de globo":"Lithophane spheres for balloon LEDs",
-"Sube la foto, elige el LED y descarga la esfera. Sale con el cuello abajo y la imagen boca abajo, lista para Bambu Studio, con grosores buenos para boquilla de 0,4.":"Upload the photo, pick the LED and download the sphere. It comes out neck down with the picture upside down, ready for Bambu Studio, with thicknesses that suit a 0.4 nozzle.",
+"Sube la foto, elige el LED y descarga la esfera. Sale con el cuello abajo y la imagen boca abajo, lista para tu laminador, con grosores buenos para boquilla de 0,4.":"Upload the photo, pick the LED and download the sphere. It comes out neck down with the picture upside down, ready for your slicer, with thicknesses that suit a 0.4 nozzle.",
 "Aquí verás tu esfera encendida":"Your lit sphere will show here",
 "Sube una foto para empezar.":"Upload a photo to start.",
 "Vista colgada para verla bien · arrastra para girar":"Shown hanging so it is easy to see · drag to turn",
@@ -167,7 +170,7 @@ const EN={
 "Al subir la foto se ponen solos: esfera de 60 mm por dentro, pared de 0,8 a 2,4 mm y la altura de la foto calculada. No hace falta tocar nada.":"They are set on their own when you upload the photo: 60 mm sphere inside, walls from 0.8 to 2.4 mm and the photo height worked out. No need to touch anything.",
 "Zona avanzada · parámetros clásicos de esfera litofanía":"Advanced area · classic lithophane sphere parameters",
 "Volver a los valores recomendados":"Back to recommended values","Copiar parámetros":"Copy parameters",
-"Resumen":"Summary","Al imprimir en Bambu Studio":"When printing in Bambu Studio",
+"Resumen":"Summary","Al imprimir":"When printing","Impresora con la que lo vas a imprimir":"Printer you will print it on","Nombre de tu impresora":"Your printer's name","Nombre de la pieza":"Part name","Al imprimir en Bambu Studio":"When printing in Bambu Studio",
 "Abre el .stl tal cual: ya viene con el cuello abajo, apoyado en la cama.":"Open the .stl as it is: it already has the neck down, resting on the bed.",
 "Boquilla de 0,4 mm y altura de capa de 0,2 mm (0,12 si quieres más detalle).":"0.4 mm nozzle and 0.2 mm layer height (0.12 for more detail).",
 "Generador de paredes «Arachne» y 6 bucles de pared: así toda la esfera es pared y la luz pasa igual en todas partes.":"«Arachne» wall generator and 6 wall loops: that way the whole sphere is wall and the light comes through evenly.",
@@ -219,12 +222,29 @@ const CAMPOS=[
  ['xs','X Shift','mover la foto en horizontal, grados',1,-180,180],
  ['ys','Y Shift','mover la foto en vertical, grados',1,-90,90]];
 const LEDCAMPOS=['cylD','cylH','cylT','ledD','nerv'];
+// Impresoras: [código que va en el nombre del archivo, nombre que se ve, ancho y fondo de la cama en mm]
+const IMPRESORAS=[
+ ['Bambu Lab',[['A1','A1',256,256],['A1 mini','A1 mini',180,180],['P1P','P1P',256,256],['P1S','P1S',256,256],['P2S','P2S',256,256],['X1C','X1 Carbon (X1C)',256,256],['X1E','X1E',256,256],['H2D','H2D',325,320],['H2S','H2S',340,320]]],
+ ['Creality',[['Ender-3 V3','Ender-3 V3',220,220],['Ender-3 V3 SE','Ender-3 V3 SE',220,220],['Ender-3 V3 KE','Ender-3 V3 KE',220,220],['Ender-3 S1','Ender-3 S1',220,220],['Ender-3 V2','Ender-3 V2',220,220],['K1','K1',220,220],['K1C','K1C',220,220],['K1 Max','K1 Max',300,300],['K2 Plus','K2 Plus',350,350],['Hi','Hi',260,260]]],
+ ['Prusa',[['MK4S','MK4S',250,210],['MK4','MK4',250,210],['MK3S','MK3S+',250,210],['MINI','MINI+',180,180],['Core One','Core One',250,220],['XL','XL',360,360]]],
+ ['Elegoo',[['Centauri Carbon','Centauri Carbon',256,256],['Neptune 4','Neptune 4',225,225],['Neptune 4 Pro','Neptune 4 Pro',225,225],['Neptune 3 Pro','Neptune 3 Pro',225,225]]],
+ ['Anycubic',[['Kobra 3','Kobra 3',250,250],['Kobra S1','Kobra S1',250,250],['Kobra 2 Neo','Kobra 2 Neo',220,220],['Kobra 2 Pro','Kobra 2 Pro',220,220]]],
+ ['Qidi',[['Q1 Pro','Q1 Pro',245,245],['Plus4','Plus4',305,305],['X-Max 3','X-Max 3',325,325]]],
+ ['Sovol',[['SV06','SV06',220,220],['SV08','SV08',350,350]]],
+ ['Flashforge',[['AD5M','Adventurer 5M',220,220],['AD5M Pro','Adventurer 5M Pro',220,220]]],
+ ['Artillery',[['Sidewinder X3','Sidewinder X3',300,300],['Genius Pro','Genius Pro',220,220]]]];
+const MARCA_DE={},CAMA={};for(const[m,l]of IMPRESORAS)for(const i of l){MARCA_DE[i[0]]=m;CAMA[i[0]]=[i[2],i[3]]}
+const limpiaNom=v=>String(v||'').replace(/[\\/:*?"<>|\u0000-\u001f]/g,' ').replace(/\s+/g,' ').trim();
+function impresora(){if(st.impr==='otra'){const o=limpiaNom(st.imprOtra);return{code:o||tf('Otra','Other'),marca:'',cama:[220,220],a1:false}}
+  const c=MARCA_DE[st.impr]?st.impr:'A1';return{code:c,marca:MARCA_DE[c],cama:CAMA[c],a1:c==='A1'}}
+const NOMBRE_DEF=tf('Esfera litofanía Navidad','Christmas lithophane sphere');
+function nombreArchivo(pieza){return(limpiaNom(pieza)||NOMBRE_DEF)+' - '+impresora().code}
 const BASE={res:0.25,diam:60,angH:165,angW:360,tmax:2.4,tmin:0.8,hole:0,xs:0,ys:0};
 // Probado por David: agujero de 11,6 mm con 4 nervios a presión y chaflán en la entrada. RGB con 10,9 mm entre nervios y blanco con 11,3 mm (su pestañita pasa entre los nervios).
 const LEDDEFS={rgb:{cylD:15.6,cylH:4,cylT:2,ledD:17.1,nerv:10.9},calida:{cylD:15.6,cylH:4,cylT:2,ledD:17.1,nerv:11.3}};
 const agTxt=(L,a)=>L.nerv?fmt(L.nerv+a)+' mm'+(typeof t==='function'?t(' (nervios)'):' (nervios)'):fmt(L.cylD+a-2*L.cylT)+' mm';
 const LEDTXT={rgb:'LED de 11 mm',calida:'LED de 11 mm'};
-let st={...BASE,autoC:true,seam:true,led:'calida',leds:{rgb:{...LEDDEFS.rgb},calida:{...LEDDEFS.calida}}};
+let st={...BASE,autoC:true,seam:true,impr:'A1',imprOtra:'',nombre:NOMBRE_DEF,led:'calida',leds:{rgb:{...LEDDEFS.rgb},calida:{...LEDDEFS.calida}}};
 try{const s=JSON.parse(localStorage.getItem('t3d-lito')||'null');if(s)st={...st,...s,leds:{rgb:{...LEDDEFS.rgb,...(s.leds||{}).rgb},calida:{...LEDDEFS.calida,...(s.leds||{}).calida}}}}catch(e){}
 // Medidas confirmadas con las pruebas de David (con chaflán en la entrada): LED blanco 11,5 mm (opciones 11,4/11,5/11,6) y LED RGB 11,4 mm (opciones 11,3/11,4/11,5).
 // Si quedó guardado un cuello de las versiones anteriores, se pasa al nuevo.
@@ -312,9 +332,22 @@ $('copiar').addEventListener('click',async()=>{const L=st.leds[st.led];
   try{await navigator.clipboard.writeText(tx);$('copiado').textContent=t('Parámetros copiados.')}catch(e){$('copiado').textContent=t('No se pudo copiar automáticamente.')}});
 // Construcción en segundo plano (litofania-worker.js) y descarga directa del .stl
 const runW=(p,g,gw_,gh_)=>new Promise((ok,ko)=>{const w=new Worker('litofania-worker.js');w.onmessage=e=>{w.terminate();e.data.error?ko(new Error(e.data.error)):ok(e.data)};w.onerror=e=>{w.terminate();ko(new Error(e.message||t('Error al generar')))};w.postMessage({p,g,gw:gw_,gh:gh_})});
-async function entregar(stl,base,el,pre){if(st.fmt==='stl'){bajar(stl,base+'.stl',el,pre);return}el.textContent=(pre||'')+t('Preparando el 3MF con los ajustes…');try{bajar(await crear3MF(stl,base),base+'.3mf',el,pre)}catch(e){el.textContent=t('No se pudo hacer el 3MF (')+e.message+t('): se descarga en STL.');bajar(stl,base+'.stl',el,pre)}}
-function bajar(buf,nombre,el,pre){const u=URL.createObjectURL(new Blob([buf],{type:'model/stl'})),a=document.createElement('a');a.href=u;a.download=nombre;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
-  el.textContent=(pre||'')+t('Descargada: ')+nombre+' ('+fmt(buf.byteLength/1048576)+' MB)'+t('. Ábrela en Bambu Studio.')}
+async function entregar(stl,base,el,pre){el.textContent=(pre||'')+tf('Preparando el 3MF y el STL…','Preparing the 3MF and the STL…');const imp=impresora();let m3=null;
+  try{m3=imp.a1?await crear3MF(stl,base):await crear3MFsimple(stl,base,imp.cama)}catch(e){m3=null}
+  const f=[];if(m3)f.push({name:base+'.3mf',data:m3});f.push({name:base+'.stl',data:new Uint8Array(stl)});
+  bajar(await zipFiles(f),base+'.zip',el,pre)}
+function bajar(buf,nombre,el,pre){const u=URL.createObjectURL(new Blob([buf],{type:'application/zip'})),a=document.createElement('a');a.href=u;a.download=nombre;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+  el.textContent=(pre||'')+t('Descargada: ')+nombre+' ('+fmt(buf.byteLength/1048576)+' MB)'+tf('. Dentro van el .3mf y el .stl: si tu impresora no abre el 3MF, usa el STL.','. It holds the .3mf and the .stl: if your printer cannot open the 3MF, use the STL.')}
+// 3MF sencillo, solo la pieza, para cualquier impresora que no sea la A1 (Bambu Studio, OrcaSlicer, PrusaSlicer, Creality Print, Cura…)
+async function crear3MFsimple(stl,nombre,cama){const dv=new DataView(stl),n=dv.getUint32(80,true),map=new Map(),vs=[],tr=[],R=v=>Math.round(v*1e5)/1e5;let minZ=Infinity;
+  for(let q=0;q<n;q++){const o=84+50*q+12,id=[0,0,0];for(let k=0;k<3;k++){const x=R(dv.getFloat32(o+12*k,true)),y=R(dv.getFloat32(o+12*k+4,true)),z=R(dv.getFloat32(o+12*k+8,true)),key=x+' '+y+' '+z;let i=map.get(key);
+      if(i===undefined){i=vs.length;map.set(key,i);vs.push('     <vertex x="'+x+'" y="'+y+'" z="'+z+'"/>');if(z<minZ)minZ=z}id[k]=i}
+    if(id[0]!==id[1]&&id[1]!==id[2]&&id[0]!==id[2])tr.push('     <triangle v1="'+id[0]+'" v2="'+id[1]+'" v3="'+id[2]+'"/>')}
+  const nm=xmlEsc(nombre),cx=R(cama[0]/2),cy=R(cama[1]/2),Z=R(-minZ);
+  const model='<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="es-ES" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">\n <metadata name="Title">'+nm+'</metadata>\n <metadata name="Application">Taller3D Panel</metadata>\n <resources>\n  <object id="1" name="'+nm+'" type="model">\n   <mesh>\n    <vertices>\n'+vs.join('\n')+'\n    </vertices>\n    <triangles>\n'+tr.join('\n')+'\n    </triangles>\n   </mesh>\n  </object>\n </resources>\n <build>\n  <item objectid="1" transform="1 0 0 0 1 0 0 0 1 '+cx+' '+cy+' '+Z+'"/>\n </build>\n</model>\n';
+  const ct='<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">\n <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>\n <Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/>\n</Types>\n';
+  const rels='<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n <Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>\n</Relationships>\n';
+  return zipFiles([{name:'[Content_Types].xml',data:ct},{name:'_rels/.rels',data:rels},{name:'3D/3dmodel.model',data:model}])}
 // ---- Descarga en 3MF de Bambu Studio: la pieza y los ajustes de impresión ya dentro (perfil A1 de David:
 // boquilla 0,4, capa 0,2, Arachne, 6 paredes, pared exterior a 100 mm/s, PLA 220 °C). Los ajustes van en bambu-a1-esferas.json.
 let cfgA1=null;
@@ -348,7 +381,7 @@ const prog=v=>$('prog').style.width=v+'%';
 $('gen').addEventListener('click',async()=>{if(!gray)return;const p=params();p.angH=Math.min(p.angH,maxH());
   $('gen').disabled=true;prog(20);$('estado').textContent=t('Construyendo la esfera… (puede tardar unos segundos)');
   try{const r=await runW(p,gray,gw,gh);prog(100);const op=aj()<-0.05?1:aj()>0.05?3:2;
-    await entregar(r.stl,(imgName||'esfera')+'_'+(st.led==='rgb'?'LED-RGB':'LED-calida')+'_op'+op,$('estado'))}
+    await entregar(r.stl,nombreArchivo(st.nombre),$('estado'))}
   catch(e){$('estado').textContent=t('No se pudo generar: ')+e.message;prog(0)}
   $('gen').disabled=false});
 // Prueba de encaje: solo el cuello del LED (tubo con su reborde), sin nada de esfera. Se imprime tal cual: reborde en la cama.
@@ -379,10 +412,20 @@ $('prueba').addEventListener('click',async()=>{const el=$('estadoP'),btn=$('prue
       for(let q=0;q<r.nTri;q++){const b=off+50*q;for(const z of[12,24,36])dvw.setFloat32(b+z,dvw.getFloat32(b+z,true)+dx,true)}off+=50*r.nTri});
     const ag=v=>agTxt(L,v);
     const pre=vars.length>1?tf(`De izquierda a derecha: opción 1 (${ag(-0.1)}), opción 2 (${ag(0)}) y opción 3 (${ag(0.1)}). Luego elige arriba la opción que encaje. `,`Left to right: option 1 (${ag(-0.1)}), option 2 (${ag(0)}) and option 3 (${ag(0.1)}). Then pick the option that fits above. `):tf(`Opción 2: agujero de ${ag(0)}. `,`Option 2: ${ag(0)} hole. `);
-    await entregar(out,'prueba-encaje_'+(st.led==='rgb'?'LED-RGB':'LED-calida'),el,pre)}
+    await entregar(out,nombreArchivo(tf('Prueba encaje ','LED fit test ')+(st.led==='rgb'?'LED RGB':tf('LED cálida','LED warm'))+' '+(vars.length>1?ag(-0.1)+'-'+ag(0)+'-'+ag(0.1):ag(0)).replace(/ mm| \([^)]*\)/g,'')+' mm'),el,pre)}
   catch(e){el.textContent=t('No se pudo hacer la prueba: ')+e.message}
   btn.disabled=false});
-$('fmt').value=st.fmt==='stl'?'stl':'3mf';$('fmt').addEventListener('change',()=>{st.fmt=$('fmt').value;save()});
+// Impresora (se recuerda) y nombre de la pieza
+$('impr').innerHTML=IMPRESORAS.map(([m,l])=>'<optgroup label="'+m+'">'+l.map(i=>'<option value="'+xmlEsc(i[0])+'">'+m+' '+xmlEsc(i[1])+'</option>').join('')+'</optgroup>').join('')+'<optgroup label="'+tf('Otra marca','Other brand')+'"><option value="otra">'+tf('Otra impresora (escribe su nombre)','Other printer (type its name)')+'</option></optgroup>';
+function pintaImpr(){const imp=impresora(),nf=nombreArchivo(st.nombre);$('impr').value=st.impr==='otra'?'otra':imp.code;$('otraL').hidden=st.impr!=='otra';
+  const prog_=imp.marca==='Bambu Lab'?'Bambu Studio':imp.marca==='Prusa'?'PrusaSlicer':imp.marca==='Creality'?tf('Creality Print u OrcaSlicer','Creality Print or OrcaSlicer'):tf('OrcaSlicer, Cura o el suyo','OrcaSlicer, Cura or its own');
+  $('nomPrev').textContent=tf('Se descargará «'+nf+'.zip», con el .3mf y el .stl dentro.'+(imp.a1?' El 3MF ya trae tus ajustes de la A1.':' El 3MF lleva solo la pieza: en tu programa elige tu impresora y lamina.'),'You will get «'+nf+'.zip», with the .3mf and the .stl inside.'+(imp.a1?' The 3MF already carries your A1 settings.':' The 3MF holds only the part: pick your printer in your slicer and slice.'));
+  $('tip1').textContent=imp.a1?tf('Abre el 3MF en Bambu Studio: ya viene con el cuello abajo, apoyado en la cama, y con los ajustes de la A1 (Arachne, 6 paredes, capa de 0,2): solo laminar e imprimir.','Open the 3MF in Bambu Studio: it already has the neck down, resting on the bed, and the A1 settings (Arachne, 6 walls, 0.2 layer): just slice and print.'):tf('Abre el 3MF (o el STL) en '+prog_+'. Viene con el cuello abajo, apoyado en la cama. Pon a mano los ajustes de abajo.','Open the 3MF (or the STL) in '+prog_+'. It has the neck down, resting on the bed. Set the settings below by hand.');
+  $('tipsT').textContent=tf('Al imprimir en tu ','When printing on your ')+(imp.marca?imp.marca+' ':'')+imp.code;altura()}
+$('impr').addEventListener('change',()=>{st.impr=$('impr').value;save();pintaImpr();if(st.impr==='otra')$('otra').focus()});
+$('otra').value=st.imprOtra||'';$('otra').addEventListener('input',()=>{st.imprOtra=$('otra').value;save();pintaImpr()});
+$('nombre').value=st.nombre||NOMBRE_DEF;$('nombre').addEventListener('input',()=>{st.nombre=$('nombre').value;save();pintaImpr()});
+pintaImpr();
 for(const k of['autoC','seam']){$(k).checked=st[k]!==false;$(k).addEventListener('change',()=>{st[k]=$(k).checked;save();update()})}
 fill();update();
 }
