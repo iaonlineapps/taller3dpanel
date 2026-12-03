@@ -63,6 +63,11 @@ function generarEsfera(p, gray, gw, gh) {
   } else rows.push(ringCyl(rc, zTop));
   // Chaflán de 0,5 mm en la entrada del agujero (el lado que va en la cama): la primera capa sale aplastada y estrecha la entrada
   const ch=Math.min(0.5,(zTop-zI)/3);rows.push(ringCyl(ri+ch, zTop));rows.push(ringCyl(ri, zTop-ch));
+  // Nervios a presión (p.nerv = hueco entre nervios, mm): 4 nervios de 1,4 mm a lo largo del tubo, que empiezan 0,6 mm después del chaflán
+  if (p.nerv > 1 && p.nerv / 2 < ri - 0.02) { const rn = p.nerv / 2, half = 0.7 / ri, rib = new Float64Array(N);
+    for (let j = 0; j < N; j++) { const a = j / N * 2 * Math.PI; let d = 9; for (let k = 0; k < 4; k++) { const x = Math.abs(((a - k * Math.PI / 2) + 3 * Math.PI) % (2 * Math.PI) - Math.PI); if (x < d) d = x } rib[j] = d < half ? rn : ri }
+    const ringRib = z => { const r = new Float32Array(N * 3); for (let j = 0; j < N; j++) { r[3*j] = rib[j] * cosL[j]; r[3*j+1] = rib[j] * sinL[j]; r[3*j+2] = z } return r };
+    const z1 = zTop - ch - 0.6, z2 = zI + 0.3; if (z1 > z2 + 0.2) { rows.push(ringRib(z1)); rows.push(ringRib(z2)) } }
   // Interior: de arriba abajo (más grueso en latitud)
   const stepI = prueba ? Math.min(1.5 * D2R, (latTopI - latBotI) / 4) : 1.5 * D2R;
   const nI = Math.max(2, Math.ceil((latTopI - latBotI) / stepI));
