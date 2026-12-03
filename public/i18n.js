@@ -17,6 +17,22 @@ window.setLang=function(l){if(l!=='es'&&l!=='en')return;try{localStorage.setItem
  try{window.T3DApp&&T3DApp.setLang&&T3DApp.setLang(l)}catch(e){}
  if(l!==LANG){var u=location.href.replace(/([?&])lang=(es|en)&?/,'$1').replace(/[?&]$/,'');location.replace(u)}};
 var EN={
+"Escribe cómo se llama (y si quieres su categoría, su precio y su peso) y pulsa «Añadir al pedido». La pieza se crea y queda puesta en el pedido. Si quieres rellenar más datos, pulsa «Abrir la ficha completa».":"Type its name (and if you like its category, price and weight) and press «Add to the order». The part is created and put in the order. To fill in more details, press «Open the full form».",
+"Precio de venta de cada una (€, opcional)":"Selling price of each (€, optional)",
+"Añadir al pedido":"Add to the order",
+"Abrir la ficha completa":"Open the full form",
+"＋ Pieza nueva (no está en el catálogo)…":"＋ New part (not in the catalogue)…",
+"Primero crea la pieza: escribe su nombre y pulsa «Añadir al pedido»":"First create the part: type its name and press «Add to the order»",
+"¿Qué pieza es? Se crea ahora con este nombre":"Which part is it? It is created now with this name",
+"Ej.: Lampara LightBox":"E.g.: Lampara LightBox",
+"Precio de venta (€, opcional)":"Selling price (€, optional)",
+"Crear la pieza y 1 cama":"Create the part and 1 plate",
+"Crear la pieza y las {} camas":"Create the part and the {} plates",
+"Escribe el nombre de la pieza":"Type the part's name",
+"No se pudo crear la pieza":"Couldn't create the part",
+"**Pieza nueva sin salir del pedido.** En «¿Qué te han pedido?» el desplegable tiene arriba **«＋ Pieza nueva (no está en el catálogo)…»**: escribes el **nombre**, la **categoría** (por ejemplo «Lampara LightBox») y el **precio**, pulsas **«Añadir al pedido»** y la pieza queda creada y puesta en el pedido.":"**New part without leaving the order.** In «What have they ordered?» the drop-down has at the top **«＋ New part (not in the catalogue)…»**: type the **name**, the **category** (for example «Lampara LightBox») and the **price**, press **«Add to the order»** and the part is created and put in the order.",
+"**Desde el 3MF, todo de una vez.** Si subes el 3MF y el pedido aún no tiene pieza, te pregunta qué pieza es (con el nombre del archivo ya escrito) y con **«Crear la pieza y las 2 camas»** se crea la pieza y sus camas.":"**From the 3MF, all at once.** If you upload the 3MF and the order has no part yet, it asks which part it is (with the file name already filled in) and **«Create the part and the 2 plates»** creates the part and its plates.",
+"Si pulsas «2 camas» sin pieza, se abre solo «Pieza nueva».":"If you press «2 plates» with no part, «New part» opens by itself.",
 "Ver las camas del 3MF":"See the plates in the 3MF",
 "Leyendo las camas del 3MF…":"Reading the plates in the 3MF…",
 "Este 3MF no trae camas (plates) que yo pueda leer.":"This 3MF has no plates I can read.",
