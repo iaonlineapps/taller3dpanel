@@ -17,6 +17,12 @@ window.setLang=function(l){if(l!=='es'&&l!=='en')return;try{localStorage.setItem
  try{window.T3DApp&&T3DApp.setLang&&T3DApp.setLang(l)}catch(e){}
  if(l!==LANG){var u=location.href.replace(/([?&])lang=(es|en)&?/,'$1').replace(/[?&]$/,'');location.replace(u)}};
 var EN={
+"Parte {} de {}":"Part {} of {}",
+"parte {} de {}":"part {} of {}",
+"Parte {} de {} terminada":"Part {} of {} finished",
+"La pieza va repartida en {} camas: cada cama es una parte. Se suma al stock cuando estén todas impresas.":"The part is split across {} plates: each plate is a piece of it. It is added to stock when all are printed.",
+"Las piezas van repartidas en {} camas: cada cama es una parte. Se suman al stock cuando estén todas impresas.":"The parts are split across {} plates: each plate is a piece of them. They are added to stock when all are printed.",
+"**Una pieza en varias camas.** Si una sola pieza (por ejemplo una **lámpara**) viene partida en 2 camas, en **«Camas»** del pedido pulsa **«2 camas»**: salen **Cama 1 · parte 1 de 2** y **Cama 2 · parte 2 de 2**, cada una con su QR. Las marcas como impresas por separado y la lámpara **se suma al stock cuando están las dos**.":"**One part on several plates.** If a single part (for example a **lamp**) comes split across 2 plates, in the order's **«Plates»** press **«2 plates»**: you get **Plate 1 · part 1 of 2** and **Plate 2 · part 2 of 2**, each with its QR. You mark them printed separately and the lamp **is added to stock when both are done**.",
 "Muestra":"Sample",
 "✓ Ya hecha":"✓ Already made",
 "Cama nueva":"New plate",
