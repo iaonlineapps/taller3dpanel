@@ -83,7 +83,7 @@ ol.tips{margin:0;padding-left:20px}ol.tips li{margin:4px 0}
 <section class="band hero"><div class="wrap">
 <div class="top"><div><h1>Esferas litofanía para LED de globo</h1>
 <p class="lead">Sube la foto, elige el LED y descarga la esfera. Sale con el cuello abajo y la imagen boca abajo, lista para Bambu Studio, con grosores buenos para boquilla de 0,4.</p></div>
-<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="vtag" id="litover" title="Versión de Esferas litofanía">Esferas v1.1.8</span><div class="lang" role="group" aria-label="Idioma"><button type="button" data-l="es">ES</button><button type="button" data-l="en">EN</button></div></div></div>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="vtag" id="litover" title="Versión de Esferas litofanía">Esferas v1.1.9</span><div class="lang" role="group" aria-label="Idioma"><button type="button" data-l="es">ES</button><button type="button" data-l="en">EN</button></div></div></div>
 <div class="grid">
   <div class="stage" id="stage"><canvas id="view"></canvas>
     <div class="empty" id="empty"><div><strong style="font:700 20px Georgia,serif;color:#fff">Aquí verás tu esfera encendida</strong><br>Sube una foto para empezar.</div></div>
@@ -189,7 +189,7 @@ const EN={
 "Construyendo la esfera… (puede tardar unos segundos)":"Building the sphere… (it may take a few seconds)",
 "Haciendo la prueba…":"Making the test…","No se pudo generar: ":"Could not generate: ","No se pudo hacer la prueba: ":"Could not make the test: ",
 "Descargada: ":"Downloaded: ",". Ábrela en Bambu Studio.":". Open it in Bambu Studio.",
-"Error al generar":"Error while generating","Esferas v1.1.8":"Spheres v1.1.8",
+"Error al generar":"Error while generating","Esferas v1.1.9":"Spheres v1.1.9",
 "Ajuste automático de contraste para litofanía":"Automatic lithophane contrast adjustment","Empalmar el borde izquierdo con el derecho":"Blend the left edge into the right edge",
 "Mejor en PNG que en JPG: el JPG deja manchitas que se notan con la luz.":"PNG is better than JPG: JPG leaves small marks that show up with the light.",
 "Para Photoshop":"For Photoshop","Guías de la esfera":"Sphere guides","Exportar PNG para la esfera":"Export PNG for the sphere",
@@ -217,13 +217,13 @@ const CAMPOS=[
  ['ys','Y Shift','mover la foto en vertical, grados',1,-90,90]];
 const LEDCAMPOS=['cylD','cylH','cylT','ledD'];
 const BASE={res:0.25,diam:60,angH:165,angW:360,tmax:2.4,tmin:0.8,hole:0,xs:0,ys:0};
-const LEDDEFS={rgb:{cylD:15.4,cylH:4,cylT:2,ledD:16.9},calida:{cylD:15.6,cylH:4,cylT:2,ledD:17.1}};
+const LEDDEFS={rgb:{cylD:15.4,cylH:4,cylT:2,ledD:16.9},calida:{cylD:15.5,cylH:4,cylT:2,ledD:17}};
 const LEDTXT={rgb:'LED de 11 mm',calida:'LED de 11 mm'};
 let st={...BASE,autoC:true,seam:true,led:'calida',leds:{rgb:{...LEDDEFS.rgb},calida:{...LEDDEFS.calida}}};
 try{const s=JSON.parse(localStorage.getItem('t3d-lito')||'null');if(s)st={...st,...s,leds:{rgb:{...LEDDEFS.rgb,...(s.leds||{}).rgb},calida:{...LEDDEFS.calida,...(s.leds||{}).calida}}}}catch(e){}
-// Medidas de las pruebas de David: LED RGB 11,4 mm (opciones 11,3/11,4/11,5); LED blanco 11,6 mm (opciones 11,5/11,6/11,7), porque con su lengüeta en 11,5 apenas entra.
+// Medidas confirmadas con las pruebas de David (con chaflán en la entrada): LED blanco 11,5 mm (opciones 11,4/11,5/11,6) y LED RGB 11,4 mm (opciones 11,3/11,4/11,5).
 // Si quedó guardado un cuello de las versiones anteriores, se pasa al nuevo.
-for(const k of['rgb','calida']){const o=st.leds[k];if((o.cylD===14.5&&o.ledD===16)||(o.cylD===15.5&&o.ledD===17)||(o.cylD===15&&o.ledD===16.5)||(o.cylD===15.2&&o.ledD===16.7)||(o.cylD===15.3&&o.ledD===16.8)){const a=o.aj||0;st.leds[k]={...LEDDEFS[k],aj:a<-0.01?-0.1:a>0.01?0.1:0}}}
+for(const k of['rgb','calida']){const o=st.leds[k];if((o.cylD===14.5&&o.ledD===16)||(o.cylD===15.5&&o.ledD===17)||(o.cylD===15&&o.ledD===16.5)||(o.cylD===15.2&&o.ledD===16.7)||(o.cylD===15.3&&o.ledD===16.8)||(o.cylD===15.6&&o.ledD===17.1)){const a=o.aj||0;st.leds[k]={...LEDDEFS[k],aj:a<-0.01?-0.1:a>0.01?0.1:0}}}
 const save=()=>{try{localStorage.setItem('t3d-lito',JSON.stringify(st))}catch(e){}};
 const get=k=>LEDCAMPOS.includes(k)?st.leds[st.led][k]:st[k];
 const set=(k,v)=>{if(LEDCAMPOS.includes(k))st.leds[st.led][k]=v;else st[k]=v};
