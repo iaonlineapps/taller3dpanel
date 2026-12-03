@@ -9,7 +9,7 @@
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="i18n.js?v=1.0.120"></script>
+<script src="i18n.js?v=1.0.121"></script>
 <script>window.T=window.T||(s=>s);window.TL=window.TL||(s=>s);window.T3D_LANG=window.T3D_LANG||'es';window.T3D_LOCALE=window.T3D_LOCALE||T3D_LOCALE;window.setLang=window.setLang||(()=>{})</script>
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/JsBarcode.all.min.js"></script>
@@ -1741,7 +1741,7 @@ function vGranja(){
   ${pct!=null&&/Imprimiendo|pausa|Preparando/.test(s.t)?`<div class="bar"><div class="h"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(lv.file||'Imprimiendo')}</span><span>${pct}%</span></div><div class="trk"><i style="width:${pct}%"></i></div></div><div class="note">Quedan ${fmtMin(lv.remaining)}${lv.layers?' · capa '+lv.layer+'/'+lv.layers:''}</div>`
    :f.job&&f.status==='imprimiendo'?`<div class="note">${ico('clock')} ${esc(f.job)}${f.since?' · desde '+fdt(f.since):''}</div>${jobChip(f)?`<div class="note">${esc(jobChip(f))}</div>`:''}`:''}
   ${lv&&lv.online?`<div class="note">Boquilla ${num(lv.nozzle||0)}°${lv.nozzleT?'/'+num(lv.nozzleT)+'°':''} · Cama ${num(lv.bed||0)}°${lv.chamber?' · Cámara '+num(lv.chamber)+'°':''}</div>${lv.trays&&lv.trays.length?`<div style="display:flex;gap:8px;flex-wrap:wrap">${farmTrays(lv)}</div>`:''}`
-   :(f.lan||f.cloud||f.net)&&(!IN_ARTIFACT||DEMO)?`<div class="note" style="color:var(--exp)">${esc(lv&&lv.error||(f.cloud?(S.farmCloud?'Esperando datos de la nube…':'Conecta tu cuenta en «Nube Bambu»'):f.net||S.farmLive[f.id]&&S.farmLive[f.id].hasAccess?'Conectando…':'Falta el código de acceso LAN'))}</div>`:''}
+   :(f.lan||f.cloud||f.net)&&(!IN_ARTIFACT||DEMO)?`<div class="note" style="color:var(--exp)">${esc(lv&&lv.error||(f.cloud?(S.farmCloud?'Esperando datos de la nube…':'Conecta tu cuenta en «Nube Bambu»'):f.net||S.farmLive[f.id]&&S.farmLive[f.id].hasAccess?'Conectando…':'Falta el código de acceso LAN'))}</div>`:''}${farmTotH(f)>0?`<div class="note">${ico('clock')} ${esc(T('{} h de impresión').replace('{}',num(farmTotH(f),0)))}</div>`:''}
   </button>`}).join(''):`<div class="card empty" style="grid-column:1/-1">${all.length?'Ninguna impresora coincide.':'Añade tus impresoras. A cada una se le da un código (IMP-0001, IMP-0002…) con su QR para pegarlo en la máquina.'}</div>`}</div>
  ${all.length?(()=>{const {from}=period(S.range),rl=RANGES.find(x=>x[0]===S.range)[1],tot=farmStats('',from||0);
   return `<div class="g21"><div class="card"><div class="ch"><h2>Estadísticas</h2><div class="tabs">${RANGES.map(([v,t])=>`<button data-range="${v}" class="${v===S.range?'on':''}">${t}</button>`).join('')}</div></div>
@@ -1754,7 +1754,7 @@ function farmDetail(id){const f=S.farm.find(x=>x.id===id);if(!f)return;S.fmOpen=
  const ps=catalog().slice().sort((a,b)=>a.name.localeCompare(b.name));
  modal(`<div class="det"><div style="display:flex;flex-direction:column;gap:12px;align-items:center"><div style="width:160px;height:160px;border-radius:18px;overflow:hidden;background:var(--soft)">${prPic(f)}</div>
   <div class="codes" style="width:100%"><img src="${qrURL(farmQR(f))}" alt="QR de la impresora"><div style="flex:1"><b>${esc(farmCode(f))}</b><div class="note">Pega este QR en la impresora: al escanearlo se abre esta ficha.</div><button class="btn gh" data-lab1="f:${esc(f.id)}" style="margin-top:6px">${ico('qr')}Imprimir etiqueta</button></div></div></div>
-  <div style="display:flex;flex-direction:column;gap:12px"><div><span class="tag">${esc(f.model||'Impresora')}</span><h2 style="font-size:24px;margin-top:8px">${esc(f.name)}</h2>${NETK[f.net]?`<div class="note">${esc(NETK[f.net][0])} · ${esc(f.url||'')}</div>`:''}${f.lan?`<div class="note">LAN · ${esc(f.ip||'sin IP')} · nº serie ${esc(f.serial?f.serial.slice(0,4)+'…':'—')}</div>`:''}</div>
+  <div style="display:flex;flex-direction:column;gap:12px"><div><span class="tag">${esc(f.model||'Impresora')}</span><h2 style="font-size:24px;margin-top:8px">${esc(f.name)}</h2><div class="note">${ico('clock')} ${esc(T('{} h de impresión').replace('{}',num(farmTotH(f),1)))}${+f.baseH?' · '+esc(T('{} h que ya llevaba').replace('{}',num(+f.baseH,1))):''} · <button type="button" data-efm="${esc(f.id)}" style="border:0;background:none;padding:0;color:var(--pri);cursor:pointer;font:inherit;text-decoration:underline">${esc(T('cambiar'))}</button></div>${NETK[f.net]?`<div class="note">${esc(NETK[f.net][0])} · ${esc(f.url||'')}</div>`:''}${f.lan?`<div class="note">LAN · ${esc(f.ip||'sin IP')} · nº serie ${esc(f.serial?f.serial.slice(0,4)+'…':'—')}</div>`:''}</div>
   <div id="fmlive"></div>
   <div id="fmams"></div>
   <div><h3 style="margin-bottom:6px">Estado en el taller</h3><div class="chips">${Object.entries(FST).map(([k,[t]])=>`<button class="chip ${(f.status||'libre')===k?'on':''}" data-fms="${k}">${t}</button>`).join('')}</div></div>
@@ -1817,6 +1817,7 @@ function editFarm(id){const f=Object.assign({name:'',model:'',k:'enc',fleetId:''
   <div class="f3"><label>IP de la impresora<input name="ip" value="${esc(f.ip)}" placeholder="192.168.1.x" inputmode="decimal"></label><label>Nº de serie<input name="serial" value="${esc(f.serial)}" placeholder="01S00C..."></label><label>Código de acceso${adm?'':' (solo admin)'}<input name="access" type="password" autocomplete="off" ${adm&&!IN_ARTIFACT?'':'disabled'} placeholder="${st.hasAccess?'•••••••• guardado':'8 caracteres'}"></label></div>
   <div class="note">En la impresora: <b>Ajustes → Red</b> → activa <b>Solo LAN</b> y <b>Modo desarrollador</b>. Ahí verás la IP y el código de acceso; el nº de serie está en Ajustes → Dispositivo. El servidor tiene que estar en la misma red que la impresora. El código se guarda solo en tu servidor, nunca se envía al navegador.${IN_ARTIFACT?' <b>Esta versión no puede conectarse a tu red: usa la versión instalada.</b>':''}</div></div>
  <div style="display:grid;gap:8px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:14px">AMS conectados</b><button type="button" class="btn gh" id="addams" style="min-height:36px">+ AMS</button></div><div id="amsl" style="display:grid;gap:8px"></div><div class="note">El nº de serie está en la pegatina del AMS o en la impresora: Ajustes → Dispositivo → AMS.</div></div>
+ <div class="f2"><label>${esc(T('Horas de impresión que ya lleva'))}<input name="baseh" type="number" min="0" step="any" inputmode="decimal" value="${esc(f.baseH||'')}" placeholder="0"></label><div class="note">${esc(T('Míralas en la pantalla de la impresora (en las Bambu: Ajustes → Dispositivo). A partir de ahora se suman solas las de cada impresión que termine.'))}${id?' '+esc(T('Ahora lleva {} h en total.').replace('{}',num(farmTotH(f),1))):''}</div></div>
  <label>Notas<input name="notes" value="${esc(f.notes)}" placeholder="Boquilla 0.6, cama texturizada…"></label>
  <div class="acts">${id?'<button type="button" class="btn rd" id="delfm" style="margin-right:auto">Quitar</button>':''}<button type="button" class="btn gh" data-close>Cancelar</button><button class="btn" id="okfm">Guardar</button></div></form>`);
  let fph=f.photo||'';bindPhoto($('#phbox'),fph,f.k,v=>{fph=v});
@@ -1829,7 +1830,7 @@ function editFarm(id){const f=Object.assign({name:'',model:'',k:'enc',fleetId:''
  fm.fleetId.onchange=()=>{const p=fl.find(x=>x.id===fm.fleetId.value);if(p){if(!fm.model.value)fm.model.value=[p.brand,p.model].filter(Boolean).join(' ');if(!fm.name.value)fm.name.value=p.alias}};
  fm.onsubmit=async e=>{e.preventDefault();$('#okfm').disabled=true;const p=fl.find(x=>x.id===fm.fleetId.value);
   const n=f.n||Math.max(0,...S.farm.map(x=>+x.n||0))+1;
-  const d={...f,name:fm.name.value.trim(),fleetId:fm.fleetId.value,model:fm.model.value.trim()||(p?[p.brand,p.model].filter(Boolean).join(' '):''),k:p?p.k:(f.k||'enc'),lan:fm.conn.value==='lan',cloud:fm.conn.value==='cloud',net:NETK[fm.conn.value]?fm.conn.value:'',url:fm.url.value.trim(),user:fm.conn.value==='prusalink'?fm.nuser.value.trim():'',ip:fm.ip.value.trim(),serial:(fm.conn.value==='cloud'?fm.cserial.value:fm.serial.value).trim().toUpperCase(),port:+f.port||8883,notes:fm.notes.value.trim(),photo:fph,ams:amsL.filter(a=>a.type||a.serial).map(a=>({type:a.type||'AMS',serial:(a.serial||'').trim().toUpperCase(),name:(a.name||'').trim()})),n,code:f.code||('IMP-'+String(n).padStart(4,'0'))};
+  const d={...f,name:fm.name.value.trim(),fleetId:fm.fleetId.value,model:fm.model.value.trim()||(p?[p.brand,p.model].filter(Boolean).join(' '):''),k:p?p.k:(f.k||'enc'),lan:fm.conn.value==='lan',cloud:fm.conn.value==='cloud',net:NETK[fm.conn.value]?fm.conn.value:'',url:fm.url.value.trim(),user:fm.conn.value==='prusalink'?fm.nuser.value.trim():'',ip:fm.ip.value.trim(),serial:(fm.conn.value==='cloud'?fm.cserial.value:fm.serial.value).trim().toUpperCase(),port:+f.port||8883,notes:fm.notes.value.trim(),baseH:Math.max(0,+String(fm.baseh.value).replace(',','.')||0),photo:fph,ams:amsL.filter(a=>a.type||a.serial).map(a=>({type:a.type||'AMS',serial:(a.serial||'').trim().toUpperCase(),name:(a.name||'').trim()})),n,code:f.code||('IMP-'+String(n).padStart(4,'0'))};
   delete d.id;
   if(d.lan&&d.ip&&!/^[\w.-]+$/.test(d.ip)){toast('La IP no es válida');$('#okfm').disabled=false;return}
   if(d.net&&!/^(https?:\/\/)?[\w.-]+(:\d{1,5})?(\/[\w.\/-]*)?$/i.test(d.url)){toast('Pon la dirección de la impresora, por ejemplo 192.168.1.60');$('#okfm').disabled=false;return}
@@ -1848,6 +1849,8 @@ function fevRow(e,showName){const [t,c]=e.ev==='finish'&&e.test?['Prueba termina
 function farmHourCost(f){const p=(f&&fleet().find(x=>x.id===f.fleetId))||{...PDEF,w:150,gh:20};const kwh=+S.cfg.kwh||0.18;
  const sp=S.spools.filter(x=>+x.priceKg>0),pk=sp.length?sp.reduce((t,x)=>t+(+x.priceKg),0)/sp.length:20;
  return (+p.w||150)/1000*kwh+((+p.buy||0)/(+p.life||5000))+(+p.maint||0)+(+p.gh||20)/1000*pk}
+/* Horas de impresión de una impresora: las que ya llevaba (las pones tú) + las de cada impresión terminada o fallida apuntada aquí */
+function farmTotH(f){return (+f.baseH||0)+(f.id?farmStats(f.id,0).hours:0)}
 function farmStats(pid,from){const l=S.farmlog.filter(e=>(!pid||e.pid===pid)&&e.date>=from);const fin=l.filter(e=>e.ev==='finish'&&!e.test),test=l.filter(e=>e.ev==='finish'&&e.test),fail=l.filter(e=>e.ev==='fail');
  const done=[...fin,...test,...fail],mins=done.reduce((t,e)=>t+(+e.mins||0),0);
  const cost=done.filter(e=>!e.own).reduce((t,e)=>t+(+e.mins||0)/60*farmHourCost(S.farm.find(x=>x.id===e.pid)),0),lost=[...test,...fail].filter(e=>!e.own).reduce((t,e)=>t+(+e.mins||0)/60*farmHourCost(S.farm.find(x=>x.id===e.pid)),0);
@@ -3894,7 +3897,7 @@ function editUser(u){const isNew=!u;u=u||{name:'',username:'',role:'editor',acti
  const d=$('#delu');if(d)d.onclick=()=>confirmBox('¿Borrar el usuario @'+u.username+'?',async()=>{if(IN_ARTIFACT){if(u.role==='admin'&&S.appusers.filter(x=>x.role==='admin').length<=1){toast('Tiene que quedar al menos un administrador');return}await del('appusers',u.id);return}await api('DELETE','api/users/'+encodeURIComponent(u.id))})}
 
 /* ======================= AJUSTES ======================= */
-const WEB_VERSION='1.0.120';
+const WEB_VERSION='1.0.121';
 const appVersion=()=>(navigator.userAgent.match(/Taller3DPanelAndroid\/([\d.]+)/)||[])[1];
 const REPO_URL='https://github.com/iaonlineapps/taller3dpanel',APK_URL='app/Taller3DPanel.apk';
 /* La APK viaja con la web (public/app/): version.json dice cuál es la última. Si abres la web desde una app
@@ -3907,6 +3910,7 @@ async function appUpdateCheck(){const mine=appVersion();if(!mine)return;let v=''
 const webVer=()=>SRV.version||WEB_VERSION;
 /* Novedades de la web (las de la app Android van en android/NOVEDADES.md) */
 const NEWS=[
+ ['1.0.121',["**Arreglada la fecha de la venta.** En «Vender», al cambiar la «Fecha de la venta» (por ejemplo a una de 2025) el campo se volvía a poner solo en la de hoy mientras escribías. Ahora puedes escribir la fecha o elegirla en el calendario sin que se borre, y al salir del campo se aplica (con «Restar las piezas del stock» si lo marcas).","**Horas de impresión de cada impresora.** En «Impresoras 3D», al editar una impresora pones las **horas que ya lleva** (las ves en la pantalla de la impresora). A partir de ahí **se suman solas** las de cada impresión que termine. Las horas salen en la tarjeta de cada impresora y en su ficha."]],
  ['1.0.120',["**Arreglado el botón «Vender» de la ficha de la pieza.** En el PC te dejaba en «Piezas y stock» sin abrir la venta; ahora te lleva al ticket con la pieza puesta y a **Cliente**. Y si la pieza **no tiene stock**, ya no se queda gris: te pregunta si **ya la vendiste hace tiempo** (pones la fecha y se apunta sin tocar el stock) o si **la acabas de imprimir** (la suma al stock y la vende en un solo paso, sin pasar por «Registrar impresión»)."]],
  ['1.0.119',["**Las camas del 3MF también en la pieza.** Al subir un 3MF en «Nueva pieza» o «Editar pieza», la app lee sus camas (plates de Bambu Studio) y te enseña **«Se imprime en 2 camas»** con la imagen, los objetos, los gramos y el tiempo de cada una. Se guarda con la pieza y sale en su ficha. Cuando pongas esa pieza en un pedido, en **«Camas»** tienes el botón **«Crear las 2 camas del 3MF de…»** y se crean solas, sin volver a subir el archivo."]],
  ['1.0.118',["**Beneficio en la ficha de la pieza.** Debajo del precio y el coste ves cuánto ganas por pieza, en euros y en porcentaje del precio de venta (por ejemplo coste 6 €, venta 20 € → beneficio 14 €, 70 %). Cambia al momento si tocas el precio, el coste o los extras, y sale en rojo si pierdes dinero.","**«Vender» desde la ficha te pregunta a quién.** Al pulsar «Vender» en una pieza se abre el ticket con la pieza ya puesta y te lleva directo a **Cliente** para que elijas a quién se lo vendes (o lo crees con el «+»). Luego pulsas «Cobrar».","**WhatsApp y Telegram a la vista.** En la ficha de la pieza ahora hay tres botones: **Instagram**, **WhatsApp** y **Telegram**. Cada uno abre directamente su mensaje con la foto de la pieza, listo para mandar."]],
@@ -4226,6 +4230,8 @@ addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||!e.data.l
 const V={litofania:vLitofania,panel:vPanel,vender:vVender,tickets:vTickets,piezas:vPiezas,disenos:vDisenos,filamentos:vFilamentos,movimientos:vMovimientos,clientes:vClientes,colaboradores:vColaboradores,gastos:vGastos,ajustes:vAjustes,admin:vAdmin,usuarios:vUsuariosPage,servicios:vServicios,productos:vProductos,presupuestos:vPresupuestos,pedidos:vPedidos,presu:vPresupuestos,impresoras:vImpresoras,taller:vTaller,granja:vGranja};
 let rq=0;const render=()=>{if(rq)return;rq=requestAnimationFrame(()=>{rq=0;doRender()})};
 function doRender(){
+ /* Si estás escribiendo la fecha de la venta, se repinta al salir del campo: si no, se perdería lo que estás escribiendo */
+ {const a=document.activeElement;if(a&&a.id==='sdate'&&S.view==='vender'){if(!a._rb){a._rb=1;a.addEventListener('blur',()=>setTimeout(render,0),{once:true})}return}}
  const a=document.activeElement,fid=a&&a.id,pos=a&&a.selectionStart,keep=['q','tkq','scan','cash','fmq','cq'].includes(fid)?fid:'';if(S.view==='presupuestos'&&a&&a.closest&&a.closest('#calcf'))return;
  const scanVal=$('#scan')?.value||'';
  document.body.classList.toggle('kiosk',S.view==='taller');$('#main').innerHTML=S.view==='taller'?vTaller():backBtn()+V[S.view]()+footHTML();{const bb=$('#backb');if(bb)bb.onclick=()=>history.back()}{const fn=$('#footnews');if(fn)fn.onclick=()=>showNews()}$('#vchip').textContent='v'+webVer();if(ME&&!window.__newsChk){window.__newsChk=1;if(!DEMO)newsIfUpdated()}
@@ -4291,7 +4297,10 @@ document.addEventListener('input',e=>{const t=e.target;
  else if(t.id==='cash'){S.cash=t.value;const tot=Math.max(0,S.cart.reduce((s,l)=>s+l.qty*linePrice(l),0)+Math.max(0,+S.tip||0)-cartDep()),c=+t.value||0,el=$('#chg');if(el){el.textContent=c?money(c-tot):'—';el.className=c&&c<tot?'dn':'up'}}});
 document.addEventListener('change',e=>{const t=e.target;
  if(t.id==='cust'){S.cust=t.value;S.billTo='';const bb=$('#billbox');if(bb)bb.innerHTML=billBox(S.customers.find(x=>x.id===S.cust))}else if(t.id==='billto')S.billTo=t.value;else if(t.id==='seller'){S.seller=t.value;syncCart()}
- else if(t.id==='sdate'){const v=new Date(t.value).getTime();if(isFinite(v)&&v>Date.now()+6e4){toast('La fecha no puede ser futura');t.value=dtLocal(Date.now());S.sdate=''}else S.sdate=t.value;render()}
+ else if(t.id==='sdate'){const v=new Date(t.value).getTime(),y=t.value?+t.value.slice(0,4):0;
+  /* Mientras escribes el año (2, 20, 202…) no se toca nada */
+  if(t.value&&(!isFinite(v)||y<2000))return;
+  if(isFinite(v)&&v>Date.now()+6e4){toast('La fecha no puede ser futura');t.value=dtLocal(Date.now());S.sdate=''}else S.sdate=t.value;render()}
  else if(t.id==='sstock'){S.sstock=t.checked;render()}
  else if(t.id==='tip'){const v=parseFloat(String(t.value).replace(',','.'));S.tip=v>0?String(+v.toFixed(2)):'';syncCart()}
  else if(t.id==='smode'){S.scanMode=t.value;$('#scan')?.focus()}else if(t.id==='obeep')S.beep=t.checked;else if(t.id==='oqty')S.askQty=t.checked;

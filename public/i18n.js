@@ -17,6 +17,14 @@ window.setLang=function(l){if(l!=='es'&&l!=='en')return;try{localStorage.setItem
  try{window.T3DApp&&T3DApp.setLang&&T3DApp.setLang(l)}catch(e){}
  if(l!==LANG){var u=location.href.replace(/([?&])lang=(es|en)&?/,'$1').replace(/[?&]$/,'');location.replace(u)}};
 var EN={
+"Horas de impresión que ya lleva":"Print hours it already has",
+"Míralas en la pantalla de la impresora (en las Bambu: Ajustes → Dispositivo). A partir de ahora se suman solas las de cada impresión que termine.":"Check them on the printer's screen (on Bambu: Settings → Device). From now on the hours of each finished print are added by themselves.",
+"Ahora lleva {} h en total.":"It now has {} h in total.",
+"{} h de impresión":"{} h of printing",
+"{} h que ya llevaba":"{} h it already had",
+"cambiar":"change",
+"**Horas de impresión de cada impresora.** En «Impresoras 3D», al editar una impresora pones las **horas que ya lleva** (las ves en la pantalla de la impresora). A partir de ahí **se suman solas** las de cada impresión que termine. Las horas salen en la tarjeta de cada impresora y en su ficha.":"**Print hours for each printer.** In «3D printers», when you edit a printer you enter the **hours it already has** (shown on the printer's screen). From then on the hours of each finished print **are added by themselves**. The hours show on each printer's card and in its details.",
+"**Arreglada la fecha de la venta.** En «Vender», al cambiar la «Fecha de la venta» (por ejemplo a una de 2025) el campo se volvía a poner solo en la de hoy mientras escribías. Ahora puedes escribir la fecha o elegirla en el calendario sin que se borre, y al salir del campo se aplica (con «Restar las piezas del stock» si lo marcas).":"**Sale date fixed.** In «Sell», when you changed the «Sale date» (for example to one in 2025) the field went back to today while you were typing. Now you can type the date or pick it in the calendar without it being reset, and it is applied when you leave the field (with «Take the pieces out of stock» if you tick it).",
 "No te queda stock de «{}»":"You have no stock of «{}»",
 "Si ya la vendiste hace tiempo, pon cuándo y la apunto con esa fecha sin tocar el stock. Si la acabas de imprimir, pulsa «La acabo de imprimir» y la sumo al stock y la vendo en un paso.":"If you already sold it a while ago, enter when and I will record it with that date without touching the stock. If you have just printed it, tap «I just printed it» and I will add it to the stock and sell it in one step.",
 "¿Cuándo la vendiste?":"When did you sell it?",
