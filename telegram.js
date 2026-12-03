@@ -92,6 +92,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>]/g, c => ({ '&': '&amp
 const fill = (t, o) => t.replace(/\{(\w+)\}/g, (_, k) => o[k] == null ? '' : o[k]);
 const fmtMin = (m, lang) => { if (m == null || isNaN(m)) return ''; m = Math.round(m); return m >= 60 ? Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') + ' min' : m + ' min'; };
 
+const MNT = [['ejes', 'Limpiar y engrasar ejes y varillas', 'Clean and grease axes and rods', 200], ['boquilla', 'Limpiar la boquilla y el hotend', 'Clean the nozzle and hotend', 200], ['correas', 'Revisar la tensión de las correas', 'Check belt tension', 300], ['z', 'Engrasar los husillos del eje Z', 'Grease the Z-axis lead screws', 300], ['ventiladores', 'Limpiar ventiladores y quitar el polvo', 'Clean fans and remove dust', 500], ['ptfe', 'Revisar o cambiar el tubo PTFE', 'Check or replace the PTFE tube', 1000]];
 function createTelegram({ getMeta, setMeta, allData, livePrinters, appName: appNameFn = () => 'Taller3D Panel', version = '' }) {
   const N = () => { try { return appNameFn() || 'Taller3D Panel'; } catch { return 'Taller3D Panel'; } };
   let cfg = load();
@@ -510,7 +511,19 @@ function createTelegram({ getMeta, setMeta, allData, livePrinters, appName: appN
   }
 
   restart();
-  return { printerEvent, printerLive, docChanged, view, update, test, chats, ready, answer };
+  // ---------- mantenimiento cada X horas (lo mismo que la web: MNT en index.html) ----------
+  let mntSent = {}; try { mntSent = JSON.parse(getMeta('telegram_mnt') || '{}') || {}; } catch { }
+  function maintCheck(pid, d) {
+    if (!d) return; const tot = (+d.baseH || 0) + (+d.printH || 0), ev = d.mntEvery || {}, dn = d.mntDone || {};
+    const s = mntSent[pid] || {}; let changed = false; const due = [];
+    for (const [k, es, en, e0] of MNT) {
+      const every = +ev[k] > 0 ? +ev[k] : e0, last = dn[k] != null ? +dn[k] : (+d.baseH || 0);
+      if (tot - last >= every) { if (s[k] !== last) { s[k] = last; changed = true; due.push(cfg.lang === 'en' ? en : es); } }
+    }
+    if (!changed) return; mntSent[pid] = s; try { setMeta('telegram_mnt', JSON.stringify(mntSent)); } catch { }
+    if (ready() && cfg.on.alert && due.length) notify((cfg.lang === 'en' ? '🔧 <b>{name}</b> needs maintenance ({h} h of printing):\n' : '🔧 <b>{name}</b> necesita mantenimiento ({h} h de impresión):\n').replace('{name}', esc(d.name || '')).replace('{h}', Math.round(tot)) + due.map(x => '• ' + x).join('\n'));
+  }
+  return { printerEvent, printerLive, docChanged, view, update, test, chats, ready, answer, maintCheck };
 }
 
 module.exports = { createTelegram };
