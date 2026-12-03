@@ -17,6 +17,13 @@ window.setLang=function(l){if(l!=='es'&&l!=='en')return;try{localStorage.setItem
  try{window.T3DApp&&T3DApp.setLang&&T3DApp.setLang(l)}catch(e){}
  if(l!==LANG){var u=location.href.replace(/([?&])lang=(es|en)&?/,'$1').replace(/[?&]$/,'');location.replace(u)}};
 var EN={
+"No te queda stock de «{}»":"You have no stock of «{}»",
+"Si ya la vendiste hace tiempo, pon cuándo y la apunto con esa fecha sin tocar el stock. Si la acabas de imprimir, pulsa «La acabo de imprimir» y la sumo al stock y la vendo en un paso.":"If you already sold it a while ago, enter when and I will record it with that date without touching the stock. If you have just printed it, tap «I just printed it» and I will add it to the stock and sell it in one step.",
+"¿Cuándo la vendiste?":"When did you sell it?",
+"Vender con esa fecha":"Sell with that date",
+"La acabo de imprimir: súmala y véndela":"I just printed it: add it and sell it",
+"Pon una fecha pasada":"Enter a past date",
+"**Arreglado el botón «Vender» de la ficha de la pieza.** En el PC te dejaba en «Piezas y stock» sin abrir la venta; ahora te lleva al ticket con la pieza puesta y a **Cliente**. Y si la pieza **no tiene stock**, ya no se queda gris: te pregunta si **ya la vendiste hace tiempo** (pones la fecha y se apunta sin tocar el stock) o si **la acabas de imprimir** (la suma al stock y la vende en un solo paso, sin pasar por «Registrar impresión»).":"**The piece card «Sell» button is fixed.** On PC it left you in «Pieces and stock» without opening the sale; now it takes you to the ticket with the piece in it and to **Customer**. And if the piece **has no stock**, the button is no longer greyed out: it asks whether you **sold it a while ago** (enter the date and it is recorded without touching the stock) or **just printed it** (it is added to the stock and sold in one step, without going through «Record print»).",
 "Se imprime en 1 cama":"Printed on 1 bed",
 "Se imprime en {} camas":"Printed on {} beds",
 "{} objetos":"{} objects",
