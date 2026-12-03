@@ -9,7 +9,7 @@
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="i18n.js?v=1.0.124"></script>
+<script src="i18n.js?v=1.0.125"></script>
 <script>window.T=window.T||(s=>s);window.TL=window.TL||(s=>s);window.T3D_LANG=window.T3D_LANG||'es';window.T3D_LOCALE=window.T3D_LOCALE||T3D_LOCALE;window.setLang=window.setLang||(()=>{})</script>
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/JsBarcode.all.min.js"></script>
@@ -1837,7 +1837,7 @@ function editFarm(id){const f=Object.assign({name:'',model:'',k:'enc',fleetId:''
  fm.fleetId.onchange=()=>{const p=fl.find(x=>x.id===fm.fleetId.value);if(p){if(!fm.model.value)fm.model.value=[p.brand,p.model].filter(Boolean).join(' ');if(!fm.name.value)fm.name.value=p.alias}};
  fm.onsubmit=async e=>{e.preventDefault();$('#okfm').disabled=true;const p=fl.find(x=>x.id===fm.fleetId.value);
   const n=f.n||Math.max(0,...S.farm.map(x=>+x.n||0))+1;
-  const d={...f,name:fm.name.value.trim(),fleetId:fm.fleetId.value,model:fm.model.value.trim()||(p?[p.brand,p.model].filter(Boolean).join(' '):''),k:p?p.k:(f.k||'enc'),lan:fm.conn.value==='lan',cloud:fm.conn.value==='cloud',net:NETK[fm.conn.value]?fm.conn.value:'',url:fm.url.value.trim(),user:fm.conn.value==='prusalink'?fm.nuser.value.trim():'',ip:fm.ip.value.trim(),serial:(fm.conn.value==='cloud'?fm.cserial.value:fm.serial.value).trim().toUpperCase(),port:+f.port||8883,notes:fm.notes.value.trim(),baseH:Math.max(0,+String(fm.baseh.value).replace(',','.')||0),...(Math.max(0,+String(fm.baseh.value).replace(',','.')||0)!==(+f.baseH||0)?{printH0:+f.printH||0}:{}),photo:fph,ams:amsL.filter(a=>a.type||a.serial).map(a=>({type:a.type||'AMS',serial:(a.serial||'').trim().toUpperCase(),name:(a.name||'').trim()})),n,code:f.code||('IMP-'+String(n).padStart(4,'0'))};
+  const d={...f,name:fm.name.value.trim(),fleetId:fm.fleetId.value,model:fm.model.value.trim()||(p?[p.brand,p.model].filter(Boolean).join(' '):''),k:p?p.k:(f.k||'enc'),lan:fm.conn.value==='lan',cloud:fm.conn.value==='cloud',net:NETK[fm.conn.value]?fm.conn.value:'',url:fm.url.value.trim(),user:fm.conn.value==='prusalink'?fm.nuser.value.trim():'',ip:fm.ip.value.trim(),serial:(fm.conn.value==='cloud'?fm.cserial.value:fm.serial.value).trim().toUpperCase(),port:+f.port||8883,notes:fm.notes.value.trim(),baseH:Math.max(0,+String(fm.baseh.value).replace(',','.')||0),...(Math.max(0,+String(fm.baseh.value).replace(',','.')||0)!==(+f.baseH||0)||(f.printH0==null&&+f.baseH>0)?{printH0:+f.printH||0}:{}),photo:fph,ams:amsL.filter(a=>a.type||a.serial).map(a=>({type:a.type||'AMS',serial:(a.serial||'').trim().toUpperCase(),name:(a.name||'').trim()})),n,code:f.code||('IMP-'+String(n).padStart(4,'0'))};
   delete d.id;
   if(d.lan&&d.ip&&!/^[\w.-]+$/.test(d.ip)){toast('La IP no es válida');$('#okfm').disabled=false;return}
   if(d.net&&!/^(https?:\/\/)?[\w.-]+(:\d{1,5})?(\/[\w.\/-]*)?$/i.test(d.url)){toast('Pon la dirección de la impresora, por ejemplo 192.168.1.60');$('#okfm').disabled=false;return}
@@ -2721,7 +2721,7 @@ function editPrinter(id,fresh){const f=fresh?{...PDEF,...fresh}:fleet().find(x=>
   paintN();window.__nzOwn=()=>[...own]}
  const fm=$('#fpr');fm.onsubmit=async e=>{e.preventDefault();const alias=fm.alias.value.trim()||f.model||'Impresora';
   if(fleet().some(x=>x.alias===alias&&x.id!==f.id)){toast('Ya tienes una impresora con ese nombre');return}
-  {for(const i of fm.querySelectorAll('[data-bh]')){const x=S.farm.find(y=>y.id===i.dataset.bh),v=Math.max(0,+String(i.value).replace(',','.')||0);if(x&&v!==(+x.baseH||0))await patch('farm',x.id,{baseH:v,printH0:+x.printH||0}).catch(()=>{})}}
+  {for(const i of fm.querySelectorAll('[data-bh]')){const x=S.farm.find(y=>y.id===i.dataset.bh),v=Math.max(0,+String(i.value).replace(',','.')||0);if(x&&(v!==(+x.baseH||0)||(x.printH0==null&&v>0)))await patch('farm',x.id,{baseH:v,printH0:+x.printH||0}).catch(()=>{})}}
   const bhv=fm.baseh?Math.max(0,+String(fm.baseh.value).replace(',','.')||0):null;
   const n={...f,alias,...(bhv!=null&&bhv!==(+f.baseH||0)?{baseH:bhv,baseHAt:Date.now()}:{}),w:+fm.w.value||0,gh:+fm.gh.value||0,nozzle:+fm.nozzle.value||0.4,layer:+fm.layer.value||0.2,infill:+fm.infill.value||0,walls:+fm.walls.value||2,buy:fm.buy.value===''?'':+fm.buy.value,life:+fm.life.value||5000,maint:+fm.maint.value||0,photo:pph,ntype:fm.ntype.value,nozzles:window.__nzOwn?window.__nzOwn():(f.nozzles||[]),gh04:+f.gh04||((+fm.gh.value||0)/(NSPEED[+fm.nozzle.value]||1))};
   const old=fresh?null:f.alias,l=fresh?[...fleet(),n]:fleet().map(x=>x.id===f.id?n:x);
@@ -2828,7 +2828,8 @@ const JCATS_DEF=[['Formateo e instalación de Windows',40],['Limpieza de ordenad
 const jcats=()=>{if(!(Array.isArray(S.cfg.jcats)&&S.cfg.jcats.length))return JCATS_DEF.map(([n,p])=>({n,p}));const l=S.cfg.jcats;if(S.cfg.jcManitas||l.some(x=>x.n==='Manitas'))return l;const i=l.findIndex(x=>x.n==='Otro');return i<0?[...l,{n:'Manitas',p:0}]:[...l.slice(0,i),{n:'Manitas',p:0},...l.slice(i)]};
 const jhr=()=>+S.cfg.jhRate>0?+S.cfg.jhRate:10;
 /* Secciones opcionales (Administración): informática y manitas. Si no se tocan, las dos están activadas */
-const itOn=()=>S.cfg.itOn!==false,manOn=()=>S.cfg.manOn!==false,svcOn=()=>itOn()||manOn();
+// Módulos opcionales (no son del taller 3D). Instalación nueva: desactivados. Si nunca se tocó el ajuste, siguen activos solo si ya hay trabajos de ese tipo.
+const svcHas=m=>(S.jobs||[]).some(j=>{const c=jobCats(j);return m?c.includes('Manitas'):c.some(n=>n!=='Manitas')}),itOn=()=>S.cfg.itOn==null?svcHas(0):S.cfg.itOn!==false,manOn=()=>S.cfg.manOn==null?svcHas(1):S.cfg.manOn!==false,svcOn=()=>itOn()||manOn();
 const jcatOn=n=>n==='Otro'||(n==='Manitas'?manOn():itOn());
 const isMan=j=>jobCats(j).includes('Manitas'),JPLC=['Casa','Cocina','Baño','Salón','Dormitorio','Terraza o jardín','Garaje','Local u oficina'],JWHAT=['Lámpara','Grifo','Enchufe','Puerta','Mueble','Estantería','Persiana','Cortina'];
 /* Listas de la flechita ▾ de Manitas: las de serie más lo que David escribe (se guarda solo); se pueden quitar */
@@ -3915,7 +3916,7 @@ function editUser(u){const isNew=!u;u=u||{name:'',username:'',role:'editor',acti
  const d=$('#delu');if(d)d.onclick=()=>confirmBox('¿Borrar el usuario @'+u.username+'?',async()=>{if(IN_ARTIFACT){if(u.role==='admin'&&S.appusers.filter(x=>x.role==='admin').length<=1){toast('Tiene que quedar al menos un administrador');return}await del('appusers',u.id);return}await api('DELETE','api/users/'+encodeURIComponent(u.id))})}
 
 /* ======================= AJUSTES ======================= */
-const WEB_VERSION='1.0.124';
+const WEB_VERSION='1.0.125';
 const appVersion=()=>(navigator.userAgent.match(/Taller3DPanelAndroid\/([\d.]+)/)||[])[1];
 const REPO_URL='https://github.com/iaonlineapps/taller3dpanel',APK_URL='app/Taller3DPanel.apk';
 /* La APK viaja con la web (public/app/): version.json dice cuál es la última. Si abres la web desde una app
@@ -3928,6 +3929,7 @@ async function appUpdateCheck(){const mine=appVersion();if(!mine)return;let v=''
 const webVer=()=>SRV.version||WEB_VERSION;
 /* Novedades de la web (las de la app Android van en android/NOVEDADES.md) */
 const NEWS=[
+ ['1.0.125',["**Servicios de informática y de manitas: opcionales y desactivados en instalaciones nuevas.** Son módulos aparte del taller de impresión 3D (trabajos, pagos a cuenta, fotos y avisos del bot). Se activan o desactivan en Administración → Servicios, y al desactivarlos no se borra nada. Si ya tenías trabajos, siguen activados como antes.","**Arreglado: las horas de la impresora salían de más.** Si ya habías puesto antes las horas de una impresora, al principio se le sumaban también las de su historial (por ejemplo pones 3803 h y salían 3878 h). Ahora lo que escribes es el total de hoy y desde ahí solo se suman las impresiones nuevas. Si te pasó, abre «Editar» en esa impresora y dale a «Guardar» sin cambiar nada: se corrige sola."]],
  ['1.0.124',["**Las horas que lleva la impresora, en «Impresoras 3D».** Al pulsar «Editar» en una impresora de «Impresoras 3D» tienes ahora la casilla **«Horas de impresión que ya lleva»**, justo debajo de la vida útil. Pon las que marca la pantalla de la impresora y desde ahí se suman solas. La tarjeta de cada impresora enseña sus horas y si le toca mantenimiento. Las impresiones que ya tenías apuntadas no se cuentan dos veces."]],
  ['1.0.123',["**«Vida útil» ya no se confunde con las horas que lleva.** En el perfil de la impresora (Ajustes), «Vida útil total» acepta cualquier número (antes solo de 100 en 100) y debajo te explica que **las horas que ya lleva tu impresora se ponen en «Impresoras 3D»**, con un botón que te lleva directo a esa casilla."]],
  ['1.0.122',["**Avisos de mantenimiento de cada impresora.** En la ficha de cada impresora hay un apartado nuevo, **«🔧 Mantenimiento»**: engrasar ejes y varillas, limpiar la boquilla, revisar las correas, engrasar los **husillos del eje Z**, limpiar ventiladores y revisar el tubo PTFE. Cada tarea va **cada X horas de impresión** (valores orientativos que puedes cambiar) y te dice cuántas faltan. Cuando toca, sale en la tarjeta de la impresora, en el **Panel** y te llega por **Telegram**. Al pulsar **«Hecho»** vuelve a empezar solo el contador de esa tarea: **las horas totales de la impresora no se tocan**. Además, las horas de impresión ahora se guardan en la propia impresora, así no se pierden aunque se borre el historial antiguo."]],
@@ -4172,7 +4174,7 @@ function vAdmin(){
  <div class="g2" style="align-items:start"><div style="display:grid;gap:16px">
  ${vUsuarios()}
  ${sec('Granja de impresoras',`<div class="tabs"><button data-farmon="1" class="${c.farmOn?'on':''}">Activada</button><button data-farmon="0" class="${c.farmOn?'':'on'}">Desactivada</button></div><p class="note" style="margin:0">Opcional. Añade la sección «Granja» con un QR para cada impresora y su estado (libre, imprimiendo, mantenimiento, averiada). En la versión instalada en tu red, las Bambu Lab en modo «Solo LAN» + «Modo desarrollador» (por Wi-Fi o cable) se ven y se controlan en directo, y también las de Klipper (Moonraker), OctoPrint y PrusaLink. Sirve igual para 2 impresoras que para 100.</p>`)}
-${sec('Servicios',`<div style="display:grid;gap:6px"><b>Servicios de informática</b><div class="tabs"><button data-svcon="it:1" class="${itOn()?'on':''}">Activados</button><button data-svcon="it:0" class="${itOn()?'':'on'}">Desactivados</button></div></div><div style="display:grid;gap:6px"><b>Servicios de manitas</b><div class="tabs"><button data-svcon="man:1" class="${manOn()?'on':''}">Activados</button><button data-svcon="man:0" class="${manOn()?'':'on'}">Desactivados</button></div></div><p class="note" style="margin:0">Opcional. Si solo imprimes en 3D, desactiva los dos y desaparece la sección «Servicios» del menú y del Panel. Con uno solo activado, al crear un trabajo solo salen sus tipos. Los trabajos que ya tengas no se borran: vuelven al activarlo.</p>`)}
+${sec('Servicios',`<div style="display:grid;gap:6px"><b>Servicios de informática</b><div class="tabs"><button data-svcon="it:1" class="${itOn()?'on':''}">Activados</button><button data-svcon="it:0" class="${itOn()?'':'on'}">Desactivados</button></div></div><div style="display:grid;gap:6px"><b>Servicios de manitas</b><div class="tabs"><button data-svcon="man:1" class="${manOn()?'on':''}">Activados</button><button data-svcon="man:0" class="${manOn()?'':'on'}">Desactivados</button></div></div><p class="note" style="margin:0">Módulos opcionales, aparte del taller de impresión 3D: trabajos de informática y de manitas, con pagos a cuenta, fotos y avisos del bot. En una instalación nueva vienen desactivados. Si solo imprimes en 3D, déjalos así y no verás la sección «Servicios». Al desactivarlos no se borra nada: tus trabajos vuelven al activarlos.</p>`)}
   ${sec('Copias de seguridad',`<p class="note" style="margin:0">Una copia con todo (piezas, ventas, clientes, granja, ajustes…) en un archivo. Guárdala fuera de la Raspberry. Los tokens y los códigos de las impresoras no van en la copia.</p>
   ${!IN_ARTIFACT&&ME&&ME.role==='admin'?`<div class="btns"><a class="btn sf" href="api/backup">${ico('down')}Copia de seguridad completa</a><span class="btn gh filebtn">Restaurar una copia<input type="file" accept=".json,application/json" id="restoref"></span></div>`:''}`)}
  </div><div style="display:grid;gap:16px">

@@ -69,13 +69,13 @@ una base de datos SQLite propia, dentro de tu instalación.
   «Pagado 50 € de 60 € · faltan 10 €», y al entregar la caja cobra solo lo que falta.
 - **Impresoras 3D** con su propia sección: foto grande, perfil, boquilla y lo que ha impreso cada una (piezas, horas y filamento por periodo). **Boquillas con un toque** (0,2 / 0,4 / 0,6 / 0,8 en acero inoxidable, endurecido o alto flujo, como las vende Bambu Lab), que ajustan solas la altura de capa y la velocidad, aviso si un filamento no va con la boquilla (fibra de carbono, glow, mármol…), **foto de cada impresora** (la tuya, como la tienes en el taller) y catálogo de modelos (Bambu Lab A1 mini, A1, P1S, P2S, X1 Carbon, H2D, H2S…, Prusa,
   Creality, Elegoo, Anycubic, Qidi, Flashforge, Sovol…) con su perfil para los cálculos.
-- **Servicio informático:** **categorías con precio habitual** (formateo, limpieza de ordenador, limpieza de virus, recuperación de datos, ampliaciones, montaje… editables en Ajustes), se marcan varias por trabajo y el precio se suma solo; con cliente, equipo, estado,
+- **Servicios de informática y de manitas (módulos opcionales, aparte del taller 3D; ver más abajo):** **categorías con precio habitual** (formateo, limpieza de ordenador, limpieza de virus, recuperación de datos, ampliaciones, montaje… editables en Ajustes), se marcan varias por trabajo y el precio se suma solo; con cliente, equipo, estado,
   lo que cobras, lo que te cuesta y si está cobrado. Resguardo con código de barras. También
   **trabajos de manitas** (carpintería, fontanería, electricidad…) con el material aparte. En cada trabajo,
   **pagos a cuenta** y **todas las fotos que quieras** de lo que has hecho (se guardan como archivos en
   tu instalación, junto a los de los pedidos). Si te pagan **más del precio**, lo de más cuenta como **propina**. Los servicios de
-  informática y de manitas se **activan o se quitan** en Administración (por defecto, activados): si solo
-  imprimes en 3D, la sección «Servicios» desaparece.
+  informática y de manitas son **opcionales**: vienen **desactivados** en una instalación nueva y se activan en
+  **Administración → Servicios**.
 - **Clientes** (lo que ha gastado y lo que debe cada uno), **colaboradores** (lo que pagan, lo que
   venden y lo que les debes devolver) y **gastos** por categoría y por área.
 - **Granja de impresoras** (opcional, se activa en Ajustes): cada impresora con su **QR** para
@@ -96,6 +96,22 @@ una base de datos SQLite propia, dentro de tu instalación.
   restaura una **copia de seguridad** completa.
 
 Hecho con Node.js (un solo archivo, sin dependencias, SQLite integrado) y JavaScript sin frameworks.
+
+## Módulos opcionales: servicios de informática y de manitas
+
+Taller 3D Panel es una app para **talleres de impresión 3D**. Además trae dos **módulos opcionales** que **no forman parte del taller de impresión 3D** y que puedes usar si también haces otros trabajos:
+
+- **Servicios de informática:** formateos, limpiezas, recuperación de datos, montajes…
+- **Servicios de manitas:** carpintería, fontanería, electricidad…
+
+Los dos incluyen sus trabajos con cliente y estado, **pagos a cuenta**, **fotos** de cada trabajo, resguardo con código de barras y **avisos del bot de Telegram** (trabajos nuevos, terminados y lo que te deben).
+
+- En una **instalación nueva vienen desactivados**. Si solo imprimes en 3D, no tienes que hacer nada: no verás la sección «Servicios» ni sus avisos.
+- Se **activan o desactivan** en **Administración → Servicios** (cada uno por separado).
+- **Al desactivarlos no se borra nada**: tus trabajos, pagos y fotos se quedan guardados y vuelven a salir al activarlos.
+- Si actualizas una instalación que ya tenía trabajos de ese tipo, siguen activados como antes.
+
+**Optional modules: computer repair and handyman services.** Taller 3D Panel is an app for **3D printing workshops**. It also includes two **optional modules that are not part of the 3D printing workshop**, for people who also do other jobs: **computer repair services** (formatting, cleaning, data recovery, builds…) and **handyman services** (carpentry, plumbing, electrics…). Both include jobs with customer and status, **payments on account**, **photos** of each job, a barcode receipt and **Telegram bot alerts** (new jobs, finished jobs and what you are owed). On a **new install they come disabled**: if you only do 3D printing you don't need to do anything. You **turn them on or off in Administration → Services** (each one separately). **Disabling them deletes nothing**: your jobs, payments and photos stay saved and come back when you enable them. If you update an install that already had jobs of that kind, they stay enabled as before.
 
 ## Novedades recientes
 
@@ -206,14 +222,14 @@ Funciona en PC (amd64), Raspberry Pi 4/5 (arm64) y Raspberry Pi de 32 bits (armv
 
 ## Esferas litofanía
 
-Generador de **esferas litofanía para LED de globo**, dentro de la app (menú **«Esferas litofanía»**). Subes una foto, eliges tu **LED** (RGB o luz cálida/blanca, con 3 tamaños de agujero según tu prueba de encaje) y en **«3 · Generar»** eliges la **impresora** con la que la vas a imprimir y el **nombre de la pieza**. Descargas un **.zip con el 3MF** (ya con los ajustes de esa impresora) **y el STL**. Sale con el cuello abajo y la imagen boca abajo, lista para el laminador, con grosores pensados para boquilla de 0,4. También hay una **prueba de encaje del LED** (solo el cuello, sin esfera) para comprobar el agujero antes de imprimir la esfera entera. En español y en inglés.
+Generador de **esferas litofanía para LED de globo**, dentro de la app (menú **«Esferas litofanía»**). Subes una foto, eliges tu **LED** (RGB o luz cálida/blanca, con 3 tamaños de agujero según tu prueba de encaje) y en **«3 · Generar»** eliges la **impresora** con la que la vas a imprimir y el **nombre de la pieza**. Descargas un **.zip con el 3MF** (ya con los ajustes de esa impresora) **y el STL**. Sale con el cuello abajo y la imagen boca abajo, lista para el laminador, con grosores pensados para boquilla de 0,4. También hay una **prueba de encaje del LED** (solo el cuello, sin esfera) para comprobar el agujero antes de imprimir la esfera entera. Sigue el tema de la app, en **modo claro y modo oscuro**, y está en español y en inglés.
 
 | | |
 |---|---|
-| ![Esferas litofanía](docs/capturas/litofania-pc-es.png) | ![Lithophane spheres](docs/capturas/litofania-pc-en.png) |
-| **Esferas litofanía** en el PC | **In English** |
-| <img src="docs/capturas/litofania-movil-es-generar.png" width="260" alt="Generar la esfera en el móvil"> | <img src="docs/capturas/litofania-movil-en-generar.png" width="260" alt="Generate the sphere on mobile"> |
-| **«3 · Generar»**: impresora y nombre | **«3 · Generate»** on mobile |
+| ![Esferas litofanía, modo claro](docs/capturas/litofania-pc-es-claro.png) | ![Esferas litofanía, modo oscuro](docs/capturas/litofania-pc-es-oscuro.png) |
+| **Esferas litofanía** en el PC, modo claro | Modo oscuro |
+| <img src="docs/capturas/litofania-movil-en-claro.png" width="260" alt="Lithophane spheres on mobile, light mode"> | <img src="docs/capturas/litofania-movil-en-oscuro.png" width="260" alt="Lithophane spheres on mobile, dark mode"> |
+| **In English** on mobile, light mode | Dark mode |
 
 ## Granja de impresoras y servidor de impresión
 
@@ -324,11 +340,11 @@ printed parts with photos, a point of sale with **QR / barcode scanner** support
 with your company logo and tax details, a **print cost calculator** that reads **STL and 3MF** files
 (exact grams and time from sliced Bambu Studio 3MF files, or an estimate from your printer profile),
 customers, expenses, collaborators, an optional **printer farm** (QR per printer, live status and control of Bambu Lab printers in LAN Only + Developer Mode over MQTT; the install itself acts as the print server, see docs/GRANJA.md), filament spools (with a brand catalogue and spool QR reading), Klipper (Moonraker), OctoPrint and PrusaLink printers in the farm too, an optional **Telegram bot** that alerts you when a print starts, reaches 25/50/75 %, finishes or fails, when stock runs out, when a sale comes in and about service jobs (new, finished, payments on account and what is owed, plus a morning reminder), and answers `/status`, `/stock`, `/sales`, `/services` (see docs/TELEGRAM.md), an **Administration** section for the owner (users, farm, Telegram bot, backups),
-**USB label and receipt printers** installed automatically on update (Brother QL with DK rolls: 62 mm, 54 mm, 62 × 29, 62 × 100 and 29 × 90 mm two-in-one labels; ESC/POS thermal 80/58 mm receipt printers), labels and receipts printed straight to them, scanning a receipt or farm printer barcode opens it, printer catalogue with profiles, customer orders (photos of the finished piece, made-to-order parts, batches sent to the workshop queue, payments on account), IT and handyman jobs with payments on account (overpayment counts as a tip) and unlimited photos, which can be switched on or off in Administration, stock movements, sales on credit, Instagram post generator, users
+**USB label and receipt printers** installed automatically on update (Brother QL with DK rolls: 62 mm, 54 mm, 62 × 29, 62 × 100 and 29 × 90 mm two-in-one labels; ESC/POS thermal 80/58 mm receipt printers), labels and receipts printed straight to them, scanning a receipt or farm printer barcode opens it, printer catalogue with profiles, customer orders (photos of the finished piece, made-to-order parts, batches sent to the workshop queue, payments on account), IT and handyman jobs with payments on account (overpayment counts as a tip) and unlimited photos, as optional modules that are not part of the 3D printing workshop (disabled on new installs, switched on or off in Administration → Services, nothing is deleted when disabled), stock movements, sales on credit, Instagram post generator, users
 with roles, CSV export and full backups. Light and dark mode, Android app, and all data in its own
 SQLite database inside your installation. The interface is in Spanish.
 
-**Lithophane spheres:** a built-in generator of lithophane spheres for globe LEDs: upload a photo, pick your LED and hole size, choose the printer and the part name in «3 · Generate» and download a zip with the 3MF (with that printer's settings) and the STL, plus an LED fit test.
+**Lithophane spheres:** a built-in generator of lithophane spheres for globe LEDs: upload a photo, pick your LED and hole size, choose the printer and the part name in «3 · Generate» and download a zip with the 3MF (with that printer's settings) and the STL, plus an LED fit test. It follows the app theme, in light and dark mode.
 
 **Recent additions:** multi-colour 3MF (each colour with its spool and price per kg, colour changes, purge and time, cost worked out on upload), 3MF beds (plates) saved with each part and created in an order with one button, duplicate orders/jobs/parts, profit per part (€ and %), sell from a part asking who it is for and with a past date, share by Instagram, WhatsApp and Telegram, printer hours and **maintenance reminders** every X hours (axes, lead screws, nozzle, belts, fans, PTFE) on the dashboard and Telegram.
 
