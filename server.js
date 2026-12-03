@@ -472,7 +472,8 @@ const server = http.createServer(async (req, res) => {
       const id = m[1], meta = fileMeta(id), f = path.join(FILES, id);
       if (!meta || !fs.existsSync(f)) return send(res, 404, { error: 'El archivo ya no está' });
       if (M === 'GET') {
-        res.writeHead(200, { 'Content-Type': 'application/octet-stream', 'Content-Length': fs.statSync(f).size, 'Cache-Control': 'private, max-age=3600', 'Content-Disposition': `attachment; filename*=UTF-8''${encodeURIComponent(meta.name)}`, ...SEC });
+        const img = (meta.name.match(/\.(jpe?g|png|webp)$/i) || [])[1]; // fotos de los trabajos: se ven dentro de la web
+        res.writeHead(200, { 'Content-Type': img ? 'image/' + (img.toLowerCase() === 'jpg' ? 'jpeg' : img.toLowerCase()) : 'application/octet-stream', 'Content-Length': fs.statSync(f).size, 'Cache-Control': 'private, max-age=3600', 'Content-Disposition': `${img ? 'inline' : 'attachment'}; filename*=UTF-8''${encodeURIComponent(meta.name)}`, ...SEC });
         return fs.createReadStream(f).pipe(res);
       }
       if (M === 'DELETE') {
