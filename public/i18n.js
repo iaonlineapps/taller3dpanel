@@ -17,6 +17,9 @@ window.setLang=function(l){if(l!=='es'&&l!=='en')return;try{localStorage.setItem
  try{window.T3DApp&&T3DApp.setLang&&T3DApp.setLang(l)}catch(e){}
  if(l!==LANG){var u=location.href.replace(/([?&])lang=(es|en)&?/,'$1').replace(/[?&]$/,'');location.replace(u)}};
 var EN={
+"Si es la que ya está, se actualiza con los nuevos costes y no se repite.":"If it is the one already there, it is updated with the new costs and not repeated.",
+"**Teléfono del cliente solo.** En un pedido, al poner un cliente que ya tienes guardado, se rellena su **teléfono**.":"**Customer phone filled in.** In an order, when you type a customer you already have saved, their **phone** is filled in.",
+"**Calculadora → pedido sin repetir.** Al pulsar «Añadir a un pedido», si el pedido ya tiene esa pieza, sale elegida para **actualizarla con los nuevos costes** en vez de crear otra.":"**Calculator → order without repeats.** When you press «Add to an order», if the order already has that part, it is selected so it is **updated with the new costs** instead of creating another one.",
 "Para un pedido":"For an order",
 "Pieza suelta":"Single part",
 "**Con el nombre del cliente.** En «Añadir a la cola» del Modo taller, las piezas de los pedidos salen con el **nombre del cliente** (por ejemplo «Esfera Navidad Mini Led RGB Personalizada · Vilma»), en los botones de arriba y en la lista «Pieza», en el grupo «Para un pedido».":"**With the customer's name.** In Workshop mode's «Add to queue», order parts now show the **customer's name** (for example «Esfera Navidad Mini Led RGB Personalizada · Vilma»), in the buttons at the top and in the «Part» list, under «For an order».",
