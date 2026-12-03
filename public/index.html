@@ -2173,7 +2173,7 @@ function vTaller(){
     :`<button class="kz-btn" data-kasg="${esc(f.id)}">Asignar pieza</button>`}</div></div></div>`}).join('')}</div>
  <div class="kz-card kz-q"><div class="kz-head"><b>Cola de impresión</b><button class="kz-btn ksm" id="kq2">+ Añadir</button></div>
   ${qs.length?qs.map(q=>{const p=S.products.find(x=>x.id===q.pid),inp=S.farm.filter(f=>f.jobQ===q.id).length;
-   return `<div class="kz-qi"><div class="kz-qth">${p&&okImg(p.photo)?`<img src="${p.photo}" alt="">`:'🧩'}</div><div class="kz-qtx"><b>${esc(q.name)}${q.prio?' <span class="kz-urg">Urgente</span>':''}</b><span>Faltan ${qLeft(q)} de ${q.qty}${inp?' · '+inp+' imprimiendo':''}${q.note?' · '+esc(q.note):''}</span><div class="kz-bar ksm"><i style="width:${Math.round((+q.done||0)/(+q.qty||1)*100)}%"></i></div></div>
+   return `<div class="kz-qi"><div class="kz-qth">${p&&okImg(p.photo)?`<img src="${p.photo}" alt="">`:'🧩'}</div><div class="kz-qtx"><b>${esc(q.name)}${q.prio?' <span class="kz-urg">Urgente</span>':''}</b><span>Faltan ${qLeft(q)} de ${q.qty}${inp?' · '+inp+' imprimiendo':''}${q.note?' · '+esc(q.note):''}${q.fid&&S.farm.find(x=>x.id===q.fid)?' · '+esc(T('para {}').replace('{}',S.farm.find(x=>x.id===q.fid).name)):''}</span><div class="kz-bar ksm"><i style="width:${Math.round((+q.done||0)/(+q.qty||1)*100)}%"></i></div></div>
    <div class="kz-qb"><button class="kz-btn ksm" data-kqp="${esc(q.id)}">Imprimir</button><button class="kz-btn ksm gh" data-kqd="${esc(q.id)}" aria-label="Quitar">✕</button></div></div>`}).join('')
   :'<div class="kz-mut" style="padding:10px 0">No hay piezas en cola. Añade lo que tengas que imprimir y ve asignándolo a las impresoras libres.</div>'}
  </div></div></div>`}
@@ -2200,9 +2200,13 @@ function kOrdNeed(){const need={};(S.orders||[]).filter(oOpen).forEach(o=>(o.lin
  return Object.entries(need).map(([pid,n])=>{const p=S.products.find(z=>z.id===pid);return p?{p,q:n.q,os:n.os,falta:Math.max(0,n.q-(+p.stock||0))}:null}).filter(n=>n&&n.falta>0).sort((a,b)=>(Math.min(...a.os.map(o=>o.due||9e15)))-(Math.min(...b.os.map(o=>o.due||9e15))))}
 function kOrdHTML(){const l=kOrdNeed();if(!l.length)return '';
  return `<div style="margin:0 0 12px"><b>Para los pedidos</b><div class="note">Toca una y luego «Empezar». Puedes cambiar cuántas van en esta tanda.</div><div id="kord" style="display:grid;gap:8px;margin-top:8px">${l.map(n=>`<button type="button" class="kz-btn gh big" data-kord="${esc(n.p.id)}|${n.falta}" style="white-space:normal;text-align:left;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 14px"><span style="min-width:0">${esc(n.p.name)}<br><small style="font-weight:500;color:var(--mut)">${n.os.map(o=>'#'+esc(o.num||'')+' '+esc(o.customerName||'Sin cliente')+(o.due?' · '+esc(fdate(o.due)):'')).join(' · ')}</small></span><small style="white-space:nowrap;flex:none">faltan ${num(n.falta)}</small></button>`).join('')}</div></div>`}
-function kAssign(fid,qid){const f=S.farm.find(x=>x.id===fid);const qs=S.queue.filter(q=>qLeft(q)>0);
- const free=S.farm.filter(x=>x.status!=='imprimiendo'&&!x.job&&x.status!=='averiada'&&x.status!=='mantenimiento');
- if(qid&&!fid){if(!free.length){toast('No hay impresoras libres');return}
+/* La tanda de la cola que corresponde a un trabajo: la de esa impresora y ese número de piezas, si la hay, y que no se esté imprimiendo ya */
+function qFor(pid,fid,n){const busy=new Set(S.farm.map(x=>x.jobQ).filter(Boolean)),l=(S.queue||[]).filter(x=>x.pid===pid&&qLeft(x)>0&&!busy.has(x.id)&&(!x.fid||x.fid===fid));
+ const sc=x=>(x.fid===fid?4:0)+(qLeft(x)===+n?2:0)+(x.orderId?1:0);return l.sort((a,b)=>sc(b)-sc(a)||(a.date||0)-(b.date||0))[0]||null}
+function kAssign(fid,qid){const f=S.farm.find(x=>x.id===fid);const qs=S.queue.filter(q=>qLeft(q)>0&&(!fid||!q.fid||q.fid===fid));
+ const q0=qid&&S.queue.find(x=>x.id===qid);
+ const free=S.farm.filter(x=>x.status!=='imprimiendo'&&!x.job&&x.status!=='averiada'&&x.status!=='mantenimiento'&&(!q0||!q0.fid||q0.fid===x.id));
+ if(qid&&!fid){if(!free.length){const w=q0&&q0.fid&&S.farm.find(x=>x.id===q0.fid);toast(w?T('Esta tanda es para {}: espera a que termine lo que está imprimiendo').replace('{}',w.name):'No hay impresoras libres');return}
   modal(`<h2>¿En qué impresora?</h2><div style="display:grid;gap:10px">${free.map(x=>`<button class="kz-btn big" data-kpick="${esc(x.id)}|${esc(qid)}">${esc(x.name)}</button>`).join('')}</div><div class="acts"><button class="btn gh" data-close>Cancelar</button></div>`);return}
  modal(`<h2>¿Qué imprime ${esc(f.name)}?</h2><button class="kz-btn big" data-pfile="${esc(fid)}" style="width:100%;margin-bottom:10px;white-space:normal;padding:10px 14px">${ico('box')} Subir un archivo (3MF, G-code, STL…)</button>${kOrdHTML()}<div style="display:grid;gap:10px">${qs.map(q=>`<button class="kz-btn big" data-kpick="${esc(fid)}|${esc(q.id)}" style="white-space:normal;padding:10px 14px">${esc(q.name)} <small>· faltan ${qLeft(q)}</small></button>`).join('')||'<p class="note">La cola está vacía.</p>'}</div>
  <form id="fka" style="display:grid;gap:10px;margin-top:12px"><div class="f2"><label>U otra pieza tuya<select name="pid"><option value="">— Elegir —</option>${kOrdNeed().filter(n=>!catalog().some(p=>p.id===n.p.id)).map(n=>`<option value="${esc(n.p.id)}">${esc(n.p.name)}</option>`).join('')}${catalog().map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></label><label>Cantidad en esta tanda<input name="qty" type="number" min="1" value="1"></label></div>
@@ -2211,10 +2215,10 @@ function kAssign(fid,qid){const f=S.farm.find(x=>x.id===fid);const qs=S.queue.fi
  <div class="acts"><button class="btn gh" data-close>Cancelar</button></div>`);
  const fk=$('#fka'),ko=$('#kord');if(ko)ko.onclick=e=>{const b=e.target.closest('[data-kord]');if(!b)return;const [pid,n]=b.dataset.kord.split('|');fk.pid.value=pid;fk.qty.value=n;ko.querySelectorAll('[data-kord]').forEach(x=>x.classList.toggle('on',x===b));fk.qty.focus();fk.qty.select()};
  fk.qr.onkeydown=e=>{if(e.key!=='Enter')return;e.preventDefault();const c=fixScan(fk.qr.value).replace(/^TALLER3D:/i,'').trim(),p=c&&findCode(c);if(!p){beep(false);toast('No tengo ninguna pieza con el código '+c);fk.qr.value='';return}beep();kStart(fid,null,p,Math.max(1,+fk.qty.value||1))};
- fk.onsubmit=e=>{e.preventDefault();const p=S.products.find(x=>x.id===fk.pid.value),free=fk.free.value.trim(),qty=Math.max(1,+fk.qty.value||1);if(p){const qq=(S.queue||[]).filter(x=>x.pid===p.id&&qLeft(x)>0).sort((a,b)=>(b.orderId?1:0)-(a.orderId?1:0))[0];kStart(fid,qq?qq.id:null,p,qty);return}if(free){kStart(fid,null,{id:'',name:free},qty);return}toast('Elige una pieza o escribe lo que imprime')}}
+ fk.onsubmit=e=>{e.preventDefault();const p=S.products.find(x=>x.id===fk.pid.value),free=fk.free.value.trim(),qty=Math.max(1,+fk.qty.value||1);if(p){const qq=qFor(p.id,fid,qty);kStart(fid,qq?qq.id:null,p,qty);return}if(free){kStart(fid,null,{id:'',name:free},qty);return}toast('Elige una pieza o escribe lo que imprime')}}
 async function kStart(fid,qid,p0,qty0){{const f0=S.farm.find(x=>x.id===fid);if(f0&&(f0.job||ackOf(fid)&&f0.endAck!==ackOf(fid))&&!/RUNNING|PREPARE|PAUSE/.test((farmLive(fid)||{}).state||''))await kDone(fid)}
  const q=qid&&S.queue.find(x=>x.id===qid),p=p0||(q&&S.products.find(x=>x.id===q.pid)),name=q?q.name:p.name;
- const qty=qty0||(q?Math.min(qLeft(q),Math.max(1,+(p&&p.perPlate)||1)):1);
+ const qty=qty0||(q?(q.orderId?qLeft(q):Math.min(qLeft(q),Math.max(1,+(p&&p.perPlate)||1))):1);
  await patch('farm',fid,{...JCLR,status:'imprimiendo',endAck:ackOf(fid),job:name+(qty>1?' ×'+qty:''),jobPid:p&&p.id?p.id:'',jobQty:qty,jobQ:q?q.id:'',since:Date.now()});
  farmLog(fid,'start',{file:name+(qty>1?' ×'+qty:'')});closeModal();toast(name+' → '+(S.farm.find(x=>x.id===fid)||{}).name)}
 async function kDone(fid){const f=S.farm.find(x=>x.id===fid);if(!f)return;const p=S.products.find(x=>x.id===f.jobPid),qty=+f.jobQty||1,fl=fleet().find(x=>x.id===f.fleetId);
@@ -2278,6 +2282,7 @@ function pfMC(re){const fm=$('#pff');if(!fm)return;PF.grams=fm.grams.value;PF.sp
 async function pfLoad(file){const box=$('#pfinfo');box.innerHTML=`<div class="note">${esc(T(/\.(step|stp)$/i.test(file.name)?'Leyendo el STEP… la primera vez descarga el lector (unos 8 MB)':'Leyendo el archivo…'))}</div>`;
  try{const m=await analyzeModel(file);PF.m=m;PF.plate='all';PF.cols=null;const fm=$('#pff');if(!fm)return;fm.pid.value='';PF.pid='';
   fm.name.value=m.name.replace(/(\.gcode)?\.(stl|3mf|step|stp|gcode|gco)$/i,'').replace(/[_]+/g,' ');
+  if(m.prKey&&farmKey(S.farm.find(x=>x.id===fm.fid.value))!==m.prKey){const ok=S.farm.filter(x=>farmKey(x)===m.prKey),fr=ok.find(x=>!fmBusy(x))||ok[0];if(fr){fm.fid.value=fr.id;PF.fid=fr.id}}
   const t=((m.fil||[])[0]||{}).type,c=((m.fil||[])[0]||{}).color,lc=v=>String(v||'').toLowerCase().slice(0,7);
   const sp=S.spools.find(s=>c&&lc(s.hex)===lc(c)&&(!t||String(s.material).toLowerCase()===t.toLowerCase()))||(t&&S.spools.find(s=>String(s.material).toLowerCase()===t.toLowerCase()));if(sp)fm.spool.value=sp.id;
   {const f=S.farm.find(x=>x.id===PF.fid),pr=fleet().find(x=>x.id===(f&&f.fleetId))||fleet()[0]||PDEF,o=[...fm.infill.options].map(x=>+x.value);fm.infill.value=String(o.reduce((a,b)=>Math.abs(b-(+pr.infill||15))<Math.abs(a-(+pr.infill||15))?b:a))}
@@ -2306,7 +2311,8 @@ function pfPaint(){const fm=$('#pff');if(!fm)return;const m=PF.m,f=S.farm.find(x
  const ib=$('#pfinfo');if(ib)ib.innerHTML=m?`<div class="card" style="display:grid;grid-template-columns:${m.thumb?'84px ':''}minmax(0,1fr);gap:14px;align-items:center;background:var(--soft)">${m.thumb?`<img src="${m.thumb}" alt="" style="width:84px;height:84px;object-fit:contain;background:#fff;border-radius:12px">`:''}<div><b>${esc(m.name)}</b>
   ${m.box?`<div class="note">${m.box.map(v=>num(v,1)).join(' × ')} mm${m.vol?' · '+num(m.vol/1000,2)+' cm³':''}</div>`:''}
   <div class="note">${m.sliced?`<b class="up">${esc(T(m.gcode?'Leído del G-code':'Laminado en Bambu Studio'))}</b>`:esc(T('Estimación con el perfil de la impresora (relleno y paredes de Ajustes). Para el dato exacto, súbelo laminado.'))}${m.fil&&m.fil.length?' · '+esc([...new Set(m.fil.map(x=>x.type).filter(Boolean))].join(', ')):''}</div>
-  ${(()=>{const vol=(pr&&pr.v||'').split('×').map(Number);const fits=vol.length===3&&m.box?m.box.every((b,i)=>b<=vol[i]+.01)||[m.box[1],m.box[0],m.box[2]].every((b,i)=>b<=vol[i]+.01):null;return fits===false?`<div class="note dn">${esc(T('Ojo: no cabe en {} ({} mm)').replace('{}',f.name).replace('{}',pr.v))}</div>`:''})()}</div></div>`:'';
+  ${(()=>{const vol=(pr&&pr.v||'').split('×').map(Number);const fits=vol.length===3&&m.box?m.box.every((b,i)=>b<=vol[i]+.01)||[m.box[1],m.box[0],m.box[2]].every((b,i)=>b<=vol[i]+.01):null;return fits===false?`<div class="note dn">${esc(T('Ojo: no cabe en {} ({} mm)').replace('{}',f.name).replace('{}',pr.v))}</div>`:''})()}
+  ${m.prKey?(()=>{const fk=farmKey(f);return `<div class="note ${fk&&fk!==m.prKey?'dn':''}">${esc(T('Laminado para la {}').replace('{}',PRK_NAME[m.prKey]||m.prKey))}${fk&&fk!==m.prKey?' · '+esc(T('no sirve para {}').replace('{}',f.name)):''}</div>`})():''}</div></div>`:'';
  const pb=$('#pfplate');if(pb)pb.innerHTML=m&&m.sliced&&m.plates&&m.plates.length>1?`<label>Placa<select id="pfpl"><option value="all">Todas las placas (${m.objs?esc(T('{} piezas').replace('{}',m.objs))+' · ':''}${num(m.grams,1)} g)</option>${m.plates.map(p=>`<option value="${esc(p.index)}" ${String(p.index)===String(PF.plate)?'selected':''}>${esc(T('Placa {}').replace('{}',p.index))}${p.objs?' · '+esc(T(p.objs===1?'1 pieza':'{} piezas').replace('{}',p.objs)):''} · ${num(p.grams,1)} g · ${esc(hhmm(p.secs/3600))}</option>`).join('')}</select></label><div class="note">Elige la placa que vas a imprimir ahora. Cuando termine, vuelve a «Imprimir archivo» con el mismo archivo y elige la siguiente.</div>`:'';
  const ps=$('#pfpl');if(ps){ps.value=PF.plate;ps.onchange=()=>{PF.plate=ps.value;pfPlateQty();pfFill();pfPaint()}}
  const g=+fm.grams.value||0,h=+fm.hours.value||0,own=fm.own.checked,cb=$('#pfcost');if(!cb)return;
@@ -2324,11 +2330,11 @@ function pfCopy(){const fm=$('#pff');if(!fm)return;const f=S.farm.find(x=>x.id==
  const txt=[S.cfg.name,T('Presupuesto')+': '+(fm.name.value.trim()||T('Pieza impresa en 3D')),T('Piezas')+': '+c.q,T('Filamento')+': '+num(c.g,1)+' g · '+T('Tiempo')+': '+hhmm(c.h),T('Precio por pieza')+': '+money(c.price)+(c.incl?' ('+T('IVA incluido')+')':''),c.q>1?T('Total')+': '+money(c.price*c.q):''].filter(Boolean).join('\n');
  navigator.clipboard.writeText(txt).then(()=>toast('Presupuesto copiado'),()=>toast('No se pudo copiar'))}
 async function pfStart(){const fm=$('#pff');if(!fm)return;const f=S.farm.find(x=>x.id===fm.fid.value),name=fm.name.value.trim();
- if(!f)return;if(!name){toast('Escribe el nombre del trabajo');fm.name.focus();return}
+ if(!f)return;if(PF.m&&PF.m.prKey&&farmKey(f)&&farmKey(f)!==PF.m.prKey){toast(T('Este archivo es para la {}, no para {}').replace('{}',PRK_NAME[PF.m.prKey]||PF.m.prKey).replace('{}',f.name));return}if(!name){toast('Escribe el nombre del trabajo');fm.name.focus();return}
  const own=fm.own.checked,c=pfCalc(f,fm),g=+(+c.g||0).toFixed(1),h=+(+c.h||0).toFixed(2),p=PF.pid&&S.products.find(x=>x.id===PF.pid);
  $('#pfok').disabled=true;
  try{if(f.job&&!fmBusy(f))await kDone(f.id);
-  await patch('farm',f.id,{...JCLR,status:'imprimiendo',endAck:ackOf(f.id),job:name,jobPid:p?p.id:'',jobQty:p?Math.max(1,+c.q||1):0,since:Date.now(),jobG:g,jobH:h,jobSpool:c.mc?'':fm.spool.value,jobSpools:c.mc?c.mc.spend.filter(x=>x.spool).map(x=>({spool:x.spool,g:+x.g.toFixed(1)})):[],jobOwn:own,jobCost:own?0:+c.total.toFixed(2),jobPrice:own?0:+c.price.toFixed(2),jobQtyP:c.q,jobFile:PF.m?PF.m.name:'',jobQ:p?(((S.queue||[]).filter(x=>x.pid===p.id&&qLeft(x)>0).sort((a,b)=>(b.orderId?1:0)-(a.orderId?1:0))[0])||{}).id||'':''});
+  await patch('farm',f.id,{...JCLR,status:'imprimiendo',endAck:ackOf(f.id),job:name,jobPid:p?p.id:'',jobQty:p?Math.max(1,+c.q||1):0,since:Date.now(),jobG:g,jobH:h,jobSpool:c.mc?'':fm.spool.value,jobSpools:c.mc?c.mc.spend.filter(x=>x.spool).map(x=>({spool:x.spool,g:+x.g.toFixed(1)})):[],jobOwn:own,jobCost:own?0:+c.total.toFixed(2),jobPrice:own?0:+c.price.toFixed(2),jobQtyP:c.q,jobFile:PF.m?PF.m.name:'',jobQ:p?(qFor(p.id,f.id,c.q)||{}).id||'':''});
   farmLog(f.id,'start',{file:name,g,own});closeModal();toast(name+' → '+f.name);render()}
  catch(e){const b=$('#pfok');if(b)b.disabled=false}}
 /* Al terminar (o fallar) un trabajo con gramos: se restan de su bobina. Si falló, solo la parte impresa. */
@@ -3044,6 +3050,13 @@ async function parseGcode(file){const L=1.5e6,head=await file.slice(0,L).text(),
  const th=[...t.matchAll(/; thumbnail(?:_PNG)? begin (\d+)x(\d+) \d+\r?\n([\s\S]*?); thumbnail(?:_PNG)? end/g)].sort((a,b)=>b[1]*b[2]-a[1]*a[2])[0];
  if(th)r.thumb='data:image/png;base64,'+th[3].replace(/^;\s?/gm,'').replace(/\s+/g,'');
  return r}
+/* Modelo de impresora: «Bambu Lab A1», «X1 Carbon»… → clave corta para comparar (un 3MF laminado solo vale para su modelo) */
+const BBL_CODES={'BL-P001':'X1C','BL-P002':'X1','C13':'X1E','C11':'P1P','C12':'P1S','N1':'A1M','N2S':'A1','O1D':'H2D','N6':'P2S'};
+const prKey=v=>{const t=String(v||'').toLowerCase().replace(/bambu\s*lab/g,'').replace(/[^a-z0-9]+/g,' ').trim();if(!t)return '';
+ if(/\bx1\s*c(arbon)?\b|x1c/.test(t))return 'X1C';if(/x1\s*e\b|x1e/.test(t))return 'X1E';if(/\bx1\b/.test(t))return 'X1';if(/a1\s*mini|a1m\b/.test(t))return 'A1M';if(/\ba1\b/.test(t))return 'A1';
+ if(/p1\s*s|p1s/.test(t))return 'P1S';if(/p1\s*p|p1p/.test(t))return 'P1P';if(/h2\s*d|h2d/.test(t))return 'H2D';if(/p2\s*s|p2s/.test(t))return 'P2S';return t.toUpperCase()};
+const PRK_NAME={X1C:'X1 Carbon',X1:'X1',X1E:'X1E',P1P:'P1P',P1S:'P1S',A1:'A1',A1M:'A1 mini',H2D:'H2D',P2S:'P2S'};
+const farmKey=f=>{if(!f)return '';const pr=fleet().find(x=>x.id===f.fleetId);return prKey(f.model)||prKey(pr&&pr.model)||prKey(f.name)};
 async function analyzeModel(file){
  const name=file.name,ext=name.toLowerCase().split('.').pop();
  if(ext==='gcode'||ext==='gco'||ext==='g')return {name,ext:'gcode',...await parseGcode(file)};
@@ -3053,9 +3066,11 @@ async function analyzeModel(file){
  if(ext!=='3mf')throw new Error('Sube un archivo .3mf, .gcode, .stl o .step');
  const z=await unzip(buf),td=new TextDecoder();
  const si=z.names.find(n=>/slice_info\.config$/i.test(n));
- if(si){const doc=new DOMParser().parseFromString(td.decode(await z.get(si)),'application/xml');const plates=[...doc.querySelectorAll('plate')].map(p=>{const md=k=>{const e=[...p.querySelectorAll('metadata')].find(x=>x.getAttribute('key')===k);return e?e.getAttribute('value'):''};
+ if(si){const doc=new DOMParser().parseFromString(td.decode(await z.get(si)),'application/xml');{const pm=[...doc.querySelectorAll('metadata')].find(x=>x.getAttribute('key')==='printer_model_id');if(pm)r.prKey=BBL_CODES[pm.getAttribute('value')]||prKey(pm.getAttribute('value'))}
+  const plates=[...doc.querySelectorAll('plate')].map(p=>{const md=k=>{const e=[...p.querySelectorAll('metadata')].find(x=>x.getAttribute('key')===k);return e?e.getAttribute('value'):''};
    return {index:md('index'),secs:+md('prediction')||0,grams:+md('weight')||0,objs:[...p.querySelectorAll('object')].filter(o=>o.getAttribute('skipped')!=='true').length,fil:[...p.querySelectorAll('filament')].map(f=>({type:f.getAttribute('type')||'',color:f.getAttribute('color')||'',g:+f.getAttribute('used_g')||0}))}}).filter(p=>p.secs||p.grams);
   if(plates.length){r.sliced=true;r.plates=plates;r.grams=plates.reduce((t,p)=>t+p.grams,0);r.hours=plates.reduce((t,p)=>t+p.secs,0)/3600;r.fil=plates.flatMap(p=>p.fil);r.objs=plates.reduce((t,p)=>t+(p.objs||0),0)}}
+ if(!r.prKey){const ps=z.names.find(n=>/project_settings\.config$/i.test(n));if(ps)try{const j=JSON.parse(td.decode(await z.get(ps)));const v=j.printer_model||(Array.isArray(j.printer_settings_id)?j.printer_settings_id[0]:j.printer_settings_id)||'';r.prKey=prKey(v)}catch(_){}}
  const th=z.names.find(n=>/Metadata\/plate_1\.png$/i.test(n))||z.names.find(n=>/thumbnail.*\.png$/i.test(n));
  if(th){try{r.thumb=URL.createObjectURL(new Blob([await z.get(th)],{type:'image/png'}))}catch(e){}}
  let tot=null;for(const n of z.names.filter(n=>/\.model$/i.test(n))){const s=parseModelXML(td.decode(await z.get(n)));if(s.tris){tot=tot||{vol:0,area:0,box:[0,0,0],tris:0};tot.vol+=s.vol;tot.area+=s.area;tot.tris+=s.tris;tot.box=tot.box.map((b,i)=>Math.max(b,s.box[i]))}}
@@ -3273,9 +3288,29 @@ function orderToStock(o){const l=ordMissing(o).filter(x=>x.falta>0);if(!l.length
 /* «Pasar a taller»: las piezas que faltan del pedido van a la cola del Modo taller (sin repetir las que ya están en la cola) */
 async function orderToShop(o){const l=ordMissing(o).map(x=>{const inQ=(S.queue||[]).filter(q=>q.orderId===o.id&&q.pid===x.p.id).reduce((t,q)=>t+qLeft(q),0);return {...x,add:Math.max(0,x.falta-inQ)}}).filter(x=>x.add>0);
  if(!l.length){toast('Ya está todo en la cola del taller o en el stock');return}
- for(const x of l)await put('queue','',{pid:x.p.id,name:x.p.name,qty:x.add,done:0,note:'Pedido #'+(o.num||'')+(o.customerName?' · '+o.customerName:''),prio:false,date:Date.now(),orderId:o.id});
- if(o.status==='pendiente'&&o.id){try{if(db)await db.doc('orders/'+o.id).update({status:'imprimiendo'})}catch(_){}}
- toast(l.length===1?'Pasada al taller: '+l[0].p.name+' ×'+l[0].add:'Pasadas al taller: '+l.length+' piezas');render()}
+ /* Se puede repartir en tandas (p. ej. 5 + 4) y decir que una ya se está imprimiendo en una impresora */
+ const prs=pid=>(S.farm||[]).filter(f=>f.status!=='averiada'&&f.status!=='mantenimiento'&&(!f.jobPid||f.jobPid===pid));
+ const T0=l.map(x=>[{n:x.add,f:''}]);
+ const row=(k,t,b)=>`<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:end"><label style="width:100px;flex:none">${esc(T('Tanda {}').replace('{}',t+1))}<input type="number" min="1" step="1" inputmode="numeric" data-tn="${k}|${t}" value="${b.n}"></label><label style="flex:1 1 220px;min-width:0">¿Dónde?<select data-tf="${k}|${t}"><option value="">A la cola (cualquier impresora)</option>${(S.farm||[]).filter(f=>f.status!=='averiada').map(f=>`<option value="q:${esc(f.id)}" ${b.f==='q:'+f.id?'selected':''}>${esc(T('A la cola, solo para {}').replace('{}',f.name))}</option>`).join('')}${prs(l[k].p.id).map(f=>`<option value="p:${esc(f.id)}" ${b.f==='p:'+f.id?'selected':''}>${esc(T('Ya se está imprimiendo en {}').replace('{}',f.name))}</option>`).join('')}</select></label>${t?`<button type="button" class="btn gh" data-tx="${k}|${t}" aria-label="Quitar tanda" style="padding:0;min-height:44px;width:44px;flex:none">×</button>`:''}</div>`;
+ const paint=()=>{$('#otsb').innerHTML=l.map((x,k)=>{const sum=T0[k].reduce((a,b)=>a+(+b.n||0),0);return `<div class="card" style="display:grid;gap:8px;padding:12px"><div><b>${esc(x.p.name)}</b><div class="note">${esc(T('Faltan {}').replace('{}',num(x.add)))}${sum!==x.add?` · <span class="dn">${esc(T('Repartidas {}').replace('{}',num(sum)))}</span>`:''}</div></div>${T0[k].map((b,t)=>row(k,t,b)).join('')}<div><button type="button" class="btn sf" data-ta="${k}">+ Otra tanda</button></div></div>`}).join('')};
+ await new Promise(r=>setTimeout(r,200));/* deja que se cierre la ventana del pedido */
+ modal(`<h2>Pasar a taller</h2><p class="note" style="margin:0">Si lo imprimes en varias camas, repártelo en tandas (por ejemplo 5 y 4). Si una tanda ya está en la impresora, elige «Ya se está imprimiendo en…»; si el archivo es para una impresora, elige «A la cola, solo para…».</p><div id="otsb" style="display:grid;gap:10px"></div><div class="acts"><button class="btn gh" data-close>Cancelar</button><button class="btn" id="otsgo">Pasar a taller</button></div>`);
+ paint();const box=$('#otsb');
+ box.addEventListener('input',e=>{const t=e.target;if(t.dataset.tn){const [k,i]=t.dataset.tn.split('|').map(Number);T0[k][i].n=Math.max(0,Math.round(+t.value||0));const c=t.closest('.card').querySelector('.note');const x=l[k],sum=T0[k].reduce((a,b)=>a+(+b.n||0),0);c.innerHTML=esc(T('Faltan {}').replace('{}',num(x.add)))+(sum!==x.add?` · <span class="dn">${esc(T('Repartidas {}').replace('{}',num(sum)))}</span>`:'')}});
+ box.addEventListener('change',e=>{const t=e.target;if(t.dataset.tf){const [k,i]=t.dataset.tf.split('|').map(Number);T0[k][i].f=t.value}});
+ box.addEventListener('click',e=>{const a=e.target.closest('[data-ta]'),x=e.target.closest('[data-tx]');
+  if(a){const k=+a.dataset.ta,sum=T0[k].reduce((s2,b)=>s2+(+b.n||0),0),last=T0[k][T0[k].length-1];T0[k].push({n:Math.max(1,l[k].add-sum),f:last&&last.f?'q:'+last.f.slice(2):''});paint()}
+  if(x){const [k,i]=x.dataset.tx.split('|').map(Number);T0[k].splice(i,1);paint()}});
+ $('#otsgo').onclick=async()=>{const b=$('#otsgo');b.disabled=true;try{let n=0;const used=new Set();
+  for(const [k,x] of l.entries())for(const t of T0[k]){const q=Math.round(+t.n||0);if(q<1)continue;
+   if(/^p:/.test(t.f)&&used.has(t.f)){toast('Cada impresora solo puede imprimir una tanda a la vez');b.disabled=false;return}if(/^p:/.test(t.f))used.add(t.f)}
+  for(const [k,x] of l.entries())for(const t of T0[k]){const q=Math.round(+t.n||0);if(q<1)continue;
+   const fid=String(t.f||'').slice(2);const qid=await put('queue','',{pid:x.p.id,name:x.p.name,qty:q,done:0,note:'Pedido #'+(o.num||'')+(o.customerName?' · '+o.customerName:''),prio:false,date:Date.now(),orderId:o.id,...(fid?{fid}:{})});n++;
+   const f=/^p:/.test(t.f)&&S.farm.find(z=>z.id===fid);
+   if(f){if(f.job)await patch('farm',f.id,{jobPid:x.p.id,jobQty:q,jobQ:qid});
+    else{await patch('farm',f.id,{...JCLR,status:'imprimiendo',endAck:ackOf(f.id),job:x.p.name+(q>1?' ×'+q:''),jobPid:x.p.id,jobQty:q,jobQ:qid,since:Date.now()});farmLog(f.id,'start',{file:x.p.name+(q>1?' ×'+q:'')})}}}
+  if(o.status==='pendiente'&&o.id){try{if(db)await db.doc('orders/'+o.id).update({status:'imprimiendo'})}catch(_){}}
+  closeModal();toast(T('Pasado al taller en {} tandas').replace('{}',n));render()}catch(_){b.disabled=false;toast('No se pudo pasar al taller')}}}
 async function sellOrder(o){try{const l=ordMissing(o,true).filter(x=>x.falta>0);if(l.length){await ordAddStock(o,l.map(x=>({p:x.p,n:x.falta})));toast('Sumadas al stock las piezas impresas para el pedido')}}catch(_){}
  await new Promise(r=>setTimeout(r,80));/* deja que se cierre la ventana del pedido antes de ir a Vender */
  S._ordAdd=true;try{for(const x of o.lines||[]){const before=S.cart.find(c=>c.id===x.pid&&!c.custom);addCart(x.pid,Math.max(1,+x.qty||1));const l=S.cart.find(c=>c.id===x.pid&&!c.custom);if(l&&!before)l.price=+x.price||0}}finally{S._ordAdd=false}
@@ -3532,7 +3567,7 @@ function editUser(u){const isNew=!u;u=u||{name:'',username:'',role:'editor',acti
  const d=$('#delu');if(d)d.onclick=()=>confirmBox('¿Borrar el usuario @'+u.username+'?',async()=>{if(IN_ARTIFACT){if(u.role==='admin'&&S.appusers.filter(x=>x.role==='admin').length<=1){toast('Tiene que quedar al menos un administrador');return}await del('appusers',u.id);return}await api('DELETE','api/users/'+encodeURIComponent(u.id))})}
 
 /* ======================= AJUSTES ======================= */
-const WEB_VERSION='1.0.96';
+const WEB_VERSION='1.0.97';
 const appVersion=()=>(navigator.userAgent.match(/Taller3DPanelAndroid\/([\d.]+)/)||[])[1];
 const REPO_URL='https://github.com/iaonlineapps/taller3dpanel',APK_URL='app/Taller3DPanel.apk';
 /* La APK viaja con la web (public/app/): version.json dice cuál es la última. Si abres la web desde una app
@@ -3545,6 +3580,7 @@ async function appUpdateCheck(){const mine=appVersion();if(!mine)return;let v=''
 const webVer=()=>SRV.version||WEB_VERSION;
 /* Novedades de la web (las de la app Android van en android/NOVEDADES.md) */
 const NEWS=[
+ ['1.0.97',["**«Pasar a taller» en tandas.** Al pulsar **«🛠 Pasar a taller»** en un pedido se abre una ventana: puedes **repartir las piezas en tandas** (por ejemplo **5 y 4**, con «+ Otra tanda»). En cada tanda eliges **dónde**: **«Ya se está imprimiendo en…»** (queda apuntada en esa impresora y, al pulsar «✓ Terminada», se suman esas piezas al stock y se descuentan de la cola) o **«A la cola, solo para…»** una impresora (por ejemplo la A1): esa tanda no se ofrece a otra impresora y espera a que la A1 quede libre.","**Cada 3MF, para su impresora.** Al subir un 3MF laminado en «Imprimir archivo», la app lee **para qué impresora está hecho** (A1, X1 Carbon, P1S…), elige esa impresora y, si eliges otra, te avisa en rojo y no te deja asignarlo: un archivo de la A1 no sirve para la X1C."]],
  ['1.0.96',["**Muestras en los pedidos.** En cada pieza del pedido hay una casilla nueva, **«Ya hechas»**: pon las que ya tienes hechas para ese pedido, por ejemplo **1** si imprimiste una muestra para enseñarla. Se **cobran igual** (el pedido sigue siendo de 10 y 50 €), pero «Para hacer», **«Pasar a taller»**, el Modo taller y «¿Sumar al stock lo que has impreso?» cuentan solo las que faltan (**9**). Al cobrar, la muestra también sale del stock con sus extras (el LED). En la lista sale «1 ya hechas»."]],
  ['1.0.95',["**«Pasar a taller» desde el pedido.** Dentro de un pedido hay un botón nuevo, **«🛠 Pasar a taller»**: las piezas que te faltan (lo pedido menos lo que ya tienes) van a la **cola de impresión del Modo taller**, con el número del pedido y el cliente, y el pedido pasa a «Imprimiendo». En el Modo taller, al pulsar «Asignar pieza» en una impresora, eliges esa pieza de la cola y la mandas a imprimir. Si lo pulsas dos veces no se repiten."]],
  ['1.0.94',["**Modo taller: piezas de los pedidos.** Al pulsar **«Asignar pieza»** en una impresora sale arriba **«Para los pedidos»**: las piezas de los pedidos sin entregar que aún te faltan, con el número del pedido, el cliente y cuántas faltan (se ordenan por la fecha de entrega). Tocas una, cambias cuántas van en esta tanda si quieres, y pulsas **«Empezar»**. También salen en la lista «U otra pieza tuya» aunque no estén en el catálogo.","**Pedidos por placas, con el 3MF.** En **«Imprimir archivo»**, si subes un 3MF laminado con varias placas, cada placa sale con **cuántas piezas lleva** (por ejemplo «Placa 1 · 5 piezas» y «Placa 2 · 4 piezas»), sus gramos y su tiempo. Al elegir la placa, **«Piezas en la placa» se pone solo**. Si mandas cada placa en un archivo aparte, también cuenta las piezas de cada archivo. Con **«Es para un pedido»** eliges la pieza del pedido: el archivo sigue mandando en gramos y tiempo, y al pulsar **«✓ Terminada»** se suman al stock las piezas de esa placa (5, y luego 4)."]],
