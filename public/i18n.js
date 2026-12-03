@@ -17,6 +17,13 @@ window.setLang=function(l){if(l!=='es'&&l!=='en')return;try{localStorage.setItem
  try{window.T3DApp&&T3DApp.setLang&&T3DApp.setLang(l)}catch(e){}
  if(l!==LANG){var u=location.href.replace(/([?&])lang=(es|en)&?/,'$1').replace(/[?&]$/,'');location.replace(u)}};
 var EN={
+"**«Pasar a taller» desde el pedido.** Dentro de un pedido hay un botón nuevo, **«🛠 Pasar a taller»**: las piezas que te faltan (lo pedido menos lo que ya tienes) van a la **cola de impresión del Modo taller**, con el número del pedido y el cliente, y el pedido pasa a «Imprimiendo». En el Modo taller, al pulsar «Asignar pieza» en una impresora, eliges esa pieza de la cola y la mandas a imprimir. Si lo pulsas dos veces no se repiten.":"**«Send to workshop» from the order.** Inside an order there is a new button, **«🛠 Send to workshop»**: the parts you are missing (ordered minus what you already have) go to the **print queue in Workshop mode**, with the order number and the customer, and the order changes to «Printing». In Workshop mode, when you press «Assign part» on a printer, you pick that part from the queue and send it to print. Pressing it twice doesn't duplicate them.",
+"🛠 Pasar a taller":"🛠 Send to workshop",
+"Ya está todo en la cola del taller o en el stock":"Everything is already in the workshop queue or in stock",
+"Pasada al taller: {} ×{}":"Sent to the workshop: {} ×{}",
+"Pasadas al taller: {} piezas":"Sent to the workshop: {} parts",
+"Pedido #{} · {}":"Order #{} · {}",
+"Pedido #{}":"Order #{}",
 "**Pedidos por placas, con el 3MF.** En **«Imprimir archivo»**, si subes un 3MF laminado con varias placas, cada placa sale con **cuántas piezas lleva** (por ejemplo «Placa 1 · 5 piezas» y «Placa 2 · 4 piezas»), sus gramos y su tiempo. Al elegir la placa, **«Piezas en la placa» se pone solo**. Si mandas cada placa en un archivo aparte, también cuenta las piezas de cada archivo. Con **«Es para un pedido»** eliges la pieza del pedido: el archivo sigue mandando en gramos y tiempo, y al pulsar **«✓ Terminada»** se suman al stock las piezas de esa placa (5, y luego 4).":"**Orders by plates, with the 3MF.** In **«Print file»**, if you upload a sliced 3MF with several plates, each plate shows **how many parts it has** (for example «Plate 1 · 5 parts» and «Plate 2 · 4 parts»), its grams and its time. When you pick the plate, **«Parts on the plate» fills itself in**. If you send each plate as a separate file, it also counts the parts in each file. With **«It's for an order»** you pick the order's part: the file still sets the grams and time, and when you press **«✓ Finished»** the parts on that plate are added to stock (5, then 4).",
 "Es para un pedido":"It's for an order",
 "— No —":"— No —",
