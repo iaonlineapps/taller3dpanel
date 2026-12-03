@@ -1660,6 +1660,8 @@ function farmState(f){const l=farmLive(f.id);
   const s=LIVEST[l.state]||[l.state||'Conectada','var(--pri)'];return {t:s[0],c:s[1],live:true,l}}
  const m=FST[f.status||'libre']||FST.libre;return {t:m[0],c:m[1],live:false,l}}
 const fmtMin=m=>m==null?'':m>=60?Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')+' min':m+' min';
+/* Modo taller: «Actualizar» pide a las impresoras su estado completo y lo vuelve a leer, sin recargar la página */
+async function farmRefresh(){const b=$('#krefresh');if(b){b.disabled=true;b.textContent='↻ …'}try{if(!IN_ARTIFACT)await api('POST','api/farm/refresh',{})}catch(e){}await fetchFarmLive();setTimeout(async()=>{await fetchFarmLive();toast('Estado actualizado')},1800)}
 async function fetchFarmLive(){if(IN_ARTIFACT)return;try{const r=await api('GET','api/farm/live');S.farmEnabled=!!r.enabled;S.farmCloud=r.cloud||null;S.farmLive=r.printers||{};clearAcks();render();paintFarmModal()}catch(e){}}
 function clearAcks(){for(const f of S.farm){const l=farmLive(f.id);if(f.endAck&&l&&l.online&&/RUNNING|PREPARE|SLICING|PAUSE/.test(l.state||'')){f.endAck='';patch('farm',f.id,{endAck:''}).catch(()=>{})}}}
 function onFarmLive(m){setTimeout(clearAcks,0);if(!m||!m.id)return;S.farmLive[m.id]={...(S.farmLive[m.id]||{hasAccess:true}),live:m.live};if(S.view==='granja'||S.view==='taller')render();paintFarmModal()}
@@ -2142,7 +2144,7 @@ function vTaller(){
  <div class="kz-top"><div class="kz-brand">${S.cfg.logo&&okImg(S.cfg.logo)?`<img src="${S.cfg.logo}" alt="">`:''}<div><b>${esc(S.cfg.name||'Taller')}</b><span>Modo taller</span></div></div>
   <div class="kz-stats"><span><i style="background:#5750f1"></i>${busy} imprimiendo</span><span><i style="background:#12a150"></i>${fs.length-busy-warn} libres</span>${warn?`<span><i style="background:#ef4b4b"></i>${warn} con aviso</span>`:''}<span><i style="background:#e0a100"></i>${qs.reduce((t,q)=>t+qLeft(q),0)} piezas en cola</span></div>
   <div class="kz-clock" id="kclock">${now.toLocaleTimeString(T3D_LOCALE,{hour:'2-digit',minute:'2-digit'})}</div>
-  <div class="kz-actions"><button class="kz-btn" data-pfile="">Imprimir archivo</button><button class="kz-btn" id="kq">+ Cola</button><button class="kz-btn gh" id="kexit">Salir</button></div></div>
+  <div class="kz-actions"><button class="kz-btn gh" id="krefresh" title="Vuelve a pedir el estado a las impresoras (porcentaje, tiempo, capa)">↻ Actualizar</button><button class="kz-btn" data-pfile="">Imprimir archivo</button><button class="kz-btn" id="kq">+ Cola</button><button class="kz-btn gh" id="kexit">Salir</button></div></div>
  ${fs.length?'':`<div class="kz-card" style="text-align:center;padding:30px"><h2 style="margin-bottom:8px">Aún no hay impresoras en el taller</h2><p class="note">Se crean a partir de tus impresoras (Impresoras 3D) y cada una tendrá su QR.</p><button class="kz-btn" id="kseed" style="margin-top:12px">Usar mis ${fleet().length} impresoras</button></div>`}
  <div class="kz-main"><div class="kz-grid">${fs.map((f,i)=>{const s=st[i],l=s.l&&s.l.online?s.l:null,pct=l&&l.percent!=null?Math.max(0,Math.min(100,l.percent)):null;
   const printing=/Imprimiendo|Preparando|pausa/.test(s.t)||f.status==='imprimiendo',fin=s.t==='Terminada'||s.t==='Fallida';
@@ -3457,7 +3459,7 @@ function editUser(u){const isNew=!u;u=u||{name:'',username:'',role:'editor',acti
  const d=$('#delu');if(d)d.onclick=()=>confirmBox('¿Borrar el usuario @'+u.username+'?',async()=>{if(IN_ARTIFACT){if(u.role==='admin'&&S.appusers.filter(x=>x.role==='admin').length<=1){toast('Tiene que quedar al menos un administrador');return}await del('appusers',u.id);return}await api('DELETE','api/users/'+encodeURIComponent(u.id))})}
 
 /* ======================= AJUSTES ======================= */
-const WEB_VERSION='1.0.86';
+const WEB_VERSION='1.0.87';
 const appVersion=()=>(navigator.userAgent.match(/Taller3DPanelAndroid\/([\d.]+)/)||[])[1];
 const REPO_URL='https://github.com/iaonlineapps/taller3dpanel',APK_URL='app/Taller3DPanel.apk';
 /* La APK viaja con la web (public/app/): version.json dice cuál es la última. Si abres la web desde una app
@@ -3470,6 +3472,7 @@ async function appUpdateCheck(){const mine=appVersion();if(!mine)return;let v=''
 const webVer=()=>SRV.version||WEB_VERSION;
 /* Novedades de la web (las de la app Android van en android/NOVEDADES.md) */
 const NEWS=[
+ ['1.0.87',["**Modo taller: botón «Actualizar».** Arriba, junto a «Imprimir archivo», hay un botón **«↻ Actualizar»** que vuelve a pedir el estado a las impresoras (porcentaje, tiempo y capa) sin tener que salir ni recargar la página.","**El porcentaje ya no se queda con el de la impresión anterior.** Algunas impresoras (como la A1) solo mandan lo que cambia, y al empezar una impresión nueva se quedaba el % viejo (por ejemplo, 53 % recién empezada). Ahora, cuando empieza un trabajo nuevo, el %, el tiempo y la capa se ponen a cero hasta que la impresora mande los nuevos."]],
  ['1.0.86',["**Esferas litofanía: medidas del LED confirmadas.** Probadas con los dos LED: el **blanco** va con **11,5 mm** (opciones 11,4 / 11,5 / 11,6) y el **RGB** con **11,4 mm** (opciones 11,3 / 11,4 / 11,5). El cuerpo plateado entra en el cuello y el anillo del LED hace de tope, con la tapa fuera para girarla y encenderlo. Con el chaflán de la entrada, el LED entra bien por el lado de la cama. Esferas v1.1.9."]],
  ['1.0.85',["**Esferas litofanía: chaflán en la entrada del agujero.** La primera capa, la que toca la cama, sale un poco aplastada y estrechaba la entrada: el LED entraba por un lado y por el otro no. Ahora la entrada del agujero lleva un **bisel de 0,5 mm** que la deja más abierta y guía el LED, en las esferas y en la prueba de encaje. Esferas v1.1.8."]],
  ['1.0.84',["**Esferas litofanía: el LED blanco con 11,6 mm.** Con su lengüeta, el LED blanco apenas entraba en 11,5 mm, así que ahora va con **11,6 mm** (opciones 11,5 / 11,6 / 11,7). El RGB sigue con 11,4 mm. Las medidas guardadas se cambian solas. Esferas v1.1.7."]],
@@ -3874,7 +3877,7 @@ document.addEventListener('click',async e=>{
   case 'clr':S.cart=[];S.cash='';S.tip='';syncCart();break;case 'tipchg':{const it=S.cart.reduce((s,l)=>s+l.qty*linePrice(l),0),c=+S.cash||0;if(c>it){S.tip=String(+(c-it).toFixed(2));syncCart()}}break;case 'cobrar':cobrar();break;
   case 'newp':editProduct('');break;case 'newr':editResale('');break;case 'newd':editProduct('',{estado:'idea',stock:0,code:''});break;case 'labels':labelsSheet();break;case 'labelsr':resCodes().then(()=>labelsSheet(true));break;
   case 'newsp':editSpool('');break;case 'newspo':editSpool('',{started:true,loc:'ams'});break;case 'newc':editCustomer('');break;case 'newb':editCollab('');break;case 'newg':editExpense('');break;
-  case 'bmore':moreSheet();break;case 'newfm':editFarm('');break;case 'kgo':kioskEnter();break;case 'bcloud':cloudModal();break;case 'kexit':kioskExit();break;case 'kq':case 'kq2':kQueueAdd();break;case 'kseed':kioskSeed();break;case 'fmnot':Notification.requestPermission().then(p=>{toast(p==='granted'?'Te avisaré cuando una impresora termine o falle (con la web abierta)':'El navegador no ha dado permiso para avisos');render()});break;case 'bulkfm':bulkFarm();break;case 'fmlab':farmLabels();break;
+  case 'bmore':moreSheet();break;case 'newfm':editFarm('');break;case 'kgo':kioskEnter();break;case 'bcloud':cloudModal();break;case 'kexit':kioskExit();break;case 'krefresh':farmRefresh();break;case 'kq':case 'kq2':kQueueAdd();break;case 'kseed':kioskSeed();break;case 'fmnot':Notification.requestPermission().then(p=>{toast(p==='granted'?'Te avisaré cuando una impresora termine o falle (con la web abierta)':'El navegador no ha dado permiso para avisos');render()});break;case 'bulkfm':bulkFarm();break;case 'fmlab':farmLabels();break;
   case 'quickp':quickPiece();break;case 'quickc':case 'quickc2':quickClient();break;case 'camscan':cameraScan(v=>handleScan(v));break;
   case 'newj':editJob('');break;case 'newq':editQuote('');break;case 'scansp':scanSpool();break;case 'addpr':case 'addpr2':pickPrinter();break;case 'nologo':saveCfg({logo:''});break;
   case 'c2q':{const c=calcRead(),r=calcCompute(c);editQuote('',{title:c.name||'',lines:[{d:calcDesc(c),q:c.qty,u:+r.price.toFixed(2)}],calc:JSON.parse(JSON.stringify(c))});break}

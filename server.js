@@ -525,6 +525,12 @@ const server = http.createServer(async (req, res) => {
       try { return send(res, 200, { devices: await BambuCloud.devices(c.region, c.token) }); } catch (e) { return send(res, 400, { error: e.status === 401 ? 'La sesión de Bambu ha caducado: vuelve a entrar' : (e.message || 'No se pudo pedir la lista') }); }
     }
     if (p === '/api/bambu/logout' && M === 'POST') { cloudDel.run('bambu'); if (cloudConn) { cloudConn.close(); cloudConn = null; } farmSync(); return send(res, 200, { ok: true }); }
+    // Botón «Actualizar» del modo taller: pide a cada impresora conectada (LAN o nube) que mande todo su estado otra vez
+    if (p === '/api/farm/refresh' && M === 'POST') {
+      let n = 0;
+      for (const l of links.values()) { try { const k = l.link; if (!k || !k.online) continue; if (k.readOnly) { if (k.refresh && k.refresh()) n++; } else if (k.command('refresh')) n++; } catch { } }
+      return send(res, 200, { ok: true, asked: n });
+    }
     m = p.match(/^\/api\/farm\/([A-Za-z0-9._~:@+-]{1,120})\/(access|cmd)$/);
     if (m && M === 'POST') {
       const [, id, what] = m; const b = await readBody(req);
