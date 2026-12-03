@@ -455,7 +455,7 @@ const server = http.createServer(async (req, res) => {
         const prevRow = q.getDoc.get(col, id);
         if (M === 'PATCH') { if (!prevRow) return send(res, 404, { error: 'No existe' }); d = { ...JSON.parse(prevRow.data), ...d }; }
         q.putDoc.run(col, id, JSON.stringify(d), Date.now(), me.id);
-        if (col === 'products' || col === 'sales') { try { bot.docChanged(col, prevRow ? JSON.parse(prevRow.data) : null, d); } catch (e) { console.error('Telegram:', e.message); } } broadcast({ col, id, data: d }); if (col === 'farm') farmSync(); return send(res, 200, { ok: true });
+        if (col === 'products' || col === 'sales' || col === 'jobs') { try { bot.docChanged(col, prevRow ? JSON.parse(prevRow.data) : null, d); } catch (e) { console.error('Telegram:', e.message); } } broadcast({ col, id, data: d }); if (col === 'farm') farmSync(); return send(res, 200, { ok: true });
       }
       if (M === 'DELETE') { q.delDoc.run(col, id); broadcast({ col, id, data: null }); if (col === 'farm') { delSecret.run(id); farmSync(); } return send(res, 200, { ok: true }); }
     }
