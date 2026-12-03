@@ -17,6 +17,18 @@ function packet(type, body) { return Buffer.concat([Buffer.from([type]), varint(
 // las listas con "id" se mezclan por id en vez de sustituirse enteras. Si no, una actualización
 // de humedad borraba los colores de los huecos.
 function byId(arr) { return Array.isArray(arr) && arr.length && arr.every(x => x && typeof x === 'object' && x.id != null); }
+/** Aplica un mensaje de la impresora. Si empieza un trabajo nuevo (otro archivo, o pasa de parada a preparando/imprimiendo)
+ * y el mensaje no trae el porcentaje, se borran el %, el tiempo y la capa del trabajo anterior: algunas impresoras (A1)
+ * solo mandan lo que cambia y se quedaba el % viejo (por ejemplo 53 % recién empezada). */
+function applyMsg(state, j) {
+  const o = state.print || {}, n = j && j.print;
+  if (n && state.print) {
+    const run = s => /PREPARE|RUNNING|SLICING|PAUSE/.test(s || '');
+    const nuevo = (n.subtask_name && n.subtask_name !== o.subtask_name) || (n.gcode_state && /PREPARE|SLICING/.test(n.gcode_state) && !/PREPARE|SLICING/.test(o.gcode_state || '')) || (n.gcode_state && run(n.gcode_state) && !run(o.gcode_state));
+    if (nuevo) for (const k of ['mc_percent', 'mc_remaining_time', 'layer_num', 'total_layer_num']) if (n[k] == null) delete state.print[k];
+  }
+  deepMerge(state, j);
+}
 function deepMerge(a, b) {
   for (const k of Object.keys(b || {})) {
     const v = b[k];
@@ -115,7 +127,7 @@ class BambuLink extends EventEmitter {
       } else if (type === 3) { // PUBLISH (QoS 0)
         const tl = body.readUInt16BE(0); const qos = (this.buf[0] >> 1) & 3;
         const payload = body.subarray(2 + tl + (qos ? 2 : 0)).toString('utf8');
-        try { const j = JSON.parse(payload); deepMerge(this.state, j); this.emit('update'); } catch { }
+        try { const j = JSON.parse(payload); applyMsg(this.state, j); this.emit('update'); } catch { }
       }
     }
   }
@@ -236,7 +248,7 @@ class BambuCloudLink extends EventEmitter {
       } else if (type === 3) {
         const tl = body.readUInt16BE(0), qos = (head >> 1) & 3, topic = body.subarray(2, 2 + tl).toString();
         const sn = (topic.match(/^device\/([^/]+)\/report$/) || [])[1]; if (!sn) continue;
-        try { const j = JSON.parse(body.subarray(2 + tl + (qos ? 2 : 0)).toString('utf8')); const st = this.states.get(sn) || {}; deepMerge(st, j); this.states.set(sn, st); this.lastMsg.set(String(sn).toUpperCase(), Date.now()); this.emit('update', sn); } catch { }
+        try { const j = JSON.parse(body.subarray(2 + tl + (qos ? 2 : 0)).toString('utf8')); const st = this.states.get(sn) || {}; applyMsg(st, j); this.states.set(sn, st); this.lastMsg.set(String(sn).toUpperCase(), Date.now()); this.emit('update', sn); } catch { }
       }
     }
   }
@@ -254,6 +266,8 @@ class CloudView {
   get error() { return this.conn.error || (this.saysOff ? 'Bambu la da por apagada' : this.conn.online && !this.online ? 'No llegan datos de la impresora' : ''); }
   summary() { return summarize(this.state, this.online, this.error); }
   command() { return false; }
+  /** Pide a la impresora (por la nube) que mande otra vez todo su estado. */
+  refresh() { try { this.conn.publish(this.serial, { pushing: { command: 'pushall', version: 1, push_target: 1 } }); return true; } catch { return false; } }
   close() { }
 }
 
