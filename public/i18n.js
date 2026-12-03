@@ -17,6 +17,7 @@ window.setLang=function(l){if(l!=='es'&&l!=='en')return;try{localStorage.setItem
  try{window.T3DApp&&T3DApp.setLang&&T3DApp.setLang(l)}catch(e){}
  if(l!==LANG){var u=location.href.replace(/([?&])lang=(es|en)&?/,'$1').replace(/[?&]$/,'');location.replace(u)}};
 var EN={
+"**Añadir una cama desde el Modo taller.** En «Pedidos por camas» cada pedido tiene ahora el botón **«+ Añadir una cama»**: pones cuántas piezas lleva y cómo está (en cola, imprimiéndose ya en una impresora o ya impresa), igual que en el pedido.":"**Add a plate from Workshop mode.** In «Orders by plates» each order now has a **«+ Add a plate»** button: set how many parts it has and its state (queued, already printing on a printer or already printed), just like in the order.",
 "Crema":"Cream",
 "Beige":"Beige",
 "Gris claro":"Light grey",
