@@ -9,7 +9,7 @@
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="i18n.js?v=1.0.107"></script>
+<script src="i18n.js?v=1.0.108"></script>
 <script>window.T=window.T||(s=>s);window.TL=window.TL||(s=>s);window.T3D_LANG=window.T3D_LANG||'es';window.T3D_LOCALE=window.T3D_LOCALE||T3D_LOCALE;window.setLang=window.setLang||(()=>{})</script>
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/JsBarcode.all.min.js"></script>
@@ -2713,8 +2713,15 @@ function quickClient(after){
  f.onsubmit=async e=>{e.preventDefault();const d={name:f.name.value.trim(),phone:f.phone.value.trim(),email:f.email.value.trim(),notes:'',since:Date.now()};
   const id=await put('customers','',d);if(!S.customers.some(c=>c.id===id))S.customers.push({...d,id});closeModal();toast('Cliente creado: '+d.name);if(after)after(id);else{S.cust=id;syncCart()}};
 }
-const PRESET_CATS=['Llaveros 3D','Navidad','Diseño 3D (piezas especiales)','Hogar','Decoración','Figuras','Escritorio','Repuestos y recambios','Regalos','Otros'];
+const PRESET_CATS=['Llaveros 3D','Lampara LightBox','Navidad','Diseño 3D (piezas especiales)','Hogar','Decoración','Figuras','Escritorio','Repuestos y recambios','Regalos','Otros'];
 const allCats=()=>[...new Set([...(S.cfg.cats&&S.cfg.cats.length?S.cfg.cats:PRESET_CATS),...cats()])];
+/* Desplegable de categoría para piezas nuevas: las que ya hay + «Categoría nueva…» */
+const catOpts=()=>{const out=[];for(const c of [...allCats(),'Lampara LightBox'])if(c&&!out.some(x=>ntxt(x)===ntxt(c)))out.push(c);return out};
+function catSel(id,hint){const l=catOpts(),last=localStorage.getItem('t3d-lastcat')||'',g=/light\s*box|l[aá]mpara/i.test(hint||'')?l.find(c=>/light\s*box/i.test(c))||'':'',d=g||l.find(c=>c===last)||'';
+ return `<select id="${id}" data-catsel="${id}"><option value="">${esc(T('— Sin categoría —'))}</option>${l.map(c=>`<option value="${esc(c)}" ${c===d?'selected':''}>${esc(c)}</option>`).join('')}<option value="__new">${esc(T('＋ Categoría nueva…'))}</option></select><input id="${id}n" hidden placeholder="${esc(T('Nombre de la categoría nueva'))}" autocomplete="off" style="margin-top:6px">`}
+function catGet(id){const s=$('#'+id);if(!s)return '';const v=s.value==='__new'?($('#'+id+'n').value||'').trim():s.value;if(v){localStorage.setItem('t3d-lastcat',v);
+ if(S.cfg.cats&&S.cfg.cats.length&&!S.cfg.cats.some(c=>ntxt(c)===ntxt(v))&&(!ME||ME.role==='admin'))saveCfg({cats:[...S.cfg.cats,v]}).catch(()=>{})}return v}
+document.addEventListener('change',e=>{const s=e.target.closest&&e.target.closest('[data-catsel]');if(!s)return;const i=$('#'+s.dataset.catsel+'n');if(!i)return;i.hidden=s.value!=='__new';if(!i.hidden)i.focus()});
 const PRESET_RCATS=['Pilas','Anillas de acero','Chip NFC','Imanes de neodimio','Pegamentos','Insertos abrebotellas','Mini LED para globos','Cables','Cargadores','Baterías'];
 const allRCats=()=>[...new Set([...(S.cfg.rcats&&S.cfg.rcats.length?S.cfg.rcats:PRESET_RCATS),...(S.cfg.rcats2?[]:['Anillas de acero','Chip NFC']),...(S.cfg.rcats3?[]:['Imanes de neodimio']),...(S.cfg.rcats4?[]:['Pegamentos']),...(S.cfg.rcats5?[]:['Insertos abrebotellas']),...(S.cfg.rcats6?[]:['Mini LED para globos']),...resales().map(x=>x.cat).filter(Boolean),'Uso propio'])];
 /* Gestor de categorías: crear, renombrar, unir (pon el mismo nombre que otra) y borrar (sus piezas pasan a «Otros») */
@@ -3309,7 +3316,7 @@ function editOrder(id,dr){const o0=(S.orders||[]).find(x=>x.id===id),o={date:Dat
  <div><b>Qué te han pedido</b><div class="note">Pieza, cuántas y precio de cada una</div><div id="olines" style="display:grid;gap:8px;margin-top:6px"></div><div class="btns" style="margin-top:8px"><button type="button" class="btn sf" id="oadd">+ Añadir otra pieza</button><button type="button" class="btn gh" id="onew">⚖ Pieza nueva (no está en el catálogo)</button></div>
  <div class="wbox" id="onewb" hidden><div class="wh">${ico('box')}<b>Pieza nueva para este pedido</b></div><div class="note" style="margin:0">Escribe cómo se llama (y si quieres su categoría, su precio y su peso) y pulsa «Añadir al pedido». La pieza se crea y queda puesta en el pedido. Si quieres rellenar más datos, pulsa «Abrir la ficha completa».</div>
   <div class="f2"><label>Nombre de la pieza<input id="onn" placeholder="Ej.: Soporte de móvil"></label><label>Peso en la báscula (g)<input id="ong" type="number" min="0" step="0.1" inputmode="decimal" placeholder="Ej.: 38"></label></div>
-  <label>Categoría (opcional)<input id="onc" list="oncats" placeholder="Ej.: Lampara LightBox" autocomplete="off"><datalist id="oncats">${allCats().map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label>
+  <label>Categoría (opcional)${catSel('onc','')}</label>
   <label>Precio de venta de cada una (€, opcional)<input id="onpr" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Ej.: 25"></label>
   <div class="btns"><button type="button" class="btn" id="onquick">Añadir al pedido</button><button type="button" class="btn gh" id="onok">Abrir la ficha completa</button></div></div></div>
  ${oOpen(o)||(id&&oCamas({id}).length)?'<div id="ocamas" class="wbox" style="display:block"></div>':''}
@@ -3337,14 +3344,14 @@ function editOrder(id,dr){const o0=(S.orders||[]).find(x=>x.id===id),o={date:Dat
  const newPiece=fl=>{const g=+$('#ong').value||0,nm=$('#onn').value.trim()||(fl?fl.name.replace(/(\.gcode)?\.(stl|3mf|step|stp|obj)$/i,'').replace(/[_-]+/g,' '):''),dr=draft();
   const back=(pid,d)=>{const q=S.products.find(z=>z.id===pid)||{...d,id:pid};dr.L=dr.L.filter(x=>x.pid);dr.L.push({pid,name:q.name||d.name,qty:1,price:+(q.price||d.price)||0,note:''});editOrder(id,dr);toast('Pieza creada y añadida al pedido')};
   S._mback={sel:'#fp',fn:()=>editOrder(id,dr)};
-  editProduct('',{name:nm,estado:'listo',...($('#onc')&&$('#onc').value.trim()?{cat:$('#onc').value.trim()}:{}),...(g?{grams:g}:{}),...(fl&&fl.id?{fileId:fl.id,fileName:fl.name,fileSize:fl.size}:{}),notes:'Pieza creada desde el pedido'+(o.num?' #'+o.num:'')+(f.cn.value.trim()?' de '+f.cn.value.trim():''),onSaved:back})};
+  editProduct('',{name:nm,estado:'listo',...(catGet('onc')?{cat:catGet('onc')}:{}),...(g?{grams:g}:{}),...(fl&&fl.id?{fileId:fl.id,fileName:fl.name,fileSize:fl.size}:{}),notes:'Pieza creada desde el pedido'+(o.num?' #'+o.num:'')+(f.cn.value.trim()?' de '+f.cn.value.trim():''),onSaved:back})};
  const openNew=(nm)=>{const b=$('#onewb');b.hidden=false;if(nm&&!$('#onn').value)$('#onn').value=nm;b.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>$('#onn').focus(),250)};
  /* Pieza nueva al momento: se crea en el catálogo y se pone en el pedido sin salir de él */
  const quickPiece=async(nm,cat,price,g,fl)=>{const pid=await put('products','',{name:nm,cat:cat||'',price:+(+price||0).toFixed(2),cost:0,stock:0,estado:'listo',...(g?{grams:+g}:{}),...(fl&&fl.id?{fileId:fl.id,fileName:fl.name,fileSize:fl.size}:{}),notes:'Pieza creada desde el pedido'+(o.num?' #'+o.num:'')+(f.cn.value.trim()?' de '+f.cn.value.trim():'')});
   L=L.filter(x=>x.pid);L.push({pid,name:nm,qty:1,price:+price||0,note:''});draw();return pid};
  $('#onew').onclick=()=>{const b=$('#onewb');b.hidden=!b.hidden;if(!b.hidden)$('#onn').focus()};
  $('#onquick').onclick=async()=>{const nm=$('#onn').value.trim();if(!nm){toast('Escribe el nombre de la pieza');$('#onn').focus();return}const bt=$('#onquick');bt.disabled=true;
-  try{await quickPiece(nm,$('#onc').value.trim(),$('#onpr').value,+$('#ong').value||0,null);['#onn','#onc','#onpr','#ong'].forEach(x=>$(x).value='');$('#onewb').hidden=true;toast('Pieza creada y añadida al pedido');paintCamas();if(P3)paint3()}catch(_){toast('No se pudo crear la pieza')}bt.disabled=false};
+  try{await quickPiece(nm,catGet('onc'),$('#onpr').value,+$('#ong').value||0,null);['#onn','#onpr','#ong'].forEach(x=>$(x).value='');{const o=$('#onc');$('#oncn').remove();o.insertAdjacentHTML('afterend',catSel('onc',''));o.remove()};$('#onewb').hidden=true;toast('Pieza creada y añadida al pedido');paintCamas();if(P3)paint3()}catch(_){toast('No se pudo crear la pieza')}bt.disabled=false};
  $('#onok').onclick=()=>{if(!$('#onn').value.trim()&&!(+$('#ong').value>0)){toast('Escribe el nombre o el peso de la pieza');return}newPiece(null)};
  const tot=()=>{const t=L.reduce((a,x)=>a+(+x.qty||0)*(+x.price||0),0),u=L.reduce((a,x)=>a+(x.pid?(+x.qty||0):0),0);$('#otot').innerHTML=`${num(u)} piezas · total <b>${money(t)}</b>`;if(typeof depP==='function')depP()};
  const draw=()=>{box.innerHTML=L.map((x,k)=>`<div class="olrow"><select data-ok="${k}" data-of="pid" aria-label="Pieza"><option value="">— Elige una pieza —</option><option value="__new">＋ Pieza nueva (no está en el catálogo)…</option>${prods.map(q=>`<option value="${esc(q.id)}" ${q.id===x.pid?'selected':''}>${esc(q.name)}</option>`).join('')}${x.pid&&!prods.some(q=>q.id===x.pid)?`<option value="${esc(x.pid)}" selected>${esc(x.name)}</option>`:''}</select><input data-ok="${k}" data-of="qty" type="number" min="1" step="1" inputmode="numeric" value="${esc(x.qty)}" aria-label="Cantidad"><input data-ok="${k}" data-of="price" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(x.price)}" placeholder="€ c/u" aria-label="Precio de cada una"><button type="button" class="btn gh" data-odel="${k}" aria-label="Quitar" style="padding:0;min-height:40px">×</button><div class="oln" style="display:flex;gap:6px;align-items:center"><input data-ok="${k}" data-of="note" value="${esc(x.note||'')}" placeholder="Detalle (opcional): Valencia, con foto, nombre…" style="flex:1;min-width:0"><label style="display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:13px;color:var(--mut)" title="Las que ya has hecho (por ejemplo la muestra). Se cobran igual, pero no se vuelven a imprimir.">Ya hechas<input data-ok="${k}" data-of="made" type="number" min="0" step="1" inputmode="numeric" value="${esc(x.made||0)}" style="width:64px" aria-label="Ya hechas (muestra)"></label></div></div>`).join('');tot()};
@@ -3378,7 +3385,7 @@ function editOrder(id,dr){const o0=(S.orders||[]).find(x=>x.id===id),o={date:Dat
   ${ls.length?`${ls.length>1?`<label>${esc(T('¿De qué pieza del pedido son?'))}<select id="o3p">${ls.map(x=>`<option value="${esc(x.pid)}">${esc(x.name)}</option>`).join('')}</select></label>`:`<input type="hidden" id="o3p" value="${esc(x0.pid)}"><div class="note">${esc(T('Pieza del pedido: {}').replace('{}',x0.name))}</div>`}
    ${radios}<div class="btns"><button type="button" class="btn gh" id="o3x">${esc(T('Cerrar'))}</button><button type="button" class="btn" id="o3ok">${esc(T(pl.length===1?'Crear 1 cama':'Crear las {} camas').replace('{}',pl.length))}</button></div>`
   :`<div style="display:grid;gap:8px;padding-top:8px;border-top:1px solid var(--line)"><b>${esc(T('¿Qué pieza es? Se crea ahora con este nombre'))}</b>
-   <div class="f2"><label>${esc(T('Nombre de la pieza'))}<input id="o3nn" value="${esc(fn)}"></label><label>${esc(T('Categoría (opcional)'))}<input id="o3nc" list="oncats" placeholder="${esc(T('Ej.: Lampara LightBox'))}"></label></div>
+   <div class="f2"><label>${esc(T('Nombre de la pieza'))}<input id="o3nn" value="${esc(fn)}"></label><label>${esc(T('Categoría (opcional)'))}${catSel('o3nc',P3.fl.name)}</label></div>
    <label>${esc(T('Precio de venta (€, opcional)'))}<input id="o3np" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Ej.: 25"></label>${radios}
    <div class="btns"><button type="button" class="btn gh" id="o3x">${esc(T('Cerrar'))}</button><button type="button" class="btn" id="o3new">${esc(T(pl.length===1?'Crear la pieza y 1 cama':'Crear la pieza y las {} camas').replace('{}',pl.length))}</button></div></div>`}`;
   b.querySelectorAll('[name="o3m"]').forEach(r=>r.onchange=()=>{P3.mode=r.value});
@@ -3392,7 +3399,7 @@ function editOrder(id,dr){const o0=(S.orders||[]).find(x=>x.id===id),o={date:Dat
    closeModal();toast(T(P3.pl.length===1?'1 cama creada desde el 3MF':'{} camas creadas desde el 3MF').replace('{}',P3.pl.length));setTimeout(()=>editOrder(n.id),700)}catch(_){btn.disabled=false;toast('No se pudo guardar')}};
   const ok=$('#o3ok');if(ok)ok.onclick=()=>make3($('#o3p').value,ok);
   const nw=$('#o3new');if(nw)nw.onclick=async()=>{const nm=$('#o3nn').value.trim();if(!nm){toast('Escribe el nombre de la pieza');$('#o3nn').focus();return}nw.disabled=true;
-   try{const tot=P3.pl.reduce((t,p)=>t+(+p.grams||0),0),pid=await quickPiece(nm,$('#o3nc').value.trim(),$('#o3np').value,tot,P3.fl);if(P3.mode==='whole'){const n2=P3.pl.reduce((t,p)=>t+p.objs.reduce((a,o)=>a+o.c,0),0);const x=L.find(y=>y.pid===pid);if(x&&n2>1)x.qty=n2}await make3(pid,nw)}catch(_){nw.disabled=false;toast('No se pudo crear la pieza')}}};
+   try{const tot=P3.pl.reduce((t,p)=>t+(+p.grams||0),0),pid=await quickPiece(nm,catGet('o3nc'),$('#o3np').value,tot,P3.fl);if(P3.mode==='whole'){const n2=P3.pl.reduce((t,p)=>t+p.objs.reduce((a,o)=>a+o.c,0),0);const x=L.find(y=>y.pid===pid);if(x&&n2>1)x.qty=n2}await make3(pid,nw)}catch(_){nw.disabled=false;toast('No se pudo crear la pieza')}}};
  /* Camas del pedido: cuántas, cuáles están impresas, su QR y el botón para marcarlas. Cada cama puede llevar las piezas que quieras. */
  let camaNew=false;
  const paintCamas=()=>{const b=$('#ocamas');if(!b)return;const l=id?oCamas({id}):[],cur=(S.orders||[]).find(x=>x.id===id)||o,open=oOpen(cur);
@@ -3794,7 +3801,7 @@ function editUser(u){const isNew=!u;u=u||{name:'',username:'',role:'editor',acti
  const d=$('#delu');if(d)d.onclick=()=>confirmBox('¿Borrar el usuario @'+u.username+'?',async()=>{if(IN_ARTIFACT){if(u.role==='admin'&&S.appusers.filter(x=>x.role==='admin').length<=1){toast('Tiene que quedar al menos un administrador');return}await del('appusers',u.id);return}await api('DELETE','api/users/'+encodeURIComponent(u.id))})}
 
 /* ======================= AJUSTES ======================= */
-const WEB_VERSION='1.0.107';
+const WEB_VERSION='1.0.108';
 const appVersion=()=>(navigator.userAgent.match(/Taller3DPanelAndroid\/([\d.]+)/)||[])[1];
 const REPO_URL='https://github.com/iaonlineapps/taller3dpanel',APK_URL='app/Taller3DPanel.apk';
 /* La APK viaja con la web (public/app/): version.json dice cuál es la última. Si abres la web desde una app
@@ -3807,6 +3814,7 @@ async function appUpdateCheck(){const mine=appVersion();if(!mine)return;let v=''
 const webVer=()=>SRV.version||WEB_VERSION;
 /* Novedades de la web (las de la app Android van en android/NOVEDADES.md) */
 const NEWS=[
+ ['1.0.108',["**Categoría de la pieza nueva en un desplegable.** Al crear una pieza desde el pedido, la categoría ya no hay que escribirla: eliges una de tus categorías (ya sale **Lampara LightBox**) o pulsas «＋ Categoría nueva…». La categoría nueva se guarda para la próxima vez y se recuerda la última que usaste."]],
  ['1.0.107',["**La calculadora saca los colores del 3MF.** Al subir un 3MF de varios colores (aunque no esté laminado, como los que bajas de MakerWorld), lee los **filamentos del proyecto** y **qué color lleva cada objeto o cuerpo** (y lo pintado a mano), y reparte los gramos entre los colores solo. Si tienes una bobina de ese color, la elige. Si el 3MF está laminado, los gramos de cada color son los exactos de Bambu Studio."]],
  ['1.0.106',["**Pieza nueva sin salir del pedido.** En «¿Qué te han pedido?» el desplegable tiene arriba **«＋ Pieza nueva (no está en el catálogo)…»**: escribes el **nombre**, la **categoría** (por ejemplo «Lampara LightBox») y el **precio**, pulsas **«Añadir al pedido»** y la pieza queda creada y puesta en el pedido.","**Desde el 3MF, todo de una vez.** Si subes el 3MF y el pedido aún no tiene pieza, te pregunta qué pieza es (con el nombre del archivo ya escrito) y con **«Crear la pieza y las 2 camas»** se crea la pieza y sus camas.","Si pulsas «2 camas» sin pieza, se abre solo «Pieza nueva»."]],
  ['1.0.105',["**Las camas salen del 3MF.** Al subir el 3MF del pedido (o al pulsar **«Ver las camas del 3MF»**), la app lee los **plates de Bambu Studio** y te enseña cada cama con su **imagen**, **qué objetos lleva** (por ejemplo «Cama 1: Base, Tapa» y «Cama 2: Pantalla») y, si está laminado, sus gramos y su tiempo. Pulsa **«Crear las 2 camas»** y quedan creadas, cada una con su QR.","Eliges si es **una sola pieza partida en camas** (una lámpara: se suma al stock cuando están todas) o si **cada objeto es una pieza entera** (5 bolas en una cama y 4 en otra).","En el Modo taller cada cama sale con **su imagen y sus objetos**, en la cola y en la impresora.","Al crear una **pieza nueva** desde el pedido ya puedes poner su **categoría** (por ejemplo «Lampara LightBox»)."]],
