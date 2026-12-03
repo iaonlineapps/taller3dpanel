@@ -17,6 +17,9 @@ window.setLang=function(l){if(l!=='es'&&l!=='en')return;try{localStorage.setItem
  try{window.T3DApp&&T3DApp.setLang&&T3DApp.setLang(l)}catch(e){}
  if(l!==LANG){var u=location.href.replace(/([?&])lang=(es|en)&?/,'$1').replace(/[?&]$/,'');location.replace(u)}};
 var EN={
+"Para un pedido":"For an order",
+"Pieza suelta":"Single part",
+"**Con el nombre del cliente.** En «Añadir a la cola» del Modo taller, las piezas de los pedidos salen con el **nombre del cliente** (por ejemplo «Esfera Navidad Mini Led RGB Personalizada · Vilma»), en los botones de arriba y en la lista «Pieza», en el grupo «Para un pedido».":"**With the customer's name.** In Workshop mode's «Add to queue», order parts now show the **customer's name** (for example «Esfera Navidad Mini Led RGB Personalizada · Vilma»), in the buttons at the top and in the «Part» list, under «For an order».",
 "¿Es una cama de un pedido?":"Is it a plate of an order?",
 "Elige el pedido y se añade como su cama siguiente (en cola, imprimiéndose ya o impresa).":"Pick the order and it is added as its next plate (queued, already printing or printed).",
 "O una pieza suelta:":"Or a single part:",
