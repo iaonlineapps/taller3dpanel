@@ -9,7 +9,7 @@
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="i18n.js?v=1.0.122"></script>
+<script src="i18n.js?v=1.0.123"></script>
 <script>window.T=window.T||(s=>s);window.TL=window.TL||(s=>s);window.T3D_LANG=window.T3D_LANG||'es';window.T3D_LOCALE=window.T3D_LOCALE||T3D_LOCALE;window.setLang=window.setLang||(()=>{})</script>
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/JsBarcode.all.min.js"></script>
@@ -2689,6 +2689,7 @@ function pickPrinter(replaceId){
   let alias=p[1],n=2;while(fleet().some(f=>f.alias===alias))alias=p[1]+' '+(n++);
   editPrinter(null,{id:'f'+Date.now().toString(36),alias,...base})};
 }
+if(!window.__lifeL){window.__lifeL=1;document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lifefm]');if(!b)return;e.preventDefault();e.stopPropagation();const fid=b.dataset.lifefm;closeModal();setTimeout(()=>{go('granja');if(fid)setTimeout(()=>{editFarm(fid);setTimeout(()=>{const i=document.querySelector('#ffm [name=baseh]');if(i){i.scrollIntoView({block:'center'});i.focus()}},150)},200)},350)},true)}
 function editPrinter(id,fresh){const f=fresh?{...PDEF,...fresh}:fleet().find(x=>x.id===id);if(!f)return;
  modal(`<div style="display:flex;gap:14px;align-items:center"><div id="phbox" style="width:72px;height:72px;flex:none;border-radius:14px;overflow:hidden;background:var(--soft)">${prPic(f)}</div><div><h2>${fresh?'Añadir impresora':'Perfil de la impresora'}</h2><div class="note">${esc(f.brand)} ${esc(f.model)}${f.v?' · '+esc(f.v)+' mm':''}</div></div></div>
  <form id="fpr" style="display:grid;gap:12px">${photoField(f.photo)}<label>Nombre que le das<input name="alias" required value="${esc(f.alias)}"></label>
@@ -2698,8 +2699,9 @@ function editPrinter(id,fresh){const f=fresh?{...PDEF,...fresh}:fleet().find(x=>
  <div class="note" id="nzn"></div></div>
  <div class="f2"><label>Consumo medio (W)<input name="w" type="number" min="0" value="${esc(f.w)}"></label><label>Velocidad (g/hora)<input name="gh" type="number" min="0" step="any" value="${esc(f.gh)}"></label></div>
  <div class="f3"><label>Altura de capa (mm)<input name="layer" type="number" min="0.04" step="any" value="${esc(f.layer)}"></label><label>Relleno habitual (%)<input name="infill" type="number" min="0" max="100" value="${esc(f.infill)}"></label><label>Paredes<input name="walls" type="number" min="1" max="10" value="${esc(f.walls)}"></label></div>
- <div class="f3"><label>Lo que te costó<input name="buy" type="number" min="0" step="1" value="${esc(f.buy)}" placeholder="Ej. 600"></label><label>Vida útil (horas)<input name="life" type="number" min="100" step="100" value="${esc(f.life)}"></label><label>Mantenimiento (/hora)<input name="maint" type="number" min="0" step="0.01" value="${esc(f.maint)}"></label></div>
+ <div class="f3"><label>Lo que te costó<input name="buy" type="number" min="0" step="1" value="${esc(f.buy)}" placeholder="Ej. 600"></label><label>${esc(T('Vida útil total (horas que aguanta)'))}<input name="life" type="number" min="1" step="any" value="${esc(f.life)}"></label><label>Mantenimiento (/hora)<input name="maint" type="number" min="0" step="0.01" value="${esc(f.maint)}"></label></div>
  <p class="note" style="margin:0">Con el precio y la vida útil se calcula el desgaste por hora. Si mides el consumo con un enchufe medidor, pon tu dato real.</p>
+ ${(()=>{const ff=S.farm.filter(x=>f.id&&x.fleetId===f.id);return `<div class="note" style="margin:0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--pri) 10%,var(--card))">⏱ ${esc(T('La vida útil no son las horas que ya lleva. Las horas que marca tu impresora se ponen en «Impresoras 3D», en cada impresora:'))}${ff.length?`<div class="btns" style="margin-top:6px">${ff.map(x=>`<button type="button" class="btn sf" data-lifefm="${esc(x.id)}">${esc(T('Poner las horas de «{}»').replace('{}',x.name))}${farmTotH(x)>0?' · '+esc(num(farmTotH(x),0))+' h':''}</button>`).join('')}</div>`:` <button type="button" class="btn sf" data-lifefm="" style="margin-top:6px">${esc(T('Ir a Impresoras 3D'))}</button>`}</div>`})()}
  <div class="acts">${fresh?'':`<button type="button" class="btn rd" id="delpr" style="margin-right:auto">Quitar</button><button type="button" class="btn gh" id="chpr">Cambiar modelo</button>`}<button type="button" class="btn gh" data-close>Cancelar</button><button class="btn">Guardar</button></div></form>`);
  let pph=f.photo||'';bindPhoto($('#phbox'),pph,f.k,v=>{pph=v});
  {const fm0=$('#fpr'),combos=nozzleCombos(f),key=(d,t)=>d+'|'+t;let own=new Set(f.nozzles||[]);
@@ -3907,7 +3909,7 @@ function editUser(u){const isNew=!u;u=u||{name:'',username:'',role:'editor',acti
  const d=$('#delu');if(d)d.onclick=()=>confirmBox('¿Borrar el usuario @'+u.username+'?',async()=>{if(IN_ARTIFACT){if(u.role==='admin'&&S.appusers.filter(x=>x.role==='admin').length<=1){toast('Tiene que quedar al menos un administrador');return}await del('appusers',u.id);return}await api('DELETE','api/users/'+encodeURIComponent(u.id))})}
 
 /* ======================= AJUSTES ======================= */
-const WEB_VERSION='1.0.122';
+const WEB_VERSION='1.0.123';
 const appVersion=()=>(navigator.userAgent.match(/Taller3DPanelAndroid\/([\d.]+)/)||[])[1];
 const REPO_URL='https://github.com/iaonlineapps/taller3dpanel',APK_URL='app/Taller3DPanel.apk';
 /* La APK viaja con la web (public/app/): version.json dice cuál es la última. Si abres la web desde una app
@@ -3920,6 +3922,7 @@ async function appUpdateCheck(){const mine=appVersion();if(!mine)return;let v=''
 const webVer=()=>SRV.version||WEB_VERSION;
 /* Novedades de la web (las de la app Android van en android/NOVEDADES.md) */
 const NEWS=[
+ ['1.0.123',["**«Vida útil» ya no se confunde con las horas que lleva.** En el perfil de la impresora (Ajustes), «Vida útil total» acepta cualquier número (antes solo de 100 en 100) y debajo te explica que **las horas que ya lleva tu impresora se ponen en «Impresoras 3D»**, con un botón que te lleva directo a esa casilla."]],
  ['1.0.122',["**Avisos de mantenimiento de cada impresora.** En la ficha de cada impresora hay un apartado nuevo, **«🔧 Mantenimiento»**: engrasar ejes y varillas, limpiar la boquilla, revisar las correas, engrasar los **husillos del eje Z**, limpiar ventiladores y revisar el tubo PTFE. Cada tarea va **cada X horas de impresión** (valores orientativos que puedes cambiar) y te dice cuántas faltan. Cuando toca, sale en la tarjeta de la impresora, en el **Panel** y te llega por **Telegram**. Al pulsar **«Hecho»** vuelve a empezar solo el contador de esa tarea: **las horas totales de la impresora no se tocan**. Además, las horas de impresión ahora se guardan en la propia impresora, así no se pierden aunque se borre el historial antiguo."]],
  ['1.0.121',["**Arreglada la fecha de la venta.** En «Vender», al cambiar la «Fecha de la venta» (por ejemplo a una de 2025) el campo se volvía a poner solo en la de hoy mientras escribías. Ahora puedes escribir la fecha o elegirla en el calendario sin que se borre, y al salir del campo se aplica (con «Restar las piezas del stock» si lo marcas).","**Horas de impresión de cada impresora.** En «Impresoras 3D», al editar una impresora pones las **horas que ya lleva** (las ves en la pantalla de la impresora). A partir de ahí **se suman solas** las de cada impresión que termine. Las horas salen en la tarjeta de cada impresora y en su ficha."]],
  ['1.0.120',["**Arreglado el botón «Vender» de la ficha de la pieza.** En el PC te dejaba en «Piezas y stock» sin abrir la venta; ahora te lleva al ticket con la pieza puesta y a **Cliente**. Y si la pieza **no tiene stock**, ya no se queda gris: te pregunta si **ya la vendiste hace tiempo** (pones la fecha y se apunta sin tocar el stock) o si **la acabas de imprimir** (la suma al stock y la vende en un solo paso, sin pasar por «Registrar impresión»)."]],
