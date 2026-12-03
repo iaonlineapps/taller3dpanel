@@ -9,7 +9,7 @@
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="i18n.js?v=1.0.110"></script>
+<script src="i18n.js?v=1.0.111"></script>
 <script>window.T=window.T||(s=>s);window.TL=window.TL||(s=>s);window.T3D_LANG=window.T3D_LANG||'es';window.T3D_LOCALE=window.T3D_LOCALE||T3D_LOCALE;window.setLang=window.setLang||(()=>{})</script>
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/JsBarcode.all.min.js"></script>
@@ -3590,7 +3590,20 @@ function camaAsk(qid){const q=(S.queue||[]).find(x=>x.id===qid),c=camaInfo(q);if
  const d=$('#cmd');if(d)d.onclick=async()=>{d.disabled=true;closeModal();await camaDone(qid)};
  const u=$('#cmu');if(u)u.onclick=async()=>{u.disabled=true;await camaUndo(qid);closeModal()}}
 function kCamasHTML(){const os=(S.orders||[]).filter(o=>oOpen(o)&&oCamas(o).length).sort((a,b)=>(a.due||9e15)-(b.due||9e15)||(a.num||0)-(b.num||0));if(!os.length)return '';
- return `<div class="kz-card kz-q"><div class="kz-head"><b>${esc(T('Pedidos por camas'))}</b></div>${os.map(o=>`<div class="kz-qi" style="grid-template-columns:minmax(0,1fr)"><div class="kz-qtx"><b>#${esc(o.num||'')} · ${esc(o.customerName||T('Sin cliente'))}</b><span>${esc(camaSum(o))}</span>${camaDots(o)}</div></div>`).join('')}</div>`}
+ return `<div class="kz-card kz-q"><div class="kz-head"><b>${esc(T('Pedidos por camas'))}</b></div>${os.map(o=>`<div class="kz-qi" style="grid-template-columns:minmax(0,1fr)"><div class="kz-qtx"><b>#${esc(o.num||'')} · ${esc(o.customerName||T('Sin cliente'))}</b><span>${esc(camaSum(o))}</span>${camaDots(o)}<button type="button" class="kz-btn ksm" data-kcnew="${esc(o.id)}" style="margin-top:8px;justify-self:start">${esc(T('+ Añadir una cama'))}</button></div></div>`).join('')}</div>`}
+/* Cama nueva desde el Modo taller (igual que en el pedido) */
+function kCamaNew(oid){const o=(S.orders||[]).find(x=>x.id===oid);if(!o)return;const ls=(o.lines||[]).filter(x=>x.pid),l=oCamas(o);
+ const tot=ls.reduce((t,x)=>t+Math.max(1,+x.qty||1),0),made=ls.reduce((t,x)=>t+oMade(x),0),sin=tot-made-qPieces(l),busyF=f=>f.jobQ&&(S.queue||[]).some(q=>q.id===f.jobQ&&qLeft(q)>0);
+ modal(`<h2>${esc(T('Cama nueva'))} · #${esc(o.num||'')}</h2><p class="note" style="margin:0">${esc(o.customerName||'')} · ${esc(camaSum(o))}</p>
+ ${ls.length>1?`<label>${esc(T('Pieza'))}<select id="kcp">${ls.map(x=>`<option value="${esc(x.pid)}">${esc(x.name)}</option>`).join('')}</select></label>`:`<input type="hidden" id="kcp" value="${esc((ls[0]||{}).pid||'')}">`}
+ <label>${esc(T('Piezas en esta cama'))}<input id="kcn" type="number" min="1" step="1" inputmode="numeric" value="${Math.max(1,sin)}"></label>
+ <label>${esc(T('¿Cómo está?'))}<select id="kcw"><option value="">${esc(T('En cola (cualquier impresora)'))}</option>${(S.farm||[]).filter(f=>f.status!=='averiada'&&f.status!=='mantenimiento'&&!busyF(f)).map(f=>`<option value="p:${esc(f.id)}" ${f.job?'selected':''}>${esc(T('Se está imprimiendo ahora en {}').replace('{}',f.name))}</option>`).join('')}${(S.farm||[]).filter(f=>f.status!=='averiada').map(f=>`<option value="q:${esc(f.id)}">${esc(T('A la cola, solo para {}').replace('{}',f.name))}</option>`).join('')}<option value="done">${esc(T('Ya está impresa'))}</option></select></label>
+ <label id="kcsw" hidden style="flex-direction:row;display:flex;gap:8px;align-items:center"><input type="checkbox" id="kcs" checked style="width:20px;height:20px;min-height:0">${esc(T('Sumar sus piezas al stock (desmárcalo si ya las sumaste)'))}</label>
+ <div class="acts"><button class="btn gh" data-close>${esc(T('Cancelar'))}</button><button class="btn" id="kcok">${esc(T('Añadir la cama'))}</button></div>`);
+ const w=$('#kcw'),sw=()=>{$('#kcsw').hidden=w.value!=='done'};w.onchange=sw;sw();
+ $('#kcok').onclick=async()=>{const n=Math.round(+$('#kcn').value||0);if(n<1){toast('Pon cuántas piezas lleva la cama');return}if(!$('#kcp').value){toast('Elige una pieza');return}$('#kcok').disabled=true;
+  try{await camaAdd((S.orders||[]).find(x=>x.id===oid)||o,$('#kcp').value,n,w.value,$('#kcs').checked);closeModal();toast(T('Cama añadida'))}catch(_){$('#kcok').disabled=false;toast('No se pudo guardar')}}}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-kcnew]');if(!t)return;e.preventDefault();e.stopPropagation();kCamaNew(t.dataset.kcnew)});
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-kcama]');if(!t)return;e.preventDefault();e.stopPropagation();camaAsk(t.dataset.kcama)});
 async function sellOrder(o){try{const l=ordMissing(o,true).filter(x=>x.falta>0);if(l.length){await ordAddStock(o,l.map(x=>({p:x.p,n:x.falta})));toast('Sumadas al stock las piezas impresas para el pedido')}}catch(_){}
  await new Promise(r=>setTimeout(r,80));/* deja que se cierre la ventana del pedido antes de ir a Vender */
@@ -3848,7 +3861,7 @@ function editUser(u){const isNew=!u;u=u||{name:'',username:'',role:'editor',acti
  const d=$('#delu');if(d)d.onclick=()=>confirmBox('¿Borrar el usuario @'+u.username+'?',async()=>{if(IN_ARTIFACT){if(u.role==='admin'&&S.appusers.filter(x=>x.role==='admin').length<=1){toast('Tiene que quedar al menos un administrador');return}await del('appusers',u.id);return}await api('DELETE','api/users/'+encodeURIComponent(u.id))})}
 
 /* ======================= AJUSTES ======================= */
-const WEB_VERSION='1.0.110';
+const WEB_VERSION='1.0.111';
 const appVersion=()=>(navigator.userAgent.match(/Taller3DPanelAndroid\/([\d.]+)/)||[])[1];
 const REPO_URL='https://github.com/iaonlineapps/taller3dpanel',APK_URL='app/Taller3DPanel.apk';
 /* La APK viaja con la web (public/app/): version.json dice cuál es la última. Si abres la web desde una app
@@ -3861,6 +3874,7 @@ async function appUpdateCheck(){const mine=appVersion();if(!mine)return;let v=''
 const webVer=()=>SRV.version||WEB_VERSION;
 /* Novedades de la web (las de la app Android van en android/NOVEDADES.md) */
 const NEWS=[
+ ['1.0.111',["**Añadir una cama desde el Modo taller.** En «Pedidos por camas» cada pedido tiene ahora el botón **«+ Añadir una cama»**: pones cuántas piezas lleva y cómo está (en cola, imprimiéndose ya en una impresora o ya impresa), igual que en el pedido."]],
  ['1.0.110',["**Calculadora → pedido.** Nuevo botón **«Añadir a un pedido»**: eliges el pedido (o uno nuevo) y si es una **pieza nueva** o una que **ya está en el pedido**. La pieza se guarda con su **coste, material, gramos y horas**, y entra en el pedido con el **precio de venta** de la calculadora.","**Cada color con su filamento y su precio.** En la calculadora, cuando la pieza lleva varios colores, cada color tiene ahora su **bobina** (de cualquier marca: Smart 3D, Bambu…), su **precio por kilo** y su **coste**. Si eliges una de tus bobinas, coge su precio; si no, escribe tú el precio. El total suma cada color con su precio.","**Qué color es cada uno.** Si no tienes una bobina de un color del 3MF, la calculadora te dice **qué color es** (por ejemplo «Rojo oscuro #8B1A1A»), te propone **tu bobina más parecida** con un botón «Usar esta» y te enseña los **colores más parecidos del catálogo de filamentos** de todas las marcas."]],
  ['1.0.109',["**Colores y cambios de color del 3MF en la calculadora.** Ahora lee también lo **pintado a mano con pincel** (antes se perdía casi todo) y **cuenta los cambios de color**: mira qué capas llevan varios colores y pone solo el número de cambios, la **purga de cada cambio** (la de tu proyecto de Bambu Studio) y el **tiempo**. Todo eso se suma al coste, no solo el peso.","**Duplicar pedidos, servicios y piezas.** En la ficha de un pedido y de un trabajo de Servicios hay un botón «⧉ Duplicar»: abre una copia con todo puesto (cliente, piezas, precios, notas…) para cambiar lo que quieras y guardarla como nueva. También está ahora al editar una pieza o un producto de reventa."]],
  ['1.0.108',["**Categoría de la pieza nueva en un desplegable.** Al crear una pieza desde el pedido, la categoría ya no hay que escribirla: eliges una de tus categorías (ya sale **Lampara LightBox**) o pulsas «＋ Categoría nueva…». La categoría nueva se guarda para la próxima vez y se recuerda la última que usaste."]],
