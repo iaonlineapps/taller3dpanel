@@ -17,6 +17,13 @@ window.setLang=function(l){if(l!=='es'&&l!=='en')return;try{localStorage.setItem
  try{window.T3DApp&&T3DApp.setLang&&T3DApp.setLang(l)}catch(e){}
  if(l!==LANG){var u=location.href.replace(/([?&])lang=(es|en)&?/,'$1').replace(/[?&]$/,'');location.replace(u)}};
 var EN={
+"Recuperación de la inversión (desde el principio)":"Investment recovery (since the start)",
+"Ver todo desde el principio":"See everything since the start",
+"Desde el principio llevas {} cobrados y {} gastados.":"Since the start you have charged {} and spent {}.",
+"Ya lo has recuperado todo y llevas {} de beneficio.":"You have recovered it all and made {} profit.",
+"Te faltan {} para recuperar lo invertido.":"{} left to recover what you invested.",
+"Las tarjetas de arriba son solo de los últimos {} días.":"The cards above only cover the last {} days.",
+"**Revisión de Ingresos, Gastos y Beneficio neto.** Las cuentas estaban bien, pero el Panel enseña por defecto solo los **últimos 30 días**: lo que vendes hoy entra y lo de hace un mes sale, por eso las cifras parecían quietas. Ahora el Panel tiene una tarjeta nueva, **Recuperación de la inversión**, que cuenta siempre desde el principio: cuánto llevas cobrado, cuánto gastado y cuánto te falta para recuperarlo (o cuánto beneficio llevas).":"**Income, Expenses and Net profit checked.** The numbers were right, but the Dashboard shows only the **last 30 days** by default: what you sell today comes in and what you sold a month ago goes out, so the figures looked still. The Dashboard now has a new card, **Investment recovery**, that always counts from the start: how much you have charged, how much you have spent, and how much is left to recover (or how much profit you have made).",
 "{} cobros de servicios":"{} service payments",
 "pago a cuenta":"deposit",
 "A cuenta":"Deposit",
