@@ -377,7 +377,7 @@ const canWrite = u => u && (u.role === 'admin' || u.role === 'editor');
 function cleanDoc(d) { if (!d || typeof d !== 'object' || Array.isArray(d)) throw httpErr(400, 'Documento no válido'); return d; }
 
 // ---------- fotos del catálogo de filamentos ----------
-const FILIMG_HOSTS = ['cdn.shopify.com'];
+const FILIMG_HOSTS = ['cdn.shopify.com', 'tinmorry.com'];
 const FILIMG_DIR = path.join(DATA, 'filimg');
 const filImgBusy = new Map();
 async function filImg(res, u) {
