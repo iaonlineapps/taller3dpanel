@@ -9,7 +9,7 @@
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="i18n.js?v=1.0.129"></script>
+<script src="i18n.js?v=1.0.130"></script>
 <script>window.T=window.T||(s=>s);window.TL=window.TL||(s=>s);window.T3D_LANG=window.T3D_LANG||'es';window.T3D_LOCALE=window.T3D_LOCALE||T3D_LOCALE;window.setLang=window.setLang||(()=>{})</script>
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/JsBarcode.all.min.js"></script>
@@ -1104,7 +1104,7 @@ function showResale(id){const p=S.products.find(x=>x.id===id);if(!p)return;if(!S
   ${buyHist(p)}
   ${mv.length?`<div><h3 style="margin-bottom:4px">Últimos movimientos</h3>${mv.map(m=>`<div class="note" style="display:flex;justify-content:space-between;gap:8px"><span>${fdate(m.date)} · ${esc(MVT[m.type]||m.type)}${m.color?' · '+esc(m.color):''}</span><b class="${m.qty>=0?'up':'dn'}">${m.qty>0?'+':''}${m.qty}</b></div>`).join('')}</div>`:''}
  </div></div>
- <div class="acts"><button class="btn gh" data-editr="${esc(id)}">Editar</button><button class="btn gh" data-toff="${esc(id)}" style="margin-right:auto">${p.off?'Activar':'Desactivar'}</button><button class="btn gh" data-lab1="p:${esc(id)}">${ico('qr')}Etiqueta</button>${roOK0()?`<button class="btn ${p.own?'sf':'gh'}" data-rgone="${esc(id)}">Se ha gastado una</button>`:''}<button class="btn gh" data-adj="${esc(id)}">Ajustar stock</button><button class="btn gh" data-ig="${esc(id)}">${ico('ig')}Instagram</button><button class="btn gh" data-ig="${esc(id)}|wa" style="color:#128c4b;border-color:#25d366">WhatsApp</button><button class="btn gh" data-ig="${esc(id)}|tg" style="color:#1b7fb3;border-color:#229ed9">Telegram</button><button class="btn sf" data-packr="${esc(id)}">+ Compré otro pack</button>${p.own?'':`<button class="btn" data-sell="${esc(id)}">Vender</button>`}</div>`,true);
+ <div class="acts"><button class="btn gh" data-editr="${esc(id)}">Editar</button><button class="btn gh" data-dup="${esc(id)}">⧉ ${esc(T('Duplicar'))}</button><button class="btn gh" data-toff="${esc(id)}" style="margin-right:auto">${p.off?'Activar':'Desactivar'}</button><button class="btn gh" data-lab1="p:${esc(id)}">${ico('qr')}Etiqueta</button>${roOK0()?`<button class="btn ${p.own?'sf':'gh'}" data-rgone="${esc(id)}">Se ha gastado una</button>`:''}<button class="btn gh" data-adj="${esc(id)}">Ajustar stock</button><button class="btn gh" data-ig="${esc(id)}">${ico('ig')}Instagram</button><button class="btn gh" data-ig="${esc(id)}|wa" style="color:#128c4b;border-color:#25d366">WhatsApp</button><button class="btn gh" data-ig="${esc(id)}|tg" style="color:#1b7fb3;border-color:#229ed9">Telegram</button><button class="btn sf" data-packr="${esc(id)}">+ Compré otro pack</button>${p.own?'':`<button class="btn" data-sell="${esc(id)}">Vender</button>`}</div>`,true);
  paintBarcodes($('#dlg'));bindPh2(p)}
 function editResale(id,pre={}){
  const p=Object.assign({name:'',cat:'Pilas',price:2,packPrice:'',packUnits:'',stock:'',min:5,code:'',noRestock:false,buy:'',notes:'',photo:''},S.products.find(x=>x.id===id)||{},pre);let ph=p.photo||'';
@@ -1641,7 +1641,7 @@ function editSpool(id,pre={}){const s=Object.assign({brand:'',line:'',material:'
  <div id="perf" style="display:grid;gap:6px"></div>
  <label>Notas<input name="notes" value="${esc(s.notes)}"></label>
  ${id?'':`<label style="flex-direction:row;display:flex;gap:8px;align-items:center"><input type="checkbox" name="asexp" ${pre.noExp?'':'checked'} style="width:18px;height:18px;min-height:0">Apuntarlo también como gasto</label>`}
- <div class="acts">${id?'<button type="button" class="btn rd" id="dels" style="margin-right:auto">Borrar</button>':''}<button type="button" class="btn gh" data-close>Cancelar</button><button class="btn" id="okspool">Guardar</button></div></form>`,true);
+ <div class="acts">${id?'<button type="button" class="btn rd" id="dels">Borrar</button><button type="button" class="btn gh" id="dupsp" style="margin-right:auto">⧉ '+T('Duplicar')+'</button>':''}<button type="button" class="btn gh" data-close>Cancelar</button><button class="btn" id="okspool">Guardar</button></div></form>`,true);
  const f=$('#fs');
  const brandV=()=>f.brand.value==='__otra'?f.brandx.value.trim():f.brand.value,lineV=()=>f.line.value==='__otra'?f.linex.value.trim():f.line.value;
  const bxv=()=>f.wIn.value==='box'?(+f.boxW.value||0):f.wIn.value==='dry'?(+f.dryW.value||0):0;
@@ -1693,6 +1693,7 @@ function editSpool(id,pre={}){const s=Object.assign({brand:'',line:'',material:'
  $('#buyadd').onclick=()=>{buys.push({d:Date.now(),n:1});paintBuys()};paintBuys();f.closed.addEventListener('input',bsum);
  const locCollect=()=>{const o={loc:f.loc.value,locPr:'',locSlot:'',dryName:'',dryW:+f.dryW.value>0?+f.dryW.value:(+s.dryW||0)};if(o.loc==='ams'||o.loc==='ext')o.locPr=f.locPr.value;if(o.loc==='ams')o.locSlot=f.locSlot.value;if(o.loc==='dry')o.dryName=f.dryName.value.trim();o.locText=spLocText(o);return o};
  $('#spcat').onclick=()=>{const cur=collect();pickFilament(cur,o=>editSpool(id,{...cur,...o}))};
+ {const b=$('#dupsp');if(b)b.onclick=()=>{const c=JSON.parse(JSON.stringify(s));delete c.id;Object.assign(c,{code:'',left:+s.size||1000,started:false,weighed:0,closed:0,loc:'',locPr:'',locSlot:'',dupOf:id});closeModal();setTimeout(()=>editSpool('',c),250)}}
  f.onsubmit=async e=>{e.preventDefault();$('#okspool').disabled=true;const d=collect();
   const twin=d.code&&S.spools.find(x=>x.id!==id&&x.code===d.code&&(x.brand!==d.brand||x.color!==d.color||(x.line||'')!==d.line));
   if(twin){toast('Ese código ya es de otra bobina: '+spoolName(twin));$('#okspool').disabled=false;return}
@@ -1816,7 +1817,7 @@ async function farmCmd(id,cmd,value){
  if(DEMO){const run=()=>demoCmd(id,cmd,value);if(cmd==='stop')confirmBox('¿Parar la impresión? (simulada)',run);else run();return}
  const run=async()=>{try{await api('POST','api/farm/'+encodeURIComponent(id)+'/cmd',{cmd,value});toast('Orden enviada')}catch(e){toast(e.message||'No se pudo')}};
  if(cmd==='stop')confirmBox('¿Parar la impresión? No se puede reanudar después.',async()=>{await run();setTimeout(()=>farmDetail(id),300)});else run()}
-function editFarm(id){const f=Object.assign({name:'',model:'',k:'enc',fleetId:'',lan:false,ip:'',serial:'',port:8883,notes:'',status:'libre'},S.farm.find(x=>x.id===id)||{});
+function editFarm(id,pre={}){const f=Object.assign({name:'',model:'',k:'enc',fleetId:'',lan:false,ip:'',serial:'',port:8883,notes:'',status:'libre'},S.farm.find(x=>x.id===id)||{},pre);
  const fl=fleet(),st=S.farmLive[id]||{},adm=!ME||ME.role==='admin';
  modal(`<h2>${id?'Editar impresora':'Añadir a la granja'}</h2><form id="ffm" style="display:grid;gap:12px">
  <div class="f2"><label>Nombre<input name="name" required value="${esc(f.name)}" placeholder="X1C-01, A1 rosa…"></label><label>Perfil / modelo<select name="fleetId"><option value="">— Otro —</option>${fl.map(p=>`<option value="${esc(p.id)}" ${f.fleetId===p.id?'selected':''}>${esc(p.alias)} (${esc([p.brand,p.model].filter(Boolean).join(' '))})</option>`).join('')}</select></label></div>
@@ -1833,7 +1834,7 @@ function editFarm(id){const f=Object.assign({name:'',model:'',k:'enc',fleetId:''
  <div style="display:grid;gap:8px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:14px">AMS conectados</b><button type="button" class="btn gh" id="addams" style="min-height:36px">+ AMS</button></div><div id="amsl" style="display:grid;gap:8px"></div><div class="note">El nº de serie está en la pegatina del AMS o en la impresora: Ajustes → Dispositivo → AMS.</div></div>
  <div class="f2"><label>${esc(T('Horas de impresión que ya lleva'))}<input name="baseh" type="number" min="0" step="any" inputmode="decimal" value="${esc(f.baseH||'')}" placeholder="0"></label><div class="note">${esc(T('Míralas en la pantalla de la impresora (en las Bambu: Ajustes → Dispositivo). A partir de ahora se suman solas las de cada impresión que termine.'))}${id?' '+esc(T('Ahora lleva {} h en total.').replace('{}',num(farmTotH(f),1))):''}</div></div>
  <label>Notas<input name="notes" value="${esc(f.notes)}" placeholder="Boquilla 0.6, cama texturizada…"></label>
- <div class="acts">${id?'<button type="button" class="btn rd" id="delfm" style="margin-right:auto">Quitar</button>':''}<button type="button" class="btn gh" data-close>Cancelar</button><button class="btn" id="okfm">Guardar</button></div></form>`);
+ <div class="acts">${id?'<button type="button" class="btn rd" id="delfm">Quitar</button><button type="button" class="btn gh" id="dupfm" style="margin-right:auto">⧉ '+T('Duplicar')+'</button>':''}<button type="button" class="btn gh" data-close>Cancelar</button><button class="btn" id="okfm">Guardar</button></div></form>`);
  let fph=f.photo||'';bindPhoto($('#phbox'),fph,f.k,v=>{fph=v});
  let amsL=(f.ams||[]).map(a=>({...a}));
  const paintAms=()=>{$('#amsl').innerHTML=amsL.map((a,i)=>`<div class="f3" style="align-items:end"><label>Tipo<select data-ai="${i}" data-ak="type">${AMS_TYPES.map(t=>`<option ${a.type===t?'selected':''}>${t}</option>`).join('')}</select></label><label>Nº de serie<input data-ai="${i}" data-ak="serial" value="${esc(a.serial||'')}" placeholder="006..."></label><div style="display:flex;gap:6px;align-items:end"><label style="flex:1">Nombre<input data-ai="${i}" data-ak="name" value="${esc(a.name||'')}" placeholder="AMS ${i+1}"></label><button type="button" class="btn rd" data-adel="${i}" style="min-height:44px">✕</button></div></div>`).join('')||'<div class="note">Sin AMS.</div>';
@@ -1842,6 +1843,7 @@ function editFarm(id){const f=Object.assign({name:'',model:'',k:'enc',fleetId:''
  $('#addams').onclick=()=>{if(amsL.length>=8)return;amsL.push({type:/A1/i.test(f.model||'')?'AMS lite':'AMS',serial:'',name:''});paintAms()};paintAms();
  const fm=$('#ffm');fm.conn.onchange=()=>{const v=fm.conn.value;$('#lanbox').hidden=v!=='lan';$('#cloudbox').hidden=v!=='cloud';$('#netbox').hidden=!NETK[v];if(NETK[v]){$('#netuserl').hidden=v!=='prusalink';$('#netkeyl').textContent=T(v==='prusalink'?'Contraseña':'Clave API');$('#nethelp').textContent=T(NETK[v][1])+' '+T('La impresora tiene que estar en la misma red que el servidor. La clave se guarda solo en tu servidor.')}};
  fm.fleetId.onchange=()=>{const p=fl.find(x=>x.id===fm.fleetId.value);if(p){if(!fm.model.value)fm.model.value=[p.brand,p.model].filter(Boolean).join(' ');if(!fm.name.value)fm.name.value=p.alias}};
+ {const b=$('#dupfm');if(b)b.onclick=()=>{const c=JSON.parse(JSON.stringify(f));['id','code','n','ip','serial','url','user','ams','printH','printH0','mntDone','job','jobQ','jobAt'].forEach(k=>delete c[k]);Object.assign(c,{name:f.name+' '+T('(copia)'),status:'libre'});closeModal();setTimeout(()=>editFarm('',c),250)}}
  fm.onsubmit=async e=>{e.preventDefault();$('#okfm').disabled=true;const p=fl.find(x=>x.id===fm.fleetId.value);
   const n=f.n||Math.max(0,...S.farm.map(x=>+x.n||0))+1;
   const d={...f,name:fm.name.value.trim(),fleetId:fm.fleetId.value,model:fm.model.value.trim()||(p?[p.brand,p.model].filter(Boolean).join(' '):''),k:p?p.k:(f.k||'enc'),lan:fm.conn.value==='lan',cloud:fm.conn.value==='cloud',net:NETK[fm.conn.value]?fm.conn.value:'',url:fm.url.value.trim(),user:fm.conn.value==='prusalink'?fm.nuser.value.trim():'',ip:fm.ip.value.trim(),serial:(fm.conn.value==='cloud'?fm.cserial.value:fm.serial.value).trim().toUpperCase(),port:+f.port||8883,notes:fm.notes.value.trim(),baseH:Math.max(0,+String(fm.baseh.value).replace(',','.')||0),...(Math.max(0,+String(fm.baseh.value).replace(',','.')||0)!==(+f.baseH||0)||(f.printH0==null&&+f.baseH>0)?{printH0:+f.printH||0}:{}),photo:fph,ams:amsL.filter(a=>a.type||a.serial).map(a=>({type:a.type||'AMS',serial:(a.serial||'').trim().toUpperCase(),name:(a.name||'').trim()})),n,code:f.code||('IMP-'+String(n).padStart(4,'0'))};
@@ -2597,8 +2599,9 @@ function editExpense(id,pre={}){const e=Object.assign({date:Date.now(),concept:'
  <div class="f2"><label>Pagado por<select name="paidBy">${sel(e.paidBy,[['',S.cfg.owner||'Yo'],...S.collabs.map(c=>[c.id,c.name])])}</select></label>
  <label>Si lo pagó un colaborador<select name="settled">${sel(e.settled?'1':'0',[['0','Pendiente de devolverle'],['1','Ya se lo he devuelto']])}</select></label></div>
  <div class="f2"><label>Área<select name="area">${sel(e.area||'3d',[['3d','Impresión 3D'],['reventa','Productos de reventa'],['informatica','Servicios (informática y manitas)']])}</select></label><label>Nota<input name="note" value="${esc(e.note)}"></label></div>
- <div class="acts">${id?'<button type="button" class="btn rd" id="delg" style="margin-right:auto">Borrar</button>':''}<button type="button" class="btn gh" data-close>Cancelar</button><button class="btn">Guardar</button></div></form>`);
- const f=$('#fg');f.onsubmit=async ev=>{ev.preventDefault();const [y,m,d]=f.date.value.split('-').map(Number);const dt=f.date.value?new Date(y,m-1,d,12).getTime():Date.now();
+ <div class="acts">${id?'<button type="button" class="btn rd" id="delg">Borrar</button><button type="button" class="btn gh" id="dupg" style="margin-right:auto">⧉ '+T('Duplicar')+'</button>':''}<button type="button" class="btn gh" data-close>Cancelar</button><button class="btn">Guardar</button></div></form>`);
+ const f=$('#fg');{const b=$('#dupg');if(b)b.onclick=()=>{const c=JSON.parse(JSON.stringify(e));delete c.id;Object.assign(c,{date:Date.now(),settled:false});closeModal();setTimeout(()=>editExpense('',c),250)}}
+ f.onsubmit=async ev=>{ev.preventDefault();const [y,m,d]=f.date.value.split('-').map(Number);const dt=f.date.value?new Date(y,m-1,d,12).getTime():Date.now();
   await put('expenses',id,{date:id||f.date.value!==new Date().toISOString().slice(0,10)?dt:Date.now(),concept:f.concept.value.trim(),cat:f.cat.value,amount:+(+f.amount.value||0).toFixed(2),paidBy:f.paidBy.value,settled:!f.paidBy.value||f.settled.value==='1',note:f.note.value.trim(),area:f.area.value});closeModal();toast('Gasto guardado')};
  const dg=$('#delg');if(dg)dg.onclick=()=>confirmBox('¿Borrar este gasto?',async()=>{await del('expenses',id)})}
 
@@ -2713,7 +2716,7 @@ function editPrinter(id,fresh){const f=fresh?{...PDEF,...fresh}:fleet().find(x=>
  <div class="f3"><label>Lo que te costó<input name="buy" type="number" min="0" step="1" value="${esc(f.buy)}" placeholder="Ej. 600"></label><label>${esc(T('Vida útil total (horas que aguanta)'))}<input name="life" type="number" min="1" step="any" value="${esc(f.life)}"></label><label>Mantenimiento (/hora)<input name="maint" type="number" min="0" step="0.01" value="${esc(f.maint)}"></label></div>
  <p class="note" style="margin:0">Con el precio y la vida útil se calcula el desgaste por hora. Si mides el consumo con un enchufe medidor, pon tu dato real.</p>
  ${(()=>{const ff=f.id?prUnits(f):[];return `<div style="display:grid;gap:8px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--pri) 10%,var(--card))"><b>⏱ ${esc(T('Horas de impresión que ya lleva'))}</b>${ff.length?ff.map(x=>`<label>${ff.length>1?esc(x.name):esc(T('Las que marca la impresora ahora'))}<input type="number" min="0" step="any" inputmode="decimal" data-bh="${esc(x.id)}" value="${esc(x.baseH||'')}" placeholder="0"></label>${farmTotH(x)>0?`<div class="note">${esc(T('Ahora lleva {} h en total.').replace('{}',num(farmTotH(x),1)))}${farmMnt(x).some(t=>t.due)?' · 🔧 '+esc(T('Toca: {}').replace('{}',farmMnt(x).filter(t=>t.due).map(t=>T(t.n)).join(', '))):''}</div>`:''}`).join(''):`<label>${esc(T('Las que marca la impresora ahora'))}<input type="number" min="0" step="any" inputmode="decimal" name="baseh" value="${esc(f.baseH||'')}" placeholder="0"></label>`}<div class="note">${esc(T('Míralas en la pantalla de la impresora (en las Bambu: Ajustes → Dispositivo). A partir de ahora se suman solas las de cada impresión que termine.'))} ${esc(T('No es lo mismo que la vida útil (las horas que aguanta en total).'))}</div></div>`})()}
- <div class="acts">${fresh?'':`<button type="button" class="btn rd" id="delpr" style="margin-right:auto">Quitar</button><button type="button" class="btn gh" id="chpr">Cambiar modelo</button>`}<button type="button" class="btn gh" data-close>Cancelar</button><button class="btn">Guardar</button></div></form>`);
+ <div class="acts">${fresh?'':`<button type="button" class="btn rd" id="delpr" style="margin-right:auto">Quitar</button><button type="button" class="btn gh" id="duppr">⧉ ${esc(T('Duplicar'))}</button><button type="button" class="btn gh" id="chpr">Cambiar modelo</button>`}<button type="button" class="btn gh" data-close>Cancelar</button><button class="btn">Guardar</button></div></form>`);
  let pph=f.photo||'';bindPhoto($('#phbox'),pph,f.k,v=>{pph=v});
  {const fm0=$('#fpr'),combos=nozzleCombos(f),key=(d,t)=>d+'|'+t;let own=new Set(f.nozzles||[]);
   const gh04=+f.gh04||((+f.gh||0)/(NSPEED[+f.nozzle]||1));
@@ -2735,6 +2738,7 @@ function editPrinter(id,fresh){const f=fresh?{...PDEF,...fresh}:fleet().find(x=>
   await saveCfg({fleet:l});
   if(old&&old!==alias){for(const p of S.products.filter(p=>p.printer===old))await patch('products',p.id,{printer:alias});for(const p of S.prints.filter(p=>p.printer===old))await patch('prints',p.id,{printer:alias})}
   closeModal();toast('Impresora guardada')};
+ {const b=$('#duppr');if(b)b.onclick=()=>{const c=JSON.parse(JSON.stringify(f));delete c.baseH;delete c.baseHAt;Object.assign(c,{id:'f'+Date.now().toString(36),alias:f.alias+' '+T('(copia)')});closeModal();setTimeout(()=>editPrinter(null,c),250)}}
  const d=$('#delpr');if(d)d.onclick=()=>confirmBox('¿Quitar '+f.alias+' de tus impresoras? Su historial se conserva.',async()=>{await saveCfg({fleet:fleet().filter(x=>x.id!==f.id)})});
  const c=$('#chpr');if(c)c.onclick=()=>pickPrinter(f.id);
 }
@@ -3728,12 +3732,13 @@ function editQuote(id,pre={}){
  <div class="f3"><label>Descuento (%)<input name="disc" type="number" min="0" max="100" step="1" value="${esc(q.disc)}"></label><label>Válido (días)<input name="valid" type="number" min="1" step="1" value="${esc(q.valid)}"></label><label>Estado<select name="status">${sel(q.status,Object.entries(QST).map(([k,v])=>[k,v[0]]))}</select></label></div>
  <label>Notas para el cliente<textarea name="notes" rows="2">${esc(q.notes)}</textarea></label>
  <div class="tot"><span class="note">Total</span><b id="qtot">${tot()}</b></div>
- <div class="acts">${id?'<button type="button" class="btn rd" id="delq" style="margin-right:auto">Borrar</button>':''}<button type="button" class="btn gh" data-close>Cancelar</button><button class="btn" id="okq">Guardar</button></div></form>`,true);
+ <div class="acts">${id?'<button type="button" class="btn rd" id="delq">Borrar</button><button type="button" class="btn gh" id="dupq" style="margin-right:auto">⧉ '+T('Duplicar')+'</button>':''}<button type="button" class="btn gh" data-close>Cancelar</button><button class="btn" id="okq">Guardar</button></div></form>`,true);
  const f=$('#fq2'),box=$('#qlines');
  f.addEventListener('input',e=>{const t=e.target;if(t.dataset.qi!=null){L[+t.dataset.qi][t.dataset.f]=t.dataset.f==='d'?t.value:+t.value}$('#qtot').textContent=tot()});
  box.addEventListener('click',e=>{const b=e.target.closest('[data-qdel]');if(!b)return;L.splice(+b.dataset.qdel,1);if(!L.length)L.push({d:'',q:1,u:0});box.innerHTML=lines();$('#qtot').textContent=tot()});
  $('#qadd').onclick=()=>{L.push({d:'',q:1,u:0});box.innerHTML=lines();box.lastElementChild.querySelector('input').focus()};
  $('#qnc').onclick=()=>{const keep={title:f.title.value,disc:f.disc.value,valid:f.valid.value,notes:f.notes.value,status:f.status.value};quickClient(nid=>editQuote(id,{...keep,lines:L,customerId:nid}))};
+ {const b=$('#dupq');if(b)b.onclick=()=>{const c=JSON.parse(JSON.stringify(q0||q));['id','num','sent','sentAt','accepted','orderId','saleId'].forEach(k=>delete c[k]);Object.assign(c,{date:Date.now(),status:'borrador'});closeModal();setTimeout(()=>editQuote('',c),250)}}
  f.onsubmit=async e=>{e.preventDefault();$('#okq').disabled=true;const c=S.customers.find(x=>x.id===f.customerId.value);
   const n={num:q.num||Math.max(0,...S.quotes.map(x=>+x.num||0))+1,date:q.date||Date.now(),customerId:c?c.id:'',customerName:c?c.name:'',title:f.title.value.trim(),lines:L.filter(l=>l.d||+l.u).map(l=>({d:String(l.d||'').trim(),q:+l.q||0,u:+(+l.u||0).toFixed(2)})),disc:+f.disc.value||0,valid:+f.valid.value||15,notes:f.notes.value.trim(),status:f.status.value,...(q.calc?{calc:q.calc}:{})};
   try{const nid=await put('quotes',id,n);closeModal();toast('Presupuesto guardado');setTimeout(()=>viewQuote(id||nid,n),60)}catch(_){$('#okq').disabled=false}};
@@ -3958,7 +3963,7 @@ function editUser(u){const isNew=!u;u=u||{name:'',username:'',role:'editor',acti
  const d=$('#delu');if(d)d.onclick=()=>confirmBox('¿Borrar el usuario @'+u.username+'?',async()=>{if(IN_ARTIFACT){if(u.role==='admin'&&S.appusers.filter(x=>x.role==='admin').length<=1){toast('Tiene que quedar al menos un administrador');return}await del('appusers',u.id);return}await api('DELETE','api/users/'+encodeURIComponent(u.id))})}
 
 /* ======================= AJUSTES ======================= */
-const WEB_VERSION='1.0.129';
+const WEB_VERSION='1.0.130';
 const appVersion=()=>(navigator.userAgent.match(/Taller3DPanelAndroid\/([\d.]+)/)||[])[1];
 const REPO_URL='https://github.com/iaonlineapps/taller3dpanel',APK_URL='app/Taller3DPanel.apk';
 /* La APK viaja con la web (public/app/): version.json dice cuál es la última. Si abres la web desde una app
@@ -3971,6 +3976,7 @@ async function appUpdateCheck(){const mine=appVersion();if(!mine)return;let v=''
 const webVer=()=>SRV.version||WEB_VERSION;
 /* Novedades de la web (las de la app Android van en android/NOVEDADES.md) */
 const NEWS=[
+ ['1.0.130',["**⧉ Duplicar en más sitios.** Ahora puedes duplicar también los productos de reventa (en su ficha, junto a «Editar» y «Fusionar»), las bobinas, las impresoras de la granja, los perfiles de «Impresoras 3D», los gastos y los presupuestos. Se abre una copia con todo puesto para que solo cambies lo que haga falta. Lo que es único de cada cosa (código, stock, serie, IP, horas…) no se copia."]],
  ['1.0.129',["**Arreglado: cambiar el precio de una pieza en el ticket.** En Vender, debajo de cada pieza del ticket tienes siempre «Precio c/u» para venderla a otro precio (por ejemplo 2,50 en vez de 5). Antes solo salía si tenías piezas de reventa. Vale con coma o con punto, y no se borra mientras escribes."]],
  ['1.0.128',["**Arreglado de verdad: cambiar la fecha de la venta en Vender.** Al escribir la fecha pasa por días intermedios (para poner el 20 de noviembre, primero sale el 20 de diciembre) y la app la daba por futura y la volvía a poner en hoy. Ahora no toca nada mientras escribes: lo comprueba cuando sales del campo."]],
  ['1.0.127',["**Elige qué camas del 3MF cuentan.** Si un 3MF trae varias camas y solo quieres calcular una, pulsa «Quitar esta cama» en las demás. Los gramos, las horas, los colores y el coste se recalculan solo con las que cuentan, y así se guarda en la pieza. Funciona en la ficha de la pieza, en la calculadora (botones «Cama 1», «Cama 2»…) y en el pedido al crear las camas."]],

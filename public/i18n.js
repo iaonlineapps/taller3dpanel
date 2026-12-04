@@ -17,6 +17,8 @@ window.setLang=function(l){if(l!=='es'&&l!=='en')return;try{localStorage.setItem
  try{window.T3DApp&&T3DApp.setLang&&T3DApp.setLang(l)}catch(e){}
  if(l!==LANG){var u=location.href.replace(/([?&])lang=(es|en)&?/,'$1').replace(/[?&]$/,'');location.replace(u)}};
 var EN={
+"(copia)":"(copy)",
+"**⧉ Duplicar en más sitios.** Ahora puedes duplicar también los productos de reventa (en su ficha, junto a «Editar» y «Fusionar»), las bobinas, las impresoras de la granja, los perfiles de «Impresoras 3D», los gastos y los presupuestos. Se abre una copia con todo puesto para que solo cambies lo que haga falta. Lo que es único de cada cosa (código, stock, serie, IP, horas…) no se copia.":"**⧉ Duplicate in more places.** You can now also duplicate resale products (in their card, next to «Edit» and «Merge»), spools, farm printers, «3D printers» profiles, expenses and quotes. A copy opens with everything filled in so you only change what you need. What is unique to each thing (code, stock, serial, IP, hours…) is not copied.",
 "Pon un precio válido, por ejemplo 2,50":"Enter a valid price, for example 2.50",
 "**Arreglado: cambiar el precio de una pieza en el ticket.** En Vender, debajo de cada pieza del ticket tienes siempre «Precio c/u» para venderla a otro precio (por ejemplo 2,50 en vez de 5). Antes solo salía si tenías piezas de reventa. Vale con coma o con punto, y no se borra mientras escribes.":"**Fixed: changing a piece's price on the ticket.** In Sell, under each piece on the ticket you always have «Price each» to sell it at another price (for example 2.50 instead of 5). Before, it only showed if you had resale pieces. Comma or dot both work, and it isn't wiped while you type.",
 "Esa fecha no es válida":"That date isn't valid",
