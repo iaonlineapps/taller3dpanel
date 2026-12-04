@@ -17,6 +17,8 @@ window.setLang=function(l){if(l!=='es'&&l!=='en')return;try{localStorage.setItem
  try{window.T3DApp&&T3DApp.setLang&&T3DApp.setLang(l)}catch(e){}
  if(l!==LANG){var u=location.href.replace(/([?&])lang=(es|en)&?/,'$1').replace(/[?&]$/,'');location.replace(u)}};
 var EN={
+"Esa fecha no es válida":"That date isn't valid",
+"**Arreglado de verdad: cambiar la fecha de la venta en Vender.** Al escribir la fecha pasa por días intermedios (para poner el 20 de noviembre, primero sale el 20 de diciembre) y la app la daba por futura y la volvía a poner en hoy. Ahora no toca nada mientras escribes: lo comprueba cuando sales del campo.":"**Properly fixed: changing the sale date in Sell.** While typing, the date goes through in-between days (to enter 20 November it first shows 20 December) and the app treated it as a future date and put it back to today. Now nothing is touched while you type: it is checked when you leave the field.",
 "Gramos y horas de 1 cama ({})":"Grams and hours of 1 bed ({})",
 "Camas que cuentan:":"Beds that count:",
 "Toca una cama para quitarla o volver a contarla.":"Tap a bed to remove it or count it again.",
