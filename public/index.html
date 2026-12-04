@@ -9,11 +9,11 @@
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="i18n.js?v=1.0.137"></script>
+<script src="i18n.js?v=1.0.138"></script>
 <script>window.T=window.T||(s=>s);window.TL=window.TL||(s=>s);window.T3D_LANG=window.T3D_LANG||'es';window.T3D_LOCALE=window.T3D_LOCALE||T3D_LOCALE;window.setLang=window.setLang||(()=>{})</script>
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/JsBarcode.all.min.js"></script>
-<script src="filcat.js?v=1.0.137"></script>
+<script src="filcat.js?v=1.0.138"></script>
 <script src="vendor/jsQR.js"></script>
 <style>
 /* VOICE: panel de gestión personal, limpio y tranquilo, cifras grandes y claras
@@ -3990,7 +3990,7 @@ function editUser(u){const isNew=!u;u=u||{name:'',username:'',role:'editor',acti
  const d=$('#delu');if(d)d.onclick=()=>confirmBox('¿Borrar el usuario @'+u.username+'?',async()=>{if(IN_ARTIFACT){if(u.role==='admin'&&S.appusers.filter(x=>x.role==='admin').length<=1){toast('Tiene que quedar al menos un administrador');return}await del('appusers',u.id);return}await api('DELETE','api/users/'+encodeURIComponent(u.id))})}
 
 /* ======================= AJUSTES ======================= */
-const WEB_VERSION='1.0.137';
+const WEB_VERSION='1.0.138';
 const appVersion=()=>(navigator.userAgent.match(/Taller3DPanelAndroid\/([\d.]+)/)||[])[1];
 const REPO_URL='https://github.com/iaonlineapps/taller3dpanel',APK_URL='app/Taller3DPanel.apk';
 /* La APK viaja con la web (public/app/): version.json dice cuál es la última. Si abres la web desde una app
@@ -4003,6 +4003,7 @@ async function appUpdateCheck(){const mine=appVersion();if(!mine)return;let v=''
 const webVer=()=>SRV.version||WEB_VERSION;
 /* Novedades de la web (las de la app Android van en android/NOVEDADES.md) */
 const NEWS=[
+ ['1.0.138',["**Más fotos oficiales de filamentos.** Ya tienen la foto de su web oficial casi todos los colores de **Eryone, Polymaker, Overture y Anycubic** (además de Elegoo). Seguimos con el resto de marcas."]],
  ['1.0.137',["**Filamentos de Elegoo, completos y con foto.** El catálogo de Elegoo ya tiene todas sus líneas de la web oficial: PLA, PLA Basic, PLA+, Rapid PLA+, PLA Pro, **PLA Matte (14 colores, con Earth Brown y Orange)**, Silk, Galaxy, Glow, Translucent, Wood, Marble, Metallic, Sparkle, PLA-CF, PETG (Rapid, Pro, Translucent, CF, GF), TPU, PC, ASA, ABS y PAHT-CF: 27 tipos y 288 colores.","**Fotos oficiales de los filamentos.** Al elegir un filamento del catálogo sale la foto de la bobina de la web de la marca; en los colores, cada uno con su foto, y al tocar uno se ve en grande. La ficha de la bobina también la enseña. Necesita internet para verse."]],
  ['1.0.136',["**Vaciar calculadora.** En la Calculadora, cuando has subido un archivo o escrito datos, sale el botón **«🗑 Vaciar calculadora»**: quita el archivo y deja todo como nuevo para empezar con otra pieza."]],
  ['1.0.135',["**Servidor nuevo: mini PC.** Taller3D Panel ya no está en la Raspberry. Donde ponía «la Raspberry» (imprimir etiquetas y tickets, copias de seguridad, la línea de actualizar) ahora pone **«el servidor»**, que vale igual para el mini PC o una Raspberry. Tus datos no cambian.","**Bot de Telegram:** el navegador ya no rellena solo el campo del token con tu contraseña guardada (por eso podía salir «El token del bot no es válido»)."]],
