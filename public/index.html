@@ -4226,7 +4226,7 @@ function tgPaint(){const b=$('#tgbox');if(!b)return;const g=S.tg;if(!g){b.innerH
   <li>Te da un token (algo como 123456789:AAH…). Cópialo y pégalo aquí abajo.</li>
   <li>Abre tu bot nuevo, pulsa «Iniciar» y escríbele «hola».</li>
   <li>Pulsa «Buscar mi chat» y luego «Probar». Si te llega el mensaje, pulsa «Guardar».</li></ol></details>
- <label>Token del bot<input id="tgtok" type="password" autocomplete="off" spellcheck="false" value="${esc(cur)}" placeholder="${g.token_set?'Guardado ('+esc(g.token_hint)+'). Pega otro para cambiarlo':'Pega aquí el token de @BotFather'}"></label>
+ <label>Token del bot<input id="tgtok" type="password" autocomplete="new-password" name="tg-bot-token" spellcheck="false" value="${esc(cur)}" placeholder="${g.token_set?'Guardado ('+esc(g.token_hint)+'). Pega otro para cambiarlo':'Pega aquí el token de @BotFather'}"></label>
  <label>Tu chat<div style="display:flex;gap:8px"><input id="tgchat" inputmode="numeric" autocomplete="off" placeholder="Número de tu chat" value="${esc(curChat!=null?curChat:g.chat)}" style="flex:1"><button type="button" class="btn gh" id="tgfind" style="flex:none">Buscar mi chat</button></div></label>
  <label>Idioma del bot<select id="tglang"><option value="es" ${lang==='es'?'selected':''}>Español</option><option value="en" ${lang==='en'?'selected':''}>English</option></select></label>
  <div style="display:grid;gap:6px"><b style="font-size:14px">Avísame cuando…</b>${TG_EV.map(([k,l])=>`<label style="display:flex;gap:10px;align-items:center;font-weight:500"><input type="checkbox" data-tgon="${k}" ${on[k]?'checked':''} style="width:18px;height:18px;min-height:0;flex:none">${l}</label>`).join('')}</div>
