@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Taller3D Panel · instala todas las impresoras USB enchufadas a la Raspberry (o al mini PC)
+# Taller3D Panel · instala todas las impresoras USB enchufadas al servidor (mini PC o Raspberry)
 # para que salgan en la app (Tickets → Imprimir → ⚙) y en casa al pulsar «Imprimir».
 #  - Brother QL (QL-700, QL-800, QL-810W, QL-820NWB…): rollos DK de etiquetas y tickets.
 #  - Impresoras de tickets térmicas (ESC/POS: Xprinter, Epson TM, POS-80, POS-58…).
@@ -189,7 +189,7 @@ main() {
   scan_usb
   if [ -n "$EDLITE" ]; then
     echo
-    echo "La Brother está en modo «Editor Lite» y así la Raspberry la ve como un pendrive, no como impresora:$EDLITE"
+    echo "La Brother está en modo «Editor Lite» y así el servidor la ve como un pendrive, no como impresora:$EDLITE"
     echo " -> Mantén pulsado el botón «Editor Lite» de la impresora hasta que se apague su luz verde."
     echo "    Luego vuelve a pegar la misma línea."
   fi
@@ -209,7 +209,7 @@ main() {
     [ -n "$URIS" ] && break; sleep 3
   done
   if [ -z "$URIS" ]; then
-    echo "La Raspberry ve la impresora pero CUPS todavía no. Apágala y enciéndela, espera 10 segundos y vuelve a pegar la línea."
+    echo "El servidor ve la impresora pero CUPS todavía no. Apágala y enciéndela, espera 10 segundos y vuelve a pegar la línea."
     return 0
   fi
   have=$($SUDO lpstat -v 2>/dev/null || true)

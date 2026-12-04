@@ -105,7 +105,7 @@ main() {
   echo
   echo "$NAME actualizado: versión $OLD -> $NEW"
   root docker ps --filter "name=^${CONTAINER}\$" --format 'Estado: {{.Status}}'
-  echo "Ábrelo en: http://${IP:-IP-DE-TU-SERVIDOR}:${PORT:-$PORT_DEFAULT}${URL_PATH}"
+  echo "Ábrelo en: http://${IP:-IP-DEL-SERVIDOR}:${PORT:-$PORT_DEFAULT}${URL_PATH}"
 }
 
 # Todo va dentro de main() y se llama al final, para que "curl ... | bash" lea el script entero antes de empezar
