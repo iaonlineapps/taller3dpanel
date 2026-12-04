@@ -115,6 +115,12 @@ Los dos incluyen sus trabajos con cliente y estado, **pagos a cuenta**, **fotos*
 
 ## Novedades recientes
 
+- **Fotos oficiales de los filamentos:** cada bobina sale con la foto de la web de su marca. En **Filamentos**, el botón **«📷 Poner fotos oficiales»** repasa las bobinas que ya tenías, las empareja con el catálogo por marca, tipo y color (aunque estén en minúsculas o en español) y te dice cuáles no ha podido emparejar y por qué.
+
+| | |
+|---|---|
+| ![Poner fotos oficiales a tus bobinas](docs/capturas/filamentos-fotos-oficiales.png) | <img src="docs/capturas/movil-filamentos-fotos.png" width="260" alt="Fotos oficiales en el móvil"> |
+
 - **3MF de varios colores:** la calculadora y la ficha de la pieza leen **cada color** del 3MF (también lo pintado a mano), con su **bobina y su precio por kilo**, cuántos **cambios de color** hay, la **purga** y el tiempo de cada cambio. Te dice qué color es cada uno y te propone tu bobina más parecida. El **coste se calcula solo** al subir el archivo.
 - **Camas del 3MF:** al subir un 3MF (en un pedido o en la pieza) salen sus **camas (plates)** con su imagen, objetos, gramos y tiempo. Se guardan con la pieza y en el pedido se crean **con un botón**. En el Modo taller, **«+ Añadir una cama»**.
 - **Duplicar** pedidos, trabajos de servicios, piezas y productos para cambiar solo lo que haga falta.
@@ -346,7 +352,7 @@ SQLite database inside your installation. The interface is in Spanish.
 
 **Lithophane spheres:** a built-in generator of lithophane spheres for globe LEDs: upload a photo, pick your LED and hole size, choose the printer and the part name in «3 · Generate» and download a zip with the 3MF (with that printer's settings) and the STL, plus an LED fit test. It follows the app theme, in light and dark mode.
 
-**Recent additions:** multi-colour 3MF (each colour with its spool and price per kg, colour changes, purge and time, cost worked out on upload), 3MF beds (plates) saved with each part and created in an order with one button, duplicate orders/jobs/parts, profit per part (€ and %), sell from a part asking who it is for and with a past date, share by Instagram, WhatsApp and Telegram, printer hours and **maintenance reminders** every X hours (axes, lead screws, nozzle, belts, fans, PTFE) on the dashboard and Telegram.
+**Recent additions:** official filament photos from each brand's website, with an **«Add official photos»** button that matches the spools you already had (brand, type and colour, even in Spanish) and lists the ones it could not match, multi-colour 3MF (each colour with its spool and price per kg, colour changes, purge and time, cost worked out on upload), 3MF beds (plates) saved with each part and created in an order with one button, duplicate orders/jobs/parts, profit per part (€ and %), sell from a part asking who it is for and with a past date, share by Instagram, WhatsApp and Telegram, printer hours and **maintenance reminders** every X hours (axes, lead screws, nozzle, belts, fans, PTFE) on the dashboard and Telegram.
 
 **Install:** `git clone https://github.com/iaonlineapps/taller3dpanel.git && cd taller3dpanel && ./install.sh`
 (it creates `.env`, builds and starts). Open `http://YOUR-IP:8095` and

@@ -9,11 +9,11 @@
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="i18n.js?v=1.0.141"></script>
+<script src="i18n.js?v=1.0.142"></script>
 <script>window.T=window.T||(s=>s);window.TL=window.TL||(s=>s);window.T3D_LANG=window.T3D_LANG||'es';window.T3D_LOCALE=window.T3D_LOCALE||T3D_LOCALE;window.setLang=window.setLang||(()=>{})</script>
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/JsBarcode.all.min.js"></script>
-<script src="filcat.js?v=1.0.141"></script>
+<script src="filcat.js?v=1.0.142"></script>
 <script src="vendor/jsQR.js"></script>
 <style>
 /* VOICE: panel de gestión personal, limpio y tranquilo, cifras grandes y claras
@@ -1582,7 +1582,7 @@ function vImpresoras(){const fl=fleet(),{from}=period(S.range),rl=RANGES.find(x=
   :`<div class="card empty" style="grid-column:1/-1">Aún no tienes impresoras. Pulsa «+ Añadir impresora» y elige tu modelo del catálogo (Bambu Lab, Prusa, Creality, Elegoo, Anycubic…). Luego puedes ponerle foto, boquilla y su consumo.</div>`}</div>
  <p class="note" style="margin:0">Cada impresora tiene su perfil (consumo, velocidad, boquilla, relleno, precio y vida útil) que usa la calculadora para estimar costes${S.cfg.farmOn?' y la granja para sus estadísticas':''}.</p>`}
 function spCard(s,kind){const p=Math.min(100,(+s.left||0)/Math.max(1,spSize(s))*100),c=/^#[0-9a-f]{6}$/i.test(s.hex||'')?s.hex:'#888',n=spSealed(s);
- const head=`<div style="display:flex;gap:12px;align-items:center">${spDot(s)}${picTag(filPic(s.brand,s.line,s.color),64,240)}<div><b>${esc(s.line||s.material)}${s.color?' · '+esc(s.color):''}</b><div class="note">${esc(s.brand||'Sin marca')} · ${esc(s.material||'')}${s.priceKg?' · '+money(s.priceKg)+'/kg':''}</div></div>${kind==='closed'?`<span class="tag" style="margin-left:auto;font-size:15px">×${n}</span>`:s.code?`<span class="tag" style="margin-left:auto">QR</span>`:''}</div>`;
+ const head=`<div style="display:flex;gap:12px;align-items:center">${spDot(s)}${picTag(spPic(s),64,240)}<div><b>${esc(s.line||s.material)}${s.color?' · '+esc(s.color):''}</b><div class="note">${esc(s.brand||'Sin marca')} · ${esc(s.material||'')}${s.priceKg?' · '+money(s.priceKg)+'/kg':''}</div></div>${kind==='closed'?`<span class="tag" style="margin-left:auto;font-size:15px">×${n}</span>`:s.code?`<span class="tag" style="margin-left:auto">QR</span>`:''}</div>`;
  let body='';
  if(kind==='open')body=`<div class="bar"><div class="h"><span>${num(s.left)} g de ${num(spSize(s))} g</span><span>${Math.round(p)}%</span></div><div class="trk"><i style="width:${p.toFixed(1)}%;background:${p<15?'var(--exp)':p<35?'var(--warn)':'var(--inc)'}"></i></div></div><div class="note">≈ ${num(fMeters(s.left,spoolDens(s),s.diameter))} m de filamento${s.weighed?' · pesada el '+esc(fdt(s.weighed).split(',')[0]):''}</div>${n?`<div class="note">${n===1?'Y 1 cerrada igual':'Y '+n+' cerradas iguales'}</div>`:''}`;
  else if(kind==='closed')body=`<div class="note"><b>${n===1?'1 bobina cerrada':n+' bobinas cerradas'}</b> de ${num(spSize(s))} g · ${num(n*spSize(s)/1000,2)} kg</div>${spOpen(s)?`<div class="note">Y 1 empezada con ${num(s.left)} g</div>`:''}`;
@@ -1612,7 +1612,7 @@ function vFilamentos(){
  const used=S.prints.filter(p=>p.date>=Date.now()-30*D).reduce((t,p)=>t+(+p.grams||0),0);
  const L=sortL('filamentos',S.spools),op=L.filter(spOpen),cl=L.filter(s=>spSealed(s)>0),em=L.filter(s=>!spUnits(s));
  const nCl=cl.reduce((t,s)=>t+spSealed(s),0),G='display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px';
- return `<div class="ph"><div><h1>Filamentos</h1><div class="sub">Tus bobinas: marca, tipo, color, cuántas tienes, cuáles están empezadas y lo que queda</div></div><div class="btns">${S.spools.length>1?sortSel('filamentos'):''}<button class="btn sf" id="scansp">${ico('qr')}Leer código de bobina</button><button class="btn" id="newsp">+ Nueva bobina</button><button class="btn gh" id="newspo">+ Bobina empezada</button></div></div>
+ return `<div class="ph"><div><h1>Filamentos</h1><div class="sub">Tus bobinas: marca, tipo, color, cuántas tienes, cuáles están empezadas y lo que queda</div></div><div class="btns">${S.spools.length>1?sortSel('filamentos'):''}<button class="btn sf" id="scansp">${ico('qr')}Leer código de bobina</button><button class="btn" id="newsp">+ Nueva bobina</button><button class="btn gh" id="newspo">+ Bobina empezada</button>${S.spools.length?`<button class="btn gh" id="sppics">📷 ${esc(T('Poner fotos oficiales'))}</button>`:''}</div></div>
  <div class="sum"><div class="sm"><div class="l">Filamento disponible</div><div class="v">${num(tot/1000,2)} kg</div><div class="note">≈ ${num(S.spools.reduce((t,s)=>t+fMeters(spTotal(s),spoolDens(s),s.diameter),0))} m</div></div><div class="sm" style="border-left-color:var(--pri)"><div class="l">Bobinas</div><div class="v">${op.length+nCl}</div><div class="note">${op.length} empezadas · ${nCl} cerradas</div></div><div class="sm" style="border-left-color:var(--or)"><div class="l">Gastado en 30 días</div><div class="v">${num(used/1000,2)} kg</div></div><div class="sm" style="border-left-color:var(--inc)"><div class="l">Valor del filamento</div><div class="v">${money(val)}</div></div></div>
  <p class="note" style="margin:0">Pasa tu lector por el código de barras o el QR de una bobina: si ya tienes esa bobina, te suma <b>una cerrada más</b> (llena) con todos sus datos; si es nueva, se crea con lo que traiga el código.</p>
  <p class="note" style="margin:0">¿Se ha terminado una bobina? Ábrela y pulsa <b>«Se ha gastado una»</b>. ¿Tienes bobinas ya abiertas en el AMS o en una caja antihumedad? Pulsa <b>«+ Bobina empezada»</b>, elige dónde está, pésala (sola o dentro de su caja) y escribe el peso: te resto la caja y el carrete vacío de su marca.</p>
@@ -1630,6 +1630,32 @@ const picUrl=(u,w)=>!u?'':'api/filimg?u='+encodeURIComponent(/cdn\.shopify\.com/
 const cNorm=t=>String(t||'').toLowerCase().replace(/^(silk|matte|matt|mate)\s+/,'').replace(/[^a-z0-9áéíóúñ]+/g,' ').trim();
 function filPic(brand,line,color){const f=brand&&line?FCAT.find(x=>x.brand===brand&&x.line===line):null;if(!f)return '';const k=cNorm(color);
  const c=k&&f.colors?(f.colors.find(c=>cNorm(c[0])===k)||null):null;return (c&&c[2])||f.img||''}
+/* Emparejar bobinas que ya tienes con el catálogo para ponerles la foto oficial: marca sin mayúsculas ni espacios,
+   tipo parecido (o el material) y color por nombre (también en español) o por el tono más cercano */
+const bNorm=t=>String(t||'').toLowerCase().replace(/[^a-z0-9]+/g,'');
+const lNorm=t=>String(t||'').toLowerCase().replace(/™|®/g,'').replace(/\bmate\b/g,'matte').replace(/\bseda\b/g,'silk').replace(/[^a-z0-9+]+/g,' ').trim();
+const ES_COL={negro:'black',blanco:'white',rojo:'red',azul:'blue',verde:'green',amarillo:'yellow',gris:'grey',naranja:'orange',rosa:'pink',morado:'purple',lila:'lilac',violeta:'violet',marron:'brown',marrón:'brown',dorado:'gold',oro:'gold',plata:'silver',plateado:'silver',transparente:'clear',natural:'natural',beige:'beige',cian:'cyan',turquesa:'turquoise',granate:'burgundy',bronce:'bronze',cobre:'copper',piel:'skin',crema:'cream',oliva:'olive',celeste:'sky blue',fucsia:'fuchsia',magenta:'magenta',menta:'mint',marfil:'ivory',caqui:'khaki'};
+const cWords=t=>{let k=cNorm(t).replace(/\bgray\b/g,'grey');Object.entries(ES_COL).forEach(([e,n])=>{k=k.replace(new RegExp('(^| )'+e+'( |$)','g'),'$1'+n+'$2')});return k.replace(/\b(oscuro)\b/,'dark').replace(/\b(claro)\b/,'light').trim()};
+function spMatch(s){const bb=bNorm(s.brand);if(!bb)return {why:'Sin marca'};
+ const lines=FCAT.filter(x=>x.brand!=='Genérico'&&(bNorm(x.brand)===bb||bNorm(x.brand).startsWith(bb)||bb.startsWith(bNorm(x.brand))));if(!lines.length)return {why:'Marca que no está en el catálogo'};
+ const ln=lNorm(s.line||s.material),mt=String(s.material||'').toUpperCase(),tok=t=>t.split(' ').filter(Boolean);
+ let f=lines.find(x=>lNorm(x.line)===ln);
+ if(!f){const sc=x=>{const a=tok(lNorm(x.line)),b=tok(ln);const both=a.filter(w=>b.includes(w)).length;return both*10-(a.length-both)*3-(b.length-both)*2+(String(x.material).toUpperCase()===mt?4:0)};
+  const best=lines.map(x=>[sc(x),x]).sort((a,b)=>b[0]-a[0])[0];if(best&&best[0]>=8)f=best[1]}
+ if(!f)return {why:'Tipo que no encuentro en esa marca'};
+ const cl=f.colors||[],k=cWords(s.color);let c=k?cl.find(x=>cWords(x[0])===k):null;
+ if(!c&&k)c=cl.find(x=>{const a=cWords(x[0]);return a&&(a.split(' ').includes(k)||k.split(' ').includes(a))})||null;
+ if(!c){const h=hexRGB(s.hex);if(h&&s.hex!=='#5750f1'){let bd=1e9;cl.forEach(x=>{const r=hexRGB(String(x[1]).split('/')[0]);if(r){const d=Math.hypot(r[0]-h[0],r[1]-h[1],r[2]-h[2]);if(d<bd){bd=d;c=x}}});if(bd>60)c=null}}
+ const img=(c&&c[2])||f.img||'';return img?{img,line:f.line,brand:f.brand,color:c?c[0]:''}:{why:'Esa línea aún no tiene foto oficial'}}
+const spPic=s=>filPic(s.brand,s.line,s.color)||s.pic||'';
+async function spPicsAuto(){const ok=[],no=[];let nw=0;
+ for(const s of S.spools){const m=spMatch(s);if(m.img){ok.push([s,m]);if(m.img!==s.pic){nw++;try{await put('spools',s.id,{...s,pic:m.img})}catch(e){}}}else no.push([s,m.why])}
+ const row=(s,t)=>`<div style="display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)">${spDot(s,28)}${t}<div><b>${esc(spoolName(s))}</b></div></div>`;
+ modal(`<h2>${esc(T('Fotos oficiales de tus bobinas'))}</h2>
+ <p class="note">${esc(T('Con foto: {}').replace('{}',ok.length))} · ${esc(T('Nuevas: {}').replace('{}',nw))} · ${esc(T('Sin foto: {}').replace('{}',no.length))}</p>
+ ${ok.length?`<details ${no.length?'':'open'}><summary>${esc(T('Con foto'))} (${ok.length})</summary>${ok.map(([s,m])=>row(s,picTag(m.img,44,120)+`<span class="note" style="order:9;margin-left:auto">${esc(m.brand+' '+m.line+(m.color?' · '+m.color:''))}</span>`)).join('')}</details>`:''}
+ ${no.length?`<details open><summary>${esc(T('Sin foto'))} (${no.length})</summary>${no.map(([s,w])=>row(s,`<span class="note" style="order:9;margin-left:auto">${esc(T(w))}</span>`)).join('')}<p class="note">${esc(T('Para que salga la foto, abre la bobina y elige su marca y tipo del catálogo.'))}</p></details>`:''}
+ <div class="btns" style="justify-content:flex-end;margin-top:12px"><button class="btn" type="button" data-close>${esc(T('Hecho'))}</button></div>`,true)}
 const picTag=(u,px,w)=>u?`<img src="${esc(picUrl(u,w||px*2))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" style="flex:none;width:${px}px;height:${px}px;object-fit:cover;border-radius:10px;background:#fff;border:1px solid var(--line)">`:'';
 const fcatFind=(brand,line)=>FCAT.find(x=>x.brand===brand&&x.line===line)||FCAT.find(x=>x.brand==='Genérico'&&x.line===line);
 function editSpool(id,pre={}){const s=Object.assign({brand:'',line:'',material:'PLA',color:'',size:1000,left:1000,priceKg:'',min:150,hex:'#5750f1',density:1.24,tNozzle:'',tBed:'',diameter:1.75,code:'',url:'',notes:'',tareKey:'',tare:'',weighed:0,closed:0,started:false,boxW:'',loc:'',locPr:'',locSlot:'',dryName:'',dryW:''},S.spools.find(x=>x.id===id)||{},pre);
@@ -1692,7 +1718,7 @@ function editSpool(id,pre={}){const s=Object.assign({brand:'',line:'',material:'
  /* Colores: los oficiales de la marca y la línea (o los básicos). Multicolor: 1.er toque = color 1, 2.º toque = color 2 */
  let stage=0,n1='';const mshow=()=>{$('#mcol').style.display=f.multi.checked?'':'none';f.hex3.disabled=!f.tri.checked};
  const chipDot=h=>`<i style="width:14px;height:14px;border-radius:50%;background:${dotBg(h)};border:1px solid var(--line);flex:none"></i>`;
- const spic=()=>{const u=filPic(brandV(),lineV(),f.color.value),b=$('#spic');if(!b)return;b.style.display=u?'flex':'none';b.innerHTML=u?picTag(u,84,300)+`<span class="note">${esc(T('Foto oficial'))} · ${esc(brandV())}${f.color.value?' · '+esc(f.color.value):''}</span>`:''};
+ const spic=()=>{const u=filPic(brandV(),lineV(),f.color.value)||(s.pic&&brandV()===s.brand&&lineV()===s.line&&f.color.value.trim()===s.color?s.pic:''),b=$('#spic');if(!b)return;b.style.display=u?'flex':'none';b.innerHTML=u?picTag(u,84,300)+`<span class="note">${esc(T('Foto oficial'))} · ${esc(brandV())}${f.color.value?' · '+esc(f.color.value):''}</span>`:''};
  f.color.addEventListener('input',spic);
  const paintSw=()=>{spic();const fl=fcatFind(brandV(),lineV());let l=fl&&fl.colors&&fl.colors.length?fl.colors:null,t='';
   if(l)t=`Colores oficiales de ${brandV()} ${lineV()} (${l.length})`;
@@ -1721,7 +1747,7 @@ function editSpool(id,pre={}){const s=Object.assign({brand:'',line:'',material:'
  const locCollect=()=>{const o={loc:f.loc.value,locPr:'',locSlot:'',dryName:'',dryW:+f.dryW.value>0?+f.dryW.value:(+s.dryW||0)};if(o.loc==='ams'||o.loc==='ext')o.locPr=f.locPr.value;if(o.loc==='ams')o.locSlot=f.locSlot.value;if(o.loc==='dry')o.dryName=f.dryName.value.trim();o.locText=spLocText(o);return o};
  $('#spcat').onclick=()=>{const cur=collect();pickFilament(cur,o=>editSpool(id,{...cur,...o}))};
  {const b=$('#dupsp');if(b)b.onclick=()=>{const c=JSON.parse(JSON.stringify(s));delete c.id;Object.assign(c,{code:'',left:+s.size||1000,started:false,weighed:0,closed:0,loc:'',locPr:'',locSlot:'',dupOf:id});closeModal();setTimeout(()=>editSpool('',c),250)}}
- f.onsubmit=async e=>{e.preventDefault();$('#okspool').disabled=true;const d=collect();
+ f.onsubmit=async e=>{e.preventDefault();$('#okspool').disabled=true;const d=collect();if(s.pic&&d.brand===s.brand&&d.line===s.line&&d.color===s.color)d.pic=s.pic;
   const twin=d.code&&S.spools.find(x=>x.id!==id&&x.code===d.code&&(x.brand!==d.brand||x.color!==d.color||(x.line||'')!==d.line));
   if(twin){toast('Ese código ya es de otra bobina: '+spoolName(twin));$('#okspool').disabled=false;return}
   await put('spools',id,d);if(!id&&f.asexp&&f.asexp.checked&&d.priceKg)await put('expenses','',{date:Date.now(),concept:`Bobina ${[d.brand,d.line||d.material,d.color].filter(Boolean).join(' ')}`,cat:'Filamento',amount:+(d.priceKg*d.size/1000*(spUnits(d)||1)).toFixed(2),paidBy:'',settled:true,note:'',area:'3d'});closeModal();toast('Bobina guardada')};
@@ -4003,7 +4029,7 @@ function editUser(u){const isNew=!u;u=u||{name:'',username:'',role:'editor',acti
  const d=$('#delu');if(d)d.onclick=()=>confirmBox('¿Borrar el usuario @'+u.username+'?',async()=>{if(IN_ARTIFACT){if(u.role==='admin'&&S.appusers.filter(x=>x.role==='admin').length<=1){toast('Tiene que quedar al menos un administrador');return}await del('appusers',u.id);return}await api('DELETE','api/users/'+encodeURIComponent(u.id))})}
 
 /* ======================= AJUSTES ======================= */
-const WEB_VERSION='1.0.141';
+const WEB_VERSION='1.0.142';
 const appVersion=()=>(navigator.userAgent.match(/Taller3DPanelAndroid\/([\d.]+)/)||[])[1];
 const REPO_URL='https://github.com/iaonlineapps/taller3dpanel',APK_URL='app/Taller3DPanel.apk';
 /* La APK viaja con la web (public/app/): version.json dice cuál es la última. Si abres la web desde una app
@@ -4016,6 +4042,7 @@ async function appUpdateCheck(){const mine=appVersion();if(!mine)return;let v=''
 const webVer=()=>SRV.version||WEB_VERSION;
 /* Novedades de la web (las de la app Android van en android/NOVEDADES.md) */
 const NEWS=[
+ ['1.0.142',["**Fotos oficiales para las bobinas que ya tenías.** En **Filamentos** hay un botón nuevo, **«📷 Poner fotos oficiales»**. Repasa todas tus bobinas, las empareja con el catálogo por marca, tipo y color (aunque estén escritas en minúsculas o en español, como «negro» o «rojo») y les pone la foto oficial de la marca. Al final te dice cuántas tienen foto, cuántas son nuevas y cuáles no ha podido emparejar, y por qué."]],
  ['1.0.141',["**Más fotos oficiales de filamentos:** Kingroon, Geeetech, Tinmorry, FlashForge y Kexcelled."]],
  ['1.0.140',["**Panel por fechas.** Con el filtro de 7 días (o el que tengas), al pulsar **Ingresos cobrados** ahora solo salen los tickets cobrados en esos días, **los más recientes primero**, con el total arriba. Pulsa **«✕ Ver todos»** para ver otra vez todos. Si cambias a mano la fecha de un ticket, cuenta en esa fecha.","**Más fotos oficiales de filamentos:** Sunlu, SainSmart y el TPU-95A High Speed de Overture."]],
  ['1.0.139',["**Lo que ganas en cada pedido.** Al abrir un pedido, debajo del total sale **lo que cobras, lo que te cuesta y lo que ganas** (en euros y en %). El coste es el de la Calculadora (filamento, luz, desgaste, fallos y extras): si calculas que te cuesta 19,50 € y cobras 30 €, te dice **«Ganas: 10,50 €»**. Si cobras menos de lo que te cuesta, sale en rojo **«Pierdes»** con un aviso. En la lista de Pedidos también sale lo que ganas en cada uno."]],
@@ -4506,7 +4533,7 @@ document.addEventListener('click',async e=>{
  else switch(t.id){
   case 'clr':S.cart=[];S.cash='';S.tip='';S.ordPend='';syncCart();break;case 'tipchg':{const it=Math.max(0,S.cart.reduce((s,l)=>s+l.qty*linePrice(l),0)-cartDep()),c=+S.cash||0;if(c>it){S.tip=String(+(c-it).toFixed(2));syncCart()}}break;case 'cobrar':cobrar();break;
   case 'newp':editProduct('');break;case 'newr':editResale('');break;case 'newd':editProduct('',{estado:'idea',stock:0,code:''});break;case 'labels':labelsSheet();break;case 'labelsr':resCodes().then(()=>labelsSheet(true));break;
-  case 'newsp':editSpool('');break;case 'newspo':editSpool('',{started:true,loc:'ams'});break;case 'newc':editCustomer('');break;case 'newb':editCollab('');break;case 'newg':editExpense('');break;
+  case 'newsp':editSpool('');break;case 'newspo':editSpool('',{started:true,loc:'ams'});break;case 'sppics':spPicsAuto();break;case 'newc':editCustomer('');break;case 'newb':editCollab('');break;case 'newg':editExpense('');break;
   case 'bmore':moreSheet();break;case 'newfm':editFarm('');break;case 'kgo':kioskEnter();break;case 'bcloud':cloudModal();break;case 'kexit':kioskExit();break;case 'krefresh':farmRefresh();break;case 'kq':case 'kq2':kQueueAdd();break;case 'kseed':kioskSeed();break;case 'fmnot':Notification.requestPermission().then(p=>{toast(p==='granted'?'Te avisaré cuando una impresora termine o falle (con la web abierta)':'El navegador no ha dado permiso para avisos');render()});break;case 'bulkfm':bulkFarm();break;case 'fmlab':farmLabels();break;
   case 'quickp':quickPiece();break;case 'quickc':case 'quickc2':quickClient();break;case 'camscan':cameraScan(v=>handleScan(v));break;
   case 'newj':editJob('');break;case 'newq':editQuote('');break;case 'scansp':scanSpool();break;case 'addpr':case 'addpr2':pickPrinter();break;case 'nologo':saveCfg({logo:''});break;
