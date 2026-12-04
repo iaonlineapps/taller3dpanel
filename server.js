@@ -578,7 +578,7 @@ const server = http.createServer(async (req, res) => {
       l.link.command(b.cmd, b.value); setTimeout(() => l.link.command('refresh'), 800);
       return send(res, 200, { ok: true });
     }
-    // ----- imprimir tickets directamente en una impresora de la Raspberry (CUPS) -----
+    // ----- imprimir tickets directamente en una impresora del servidor (CUPS) -----
     if (p.startsWith('/api/print/')) {
       const hostPref = String(url.searchParams.get('host') || '').slice(0, 80);
       try {

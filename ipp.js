@@ -1,7 +1,7 @@
 'use strict';
 /* Taller3D Panel · imprimir por CUPS (IPP) sin dependencias.
-   El servidor corre en Docker; CUPS está en la Raspberry (lo instala etiquetas.sh) y escucha en el puerto 631.
-   Desde el contenedor se llega a la Raspberry por la puerta de enlace de la red de Docker (o por CUPS_HOST).
+   El servidor corre en Docker; CUPS está en el servidor (mini PC o Raspberry) (lo instala etiquetas.sh) y escucha en el puerto 631.
+   Desde el contenedor se llega al servidor por la puerta de enlace de la red de Docker (o por CUPS_HOST).
    Print a PDF through CUPS (IPP), list printers and read their paper. No dependencies. */
 const http = require('node:http');
 const fs = require('node:fs');
@@ -58,7 +58,7 @@ function parse(buf) {
 const first = (r, tag) => (r.groups.find(g => g.tag === tag) || { attrs: {} }).attrs;
 
 // ----- dónde está CUPS -----
-function gateway() { // puerta de enlace del contenedor = la Raspberry
+function gateway() { // puerta de enlace del contenedor = el servidor
   try {
     for (const l of fs.readFileSync('/proc/net/route', 'utf8').split('\n').slice(1)) {
       const c = l.trim().split(/\s+/); if (c[1] === '00000000' && c[2] && c[2] !== '00000000') {
@@ -100,7 +100,7 @@ async function cups(pref) {
     catch (e) { err = e; }
   }
   if (err) console.log('CUPS:', err.message);
-  throw Object.assign(new Error('No encuentro CUPS en la Raspberry. Instálalo con etiquetas.sh'), { nocups: true });
+  throw Object.assign(new Error('No encuentro CUPS en el servidor. Instálalo con etiquetas.sh'), { nocups: true });
 }
 
 // Lee el papel: «62x29mm», «Custom.62x100mm», «iso_a4_210x297mm», «A4», «na_letter_8.5x11in»… → { w, h } en mm (h = 0 si es continuo)
@@ -136,7 +136,7 @@ async function list(pref) {
 async function status(queue, pref) {
   const h = await cups(pref), q = cleanQueue(queue);
   const r = await post(h, '/printers/' + encodeURIComponent(q), request(OP.printer, [attr(T.uri, 'printer-uri', queueUri(h, q)), attr(T.keyword, 'requested-attributes', PR_ATTRS)]));
-  if (r.status >= 0x400) throw Object.assign(new Error('No existe la impresora «' + q + '» en la Raspberry'), { noqueue: true });
+  if (r.status >= 0x400) throw Object.assign(new Error('No existe la impresora «' + q + '» en el servidor'), { noqueue: true });
   return { host: h.ip, ...view(first(r, T.printer)) };
 }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
