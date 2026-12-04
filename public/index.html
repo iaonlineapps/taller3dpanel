@@ -9,7 +9,7 @@
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="i18n.js?v=1.0.128"></script>
+<script src="i18n.js?v=1.0.129"></script>
 <script>window.T=window.T||(s=>s);window.TL=window.TL||(s=>s);window.T3D_LANG=window.T3D_LANG||'es';window.T3D_LOCALE=window.T3D_LOCALE||T3D_LOCALE;window.setLang=window.setLang||(()=>{})</script>
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/JsBarcode.all.min.js"></script>
@@ -836,8 +836,10 @@ function vVender(){const list=filtered().filter(p=>!p.own);
 function saleDateBox(){const w=saleWhen();
  return `<div style="display:grid;gap:6px${w?';background:color-mix(in srgb,var(--warn) 12%,var(--card));border-radius:12px;padding:10px 12px':''}"><label>Fecha de la venta<div style="display:flex;gap:6px"><input type="datetime-local" id="sdate" value="${esc(w?S.sdate:dtLocal(Date.now()))}" max="${dtLocal(Date.now()+6e4)}" style="flex:1">${w?'<button type="button" class="btn gh" data-sdnow style="flex:none;padding:0 12px">Hoy</button>':''}</div></label>
  ${w?`<div class="note"><b>Venta con fecha pasada</b>: cuenta en el día que pones, no hoy.</div><label style="display:flex;gap:10px;align-items:center;font-weight:500"><input type="checkbox" id="sstock" ${S.sstock?'checked':''} style="width:18px;height:18px;min-height:0">Restar las piezas del stock</label><div class="note">${S.sstock?'Las piezas salen del stock como en una venta normal.':'Para pasar ventas antiguas de otra app: tu stock no cambia y puedes añadir piezas aunque estén agotadas.'}</div>`:''}</div>`}
-function lineExtras(l,k){if(l.custom||!Array.isArray(l.comps)||!S.products.some(isRes))return '';
- return `<div class="lx" style="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:12px">${l.comps.map((c,j)=>`<span class="vchip">${esc(compName(c))}${+c.qty>1?' ×'+num(c.qty):''}<button type="button" data-lcx="${k}:${j}" aria-label="Quitar" style="border:0;background:none;padding:0 0 0 4px;cursor:pointer;color:var(--mut)">✕</button></span>`).join('')}<select data-lca="${k}" style="width:auto;min-height:28px;padding:2px 8px;font-size:12px"><option value="">${T('+ Extra')}</option>${resales().map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select><label style="display:flex;align-items:center;gap:4px;margin-left:auto;font-size:12px"><span>${T('Precio c/u')}</span><input data-lpr="${k}" type="number" step="0.01" min="0" inputmode="decimal" value="${(+l.price||0).toFixed(2)}" style="width:80px;min-height:28px;padding:2px 6px;font-size:12px"></label></div>`}
+const lprFmt=v=>{const s=(+v||0).toFixed(2);return /^es/i.test(T3D_LOCALE)?s.replace('.',','):s},lprParse=v=>{let s=String(v||'').replace(/\s|€/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');return s===''?NaN:Number(s)};
+/* Debajo de cada línea: el precio de esa venta (siempre se puede cambiar) y, si vendes piezas de reventa, los extras */
+function lineExtras(l,k){if(l.custom)return '';const ex=Array.isArray(l.comps)&&S.products.some(isRes);
+ return `<div class="lx" style="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:12px">${ex?l.comps.map((c,j)=>`<span class="vchip">${esc(compName(c))}${+c.qty>1?' ×'+num(c.qty):''}<button type="button" data-lcx="${k}:${j}" aria-label="Quitar" style="border:0;background:none;padding:0 0 0 4px;cursor:pointer;color:var(--mut)">✕</button></span>`).join('')+`<select data-lca="${k}" style="width:auto;min-height:28px;padding:2px 8px;font-size:12px"><option value="">${T('+ Extra')}</option>${resales().map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select>`:''}<label style="display:flex;align-items:center;gap:6px;margin-left:auto;font-size:13px"><span>${T('Precio c/u')}</span><input data-lpr="${k}" type="text" inputmode="decimal" autocomplete="off" value="${lprFmt(l.price)}" style="width:86px;min-height:32px;padding:2px 8px;font-size:14px;text-align:right"></label></div>`}
 function ticket(){
  const tip=Math.max(0,+S.tip||0),tot=S.cart.reduce((s,l)=>s+l.qty*linePrice(l),0)+tip,units=S.cart.reduce((s,l)=>s+l.qty,0),cash=+S.cash||0,sc=collabOf(S.seller),cut=cartCut();
  return `<div class="ch" style="margin:0"><div><h2>Ticket actual</h2><div class="note">${units} ${units===1?'unidad':'unidades'} · ${tnum(nextNum())}</div></div>${S.cart.length?'<button class="btn rd" id="clr" style="min-height:36px;padding:6px 12px">Vaciar</button>':''}</div>
@@ -2428,7 +2430,7 @@ function vMovimientos(){
  <div class="card"><div class="ch"><h2>Kardex</h2><div class="tabs">${[['todos','Todos'],['in','Solo entradas'],['out','Solo salidas']].map(([k,t])=>`<button data-mvf="${k}" class="${S.mvf===k?'on':''}">${t}</button>`).join('')}</div></div>
  <div class="lst">${l.slice(0,300).map(m=>`<div class="li" style="grid-template-columns:40px minmax(0,1fr) auto"><div class="th" style="width:40px;height:40px;border-radius:50%;background:${m.qty>=0?'color-mix(in srgb,var(--inc) 15%,transparent)':'var(--soft)'};color:${m.qty>=0?'var(--inc)':'var(--ink)'}">${m.qty>=0?'↙':'↗'}</div><div><b>${esc(m.name)}${m.color?' '+vdot(m.color)+' <small class="note">'+esc(m.color)+'</small>':''}</b><small>${esc(MVT[m.type]||m.type)}${m.ref?' · '+esc(m.ref):''} · ${fdt(m.date)} · Stock: ${num(m.before)} → ${num(m.after)}</small></div><div class="rt"><b class="${m.qty>=0?'up':'dn'}">${m.qty>0?'+':''}${num(m.qty)} ud</b>${m.amount?`<br><small>${money(m.amount)}</small>`:''}</div></div>`).join('')||'<div class="empty">Sin movimientos todavía</div>'}</div></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lcx]');if(!b)return;e.preventDefault();e.stopPropagation();const [k,j]=b.dataset.lcx.split(':').map(Number),l=S.cart[k];if(!l||!l.comps)return;const rm=l.comps.splice(j,1)[0];if(rm&&+rm.px)l.price=Math.max(0,+((+l.price||0)-rm.px).toFixed(2));l.cost=+((l.base||0)+compCost(l.comps)).toFixed(4);syncCart()},true);
-document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||t.dataset.lpr==null)return;const l=S.cart[+t.dataset.lpr],v=parseFloat(String(t.value).replace(',','.'));if(!l||!(v>=0))return;l.price=+v.toFixed(2);(l.comps||[]).forEach(c=>delete c.px);syncCart()});
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||t.dataset.lpr==null)return;const l=S.cart[+t.dataset.lpr],v=lprParse(t.value);if(!l)return;if(!(v>=0)){t.value=lprFmt(l.price);toast(T('Pon un precio válido, por ejemplo 2,50'));return}l.price=+v.toFixed(2);(l.comps||[]).forEach(c=>delete c.px);syncCart()});
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||t.dataset.lca==null||!t.value)return;const l=S.cart[+t.dataset.lca],q=S.products.find(x=>x.id===t.value);if(!l||!q)return;if(l.base==null)l.base=+l.cost||0;l.comps=l.comps||[];const c=l.comps.find(x=>x.pid===q.id);if(c)c.qty++;else l.comps.push({pid:q.id,qty:1,name:q.name});l.cost=+((l.base||0)+compCost(l.comps)).toFixed(4);syncCart()});
 
 /* ======================= CLIENTES ======================= */
@@ -3956,7 +3958,7 @@ function editUser(u){const isNew=!u;u=u||{name:'',username:'',role:'editor',acti
  const d=$('#delu');if(d)d.onclick=()=>confirmBox('¿Borrar el usuario @'+u.username+'?',async()=>{if(IN_ARTIFACT){if(u.role==='admin'&&S.appusers.filter(x=>x.role==='admin').length<=1){toast('Tiene que quedar al menos un administrador');return}await del('appusers',u.id);return}await api('DELETE','api/users/'+encodeURIComponent(u.id))})}
 
 /* ======================= AJUSTES ======================= */
-const WEB_VERSION='1.0.128';
+const WEB_VERSION='1.0.129';
 const appVersion=()=>(navigator.userAgent.match(/Taller3DPanelAndroid\/([\d.]+)/)||[])[1];
 const REPO_URL='https://github.com/iaonlineapps/taller3dpanel',APK_URL='app/Taller3DPanel.apk';
 /* La APK viaja con la web (public/app/): version.json dice cuál es la última. Si abres la web desde una app
@@ -3969,6 +3971,7 @@ async function appUpdateCheck(){const mine=appVersion();if(!mine)return;let v=''
 const webVer=()=>SRV.version||WEB_VERSION;
 /* Novedades de la web (las de la app Android van en android/NOVEDADES.md) */
 const NEWS=[
+ ['1.0.129',["**Arreglado: cambiar el precio de una pieza en el ticket.** En Vender, debajo de cada pieza del ticket tienes siempre «Precio c/u» para venderla a otro precio (por ejemplo 2,50 en vez de 5). Antes solo salía si tenías piezas de reventa. Vale con coma o con punto, y no se borra mientras escribes."]],
  ['1.0.128',["**Arreglado de verdad: cambiar la fecha de la venta en Vender.** Al escribir la fecha pasa por días intermedios (para poner el 20 de noviembre, primero sale el 20 de diciembre) y la app la daba por futura y la volvía a poner en hoy. Ahora no toca nada mientras escribes: lo comprueba cuando sales del campo."]],
  ['1.0.127',["**Elige qué camas del 3MF cuentan.** Si un 3MF trae varias camas y solo quieres calcular una, pulsa «Quitar esta cama» en las demás. Los gramos, las horas, los colores y el coste se recalculan solo con las que cuentan, y así se guarda en la pieza. Funciona en la ficha de la pieza, en la calculadora (botones «Cama 1», «Cama 2»…) y en el pedido al crear las camas."]],
  ['1.0.126',["**Arreglado: la calculadora se pasaba muchísimo con algunos 3MF.** Si una parte del 3MF estaba importada a otra escala (por ejemplo la peana de una copa), la app la contaba a su tamaño original, miles de veces más grande, y salían kilos de filamento y cientos de euros. Ahora aplica la escala de cada pieza y no cuenta los textos en hueco. Una copa de 25 cm que daba 21 kg ahora da unos 260 g (Bambu Studio dice 242 g)."]],
@@ -4297,7 +4300,7 @@ const V={litofania:vLitofania,panel:vPanel,vender:vVender,tickets:vTickets,pieza
 let rq=0;const render=()=>{if(rq)return;rq=requestAnimationFrame(()=>{rq=0;doRender()})};
 function doRender(){
  /* Si estás escribiendo la fecha de la venta, se repinta al salir del campo: si no, se perdería lo que estás escribiendo */
- {const a=document.activeElement;if(a&&a.id==='sdate'&&S.view==='vender'){if(!a._rb){a._rb=1;a.addEventListener('blur',()=>setTimeout(render,0),{once:true})}return}}
+ {const a=document.activeElement;if(a&&(a.id==='sdate'||(a.dataset&&a.dataset.lpr!=null))&&S.view==='vender'){if(!a._rb){a._rb=1;a.addEventListener('blur',()=>setTimeout(render,0),{once:true})}return}}
  const a=document.activeElement,fid=a&&a.id,pos=a&&a.selectionStart,keep=['q','tkq','scan','cash','fmq','cq'].includes(fid)?fid:'';if(S.view==='presupuestos'&&a&&a.closest&&a.closest('#calcf'))return;
  const scanVal=$('#scan')?.value||'',tkOpen=S.view==='vender'&&S.cart.length&&$('#ticket')?.classList.contains('open');
  document.body.classList.toggle('kiosk',S.view==='taller');$('#main').innerHTML=S.view==='taller'?vTaller():backBtn()+V[S.view]()+footHTML();{const bb=$('#backb');if(bb)bb.onclick=()=>history.back()}
