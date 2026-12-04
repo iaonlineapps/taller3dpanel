@@ -17,6 +17,11 @@ window.setLang=function(l){if(l!=='es'&&l!=='en')return;try{localStorage.setItem
  try{window.T3DApp&&T3DApp.setLang&&T3DApp.setLang(l)}catch(e){}
  if(l!==LANG){var u=location.href.replace(/([?&])lang=(es|en)&?/,'$1').replace(/[?&]$/,'');location.replace(u)}};
 var EN={
+"{} cobros de servicios":"{} service payments",
+"pago a cuenta":"deposit",
+"A cuenta":"Deposit",
+"Resguardo":"Receipt",
+"**Los cobros de Servicios salen en Tickets.** Cada vez que cobras un trabajo de Manitas o de Informática, y también cada pago a cuenta, aparece en Tickets como uno más, con el servicio, el cliente, el importe y la fecha (también los que ya habías cobrado). En «A deber» salen los trabajos terminados sin cobrar. Al pulsarlo ves su resguardo. El dinero ya contaba en el Panel y en las estadísticas; ahora además lo ves en Tickets, sin contarlo dos veces.":"**Service payments show in Tickets.** Every time you charge a Handyman or IT job, and every deposit too, it appears in Tickets like any other, with the service, the customer, the amount and the date (including the ones you had already charged). «On credit» shows finished jobs not yet charged. Tap it to see its receipt. The money already counted in the Dashboard and statistics; now you also see it in Tickets, without counting it twice.",
 "(copia)":"(copy)",
 "**⧉ Duplicar en más sitios.** Ahora puedes duplicar también los productos de reventa (en su ficha, junto a «Editar» y «Fusionar»), las bobinas, las impresoras de la granja, los perfiles de «Impresoras 3D», los gastos y los presupuestos. Se abre una copia con todo puesto para que solo cambies lo que haga falta. Lo que es único de cada cosa (código, stock, serie, IP, horas…) no se copia.":"**⧉ Duplicate in more places.** You can now also duplicate resale products (in their card, next to «Edit» and «Merge»), spools, farm printers, «3D printers» profiles, expenses and quotes. A copy opens with everything filled in so you only change what you need. What is unique to each thing (code, stock, serial, IP, hours…) is not copied.",
 "Pon un precio válido, por ejemplo 2,50":"Enter a valid price, for example 2.50",
