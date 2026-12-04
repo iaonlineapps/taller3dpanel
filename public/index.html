@@ -9,11 +9,11 @@
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="i18n.js?v=1.0.139"></script>
+<script src="i18n.js?v=1.0.140"></script>
 <script>window.T=window.T||(s=>s);window.TL=window.TL||(s=>s);window.T3D_LANG=window.T3D_LANG||'es';window.T3D_LOCALE=window.T3D_LOCALE||T3D_LOCALE;window.setLang=window.setLang||(()=>{})</script>
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/JsBarcode.all.min.js"></script>
-<script src="filcat.js?v=1.0.139"></script>
+<script src="filcat.js?v=1.0.140"></script>
 <script src="vendor/jsQR.js"></script>
 <style>
 /* VOICE: panel de gestión personal, limpio y tranquilo, cifras grandes y claras
@@ -456,7 +456,8 @@ const withM=(c,o)=>o===2&&has2(c)?{...c,margin:+c.margin2}:c;
 const sellC=()=>withM(collabOf(S.seller),S.mOpt);
 const marginLabel=c=>!c||!(+c.margin>0)?'':c.marginType==='pct'?num(c.margin,1)+' %':money(c.margin)+' '+T('por pieza');
 const owedSales=()=>S.sales.filter(s=>s.status==='pendiente');
-const sDate=s=>s.paidAt||s.date;
+/* Fecha que cuenta para el Panel: la del cobro; pero si cambiaste a mano la fecha del ticket, manda esa fecha */
+const sDate=s=>s.paidAt&&!(s.dateSet||(s.edits||[]).some(e=>/fecha|date/i.test(e.what||'')))?s.paidAt:s.date;
 const isLow=p=>!p.noRestock&&(+p.stock||0)<=(+p.min||0);
 const lowList=()=>catalog().filter(isLow);
 /* Productos de reventa (pilas, cables…): se compran hechos en packs y se venden sueltos. Van en S.products con kind:'reventa' */
@@ -687,7 +688,7 @@ function totals(a,b){const s=okSales().filter(x=>inR(sDate(x),a,b)),e=S.expenses
  const si=s.flatMap(x=>(x.items||[]).filter(itemSol)),don=si.reduce((t,i)=>t+(+i.qty||0)*((+i.price||0)-(+i.commission||0)),0),donU=si.reduce((t,i)=>t+(+i.qty||0),0),donCost=si.reduce((t,i)=>t+(+i.qty||0)*(+i.cost||0),0);
  return {s,e,j,jc,inc,exp,incS,comm,incJ,expJ,incR,expR,exp3d:exp-expJ-expR,net:inc-exp,units,n:s.length,avg:s.length?incS/s.length:0,don,donU,donCost}}
 function kpiGo(k){const [a,b]=k.split(':');
- if(a==='go'){go(b);return}if(a==='inc'){S.tkf='todos';go('tickets');return}if(a==='low'){S.lowOnly=true;go('piezas');return}
+ if(a==='go'){go(b);return}if(a==='inc'){S.tkf='todos';S.tkr=S.range||0;go('tickets');return}if(a==='low'){S.lowOnly=true;go('piezas');return}
  if(a==='jobf'){S.jobf=b;if(S.view!=='servicios')go('servicios');else render();setTimeout(()=>{const x=$('#main table');x&&x.scrollIntoView({behavior:'smooth',block:'start'})},60);return}
  if(a==='garea'){S.garea=b;S.gcat='Todas';go('gastos');return}
  if(a==='mvf'){S.mvf=b;render();return}
@@ -698,7 +699,7 @@ function profitModal(){const {from,to}=period(S.range),T=totals(from,to),rl=RANG
  const row=(l,v,go2,cls='')=>`<button class="li" ${go2} style="grid-template-columns:minmax(0,1fr) auto;width:100%;text-align:left"><div><b>${l}</b></div><div style="white-space:nowrap;display:flex;gap:8px;align-items:center"><b class="${cls}">${v}</b><span class="note">›</span></div></button>`;
  modal(`<div class="ch" style="margin:0"><h2>De dónde sale el beneficio</h2><span class="tag">${esc(rl)}</span></div>
  <div style="display:grid;gap:6px">
- ${row('Ventas de piezas ('+T.n+')',money(T.incS-T.incR),'data-go="tickets"','up')}
+ ${row('Ventas de piezas ('+T.n+')',money(T.incS-T.incR),'data-go="tickets" data-tkr="'+(S.range||0)+'"','up')}
  ${T.incR?row('Ventas de productos de reventa','+'+money(T.incR),'data-go="productos"','up'):''}
  ${T.comm?`<div class="note" style="padding:0 14px 4px"><span>Ya descontado el margen de tus colaboradores:</span> <b>${money(T.comm)}</b></div>`:''}
  ${T.don?`<button class="li" data-solv style="grid-template-columns:minmax(0,1fr) auto;width:100%;text-align:left;background:color-mix(in srgb,var(--sol) 10%,var(--card))"><div><b>💜 ${window.T('Ventas solidarias')} (${num(T.donU)} ud)</b><small class="note" style="display:block">${window.T('Se donan enteras: no cuentan como ganancia tuya. Tu aportación (material, luz e impresora): {}').replace('{}',money(T.donCost))}</small></div><div style="white-space:nowrap;display:flex;gap:8px;align-items:center"><b style="color:var(--sol)">${money(T.don)}</b><span class="note">›</span></div></button>`:''}
@@ -930,11 +931,12 @@ function svcTk(owe){const o=[];(S.jobs||[]).forEach(j=>{const b={svc:1,jid:j.id,
  (j.deps||[]).forEach((x,i)=>{if(+x.a>0)o.push({...b,id:'j:'+j.id+':'+i,date:+x.d||+j.date||0,total:+x.a,dep:1,method:x.m||b.method})});
  if(j.paid){const r=+((+j.price||0)+(+j.tip||0)-depSum(j.deps)).toFixed(2);if(r>0.004)o.push({...b,id:'j:'+j.id+':f',date:+j.payDate||+j.date||0,total:r})}});return o}
 function vTickets(){
- const q=S.tkq,dbr=S.tkf==='deber',sv=svcTk(dbr),l=[...S.sales.filter(s=>(!dbr||s.status==='pendiente')&&fzm(q,tnum(s.num),s.customerName,s.method,s.sellerName,...(s.items||[]).map(i=>i.name))),...sv.filter(r=>fzm(q,jnum(r.num),r.customerName,r.name,r.method,T('Servicio')))];const l2=sortL('tickets',l);l.length=0;l.push(...l2);
+ const rg=S.tkr&&!(S.tkf==='deber')?period(S.tkr):null,inRg=t=>!rg||inR(t,rg.from,rg.to);
+ const q=S.tkq,dbr=S.tkf==='deber',sv=svcTk(dbr).filter(r=>inRg(r.date)),l=[...S.sales.filter(s=>inRg(sDate(s))&&(!rg||s.status!=='anulado'&&s.status!=='pendiente')&&(!dbr||s.status==='pendiente')&&fzm(q,tnum(s.num),s.customerName,s.method,s.sellerName,...(s.items||[]).map(i=>i.name))),...sv.filter(r=>fzm(q,jnum(r.num),r.customerName,r.name,r.method,T('Servicio')))];const l2=rg?l.slice().sort((a,b)=>(b.svc?b.date:sDate(b))-(a.svc?a.date:sDate(a))):sortL('tickets',l);l.length=0;l.push(...l2);
  const owJ=dbr?sv:svcTk(1),owed=owedSales(),owedT=owed.reduce((t,s)=>t+(+s.total||0),0)+owJ.reduce((t,r)=>t+r.total,0);const svPaid=dbr?svcTk(0):sv,svToday=svPaid.filter(r=>r.date>=day0(Date.now()));
  const cur=l.find(s=>s.id===S.tksel)||S.sales.find(s=>s.id===S.tksel)||l[0];const today=okSales().filter(s=>sDate(s)>=day0(Date.now()));const cj=cur&&cur.svc?S.jobs.find(x=>x.id===cur.jid):null;
  return `<div class="ph"><div><h1>Tickets</h1><div class="sub">${S.sales.length} tickets${svPaid.length?' · '+esc(T('{} cobros de servicios').replace('{}',svPaid.length)):''} · hoy ${today.length+svToday.length} por ${money(today.reduce((t,s)=>t+(+s.total||0),0)+svToday.reduce((t,r)=>t+r.total,0))}${owed.length+owJ.length?` · <b class="dn">${money(owedT)} a deber</b>`:''}</div></div><button class="btn gh" id="csvs">${ico('down')}Exportar ventas (CSV)</button></div>
- <div class="tks"><div class="card"><div class="tabs" style="margin-bottom:10px"><button data-tkf="todos" class="${S.tkf!=='deber'?'on':''}">Todos</button><button data-tkf="deber" class="${S.tkf==='deber'?'on':''}">${ico('clock')} A deber (${owed.length+owJ.length})</button></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><input id="tkq" placeholder="Buscar por nº, cliente, pieza o forma de pago…" value="${esc(S.tkq)}" autocomplete="off" style="flex:1 1 200px">${sortSel('tickets')}</div>
+ <div class="tks"><div class="card"><div class="tabs" style="margin-bottom:10px"><button data-tkf="todos" class="${S.tkf!=='deber'?'on':''}">Todos</button><button data-tkf="deber" class="${S.tkf==='deber'?'on':''}">${ico('clock')} A deber (${owed.length+owJ.length})</button></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">${rg?`<div class="card" style="width:100%;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 12px;background:var(--pri2)"><b>${esc(T('Cobrado en los últimos {} días').replace('{}',S.tkr))}: ${l.length} · ${money(l.reduce((t,s)=>t+(+s.total||0),0))}</b><span class="note">${esc(T('Más recientes primero'))}</span><button class="btn gh" data-tkr="0" style="margin-left:auto">✕ ${esc(T('Ver todos'))}</button></div>`:''}<input id="tkq" placeholder="Buscar por nº, cliente, pieza o forma de pago…" value="${esc(S.tkq)}" autocomplete="off" style="flex:1 1 200px">${sortSel('tickets')}</div>
  <div class="scroll"><table class="stack"><thead><tr><th>Nº</th><th>Fecha</th><th>Detalle</th><th>Cliente</th><th class="n">Total</th><th>Estado</th></tr></thead><tbody>
  ${l.slice(0,400).map(s=>s.svc?`<tr class="ck" data-tkj="${esc(s.id)}" data-jid="${esc(s.jid)}" style="${cur&&cur.id===s.id?'background:var(--soft)':''}"><td><b>${jnum(s.num)}</b></td><td>${fdt(s.date)}</td><td><span class="tag" style="margin-right:4px">🛠 ${esc(T('Servicio'))}</span>${esc(s.name)}${s.dep?' · <b>'+esc(T('pago a cuenta'))+'</b>':''}</td><td>${esc(s.customerName||'—')}</td><td class="n"><b>${money(s.total)}</b></td><td>${s.owe?'<span class="tag y">A deber</span>':s.dep?'<span class="tag">'+esc(T('A cuenta'))+'</span>':'<span class="tag g">Pagado</span>'}</td></tr>`:`<tr class="ck" data-tk="${esc(s.id)}" style="${cur&&cur.id===s.id?'background:var(--soft)':''}"><td><b>${tnum(s.num)}</b></td><td>${fdt(s.date)}</td><td>${esc((s.items||[]).map(i=>i.name+(i.qty>1?' ×'+i.qty:'')).join(', '))}</td><td>${esc(tkClient(s)||'—')}${s.billName&&s.customerName&&s.billName!==s.customerName?`<div class="sub">${esc(s.customerName)}</div>`:''}</td><td class="n"><b>${money(s.total)}</b></td><td>${saleSol(s)&&s.status!=='anulado'?'<span class="tag sol" style="margin-right:4px">💜 '+esc(T('Donación'))+'</span>':''}${s.status==='anulado'?'<span class="tag r">Anulado</span>':s.status==='pendiente'?'<span class="tag y">A deber</span>':'<span class="tag g">Pagado</span>'}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">No hay tickets</td></tr>'}</tbody></table></div></div>
  <div class="prev">${cj?`<div class="card">${jobReceipt(cj)}<div class="btns" style="justify-content:center"><button class="btn sf" data-jr="${esc(cj.id)}">${esc(T('Resguardo'))}</button><button class="btn gh" data-ej="${esc(cj.id)}">Editar</button></div></div>`:cur&&!cur.svc?receipt(cur)+receiptActions(cur):'<div class="card empty">Selecciona un ticket</div>'}</div></div>`}
@@ -980,7 +982,7 @@ function editTicket(id){const s=S.sales.find(x=>x.id===id);if(!s||s.status==='an
   if(comm!==+(+s.commission||0).toFixed(2))ch.push(T('margen del colaborador'));if(dateCh)ch.push(T('fecha'));
   if(!ch.length){closeModal();toast('No has cambiado nada');return}
   const upd={items,total,units:items.reduce((t,i)=>t+(i.tip?0:i.qty),0),tip:tipV,customerId:c?c.id:'',customerName:c?c.name:'',billName:bn,sellerId:sid,sellerName:collabName(sid),commission:comm,
-   ...(dateCh?{date:nd,...(s.paidAt&&s.paidAt<nd?{paidAt:nd}:{})}:{}),edits:[...(s.edits||[]),{date:Date.now(),by:ME?(ME.name||ME.username):(S.cfg.owner||''),what:ch.join(', '),before:{total:s.total,customerName:s.customerName||'',sellerName:s.sellerName||''}}]};
+   ...(dateCh?{date:nd,dateSet:true,...(s.paidAt?{paidAt:nd}:{})}:{}),edits:[...(s.edits||[]),{date:Date.now(),by:ME?(ME.name||ME.username):(S.cfg.owner||''),what:ch.join(', '),before:{total:s.total,customerName:s.customerName||'',sellerName:s.sellerName||''}}]};
   if(s.status!=='pendiente'){upd.method=method;if(method==='Efectivo'){const cash=Math.max(+s.cash||0,total);upd.cash=cash;upd.change=+(cash-total).toFixed(2)}else{upd.cash=0;upd.change=0}}
   const b=f.querySelector('button:not([type])');b.disabled=true;
   try{for(const k of new Set([...Object.keys(was),...Object.keys(now)])){const [pid,vc]=k.split('\t'),d=(was[k]||0)-(now[k]||0),p=S.products.find(x=>x.id===pid);if(p&&d)await stockMove(p,d,'ajuste','Corrección '+tnum(s.num),vc?{color:vc}:{})}
@@ -4001,7 +4003,7 @@ function editUser(u){const isNew=!u;u=u||{name:'',username:'',role:'editor',acti
  const d=$('#delu');if(d)d.onclick=()=>confirmBox('¿Borrar el usuario @'+u.username+'?',async()=>{if(IN_ARTIFACT){if(u.role==='admin'&&S.appusers.filter(x=>x.role==='admin').length<=1){toast('Tiene que quedar al menos un administrador');return}await del('appusers',u.id);return}await api('DELETE','api/users/'+encodeURIComponent(u.id))})}
 
 /* ======================= AJUSTES ======================= */
-const WEB_VERSION='1.0.139';
+const WEB_VERSION='1.0.140';
 const appVersion=()=>(navigator.userAgent.match(/Taller3DPanelAndroid\/([\d.]+)/)||[])[1];
 const REPO_URL='https://github.com/iaonlineapps/taller3dpanel',APK_URL='app/Taller3DPanel.apk';
 /* La APK viaja con la web (public/app/): version.json dice cuál es la última. Si abres la web desde una app
@@ -4014,6 +4016,7 @@ async function appUpdateCheck(){const mine=appVersion();if(!mine)return;let v=''
 const webVer=()=>SRV.version||WEB_VERSION;
 /* Novedades de la web (las de la app Android van en android/NOVEDADES.md) */
 const NEWS=[
+ ['1.0.140',["**Panel por fechas.** Con el filtro de 7 días (o el que tengas), al pulsar **Ingresos cobrados** ahora solo salen los tickets cobrados en esos días, **los más recientes primero**, con el total arriba. Pulsa **«✕ Ver todos»** para ver otra vez todos. Si cambias a mano la fecha de un ticket, cuenta en esa fecha.","**Más fotos oficiales de filamentos:** Sunlu, SainSmart y el TPU-95A High Speed de Overture."]],
  ['1.0.139',["**Lo que ganas en cada pedido.** Al abrir un pedido, debajo del total sale **lo que cobras, lo que te cuesta y lo que ganas** (en euros y en %). El coste es el de la Calculadora (filamento, luz, desgaste, fallos y extras): si calculas que te cuesta 19,50 € y cobras 30 €, te dice **«Ganas: 10,50 €»**. Si cobras menos de lo que te cuesta, sale en rojo **«Pierdes»** con un aviso. En la lista de Pedidos también sale lo que ganas en cada uno."]],
  ['1.0.138',["**Más fotos oficiales de filamentos.** Ya tienen la foto de su web oficial casi todos los colores de **Eryone, Polymaker, Overture y Anycubic** (además de Elegoo). Seguimos con el resto de marcas."]],
  ['1.0.137',["**Filamentos de Elegoo, completos y con foto.** El catálogo de Elegoo ya tiene todas sus líneas de la web oficial: PLA, PLA Basic, PLA+, Rapid PLA+, PLA Pro, **PLA Matte (14 colores, con Earth Brown y Orange)**, Silk, Galaxy, Glow, Translucent, Wood, Marble, Metallic, Sparkle, PLA-CF, PETG (Rapid, Pro, Translucent, CF, GF), TPU, PC, ASA, ABS y PAHT-CF: 27 tipos y 288 colores.","**Fotos oficiales de los filamentos.** Al elegir un filamento del catálogo sale la foto de la bobina de la web de la marca; en los colores, cada uno con su foto, y al tocar uno se ve en grande. La ficha de la bobina también la enseña. Necesita internet para verse."]],
@@ -4459,7 +4462,7 @@ document.addEventListener('click',async e=>{
  const t=e.target.closest('button,tr,.sm[data-low],.kpi[data-k]');if(!t)return;const d=t.dataset;
  if(d.k&&t.classList.contains('kpi')){kpiGo(d.k);return}
  if('close' in d){closeModal();return}
- if(d.v){go(d.v);return}if(d.go){if(d.tkf)S.tkf=d.tkf;if(d.garea){S.garea=d.garea;S.gcat='Todas'}go(d.go);return}
+ if(d.v){S.tkr=0;go(d.v);return}if(d.go){S.tkr=d.tkr!=null?+d.tkr:0;if(d.tkf)S.tkf=d.tkf;if(d.garea){S.garea=d.garea;S.gcat='Todas'}go(d.go);return}
  if(d.add||d.inc)addCart(d.add||d.inc,1,d.vc);else if(d.dec)addCart(d.dec,-1,d.vc);
  else if(d.cat){S.cat=d.cat;render()}else if(d.pay){S.pay=d.pay;syncCart()}else if(d.mopt){S.mOpt=+d.mopt;syncCart()}else if(d.lay){S.layout=d.lay;render()}
  else if(d.range!=null){S.range=+d.range;render()}else if(d.who){S.who=d.who;render()}else if(d.mvf){S.mvf=d.mvf;render()}else if(d.gcat){S.gcat=d.gcat;render()}
@@ -4485,7 +4488,7 @@ document.addEventListener('click',async e=>{
  else if(d.anul)anular(d.anul);else if(d.reac)reactivar(d.reac);else if(d.deltk)borrarTicket(d.deltk);else if(d.edtk)editTicket(d.edtk);
  else if(d.ec)editCustomer(d.ec);else if(d.eb)editCollab(d.eb);else if(d.eg)editExpense(d.eg);
  else if(d.th){if(d.th!==(isDark()?'dark':'light'))toggleTheme()}
- else if(d.payt)payTicket(d.payt);else if(d.tkf){S.tkf=d.tkf;render()}else if(d.ig){const [a,b]=d.ig.split('|');igPost(a,b)}else if(d.gq!=null){S.q=d.gq;render()}else if(d.lab1){const [a,b]=d.lab1.split(':');labelModal(a,b.slice(0))}
+ else if(d.payt)payTicket(d.payt);else if(d.tkr!=null){S.tkr=+d.tkr;render()}else if(d.tkf){S.tkf=d.tkf;render()}else if(d.ig){const [a,b]=d.ig.split('|');igPost(a,b)}else if(d.gq!=null){S.q=d.gq;render()}else if(d.lab1){const [a,b]=d.lab1.split(':');labelModal(a,b.slice(0))}
  else if(d.pr)editPrinter(d.pr);else if(d.prcalc){S.calc={...(S.calc||calcDefaults()),printer:d.prcalc};go('presupuestos')}else if(d.ej){closeModal();editJob(d.ej)}else if(d.jr)jobReceiptModal(d.jr);else if(d.jobf){S.jobf=d.jobf;render()}else if(d.jcat){S.jcat=d.jcat;render()}
  else if(d.qtab){S.qtab=d.qtab;render()}else if(d.vq)viewQuote(d.vq);else if(d.garea){S.garea=d.garea;render()}
  else if(d.svcon){const [k,v]=d.svcon.split(':'),on=v==='1';saveCfg({[k==='it'?'itOn':'manOn']:on}).then(()=>toast((k==='it'?'Servicios de informática':'Servicios de manitas')+(on?' activados':' desactivados'))).catch(()=>{})}
