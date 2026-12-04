@@ -9,7 +9,7 @@
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="i18n.js?v=1.0.134"></script>
+<script src="i18n.js?v=1.0.135"></script>
 <script>window.T=window.T||(s=>s);window.TL=window.TL||(s=>s);window.T3D_LANG=window.T3D_LANG||'es';window.T3D_LOCALE=window.T3D_LOCALE||T3D_LOCALE;window.setLang=window.setLang||(()=>{})</script>
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/JsBarcode.all.min.js"></script>
@@ -1913,7 +1913,7 @@ function farmLabels(){const l=S.farm.slice().sort((a,b)=>(a.n||0)-(b.n||0));if(!
  $('#dlfml').onclick=()=>saveFile('qr-impresoras.html',`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>QR impresoras</title><style>body{font-family:Arial,sans-serif;margin:10mm}.g{display:grid;grid-template-columns:repeat(3,1fr);gap:5mm}.lab{border:1px dashed #aaa;padding:4mm;text-align:center;font-size:11pt;break-inside:avoid}.lab img{width:40mm;image-rendering:pixelated}.lab b,.lab span{display:block}button{padding:10px 18px;margin-bottom:8mm}@media print{button{display:none}}</style></head><body><button onclick="print()">Imprimir</button><div class="g">${html}</div></body></html>`,'text/html')}
 /* ---- Etiqueta suelta para impresoras de etiquetas (Brother QL, rollo de 62 mm) ----
    Una etiqueta por pegatina, con su tamaño exacto. Se imprime con el diálogo del navegador
-   (o, en la app Android 1.0.5+, con el de Android). La impresora se instala en la Raspberry con etiquetas.sh. */
+   (o, en la app Android 1.0.5+, con el de Android). La impresora se instala en el servidor con etiquetas.sh. */
 const LABSZ={s:[62,29,'Pequeña · 62 × 29 mm'],l:[62,100,'Grande · 62 × 100 mm'],d:[29,90,'Estrecha · 29 × 90 mm (2 en 1)']};
 const labSz=()=>{try{const v=localStorage.getItem('t3d-labsz');if(LABSZ[v])return v}catch(e){}return 's'};
 const LAB_CMD=()=>'curl -fsSL '+REPO_URL.replace('https://github.com/','https://raw.githubusercontent.com/')+'/main/update.sh | bash';
@@ -1937,7 +1937,7 @@ function printDoc(html,title,file,w,h){
  const f=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.style.cssText='position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0';document.body.appendChild(f);
  const d=f.contentWindow.document;d.open();d.write(html);d.close();
  setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){toast('No se pudo imprimir')}setTimeout(()=>f.remove(),60000)},400)}
-/* Dibuja la etiqueta en un lienzo a 300 ppp (para mandarla como PDF a la impresora de la Raspberry) */
+/* Dibuja la etiqueta en un lienzo a 300 ppp (para mandarla como PDF a la impresora del servidor) */
 async function labelCanvas(k,o,o2){const [w,h]=LABSZ[k],K=300/25.4,pt=v=>v*0.3528*K,F='Arial,Helvetica,sans-serif';
  const cv=document.createElement('canvas');cv.width=Math.round(w*K);cv.height=Math.round(h*K);const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.fillStyle='#000';
  const mkBc=c=>{if(!c)return null;try{if(typeof JsBarcode==='function'){const b=document.createElement('canvas');JsBarcode(b,c,{format:'CODE128',displayValue:true,height:60,width:3,margin:0,fontSize:22,font:'monospace',background:'#ffffff',lineColor:'#000000'});return b}}catch(e){}return null};
@@ -1968,9 +1968,9 @@ function labelModal(kind,id){const o=labelData(kind,id);if(!o)return;let k=labSz
  <label id="lb2w">Etiqueta de abajo<select id="lb2"><option value="">La misma</option>${S.farm.length?`<optgroup label="${esc(T('Impresoras de la granja'))}">${S.farm.filter(f=>!(kind==='f'&&f.id===id)).map(f=>`<option value="f:${esc(f.id)}">${esc(f.name)} · ${esc(farmCode(f))}</option>`).join('')}</optgroup>`:''}${S.products.length?`<optgroup label="${esc(T('Piezas y productos'))}">${S.products.filter(p=>!(kind==='p'&&p.id===id)).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name))).map(p=>`<option value="p:${esc(p.id)}">${esc(p.name)}${p.code?' · '+esc(p.code):''}</option>`).join('')}</optgroup>`:''}</select></label>
  <label>Impresora<select id="lbq"><option value="">Buscando impresoras…</option></select></label>
  <p class="note" style="margin:0">Pon en la Brother el rollo del tamaño elegido (62 mm o 29 × 90 mm). Si eliges «Ventana de imprimir», elige ahí la impresora, el mismo tamaño de etiqueta y márgenes «Ninguno».</p>
- <details><summary style="cursor:pointer;font-weight:600">¿Primera vez? Instalar la impresora en la Raspberry</summary><div style="display:grid;gap:8px;margin-top:8px">
- <p class="note" style="margin:0">1. Enchufa la impresora por USB a la Raspberry y enciéndela. Si tiene encendida la luz verde «Editor Lite», mantén pulsado ese botón hasta que se apague.</p>
- <p class="note" style="margin:0">2. Entra por SSH en la Raspberry y pega la línea de actualizar (instala sola las impresoras USB):</p>
+ <details><summary style="cursor:pointer;font-weight:600">¿Primera vez? Instalar la impresora en el servidor</summary><div style="display:grid;gap:8px;margin-top:8px">
+ <p class="note" style="margin:0">1. Enchufa la impresora por USB al servidor (el mini PC o la Raspberry donde está la app) y enciéndela. Si tiene encendida la luz verde «Editor Lite», mantén pulsado ese botón hasta que se apague.</p>
+ <p class="note" style="margin:0">2. Entra por SSH en el servidor y pega la línea de actualizar (instala sola las impresoras USB):</p>
  <code translate="no" style="display:block;padding:8px 10px;background:var(--soft);border-radius:8px;font-size:12px;word-break:break-all">${esc(LAB_CMD())}</code>
  <div><button type="button" class="btn gh" id="lbcp">Copiar la línea</button></div>
  <p class="note" style="margin:0">3. Sale una etiqueta de prueba. Desde ese momento la impresora aparece en el ordenador y en el móvil de casa al pulsar «Imprimir», y en los tickets (⚙ al lado de «Imprimir»).</p></div></details>
@@ -1980,9 +1980,9 @@ function labelModal(kind,id){const o=labelData(kind,id);if(!o)return;let k=labSz
  $('#lbsz').onclick=e=>{const b=e.target.closest('[data-lsz]');if(!b)return;k=b.dataset.lsz;try{localStorage.setItem('t3d-labsz',k)}catch(_){}
   $('#lbsz').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));draw()};
  $('#lbcp').onclick=()=>navigator.clipboard.writeText(LAB_CMD()).then(()=>toast('Línea copiada'),()=>toast('No se pudo copiar'));
- // Impresoras de la Raspberry (las de etiquetas primero) o la ventana de imprimir de siempre
+ // Impresoras del servidor (las de etiquetas primero) o la ventana de imprimir de siempre
  let pq=lbqGet();const fillq=ps=>{const sl=$('#lbq');if(!sl)return;ps=[...ps].sort((a,b)=>(b.label?1:0)-(a.label?1:0));
-  sl.innerHTML=ps.map(p=>`<option value="c:${esc(p.name)}">🖨 ${esc(p.info||p.name)} (${esc(T('en la Raspberry'))})</option>`).join('')+`<option value="d:">${esc(T('Ventana de imprimir (elegir otra impresora)'))}</option>`;
+  sl.innerHTML=ps.map(p=>`<option value="c:${esc(p.name)}">🖨 ${esc(p.info||p.name)} (${esc(T('en el servidor'))})</option>`).join('')+`<option value="d:">${esc(T('Ventana de imprimir (elegir otra impresora)'))}</option>`;
   sl.value=pq&&[...sl.options].some(x=>x.value===pq)?pq:(ps.length?'c:'+ps[0].name:'d:')};
  if(IN_ARTIFACT)fillq([]);else api('GET','api/print/printers').then(r=>fillq(r&&r.printers||[])).catch(()=>fillq([]));
  $('#lbgo').onclick=async()=>{const [w,h]=LABSZ[k],v=$('#lbq').value||'d:';pq=v;try{localStorage.setItem('t3d-lbq',v)}catch(_){}
@@ -1994,7 +1994,7 @@ function labelModal(kind,id){const o=labelData(kind,id);if(!o)return;let k=labSz
    toast(T(x&&x.error||'No se pudo imprimir')+' · '+T('Se abre la ventana de imprimir'))}
   catch(e){toast(T(e.message||'No se pudo imprimir')+' · '+T('Se abre la ventana de imprimir'))}
   setTimeout(dialog,900)}}
-/* ---- Imprimir el ticket: directo en una impresora de la Raspberry (CUPS) o con la ventana de imprimir ----
+/* ---- Imprimir el ticket: directo en una impresora del servidor (CUPS) o con la ventana de imprimir ----
    El ticket se dibuja a 300 ppp con el ancho exacto del papel elegido (rollo continuo de 62 mm de la Brother QL-700,
    otros anchos, etiqueta de largo fijo o A4) y se manda como PDF. Si la impresora no está, se abre la ventana normal. */
 const TKP_W=[29,38,50,54,58,62,80,102];
@@ -2061,7 +2061,7 @@ function tkpPDF(pages){
  const out=new Uint8Array(size);let p=0;parts.forEach(b=>{out.set(b,p);p+=b.length});return out}
 function tkpB64(u8){let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)}
 function tkpHTML(pages,title){const p=pages[0];return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>@page{size:${p.w}mm ${p.h}mm;margin:0}html,body{margin:0;padding:0;background:#fff}img{display:block;width:${p.w}mm;height:${p.h}mm;break-after:page;page-break-after:always}img:last-child{break-after:auto;page-break-after:auto}</style></head><body>${pages.map(x=>`<img src="${x.cv.toDataURL('image/png')}" alt="">`).join('')}</body></html>`}
-/* Imprime: directo si hay impresora de la Raspberry elegida; si no está o falla, con la ventana de imprimir */
+/* Imprime: directo si hay impresora del servidor elegida; si no está o falla, con la ventana de imprimir */
 async function tkPrint(id,o){const s=S.sales.find(x=>x.id===id);if(!s)return;
  if(!o){o=tkpGet();if(!o.mode||o.ask){tkPrintModal(id);return}}
  const title=T('Ticket')+' '+tnum(s.num);let r;
@@ -2092,7 +2092,7 @@ function tkPrintModal(id){const s=S.sales.find(x=>x.id===id);if(!s)return;let o=
   el.innerHTML=o.mode==='dialog'?esc(T('Se abre la ventana de imprimir del ordenador o del móvil: ahí eliges cualquier impresora (también las de casa u oficina).'))
    :p?esc([p.make||p.info,p.state==='stopped'?T('Parada'):p.offline?T('No responde'):T('Preparada'),p.paper&&p.paper.a4?T('Papel: {}').replace('{}',/letter/i.test(p.media)?'Letter':'A4'):p.label?T('Impresora de etiquetas o tickets'):''].filter(Boolean).join(' · ')):esc(why)};
  const fill=()=>{const q=$('#tkpq');if(!q)return;const ps=list?list.printers:[];
-  q.innerHTML=ps.map(p=>`<option value="c:${esc(p.name)}">🖨 ${esc(p.info||p.name)}${p.label?' · '+esc(T('etiquetas / tickets')):''} (${esc(T('en la Raspberry'))})</option>`).join('')+`<option value="d:">${esc(T('Ventana de imprimir (elegir otra impresora)'))}</option>`;
+  q.innerHTML=ps.map(p=>`<option value="c:${esc(p.name)}">🖨 ${esc(p.info||p.name)}${p.label?' · '+esc(T('etiquetas / tickets')):''} (${esc(T('en el servidor'))})</option>`).join('')+`<option value="d:">${esc(T('Ventana de imprimir (elegir otra impresora)'))}</option>`;
   if(o.mode==='cups'&&!ps.some(p=>p.name===o.queue)){const def=ps.find(p=>p.label)||ps[0];if(def)pick(def);else o.mode='dialog'}
   q.value=o.mode==='cups'?'c:'+o.queue:'d:';info()};
  const near=w=>TKP_W.reduce((a,b)=>Math.abs(b-w)<Math.abs(a-w)?b:a);
@@ -2105,12 +2105,12 @@ function tkPrintModal(id){const s=S.sales.find(x=>x.id===id);if(!s)return;let o=
  $('#tkpgo').onclick=()=>{if(o.kind==='label'&&!(o.h>=15)){toast('Pon el largo de la etiqueta');return}o.ask=!$('#tkpask').checked;tkpSet(o);closeModal();tkPrint(id,o)};
  $('#tkpask').checked=!tkpGet().mode||!o.ask;paint();
  if(IN_ARTIFACT){list={printers:[]};why='';fill();return}
- api('GET','api/print/printers'+(o.host?'?host='+encodeURIComponent(o.host):'')).then(r=>{list=r&&r.printers?r:{printers:[]};why=r&&r.error?T(r.error):'';if(!list.printers.length&&!why)why=T('La Raspberry no tiene impresoras instaladas. Enchufa la impresora por USB y pega la línea de actualizar.');fill();paint()})
+ api('GET','api/print/printers'+(o.host?'?host='+encodeURIComponent(o.host):'')).then(r=>{list=r&&r.printers?r:{printers:[]};why=r&&r.error?T(r.error):'';if(!list.printers.length&&!why)why=T('El servidor no tiene impresoras instaladas. Enchufa la impresora por USB y pega la línea de actualizar.');fill();paint()})
   .catch(e=>{list={printers:[]};why=T(e.message||'No se pudo pedir la lista');fill()})}
 /* ---- Nube de Bambu (solo ver) ---- */
 function cloudModal(step){const c=S.farmCloud,adm=!ME||ME.role==='admin';
  if(IN_ARTIFACT){modal(`<h2>Nube Bambu (solo ver)</h2><p style="margin:0">Aquí se pone el <b>email y la contraseña de tu cuenta Bambu Lab</b> para ver tus impresoras en directo aunque estén por Wi-Fi normal.</p>
-  <p class="note" style="margin:0">Esta versión de prueba vive dentro de Claude y no puede conectarse a internet, así que este paso solo funciona en la <b>versión instalada</b> (Docker en un PC o una Raspberry de tu casa). Lo que sí puedes hacer ya aquí: en cada impresora de la granja, «Editar» → Conexión «Bambu Lab por la nube» y poner su nº de serie. Cuando tengas la versión instalada y entres con tu cuenta, empezará a verse sola.</p>
+  <p class="note" style="margin:0">Esta versión de prueba vive dentro de Claude y no puede conectarse a internet, así que este paso solo funciona en la <b>versión instalada</b> (Docker en un mini PC, un PC o una Raspberry de tu casa). Lo que sí puedes hacer ya aquí: en cada impresora de la granja, «Editar» → Conexión «Bambu Lab por la nube» y poner su nº de serie. Cuando tengas la versión instalada y entres con tu cuenta, empezará a verse sola.</p>
   <div class="acts"><button class="btn" data-close>Entendido</button></div>`);return}
  if(!adm){toast('Solo un administrador puede conectar la cuenta de Bambu');return}
  if(!c){modal(`<h2>Conectar con tu cuenta de Bambu Lab</h2>
@@ -3807,7 +3807,7 @@ async function cameraScan(cb){
  tick()}
 
 /* ======================= MODO SERVIDOR (versión instalable) ======================= */
-/* En la app instalada (Docker / Raspberry Pi / Android) los datos viven en la base de datos SQLite del propio
+/* En la app instalada (Docker en mini PC o Raspberry Pi / Android) los datos viven en la base de datos SQLite del propio
    servidor. Este adaptador ofrece la misma interfaz que usa el resto de la app. */
 let ME=null,SRV={};
 /* ---------- código de recuperación ----------
@@ -3980,7 +3980,7 @@ function editUser(u){const isNew=!u;u=u||{name:'',username:'',role:'editor',acti
  const d=$('#delu');if(d)d.onclick=()=>confirmBox('¿Borrar el usuario @'+u.username+'?',async()=>{if(IN_ARTIFACT){if(u.role==='admin'&&S.appusers.filter(x=>x.role==='admin').length<=1){toast('Tiene que quedar al menos un administrador');return}await del('appusers',u.id);return}await api('DELETE','api/users/'+encodeURIComponent(u.id))})}
 
 /* ======================= AJUSTES ======================= */
-const WEB_VERSION='1.0.134';
+const WEB_VERSION='1.0.135';
 const appVersion=()=>(navigator.userAgent.match(/Taller3DPanelAndroid\/([\d.]+)/)||[])[1];
 const REPO_URL='https://github.com/iaonlineapps/taller3dpanel',APK_URL='app/Taller3DPanel.apk';
 /* La APK viaja con la web (public/app/): version.json dice cuál es la última. Si abres la web desde una app
@@ -3993,6 +3993,7 @@ async function appUpdateCheck(){const mine=appVersion();if(!mine)return;let v=''
 const webVer=()=>SRV.version||WEB_VERSION;
 /* Novedades de la web (las de la app Android van en android/NOVEDADES.md) */
 const NEWS=[
+ ['1.0.135',["**Servidor nuevo: mini PC.** Taller3D Panel ya no está en la Raspberry. Donde ponía «la Raspberry» (imprimir etiquetas y tickets, copias de seguridad, la línea de actualizar) ahora pone **«el servidor»**, que vale igual para el mini PC o una Raspberry. Tus datos no cambian."]],
  ['1.0.134',["**Dos márgenes para un colaborador.** En la ficha del colaborador hay un campo nuevo, **«Otra opción de margen»**. Por ejemplo, le pones 1 € y 0,50 € por pieza. Al vender con él como «Vendido por», en el ticket eliges **cuál toca en esa venta** (sale marcada la primera). Su parte y la tuya se calculan con la que elijas, y si luego editas ese ticket se respeta."]],
  ['1.0.133',["**PayPal como forma de pago.** Ahora puedes cobrar con **PayPal** igual que con efectivo, tarjeta, Bizum o transferencia: al vender, al cobrar un ticket a deber, al editar un ticket y en Servicios."]],
  ['1.0.132',["**Revisión de Ingresos, Gastos y Beneficio neto.** Las cuentas estaban bien, pero el Panel enseña por defecto solo los **últimos 30 días**: lo que vendes hoy entra y lo de hace un mes sale, por eso las cifras parecían quietas. Ahora el Panel tiene una tarjeta nueva, **Recuperación de la inversión**, que cuenta siempre desde el principio: cuánto llevas cobrado, cuánto gastado y cuánto te falta para recuperarlo (o cuánto beneficio llevas)."]],
@@ -4248,7 +4249,7 @@ function vAdmin(){
  ${vUsuarios()}
  ${sec('Granja de impresoras',`<div class="tabs"><button data-farmon="1" class="${c.farmOn?'on':''}">Activada</button><button data-farmon="0" class="${c.farmOn?'':'on'}">Desactivada</button></div><p class="note" style="margin:0">Opcional. Añade la sección «Granja» con un QR para cada impresora y su estado (libre, imprimiendo, mantenimiento, averiada). En la versión instalada en tu red, las Bambu Lab en modo «Solo LAN» + «Modo desarrollador» (por Wi-Fi o cable) se ven y se controlan en directo, y también las de Klipper (Moonraker), OctoPrint y PrusaLink. Sirve igual para 2 impresoras que para 100.</p>`)}
 ${sec('Servicios',`<div style="display:grid;gap:6px"><b>Servicios de informática</b><div class="tabs"><button data-svcon="it:1" class="${itOn()?'on':''}">Activados</button><button data-svcon="it:0" class="${itOn()?'':'on'}">Desactivados</button></div></div><div style="display:grid;gap:6px"><b>Servicios de manitas</b><div class="tabs"><button data-svcon="man:1" class="${manOn()?'on':''}">Activados</button><button data-svcon="man:0" class="${manOn()?'':'on'}">Desactivados</button></div></div><p class="note" style="margin:0">Módulos opcionales, aparte del taller de impresión 3D: trabajos de informática y de manitas, con pagos a cuenta, fotos y avisos del bot. En una instalación nueva vienen desactivados. Si solo imprimes en 3D, déjalos así y no verás la sección «Servicios». Al desactivarlos no se borra nada: tus trabajos vuelven al activarlos.</p>`)}
-  ${sec('Copias de seguridad',`<p class="note" style="margin:0">Una copia con todo (piezas, ventas, clientes, granja, ajustes…) en un archivo. Guárdala fuera de la Raspberry. Los tokens y los códigos de las impresoras no van en la copia.</p>
+  ${sec('Copias de seguridad',`<p class="note" style="margin:0">Una copia con todo (piezas, ventas, clientes, granja, ajustes…) en un archivo. Guárdala fuera del servidor. Los tokens y los códigos de las impresoras no van en la copia.</p>
   ${!IN_ARTIFACT&&ME&&ME.role==='admin'?`<div class="btns"><a class="btn sf" href="api/backup">${ico('down')}Copia de seguridad completa</a><span class="btn gh filebtn">Restaurar una copia<input type="file" accept=".json,application/json" id="restoref"></span></div>`:''}`)}
  </div><div style="display:grid;gap:16px">
  ${!IN_ARTIFACT?(setTimeout(()=>tgLoad(),0),tgSec()):sec('Bot de Telegram','<p class="note" style="margin:0">El bot de Telegram funciona en la versión instalada en tu servidor.</p>')}

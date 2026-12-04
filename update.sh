@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Actualiza Taller3D Panel a la última versión de GitHub, sin tocar tus datos.
 #
-# Uso en la Pi (o en cualquier Linux con Docker), por SSH:
+# Uso en el servidor (mini PC, Raspberry Pi o cualquier Linux con Docker), por SSH:
 #   curl -fsSL https://raw.githubusercontent.com/iaonlineapps/taller3dpanel/main/update.sh | bash
 # o, desde la carpeta de Taller3D Panel:
 #   ./update.sh
@@ -82,7 +82,7 @@ main() {
     root chmod -R a+rX public
 
     # 3. Reconstruir y arrancar
-    say "Reconstruyendo (en la Pi tarda un par de minutos)"
+    say "Reconstruyendo (tarda un par de minutos)"
     root docker compose build
     root docker compose up -d
     root docker image prune -f >/dev/null 2>&1 || true
@@ -105,7 +105,7 @@ main() {
   echo
   echo "$NAME actualizado: versión $OLD -> $NEW"
   root docker ps --filter "name=^${CONTAINER}\$" --format 'Estado: {{.Status}}'
-  echo "Ábrelo en: http://${IP:-IP-DE-TU-PI}:${PORT:-$PORT_DEFAULT}${URL_PATH}"
+  echo "Ábrelo en: http://${IP:-IP-DEL-SERVIDOR}:${PORT:-$PORT_DEFAULT}${URL_PATH}"
 }
 
 # Todo va dentro de main() y se llama al final, para que "curl ... | bash" lea el script entero antes de empezar

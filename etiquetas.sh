@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# Taller3D Panel · instala una impresora de etiquetas Brother QL (USB) en la Raspberry Pi
+# Taller3D Panel · instala una impresora de etiquetas Brother QL (USB) en el servidor (mini PC o Raspberry Pi)
 # y la comparte en la red de casa con el nombre «Etiquetas». Así sale en el ordenador y en el
 # móvil al pulsar «Imprimir» (Windows, Mac, Android e iPhone).
 #
-# Uso (por SSH en la Raspberry, con la impresora enchufada por USB y encendida):
+# Uso (por SSH en el servidor, con la impresora enchufada por USB y encendida):
 #   curl -fsSL https://raw.githubusercontent.com/iaonlineapps/taller3dpanel/main/etiquetas.sh | bash
 #
 # Se puede repetir sin problema: si la impresora ya está, la vuelve a configurar.
-# También deja que la Raspberry encuentre sola las impresoras normales de la red (AirPrint / IPP),
+# También deja que el servidor encuentre sola las impresoras normales de la red (AirPrint / IPP),
 # para que Taller3D Panel pueda imprimir los tickets en A4 directamente.
-# Install a Brother QL label printer (USB) on the Raspberry Pi and share it at home as «Etiquetas».
+# Install a Brother QL label printer (USB) on the server (mini PC or Raspberry Pi) and share it at home as «Etiquetas».
 set -euo pipefail
 QUEUE="${QUEUE:-Etiquetas}"
 SIZE="${SIZE:-62x29mm}"
@@ -38,7 +38,7 @@ done
 if [ -z "$URI" ]; then
   echo
   echo "No veo ninguna Brother QL por USB."
-  echo " - Comprueba que está enchufada a la Raspberry y encendida."
+  echo " - Comprueba que está enchufada al servidor y encendida."
   echo " - Si tiene encendida la luz verde «Editor Lite», mantén pulsado ese botón hasta que se apague."
   echo "Luego vuelve a pegar la misma línea."
   echo "(Las impresoras normales de tu red sí quedan disponibles para imprimir tickets en A4.)"
@@ -65,8 +65,8 @@ echo
 echo "Listo. La impresora «$QUEUE» ya está compartida en casa."
 echo " - En el móvil y el ordenador sale sola al pulsar «Imprimir» (puede tardar un minuto)."
 echo " - Si el ordenador no la ve, añádela a mano con esta dirección:"
-echo "     http://${IP:-IP-de-la-Raspberry}:631/printers/$QUEUE"
-echo " - Panel de la impresora (cola, cancelar trabajos): http://${IP:-IP-de-la-Raspberry}:631"
+echo "     http://${IP:-IP-del-servidor}:631/printers/$QUEUE"
+echo " - Panel de la impresora (cola, cancelar trabajos): http://${IP:-IP-del-servidor}:631"
 echo " - En Taller3D Panel: Tickets → abre un ticket → «Imprimir». Sale directamente en «$QUEUE»."
 }
 main "$@" </dev/null
