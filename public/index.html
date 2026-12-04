@@ -9,7 +9,7 @@
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="i18n.js?v=1.0.125"></script>
+<script src="i18n.js?v=1.0.126"></script>
 <script>window.T=window.T||(s=>s);window.TL=window.TL||(s=>s);window.T3D_LANG=window.T3D_LANG||'es';window.T3D_LOCALE=window.T3D_LOCALE||T3D_LOCALE;window.setLang=window.setLang||(()=>{})</script>
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/JsBarcode.all.min.js"></script>
@@ -3108,7 +3108,7 @@ function meshStats(V,T){let vol=0,area=0;const mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1
  for(let i=0;i<V.length;i+=3)for(let a=0;a<3;a++){const v=V[i+a];if(v<mn[a])mn[a]=v;if(v>mx[a])mx[a]=v}
  for(let i=0;i<T.length;i+=3){const a=T[i]*3,b=T[i+1]*3,c=T[i+2]*3;const ax=V[a],ay=V[a+1],az=V[a+2],bx=V[b],by=V[b+1],bz=V[b+2],cx=V[c],cy=V[c+1],cz=V[c+2];
   vol+=(ax*(by*cz-bz*cy)-ay*(bx*cz-bz*cx)+az*(bx*cy-by*cx))/6;const ux=bx-ax,uy=by-ay,uz=bz-az,vx=cx-ax,vy=cy-ay,vz=cz-az;area+=Math.hypot(uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx)/2}
- return {vol:Math.abs(vol),area,box:mx.map((v,i)=>Math.max(0,v-mn[i])),tris:T.length/3}}
+ return {vol:Math.abs(vol),area,box:mx.map((v,i)=>Math.max(0,v-mn[i])),tris:T.length/3,mn,mx}}
 function parseSTL(buf){const dv=new DataView(buf);
  if(buf.byteLength>=84){const n=dv.getUint32(80,true);if(84+n*50===buf.byteLength){const V=new Float32Array(n*9),T=new Uint32Array(n*3);for(let i=0;i<n;i++){const o=84+i*50+12;for(let k=0;k<9;k++)V[i*9+k]=dv.getFloat32(o+k*4,true);T[i*3]=i*3;T[i*3+1]=i*3+1;T[i*3+2]=i*3+2}return meshStats(V,T)}}
  const txt=new TextDecoder().decode(buf),re=/vertex\s+([-+\d.eE]+)\s+([-+\d.eE]+)\s+([-+\d.eE]+)/g,V=[];let m;while(m=re.exec(txt))V.push(+m[1],+m[2],+m[3]);
@@ -3129,7 +3129,26 @@ function parseSTEP(buf){return new Promise((ok,ko)=>{let w;
 function parseModelXML(txt){const doc=new DOMParser().parseFromString(txt,'application/xml');const unit=(doc.documentElement.getAttribute('unit')||'millimeter').toLowerCase(),k={micron:.001,millimeter:1,centimeter:10,inch:25.4,foot:304.8,meter:1000}[unit]||1;
  let tot={vol:0,area:0,box:[0,0,0],tris:0};
  doc.querySelectorAll('mesh').forEach(me=>{const V=[],T=[];me.querySelectorAll('vertex').forEach(v=>V.push(+v.getAttribute('x')*k,+v.getAttribute('y')*k,+v.getAttribute('z')*k));me.querySelectorAll('triangle').forEach(t=>T.push(+t.getAttribute('v1'),+t.getAttribute('v2'),+t.getAttribute('v3')));
-  if(T.length){const s=meshStats(V,T);tot.vol+=s.vol;tot.area+=s.area;tot.tris+=s.tris;tot.box=tot.box.map((b,i)=>Math.max(b,s.box[i]))}});return tot}
+  if(T.length){const s=meshStats(V,T);tot.vol+=s.vol;tot.area+=s.area;tot.tris+=s.tris;tot.box=tot.box.map((b,i)=>Math.max(b,s.box[i]));const o=me.closest('object');if(o)(tot.objs=tot.objs||{})[o.getAttribute('id')]=s}});
+ const comp={},items=[];doc.querySelectorAll('object').forEach(o=>{const c=[...o.querySelectorAll('component')];if(c.length)comp[o.getAttribute('id')]=c.map(x=>({path:x.getAttribute('p:path')||x.getAttribute('path')||'',id:x.getAttribute('objectid'),tr:x.getAttribute('transform')||''}))});
+ doc.querySelectorAll('build > item').forEach(it=>items.push({id:it.getAttribute('objectid'),tr:it.getAttribute('transform')||''}));tot.comp=comp;tot.items=items;return tot}
+/* 3MF: las piezas se guardan sin escalar y la escala va aparte (en cada objeto y en cada cuerpo). Aquí se aplica,
+   y no se cuentan los cuerpos negativos ni los modificadores. Sin esto, una pieza importada a otra escala
+   (por ejemplo un STL en micras reducido a 0,137) contaba miles de veces su volumen real. */
+const mxP=s=>{const a=String(s||'').trim().split(/\s+/).map(Number);return a.length===12&&a.every(x=>!isNaN(x))?a:[1,0,0,0,1,0,0,0,1,0,0,0]};
+const mxMul=(A,B)=>{const r=[];for(let i=0;i<3;i++)for(let j=0;j<3;j++)r.push(A[i*3]*B[j]+A[i*3+1]*B[3+j]+A[i*3+2]*B[6+j]);for(let j=0;j<3;j++)r.push(A[9]*B[j]+A[10]*B[3+j]+A[11]*B[6+j]+B[9+j]);return r};
+const mxDet=M=>Math.abs(M[0]*(M[4]*M[8]-M[5]*M[7])-M[1]*(M[3]*M[8]-M[5]*M[6])+M[2]*(M[3]*M[7]-M[4]*M[6]));
+function mf3Scaled(files,skip){const mainP=Object.keys(files).find(n=>/^\/?3D\/3dmodel\.model$/i.test(n));if(!mainP)return null;const main=files[mainP];if(!main.items||!main.items.length)return null;
+ const r={vol:0,area:0,tris:0},mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];let n=0;
+ const one=(s,M)=>{if(!s)return;const d=mxDet(M);r.vol+=s.vol*d;r.area+=s.area*Math.pow(d,2/3);r.tris+=s.tris;n++;
+  for(let k=0;k<8;k++){const v=[k&1?s.mx[0]:s.mn[0],k&2?s.mx[1]:s.mn[1],k&4?s.mx[2]:s.mn[2]];for(let j=0;j<3;j++){const w=v[0]*M[j]+v[1]*M[3+j]+v[2]*M[6+j]+M[9+j];if(w<mn[j])mn[j]=w;if(w>mx[j])mx[j]=w}}};
+ for(const it of main.items){const I=mxP(it.tr),cs=main.comp[it.id];
+  if(cs)cs.forEach(c=>{if(skip&&skip[it.id+'|'+c.id])return;const f=files[Object.keys(files).find(k=>k.replace(/^\//,'')===String(c.path||mainP).replace(/^\//,''))||mainP];one(f&&f.objs&&f.objs[c.id],mxMul(mxP(c.tr),I))});
+  else one(main.objs&&main.objs[it.id],I)}
+ if(!n)return null;r.box=mx.map((v,i)=>Math.max(0,v-mn[i]));return r}
+async function mf3Skip(z){const td=new TextDecoder(),ms=z.names.find(n=>/model_settings\.config$/i.test(n)),out={};if(!ms)return out;
+ const d=new DOMParser().parseFromString(td.decode(await z.get(ms)),'application/xml');
+ [...d.documentElement.children].filter(e=>e.tagName==='object').forEach(o=>[...o.children].filter(e=>e.tagName==='part').forEach(p=>{const t=p.getAttribute('subtype')||'normal_part';if(t!=='normal_part')out[o.getAttribute('id')+'|'+p.getAttribute('id')]=1}));return out}
 /* G-code ya laminado (Bambu Studio, OrcaSlicer, PrusaSlicer, Cura): los gramos y el tiempo vienen escritos en
    los comentarios del principio o del final. Solo se lee 1,5 MB de cada punta, aunque el archivo sea enorme. */
 function gcodeTime(t){t=String(t||'');const g=k=>{const m=new RegExp('(\\d+)\\s*'+k).exec(t);return m?+m[1]:0};const s=g('d')*86400+g('h')*3600+g('m(?!m)')*60+g('s');return s}
@@ -3170,7 +3189,8 @@ async function analyzeModel(file){
  if(!r.prKey){const ps=z.names.find(n=>/project_settings\.config$/i.test(n));if(ps)try{const j=JSON.parse(td.decode(await z.get(ps)));const v=j.printer_model||(Array.isArray(j.printer_settings_id)?j.printer_settings_id[0]:j.printer_settings_id)||'';r.prKey=prKey(v)}catch(_){}}
  const th=z.names.find(n=>/Metadata\/plate_1\.png$/i.test(n))||z.names.find(n=>/thumbnail.*\.png$/i.test(n));
  if(th){try{r.thumb=URL.createObjectURL(new Blob([await z.get(th)],{type:'image/png'}))}catch(e){}}
- let tot=null;for(const n of z.names.filter(n=>/\.model$/i.test(n))){const s=parseModelXML(td.decode(await z.get(n)));if(s.tris){tot=tot||{vol:0,area:0,box:[0,0,0],tris:0};tot.vol+=s.vol;tot.area+=s.area;tot.tris+=s.tris;tot.box=tot.box.map((b,i)=>Math.max(b,s.box[i]))}}
+ let tot=null;const files={};for(const n of z.names.filter(n=>/\.model$/i.test(n))){const s=parseModelXML(td.decode(await z.get(n)));files[n]=s;if(s.tris){tot=tot||{vol:0,area:0,box:[0,0,0],tris:0};tot.vol+=s.vol;tot.area+=s.area;tot.tris+=s.tris;tot.box=tot.box.map((b,i)=>Math.max(b,s.box[i]))}}
+ try{const sc=mf3Scaled(files,await mf3Skip(z));if(sc&&sc.vol>0)tot=sc}catch(_){}
  if(tot)Object.assign(r,tot);
  if(!r.sliced&&!tot)throw new Error('El 3MF no tiene ninguna pieza ni datos de laminado');
  if(!r.sliced)try{Object.assign(r,await mf3Colors(z))}catch(_){}
@@ -3201,8 +3221,8 @@ async function mf3Colors(z){const td=new TextDecoder(),X=t=>new DOMParser().pars
  /* purga por cambio: la media de la tabla de purga de Bambu Studio (mm³) × multiplicador, pasada a gramos */
  let pg=0;try{const fm=[].concat(j.flush_volumes_matrix||[]).map(Number),nf=Math.round(Math.sqrt(fm.length)),mul=+([].concat(j.flush_multiplier||[1])[0])||1;if(nf>1){let s=0,c=0;for(let a=0;a<nf;a++)for(let b=0;b<nf;b++)if(a!==b&&fm[a*nf+b]>0){s+=fm[a*nf+b];c++}if(c)pg=s/c*mul*(DENS[types[0]]||1.24)/1000}}catch(_){}
  const md=(el,k)=>{const e=[...el.children].find(x=>x.tagName==='metadata'&&x.getAttribute('key')===k);return e?e.getAttribute('value'):''};
- const ext={},pext={},ms=z.names.find(n=>/model_settings\.config$/i.test(n));
- if(ms){const d=X(td.decode(await z.get(ms)));[...d.documentElement.children].filter(e=>e.tagName==='object').forEach(o=>{const id=o.getAttribute('id');ext[id]=+md(o,'extruder')||1;[...o.children].filter(e=>e.tagName==='part').forEach(p=>{const e=+md(p,'extruder');if(e)pext[id+'|'+p.getAttribute('id')]=e})})}
+ const ext={},pext={},skip={},ms=z.names.find(n=>/model_settings\.config$/i.test(n));
+ if(ms){const d=X(td.decode(await z.get(ms)));[...d.documentElement.children].filter(e=>e.tagName==='object').forEach(o=>{const id=o.getAttribute('id');ext[id]=+md(o,'extruder')||1;[...o.children].filter(e=>e.tagName==='part').forEach(p=>{const e=+md(p,'extruder');if(e)pext[id+'|'+p.getAttribute('id')]=e;if((p.getAttribute('subtype')||'normal_part')!=='normal_part')skip[id+'|'+p.getAttribute('id')]=1})})}
  /* lo pintado a mano: cada triángulo guarda un árbol de subdivisiones (paint_color / mmu_segmentation) con el filamento de cada trozo */
  const paint=s=>{s=String(s||'').trim();if(!s)return null;const bits=[];for(let i=s.length-1;i>=0;i--){const n=parseInt(s[i],16);if(isNaN(n))return null;for(let b=0;b<4;b++)bits.push((n>>b)&1)}
   let p=0,g=0;const out={},rd=k=>{let v=0;for(let i=0;i<k;i++)v|=(bits[p++]||0)<<i;return v};
@@ -3219,14 +3239,14 @@ async function mf3Colors(z){const td=new TextDecoder(),X=t=>new DOMParser().pars
    const st=TR.length?meshStats(V,TR):{vol:0,area:0};objs[key]={vol:Math.abs(st.vol),area:st.area,pa,paTot,V,TR,TP}})}
  const main=z.names.find(n=>/^3D\/3dmodel\.model$/i.test(n));if(!main)return {};const mp='/'+main,d=X(td.decode(await z.get(main)));
  const share={};let painted=false;const add=(e,v)=>{if(v>0)share[e]=(share[e]||0)+v};
- const put1=(o,e)=>{if(!o||!o.vol)return;if(o.paTot>0&&o.area>0){painted=true;const f=Math.min(1,o.paTot/o.area);Object.entries(o.pa).forEach(([k,a])=>add(+k,o.vol*f*a/o.paTot));add(e,o.vol*(1-f))}else add(e,o.vol)};
+ const put1=(o,e,s=1)=>{if(!o||!o.vol)return;const vol=o.vol*s;if(o.paTot>0&&o.area>0){painted=true;const f=Math.min(1,o.paTot/o.area);Object.entries(o.pa).forEach(([k,a])=>add(+k,vol*f*a/o.paTot));add(e,vol*(1-f))}else add(e,vol)};
  /* alturas de cada color, para contar cuántas capas llevan varios colores (cada una son cambios de filamento) */
  const zr=(o,e,M,acc)=>{if(!o||!o.TR)return;const V=o.V,TR=o.TR,zz=new Float32Array(V.length/3),ok=M&&M.length===12&&M.every(x=>!isNaN(x));
   for(let i=0;i<zz.length;i++){const x=V[i*3],y=V[i*3+1],w=V[i*3+2];zz[i]=ok?M[2]*x+M[5]*y+M[8]*w+M[11]:w}
   for(let t=0;t<TR.length/3;t++){const a=zz[TR[t*3]],b=zz[TR[t*3+1]],c=zz[TR[t*3+2]];const l=[...new Set((o.TP[t]||[0]).map(k=>k||e))].slice(0,4);acc.push(Math.min(a,b,c),Math.max(a,b,c),l.length,...l)}};
  const layers={};
- d.querySelectorAll('build > item').forEach(it=>{const id=it.getAttribute('objectid'),o=objs[mp+'#'+id],e0=ext[id]||1;if(!o)return;const acc=[];
-  if(o.comps&&o.comps.length)o.comps.forEach(c=>{const p='/'+String(c.path).replace(/^\//,''),e=pext[id+'|'+c.id]||e0,ob=objs[p+'#'+c.id];put1(ob,e);zr(ob,e,c.tr,acc)});else{put1(o,e0);zr(o,e0,null,acc)}
+ d.querySelectorAll('build > item').forEach(it=>{const id=it.getAttribute('objectid'),o=objs[mp+'#'+id],e0=ext[id]||1,I=mxP(it.getAttribute('transform'));if(!o)return;const acc=[];
+  if(o.comps&&o.comps.length)o.comps.forEach(c=>{if(skip[id+'|'+c.id])return;const p='/'+String(c.path).replace(/^\//,''),e=pext[id+'|'+c.id]||e0,ob=objs[p+'#'+c.id],M=mxMul(c.tr&&c.tr.length===12&&c.tr.every(x=>!isNaN(x))?c.tr:mxP(''),I);put1(ob,e,mxDet(M));zr(ob,e,M,acc)});else{put1(o,e0,mxDet(I));zr(o,e0,I,acc)}
   let z0=1e9;for(let i=0;i<acc.length;){z0=Math.min(z0,acc[i]);i+=3+acc[i+2]}
   for(let i=0;i<acc.length;){const a=Math.floor((acc[i]-z0)/lh),b=Math.floor((acc[i+1]-z0)/lh),n=acc[i+2];for(let k=0;k<n;k++){const e=acc[i+3+k];for(let L=Math.max(0,a);L<=Math.min(b,5000);L++)(layers[L]=layers[L]||new Set()).add(e)}i+=3+n}});
  const tot=Object.values(share).reduce((a,b)=>a+b,0);const used=Object.keys(share).map(Number).filter(e=>share[e]>0&&cols[e-1]).sort((a,b)=>a-b);if(!tot||used.length<2)return {};
@@ -3916,7 +3936,7 @@ function editUser(u){const isNew=!u;u=u||{name:'',username:'',role:'editor',acti
  const d=$('#delu');if(d)d.onclick=()=>confirmBox('¿Borrar el usuario @'+u.username+'?',async()=>{if(IN_ARTIFACT){if(u.role==='admin'&&S.appusers.filter(x=>x.role==='admin').length<=1){toast('Tiene que quedar al menos un administrador');return}await del('appusers',u.id);return}await api('DELETE','api/users/'+encodeURIComponent(u.id))})}
 
 /* ======================= AJUSTES ======================= */
-const WEB_VERSION='1.0.125';
+const WEB_VERSION='1.0.126';
 const appVersion=()=>(navigator.userAgent.match(/Taller3DPanelAndroid\/([\d.]+)/)||[])[1];
 const REPO_URL='https://github.com/iaonlineapps/taller3dpanel',APK_URL='app/Taller3DPanel.apk';
 /* La APK viaja con la web (public/app/): version.json dice cuál es la última. Si abres la web desde una app
@@ -3929,6 +3949,7 @@ async function appUpdateCheck(){const mine=appVersion();if(!mine)return;let v=''
 const webVer=()=>SRV.version||WEB_VERSION;
 /* Novedades de la web (las de la app Android van en android/NOVEDADES.md) */
 const NEWS=[
+ ['1.0.126',["**Arreglado: la calculadora se pasaba muchísimo con algunos 3MF.** Si una parte del 3MF estaba importada a otra escala (por ejemplo la peana de una copa), la app la contaba a su tamaño original, miles de veces más grande, y salían kilos de filamento y cientos de euros. Ahora aplica la escala de cada pieza y no cuenta los textos en hueco. Una copa de 25 cm que daba 21 kg ahora da unos 260 g (Bambu Studio dice 242 g)."]],
  ['1.0.125',["**Servicios de informática y de manitas: opcionales y desactivados en instalaciones nuevas.** Son módulos aparte del taller de impresión 3D (trabajos, pagos a cuenta, fotos y avisos del bot). Se activan o desactivan en Administración → Servicios, y al desactivarlos no se borra nada. Si ya tenías trabajos, siguen activados como antes.","**Arreglado: las horas de la impresora salían de más.** Si ya habías puesto antes las horas de una impresora, al principio se le sumaban también las de su historial (por ejemplo pones 3803 h y salían 3878 h). Ahora lo que escribes es el total de hoy y desde ahí solo se suman las impresiones nuevas. Si te pasó, abre «Editar» en esa impresora y dale a «Guardar» sin cambiar nada: se corrige sola."]],
  ['1.0.124',["**Las horas que lleva la impresora, en «Impresoras 3D».** Al pulsar «Editar» en una impresora de «Impresoras 3D» tienes ahora la casilla **«Horas de impresión que ya lleva»**, justo debajo de la vida útil. Pon las que marca la pantalla de la impresora y desde ahí se suman solas. La tarjeta de cada impresora enseña sus horas y si le toca mantenimiento. Las impresiones que ya tenías apuntadas no se cuentan dos veces."]],
  ['1.0.123',["**«Vida útil» ya no se confunde con las horas que lleva.** En el perfil de la impresora (Ajustes), «Vida útil total» acepta cualquier número (antes solo de 100 en 100) y debajo te explica que **las horas que ya lleva tu impresora se ponen en «Impresoras 3D»**, con un botón que te lleva directo a esa casilla."]],
