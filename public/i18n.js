@@ -17,6 +17,8 @@ window.setLang=function(l){if(l!=='es'&&l!=='en')return;try{localStorage.setItem
  try{window.T3DApp&&T3DApp.setLang&&T3DApp.setLang(l)}catch(e){}
  if(l!==LANG){var u=location.href.replace(/([?&])lang=(es|en)&?/,'$1').replace(/[?&]$/,'');location.replace(u)}};
 var EN={
+"PayPal":"PayPal",
+"**PayPal como forma de pago.** Ahora puedes cobrar con **PayPal** igual que con efectivo, tarjeta, Bizum o transferencia: al vender, al cobrar un ticket a deber, al editar un ticket y en Servicios.":"**PayPal as a payment method.** You can now charge with **PayPal** just like cash, card, Bizum or bank transfer: when selling, when charging an on-credit ticket, when editing a ticket and in Services.",
 "Recuperación de la inversión (desde el principio)":"Investment recovery (since the start)",
 "Ver todo desde el principio":"See everything since the start",
 "Desde el principio llevas {} cobrados y {} gastados.":"Since the start you have charged {} and spent {}.",

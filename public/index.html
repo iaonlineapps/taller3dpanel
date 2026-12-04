@@ -9,7 +9,7 @@
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="i18n.js?v=1.0.132"></script>
+<script src="i18n.js?v=1.0.133"></script>
 <script>window.T=window.T||(s=>s);window.TL=window.TL||(s=>s);window.T3D_LANG=window.T3D_LANG||'es';window.T3D_LOCALE=window.T3D_LOCALE||T3D_LOCALE;window.setLang=window.setLang||(()=>{})</script>
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/JsBarcode.all.min.js"></script>
@@ -313,6 +313,7 @@ tr.ck{cursor:pointer}tr.ck:hover td{background:var(--soft)}
  <symbol id="i-cash" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></symbol>
  <symbol id="i-card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></symbol>
  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></symbol>
+ <symbol id="i-paypal" viewBox="0 0 24 24"><path d="M7 20l2.6-16h5.2a3.8 3.8 0 0 1 0 7.6h-3.9L9.8 20z"/><path d="M10.5 22h2.2l.9-6h2.2a3.6 3.6 0 0 0 3.4-4.4"/></symbol>
  <symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 10h18L12 4zM5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></symbol>
  <symbol id="i-trend" viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8M15 7h6v6"/></symbol>
  <symbol id="i-pc" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
@@ -529,7 +530,7 @@ const pastFree=()=>!!saleWhen()&&!S.sstock;
 const tnum=n=>'#'+String(n||0).padStart(4,'0');
 const collabName=id=>id?((S.collabs.find(c=>c.id===id)||{}).name||'Colaborador'):(S.cfg.owner||'Yo');
 const sel=(v,opts)=>opts.map(([k,l])=>`<option value="${esc(k)}" ${String(k)===String(v)?'selected':''}>${esc(l)}</option>`).join('');
-const PAYS=[['Efectivo','cash'],['Tarjeta','card'],['Bizum','phone'],['Transferencia','bank']];
+const PAYS=[['Efectivo','cash'],['Tarjeta','card'],['Bizum','phone'],['Transferencia','bank'],['PayPal','paypal']];
 const PAYS_POS=[...PAYS,['A deber','clock']];
 /* Pagos a cuenta (señal) en pedidos y trabajos: [{d, a, m}] = fecha, importe, forma de pago */
 const depSum=l=>+((l||[]).reduce((t,x)=>t+(+x.a||0),0)).toFixed(2);
@@ -3973,7 +3974,7 @@ function editUser(u){const isNew=!u;u=u||{name:'',username:'',role:'editor',acti
  const d=$('#delu');if(d)d.onclick=()=>confirmBox('¿Borrar el usuario @'+u.username+'?',async()=>{if(IN_ARTIFACT){if(u.role==='admin'&&S.appusers.filter(x=>x.role==='admin').length<=1){toast('Tiene que quedar al menos un administrador');return}await del('appusers',u.id);return}await api('DELETE','api/users/'+encodeURIComponent(u.id))})}
 
 /* ======================= AJUSTES ======================= */
-const WEB_VERSION='1.0.132';
+const WEB_VERSION='1.0.133';
 const appVersion=()=>(navigator.userAgent.match(/Taller3DPanelAndroid\/([\d.]+)/)||[])[1];
 const REPO_URL='https://github.com/iaonlineapps/taller3dpanel',APK_URL='app/Taller3DPanel.apk';
 /* La APK viaja con la web (public/app/): version.json dice cuál es la última. Si abres la web desde una app
@@ -3986,6 +3987,7 @@ async function appUpdateCheck(){const mine=appVersion();if(!mine)return;let v=''
 const webVer=()=>SRV.version||WEB_VERSION;
 /* Novedades de la web (las de la app Android van en android/NOVEDADES.md) */
 const NEWS=[
+ ['1.0.133',["**PayPal como forma de pago.** Ahora puedes cobrar con **PayPal** igual que con efectivo, tarjeta, Bizum o transferencia: al vender, al cobrar un ticket a deber, al editar un ticket y en Servicios."]],
  ['1.0.132',["**Revisión de Ingresos, Gastos y Beneficio neto.** Las cuentas estaban bien, pero el Panel enseña por defecto solo los **últimos 30 días**: lo que vendes hoy entra y lo de hace un mes sale, por eso las cifras parecían quietas. Ahora el Panel tiene una tarjeta nueva, **Recuperación de la inversión**, que cuenta siempre desde el principio: cuánto llevas cobrado, cuánto gastado y cuánto te falta para recuperarlo (o cuánto beneficio llevas)."]],
  ['1.0.131',["**Los cobros de Servicios salen en Tickets.** Cada vez que cobras un trabajo de Manitas o de Informática, y también cada pago a cuenta, aparece en Tickets como uno más, con el servicio, el cliente, el importe y la fecha (también los que ya habías cobrado). En «A deber» salen los trabajos terminados sin cobrar. Al pulsarlo ves su resguardo. El dinero ya contaba en el Panel y en las estadísticas; ahora además lo ves en Tickets, sin contarlo dos veces."]],
  ['1.0.130',["**⧉ Duplicar en más sitios.** Ahora puedes duplicar también los productos de reventa (en su ficha, junto a «Editar» y «Fusionar»), las bobinas, las impresoras de la granja, los perfiles de «Impresoras 3D», los gastos y los presupuestos. Se abre una copia con todo puesto para que solo cambies lo que haga falta. Lo que es único de cada cosa (código, stock, serie, IP, horas…) no se copia."]],
