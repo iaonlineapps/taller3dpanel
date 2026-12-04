@@ -63,10 +63,10 @@ main() {
     # desde su repositorio: git fetch + reset --hard origin/main (no toca .env ni los datos, que no están en git).
     if [ -d .git ]; then
       local OWN; OWN=$(stat -c %U .)
-      if as_owner "$OWN" git -c safe.directory="$CODE" fetch -q origin && as_owner "$OWN" git -c safe.directory="$CODE" reset -q --hard origin/main; then
+      if as_owner "$OWN" env GIT_TERMINAL_PROMPT=0 git -c safe.directory="$CODE" fetch -q origin 2>/dev/null && as_owner "$OWN" git -c safe.directory="$CODE" reset -q --hard origin/main; then
         UPDATED=1; echo "Actualizado desde $(as_owner "$OWN" git -c safe.directory="$CODE" remote get-url origin | sed -E 's#https://[^@]*@#https://#')"
       else
-        echo "No he podido usar git en esta carpeta. Copio el código nuevo encima."
+        echo "Esta carpeta no tiene acceso a GitHub (es normal): bajo la versión pública y la copio encima."
       fi
     fi
     if [ -z "$UPDATED" ]; then
