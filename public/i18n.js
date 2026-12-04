@@ -17,6 +17,11 @@ window.setLang=function(l){if(l!=='es'&&l!=='en')return;try{localStorage.setItem
  try{window.T3DApp&&T3DApp.setLang&&T3DApp.setLang(l)}catch(e){}
  if(l!==LANG){var u=location.href.replace(/([?&])lang=(es|en)&?/,'$1').replace(/[?&]$/,'');location.replace(u)}};
 var EN={
+"**Dos márgenes para un colaborador.** En la ficha del colaborador hay un campo nuevo, **«Otra opción de margen»**. Por ejemplo, le pones 1 € y 0,50 € por pieza. Al vender con él como «Vendido por», en el ticket eliges **cuál toca en esa venta** (sale marcada la primera). Su parte y la tuya se calculan con la que elijas, y si luego editas ese ticket se respeta.":"**Two margins for a collaborator.** The collaborator's card has a new field, **«Another margin option»**. For example, give them 1 € and 0.50 € per piece. When you sell with them as «Sold by», in the ticket you choose **which one applies to that sale** (the first one is selected). Their share and yours are worked out with the one you pick, and it is kept if you later edit that ticket.",
+"Su margen en esta venta":"Their margin on this sale",
+"Otra opción de margen (si a veces se lleva otra cantidad)":"Another margin option (if they sometimes get a different amount)",
+"Vacío: solo una":"Empty: just one",
+"Por ejemplo 1 € y 0,50 €. Al vender con él eliges cuál toca en esa venta.":"For example 1 € and 0.50 €. When selling with them you choose which one applies to that sale.",
 "PayPal":"PayPal",
 "**PayPal como forma de pago.** Ahora puedes cobrar con **PayPal** igual que con efectivo, tarjeta, Bizum o transferencia: al vender, al cobrar un ticket a deber, al editar un ticket y en Servicios.":"**PayPal as a payment method.** You can now charge with **PayPal** just like cash, card, Bizum or bank transfer: when selling, when charging an on-credit ticket, when editing a ticket and in Services.",
 "Recuperación de la inversión (desde el principio)":"Investment recovery (since the start)",
