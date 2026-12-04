@@ -376,6 +376,30 @@ function allData() {
 const canWrite = u => u && (u.role === 'admin' || u.role === 'editor');
 function cleanDoc(d) { if (!d || typeof d !== 'object' || Array.isArray(d)) throw httpErr(400, 'Documento no válido'); return d; }
 
+// ---------- fotos del catálogo de filamentos ----------
+const FILIMG_HOSTS = ['cdn.shopify.com'];
+const FILIMG_DIR = path.join(DATA, 'filimg');
+const filImgBusy = new Map();
+async function filImg(res, u) {
+  let url; try { url = new URL(String(u || '')); } catch { return send(res, 400, 'URL no válida', 'text/plain'); }
+  if (url.protocol !== 'https:' || !FILIMG_HOSTS.some(h => url.hostname === h || url.hostname.endsWith('.' + h))) return send(res, 400, 'Web no permitida', 'text/plain');
+  const key = crypto.createHash('sha1').update(url.href).digest('hex'), f = path.join(FILIMG_DIR, key);
+  const hdr = t => ({ 'Content-Type': t, 'Cache-Control': 'public, max-age=2592000', ...SEC });
+  const out = () => { try { const t = fs.readFileSync(f + '.type', 'utf8'); res.writeHead(200, hdr(t)); fs.createReadStream(f).pipe(res); return true; } catch { return false; } };
+  if (out()) return;
+  try {
+    if (!filImgBusy.has(key)) filImgBusy.set(key, (async () => {
+      const r = await fetch(url.href, { signal: AbortSignal.timeout(15000), headers: { 'User-Agent': 'Taller3DPanel' } });
+      const t = String(r.headers.get('content-type') || '');
+      if (!r.ok || !/^image\/(jpeg|png|webp|gif|avif)/.test(t)) throw new Error('no es una imagen');
+      const buf = Buffer.from(await r.arrayBuffer()); if (buf.length > 4e6) throw new Error('demasiado grande');
+      fs.mkdirSync(FILIMG_DIR, { recursive: true }); fs.writeFileSync(f, buf); fs.writeFileSync(f + '.type', t.split(';')[0]);
+    })().finally(() => filImgBusy.delete(key)));
+    await filImgBusy.get(key);
+    if (!out()) send(res, 404, 'Sin foto', 'text/plain');
+  } catch { send(res, 404, 'Sin foto', 'text/plain'); }
+}
+
 // ---------- rutas ----------
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
@@ -394,6 +418,12 @@ const server = http.createServer(async (req, res) => {
     // Versión que está sirviendo el servidor: la web la mira para avisar de que hay una nueva (sin sesión)
     if (p === '/api/version' && M === 'GET') return send(res, 200, { version: VERSION });
     const me = auth(req);
+    // Fotos oficiales de los filamentos (catálogo): el servidor las baja de la web de la marca una vez y las guarda en DATA/filimg.
+    // Solo para usuarios con sesión y solo de las webs de las marcas (lista FILIMG_HOSTS).
+    if (p === '/api/filimg' && M === 'GET') {
+      if (!me) return send(res, 401, 'Sin sesión', 'text/plain');
+      return filImg(res, url.searchParams.get('u'));
+    }
     if (p === '/api/me' && M === 'GET') return send(res, 200, { user: pubUser(me), needSetup: q.countUsers.get().n === 0, allowRegister: ALLOW_REGISTER, requireEmail: REQUIRE_EMAIL, version: VERSION });
     if (p === '/api/setup' && M === 'POST') {
       if (q.countUsers.get().n > 0) return send(res, 403, { error: 'Ya hay usuarios creados' });
