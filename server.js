@@ -187,6 +187,8 @@ function failed(ip) { const f = fails.get(ip); if (!f || Date.now() - f.t > 9e5)
 // ---------- bot de Telegram (opcional, en Ajustes → Bot de Telegram) ----------
 const bot = createTelegram({
   getMeta: k => (q.getMeta.get(k) || {}).v, setMeta: (k, v) => q.setMeta.run(k, v), allData: () => allData(), version: VERSION,
+  // Servicios apuntados desde el bot (/nuevo, /visita, /hecho, /acuenta, /cobrado): se guardan y se ven al momento en la web
+  saveDoc: (col, id, d) => { q.putDoc.run(col, id, JSON.stringify(d), Date.now(), 'telegram'); broadcast({ col, id, data: d }); }, newId,
   appName: () => { try { return JSON.parse((q.getDoc.get('config', 'main') || {}).data || '{}').name || 'Taller3D Panel'; } catch { return 'Taller3D Panel'; } },
   livePrinters: () => farmDocs.all().map(r => { let doc = {}; try { doc = JSON.parse(r.data); } catch { } const l = links.get(r.id); return { id: r.id, doc, live: l ? l.link.summary() : null }; }).sort((a, b) => (+a.doc.n || 0) - (+b.doc.n || 0)),
 });

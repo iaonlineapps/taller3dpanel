@@ -37,7 +37,7 @@ const TXT = {
     file: '📄 {file}', left: '⏱️ Quedan {t}', took: '⏱️ Ha tardado {t}', layer: 'capa {a} de {b}', at: 'al {pct} %',
     stockOut: '📦 <b>{name}</b> se ha agotado', stockLow: '📦 Queda poco de <b>{name}</b>: {n} (aviso en {min})',
     sale: '🛒 Venta nueva <b>{num}</b>: <b>{total}</b>', saleBy: 'vendida por {who}', salePend: 'a deber',
-    help: '👋 Soy el bot de <b>{app}</b>. Te aviso cuando una impresora empieza, va por la mitad, termina o falla, cuando se acaba el stock de una pieza, cuando entra una venta y de tus servicios (trabajos nuevos, terminados y lo que falta por cobrar).\n\nPuedes preguntarme:\n/estado · cómo están las impresoras\n/stock · todo tu stock (lo que queda de cada pieza)\n/bobinas · tus bobinas: marca, color, kilos y si están empezadas\n/poco · solo lo que hay que reponer\n/ventas · ventas de hoy y del mes\n/servicios · trabajos abiertos y lo que te deben\n/resumen · todo junto\n/ayuda · este mensaje\n\n🔎 También puedes preguntarme por un producto con tus palabras, por ejemplo: <i>¿cuántos llaveros del Valencia me quedan?</i> o <i>/p imán Betis</i>',
+    help: '👋 Soy el bot de <b>{app}</b>. Te aviso cuando una impresora empieza, va por la mitad, termina o falla, cuando se acaba el stock de una pieza, cuando entra una venta y de tus servicios (trabajos nuevos, terminados y lo que falta por cobrar).\n\nPuedes preguntarme:\n/estado · cómo están las impresoras\n/stock · todo tu stock (lo que queda de cada pieza)\n/bobinas · tus bobinas: marca, color, kilos y si están empezadas\n/poco · solo lo que hay que reponer\n/ventas · ventas de hoy y del mes\n/servicios · trabajos abiertos, visitas pendientes y lo que te deben\n/nuevo · apuntar un servicio (y /visita, /hecho, /acuenta, /cobrado)\n/resumen · todo junto\n/ayuda · este mensaje\n\n🔎 También puedes preguntarme por un producto con tus palabras, por ejemplo: <i>¿cuántos llaveros del Valencia me quedan?</i> o <i>/p imán Betis</i>',
     who: 'Hola. Tu número de chat es <code>{id}</code>.\nPara que te avise, pon este número en Taller3D Panel → Ajustes → Bot de Telegram (o pulsa «Buscar mi chat» allí).',
     noPrinters: 'No hay impresoras en la granja todavía.', printers: '🖨️ <b>Impresoras</b>',
     idle: 'libre', printing: 'imprimiendo', paused: 'en pausa', done: 'terminada', failed: 'fallida', prep: 'preparando', off: 'apagada',
@@ -50,9 +50,17 @@ const TXT = {
     jobOwe: 'faltan <b>{n}</b> por cobrar', jobDeps: 'a cuenta {n}', jobPrice: 'precio {n}', jobNoPrice: 'sin precio todavía', jobIsPaid: 'cobrado', st: { pendiente: 'pendiente', curso: 'en curso', listo: 'terminado', entregado: 'entregado' },
     svT: '🧰 <b>Servicios</b>', svOpen: '🔧 <b>Abiertos</b> ({n})', svOwe: '💶 <b>Por cobrar</b> ({n}): faltan <b>{total}</b>', svNone: '🧰 No tienes servicios pendientes: todo terminado y cobrado. 👌', svOff: '🧰 Los servicios están desactivados en Ajustes.',
     svDay: '📋 <b>Recordatorio</b>: tienes servicios pendientes',
+    pPart: '{n}ª parte', pPend: '🗓 {p} pendiente', pCur: '🗓 {p} en curso', pPlan: 'prevista {d}', pNoDate: 'sin fecha', pToday: '<b>hoy</b>',
+    svDone: '✅ <b>Terminados</b> en los últimos 7 días ({n})', svVisits: '🗓 <b>Próximas visitas</b>',
+    jobPart: '🗓 Servicio <b>{num}</b> ({what}): apuntada la {p}{d}', jobPartDone: '✅ Servicio <b>{num}</b> ({what}): {p} hecha',
+    jNew: '🧰 Apuntado el servicio <b>{num}</b>: {what}', jNewHelp: '🧰 Para apuntar un servicio escribe:\n<code>/nuevo Cliente; qué hay que hacer; precio</code>\nEj.: <i>/nuevo Ana García; colgar la lámpara del salón; 30</i>\nEmpieza por «manitas» o «informática» para elegir el tipo: <i>/nuevo informática Pepe; formatear el portátil; 40</i>',
+    jNext: 'Luego, con su número:\n/visita {n} 12/12 lo que falta · apunta otra visita (pendiente)\n/hecho {n} 2h lo que hiciste · la visita de hoy, hecha\n/acuenta {n} 10 bizum · un pago a cuenta\n/cobrado {n} · finalizado y cobrado',
+    jAsk: '🔎 Dime el número del servicio, por ejemplo: <i>{ex}</i>. Con /servicios ves los números.', jNotFound: '🔎 No encuentro el servicio «{q}». Con /servicios ves los números.',
+    jVisitOk: '🗓 Apuntada la {p} del servicio <b>{num}</b> ({what}){d}.', jDoneOk: '✅ {p} del servicio <b>{num}</b> ({what}) hecha hoy{h}.', jLeft: 'Quedan visitas pendientes: {l}', jAllDone: 'No quedan visitas pendientes. Cuando te pague: /cobrado {n}',
+    jPaidOk: '💶 Servicio <b>{num}</b> ({what}) finalizado y cobrado: <b>{total}</b> ({m}). 👌', jPaidAlready: '💶 El servicio <b>{num}</b> ya estaba cobrado.', jDepOk: '💶 Apuntado un pago a cuenta de <b>{a}</b> en el servicio <b>{num}</b> ({what}).', jDepAsk: '💶 Dime cuánto te ha pagado, por ejemplo: <i>/acuenta {n} 10 bizum</i>', jNoSvc: '🧰 Activa los servicios en Taller3D Panel → Administración → Servicios para apuntarlos desde aquí.', jBusy: 'No se pudo guardar. Inténtalo otra vez.',
     test: '✅ ¡Funciona! A partir de ahora {app} te avisará aquí.', unknown: 'No entiendo esa orden. Escribe /ayuda.',
     spT: '🧵 <b>Bobinas</b>: {n} · <b>{kg} kg</b> de filamento ({o} empezadas, {c} cerradas)', noSp: '🧵 No tienes bobinas apuntadas. Añádelas en Filamentos.', spOpen: 'empezada, quedan {g} g', spClosed: '{n} cerrada(s) de {g} g', spEmpty: 'agotada', spLowT: '⚠️ Quedan menos de {g} g', noBrand: 'sin marca',
-    cmds: [['estado', 'Cómo están las impresoras'], ['stock', 'Todo tu stock'], ['bobinas', 'Tus bobinas de filamento'], ['poco', 'Lo que hay que reponer'], ['ventas', 'Ventas de hoy y del mes'], ['servicios', 'Trabajos abiertos y lo que te deben'], ['resumen', 'Todo junto'], ['p', 'Buscar un producto (ej. /p llavero Valencia)'], ['ayuda', 'Qué sé hacer']],
+    cmds: [['estado', 'Cómo están las impresoras'], ['stock', 'Todo tu stock'], ['bobinas', 'Tus bobinas de filamento'], ['poco', 'Lo que hay que reponer'], ['ventas', 'Ventas de hoy y del mes'], ['servicios', 'Trabajos abiertos y lo que te deben'], ['nuevo', 'Apuntar un servicio'], ['visita', 'Apuntar otra visita de un servicio'], ['hecho', 'La visita de hoy, hecha'], ['cobrado', 'Servicio finalizado y cobrado'], ['resumen', 'Todo junto'], ['p', 'Buscar un producto (ej. /p llavero Valencia)'], ['ayuda', 'Qué sé hacer']],
   },
   en: {
     start: '🖨️ <b>{name}</b> has started printing',
@@ -68,7 +76,7 @@ const TXT = {
     file: '📄 {file}', left: '⏱️ {t} left', took: '⏱️ It took {t}', layer: 'layer {a} of {b}', at: 'at {pct} %',
     stockOut: '📦 <b>{name}</b> is out of stock', stockLow: '📦 <b>{name}</b> is running low: {n} (warning at {min})',
     sale: '🛒 New sale <b>{num}</b>: <b>{total}</b>', saleBy: 'sold by {who}', salePend: 'unpaid',
-    help: '👋 I am the <b>{app}</b> bot. I let you know when a printer starts, reaches the halfway mark, finishes or fails, when a part runs out of stock, when a sale comes in and about your services (new jobs, finished ones and what is still owed).\n\nYou can ask me:\n/status · how the printers are doing\n/stock · all your stock (what is left of each part)\n/spools · your spools: brand, colour, kilos and whether they are open\n/low · only what needs restocking\n/sales · sales today and this month\n/services · open jobs and what you are owed\n/summary · everything at once\n/help · this message\n\n🔎 You can also ask me about a product in your own words, for example: <i>how many Valencia keychains are left?</i> or <i>/p magnet Betis</i>',
+    help: '👋 I am the <b>{app}</b> bot. I let you know when a printer starts, reaches the halfway mark, finishes or fails, when a part runs out of stock, when a sale comes in and about your services (new jobs, finished ones and what is still owed).\n\nYou can ask me:\n/status · how the printers are doing\n/stock · all your stock (what is left of each part)\n/spools · your spools: brand, colour, kilos and whether they are open\n/low · only what needs restocking\n/sales · sales today and this month\n/services · open jobs and what you are owed\n/new · record a service (and /visit, /done, /deposit, /paid)\n/summary · everything at once\n/help · this message\n\n🔎 You can also ask me about a product in your own words, for example: <i>how many Valencia keychains are left?</i> or <i>/p magnet Betis</i>',
     who: 'Hi. Your chat number is <code>{id}</code>.\nTo get alerts, put this number in Taller3D Panel → Settings → Telegram bot (or press «Find my chat» there).',
     noPrinters: 'There are no printers in the farm yet.', printers: '🖨️ <b>Printers</b>',
     idle: 'idle', printing: 'printing', paused: 'paused', done: 'finished', failed: 'failed', prep: 'preparing', off: 'off',
@@ -81,19 +89,27 @@ const TXT = {
     jobOwe: '<b>{n}</b> still owed', jobDeps: 'paid on account {n}', jobPrice: 'price {n}', jobNoPrice: 'no price yet', jobIsPaid: 'paid', st: { pendiente: 'pending', curso: 'in progress', listo: 'finished', entregado: 'delivered' },
     svT: '🧰 <b>Services</b>', svOpen: '🔧 <b>Open</b> ({n})', svOwe: '💶 <b>To be paid</b> ({n}): <b>{total}</b> owed', svNone: '🧰 No pending services: everything is finished and paid. 👌', svOff: '🧰 Services are turned off in Settings.',
     svDay: '📋 <b>Reminder</b>: you have pending services',
+    pPart: 'part {n}', pPend: '🗓 {p} pending', pCur: '🗓 {p} in progress', pPlan: 'planned {d}', pNoDate: 'no date', pToday: '<b>today</b>',
+    svDone: '✅ <b>Finished</b> in the last 7 days ({n})', svVisits: '🗓 <b>Upcoming visits</b>',
+    jobPart: '🗓 Service <b>{num}</b> ({what}): {p} added{d}', jobPartDone: '✅ Service <b>{num}</b> ({what}): {p} done',
+    jNew: '🧰 Service <b>{num}</b> recorded: {what}', jNewHelp: '🧰 To record a service, write:\n<code>/new Customer; what needs doing; price</code>\nE.g.: <i>/new Ana García; hang the living room lamp; 30</i>\nStart with “handyman” or “IT” to choose the type: <i>/new IT Pepe; format the laptop; 40</i>',
+    jNext: 'Then, with its number:\n/visit {n} 12/12 what is left · add another visit (pending)\n/done {n} 2h what you did · today\'s visit, done\n/deposit {n} 10 bizum · a payment on account\n/paid {n} · finished and paid',
+    jAsk: '🔎 Tell me the service number, for example: <i>{ex}</i>. /services shows the numbers.', jNotFound: '🔎 I can\'t find service “{q}”. /services shows the numbers.',
+    jVisitOk: '🗓 Added {p} of service <b>{num}</b> ({what}){d}.', jDoneOk: '✅ Done today: {p} of service <b>{num}</b> ({what}){h}.', jLeft: 'Visits still pending: {l}', jAllDone: 'No visits left. When they pay you: /paid {n}',
+    jPaidOk: '💶 Service <b>{num}</b> ({what}) finished and paid: <b>{total}</b> ({m}). 👌', jPaidAlready: '💶 Service <b>{num}</b> was already paid.', jDepOk: '💶 Recorded a payment on account of <b>{a}</b> on service <b>{num}</b> ({what}).', jDepAsk: '💶 Tell me how much they paid, for example: <i>/deposit {n} 10 bizum</i>', jNoSvc: '🧰 Turn on services in Taller3D Panel → Administration → Services to record them from here.', jBusy: 'Could not save. Please try again.',
     test: '✅ It works! From now on {app} will send its alerts here.', unknown: "I don't understand that command. Type /help.",
     spT: '🧵 <b>Spools</b>: {n} · <b>{kg} kg</b> of filament ({o} open, {c} sealed)', noSp: '🧵 You have no spools yet. Add them in Filaments.', spOpen: 'open, {g} g left', spClosed: '{n} sealed of {g} g', spEmpty: 'empty', spLowT: '⚠️ Less than {g} g left', noBrand: 'no brand',
-    cmds: [['status', 'How the printers are doing'], ['stock', 'All your stock'], ['spools', 'Your filament spools'], ['low', 'What needs restocking'], ['sales', 'Sales today and this month'], ['services', 'Open jobs and what you are owed'], ['summary', 'Everything at once'], ['p', 'Find a product (e.g. /p keychain Valencia)'], ['help', 'What I can do']],
+    cmds: [['status', 'How the printers are doing'], ['stock', 'All your stock'], ['spools', 'Your filament spools'], ['low', 'What needs restocking'], ['sales', 'Sales today and this month'], ['services', 'Open jobs and what you are owed'], ['new', 'Record a service'], ['visit', 'Add another visit to a service'], ['done', 'Today\'s visit, done'], ['paid', 'Service finished and paid'], ['summary', 'Everything at once'], ['p', 'Find a product (e.g. /p keychain Valencia)'], ['help', 'What I can do']],
   },
 };
-const ALIAS = { estado: 'status', impresoras: 'status', granja: 'status', status: 'status', printers: 'status', stock: 'stock', inventario: 'stock', inventory: 'stock', poco: 'low', low: 'low', reponer: 'low', ventas: 'sales', sales: 'sales', servicios: 'services', servicio: 'services', trabajos: 'services', services: 'services', service: 'services', jobs: 'services', bobinas: 'spools', bobina: 'spools', filamento: 'spools', filamentos: 'spools', spools: 'spools', spool: 'spools', filament: 'spools', resumen: 'summary', summary: 'summary', ayuda: 'help', help: 'help', start: 'help', p: 'product', producto: 'product', productos: 'product', buscar: 'product', busca: 'product', cuantos: 'product', cuantas: 'product', product: 'product', find: 'product', id: 'id', chat: 'id' };
+const ALIAS = { nuevo: 'jnew', nuevoservicio: 'jnew', new: 'jnew', newservice: 'jnew', visita: 'jvisit', parte: 'jvisit', visit: 'jvisit', part: 'jvisit', hecho: 'jdone', hecha: 'jdone', done: 'jdone', cobrado: 'jpaid', finalizado: 'jpaid', paid: 'jpaid', acuenta: 'jdep', senal: 'jdep', deposit: 'jdep', estado: 'status', impresoras: 'status', granja: 'status', status: 'status', printers: 'status', stock: 'stock', inventario: 'stock', inventory: 'stock', poco: 'low', low: 'low', reponer: 'low', ventas: 'sales', sales: 'sales', servicios: 'services', servicio: 'services', trabajos: 'services', services: 'services', service: 'services', jobs: 'services', bobinas: 'spools', bobina: 'spools', filamento: 'spools', filamentos: 'spools', spools: 'spools', spool: 'spools', filament: 'spools', resumen: 'summary', summary: 'summary', ayuda: 'help', help: 'help', start: 'help', p: 'product', producto: 'product', productos: 'product', buscar: 'product', busca: 'product', cuantos: 'product', cuantas: 'product', product: 'product', find: 'product', id: 'id', chat: 'id' };
 
 const esc = s => String(s == null ? '' : s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
 const fill = (t, o) => t.replace(/\{(\w+)\}/g, (_, k) => o[k] == null ? '' : o[k]);
 const fmtMin = (m, lang) => { if (m == null || isNaN(m)) return ''; m = Math.round(m); return m >= 60 ? Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') + ' min' : m + ' min'; };
 
 const MNT = [['ejes', 'Limpiar y engrasar ejes y varillas', 'Clean and grease axes and rods', 200], ['boquilla', 'Limpiar la boquilla y el hotend', 'Clean the nozzle and hotend', 200], ['correas', 'Revisar la tensión de las correas', 'Check belt tension', 300], ['z', 'Engrasar los husillos del eje Z', 'Grease the Z-axis lead screws', 300], ['ventiladores', 'Limpiar ventiladores y quitar el polvo', 'Clean fans and remove dust', 500], ['ptfe', 'Revisar o cambiar el tubo PTFE', 'Check or replace the PTFE tube', 1000]];
-function createTelegram({ getMeta, setMeta, allData, livePrinters, appName: appNameFn = () => 'Taller3D Panel', version = '' }) {
+function createTelegram({ getMeta, setMeta, allData, saveDoc = null, newId = () => Math.random().toString(36).slice(2, 14), livePrinters, appName: appNameFn = () => 'Taller3D Panel', version = '' }) {
   const N = () => { try { return appNameFn() || 'Taller3D Panel'; } catch { return 'Taller3D Panel'; } };
   let cfg = load();
   let pollGen = 0, offset = 0, polling = false;
@@ -305,19 +321,36 @@ function createTelegram({ getMeta, setMeta, allData, livePrinters, appName: appN
     if (j.paid) return fill(t.jobPrice, { n: money(j.price) }) + ' · ' + t.jobIsPaid;
     return [fill(t.jobPrice, { n: money(j.price) }), dep > 0 && !j.paid ? fill(t.jobDeps, { n: money(dep) }) : '', owe > 0 ? fill(t.jobOwe, { n: money(owe) }) : ''].filter(Boolean).join(' · ');
   }
+  // Partes (visitas): [{s, e, h, n}] = empieza o fecha prevista, termina (0 = sin terminar), horas, qué se hizo
+  const jParts = j => Array.isArray(j.parts) ? j.parts : [];
+  const day0 = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
+  const sDay = x => x ? new Date(x).toLocaleDateString(cfg.lang === 'en' ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'short' }) : '';
+  const partSt = x => x.e ? 'done' : x.s && x.s < day0(Date.now()) + 864e5 ? 'cur' : 'pend';
+  const pName = k => fill(L().pPart, { n: k + 1 });
+  const pWhen = x => { const t = L(); return x.s ? (day0(x.s) === day0(Date.now()) ? t.pToday : fill(t.pPlan, { d: sDay(x.s) })) : t.pNoDate; };
+  /** «🗓 2ª parte pendiente · prevista 10 dic» de la primera visita sin terminar */
+  function partsLine(j) {
+    const l = jParts(j), k = l.findIndex(x => !x.e); if (k < 0) return '';
+    const x = l[k], t = L();
+    return partSt(x) === 'cur' ? fill(t.pCur, { p: pName(k) }) : fill(t.pPend, { p: pName(k) }) + ' · ' + pWhen(x);
+  }
   const openJ = j => j.status === 'pendiente' || j.status === 'curso' || !j.status;
   const oweJ = j => !openJ(j) && jobOwed(j) > 0;
   function servicesText(compact) {
     const t = L();
     if (!svcOn()) return compact ? '' : t.svOff;
     const js = Object.values(allData().jobs || {}).filter(jobOn).sort((a, b) => (a.date || 0) - (b.date || 0));
-    const open = js.filter(openJ), owe = js.filter(oweJ);
-    if (!open.length && !owe.length) return compact ? '' : t.svNone;
+    const open = js.filter(openJ), owe = js.filter(oweJ), wk = Date.now() - 7 * 864e5;
+    const done = compact ? [] : js.filter(j => !openJ(j) && !oweJ(j) && (+j.payDate || +j.date || 0) >= wk);
+    const visits = js.filter(j => !(j.paid && j.status === 'entregado')).flatMap(j => jParts(j).map((x, k) => ({ j, x, k }))).filter(o => !o.x.e && o.x.s && o.x.s >= day0(Date.now())).sort((a, b) => a.x.s - b.x.s);
+    if (!open.length && !owe.length) return compact ? '' : [t.svNone, done.length ? fill(t.svDone, { n: done.length }) + '\n' + done.slice(0, 10).map(j => `• <b>${jnum(j.num)}</b> ${jobWhat(j)} · ${jobMoney(j)}`).join('\n') : ''].filter(Boolean).join('\n\n');
     const d = x => x.date ? new Date(x.date).toLocaleDateString(cfg.lang === 'en' ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'short' }) : '';
-    const row = j => `• <b>${jnum(j.num)}</b> ${jobWhat(j)}${j.device ? ' · ' + esc(j.device) : ''}${d(j) ? ' · <i>' + d(j) + '</i>' : ''}\n    ${openJ(j) ? (t.st[j.status] || t.st.pendiente) + ' · ' : ''}${jobMoney(j)}`;
+    const row = j => `• <b>${jnum(j.num)}</b> ${jobWhat(j)}${j.device ? ' · ' + esc(j.device) : ''}${d(j) ? ' · <i>' + d(j) + '</i>' : ''}\n    ${openJ(j) ? (t.st[j.status] || t.st.pendiente) + ' · ' : ''}${jobMoney(j)}${partsLine(j) ? '\n    ' + partsLine(j) : ''}`;
     const out = [compact ? '' : t.svT];
     if (open.length) out.push(fill(t.svOpen, { n: open.length }) + '\n' + open.slice(0, 25).map(row).join('\n') + (open.length > 25 ? '\n' + fill(t.more, { n: open.length - 25 }) : ''));
     if (owe.length) out.push(fill(t.svOwe, { n: owe.length, total: money(owe.reduce((a, j) => a + jobOwed(j), 0)) }) + '\n' + owe.slice(0, 25).map(row).join('\n') + (owe.length > 25 ? '\n' + fill(t.more, { n: owe.length - 25 }) : ''));
+    if (visits.length) out.push(t.svVisits + '\n' + visits.slice(0, 10).map(o => `• ${day0(o.x.s) === day0(Date.now()) ? t.pToday : '<b>' + sDay(o.x.s) + '</b>'} · <b>${jnum(o.j.num)}</b> ${jobWhat(o.j)} · ${pName(o.k)}${o.x.n ? ' · ' + esc(String(o.x.n).slice(0, 80)) : ''}`).join('\n'));
+    if (done.length) out.push(fill(t.svDone, { n: done.length }) + '\n' + done.slice(0, 10).map(j => `• <b>${jnum(j.num)}</b> ${jobWhat(j)} · ${jobMoney(j)}`).join('\n'));
     return out.filter(Boolean).join('\n');
   }
   /** Un recordatorio al día (a las 9 de la mañana), solo si hay algo pendiente. La fecha se guarda: reiniciar no lo repite. */
@@ -333,7 +366,89 @@ function createTelegram({ getMeta, setMeta, allData, livePrinters, appName: appN
   }
   setInterval(() => { try { dailyCheck(); } catch (e) { console.error('Telegram:', e.message); } }, 5 * 60000).unref();
   setTimeout(() => { try { dailyCheck(); } catch { } }, 60000).unref();
+  // ---------- apuntar servicios desde el bot ----------
+  const PAYW = { efectivo: 'Efectivo', cash: 'Efectivo', tarjeta: 'Tarjeta', card: 'Tarjeta', bizum: 'Bizum', transferencia: 'Transferencia', transfer: 'Transferencia', banco: 'Transferencia', bank: 'Transferencia', paypal: 'PayPal' };
+  const numOf = s => { const m = String(s).match(/(\d+(?:[.,]\d+)?)/); return m ? +m[1].replace(',', '.') : 0; };
+  const payOf = s => { for (const w of norm(s).split(/[^a-z]+/)) if (PAYW[w]) return PAYW[w]; return ''; };
+  /** «12/12», «12-12-2026», «hoy», «mañana» → fecha (a mediodía). Sin año: este año, o el que viene si ya pasó hace tiempo. */
+  function dateOf(s) {
+    const n = norm(s), now = new Date();
+    const at = (y, m, d) => new Date(y, m, d, 12).getTime();
+    if (/\b(hoy|today)\b/.test(n)) return { t: at(now.getFullYear(), now.getMonth(), now.getDate()), m: n.match(/\b(hoy|today)\b/)[0] };
+    if (/\b(manana|tomorrow)\b/.test(n)) return { t: at(now.getFullYear(), now.getMonth(), now.getDate() + 1), m: s.match(/\b(mañana|manana|tomorrow)\b/i)[0] };
+    const m = s.match(/\b(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{2,4}))?\b/); if (!m) return null;
+    let y = m[3] ? +m[3] : now.getFullYear(); if (y < 100) y += 2000;
+    let t = at(y, +m[2] - 1, +m[1]); if (!m[3] && t < Date.now() - 60 * 864e5) t = at(y + 1, +m[2] - 1, +m[1]);
+    return isNaN(t) ? null : { t, m: m[0] };
+  }
+  function findJob(arg, ex) {
+    const t = L(), m = String(arg).match(/^\s*(?:s\s*-?\s*)?0*(\d+)\b/i);
+    if (!m) return { err: fill(t.jAsk, { ex }) };
+    const j = Object.values(allData().jobs || {}).find(x => +x.num === +m[1]);
+    if (!j) return { err: fill(t.jNotFound, { q: esc(m[0].trim()) }) };
+    return { j: JSON.parse(JSON.stringify(j)), rest: String(arg).slice(m[0].length).trim() };
+  }
+  const store = j => { const id = j.id; const d = { ...j }; delete d.id; saveDoc('jobs', id, d); return d; };
+  const pendList = j => jParts(j).map((x, k) => ({ x, k })).filter(o => !o.x.e).map(o => pName(o.k) + ' (' + pWhen(o.x).replace(/<[^>]+>/g, '') + ')').join(', ');
+  const sumHours = j => { const h = +jParts(j).reduce((a, x) => a + (+x.h || 0), 0).toFixed(2); if (h > 0) j.hours = h; };
+  function jobCmd(cmd, arg) {
+    const t = L(), en = cfg.lang === 'en';
+    if (!saveDoc) return t.unknown;
+    if (!svcOn()) return t.jNoSvc;
+    const now = Date.now(), today = new Date(new Date().setHours(12, 0, 0, 0)).getTime();
+    try {
+      if (cmd === 'jnew') {
+        let a = String(arg || '').trim(); if (!a) return t.jNewHelp;
+        const c = mainCfg(); let cats = svcMan(c) ? ['Manitas'] : ['Otro'];
+        const pm = norm(a).match(/^(manitas|handyman|informatica|it|ordenador|pc)\b\s*/);
+        if (pm) { cats = /^(manitas|handyman)/.test(pm[1]) ? ['Manitas'] : ['Otro']; a = a.slice(pm[0].length).trim(); }
+        let bits = a.split(';').map(x => x.trim()); if (bits.length === 1) bits = ['', bits[0]];
+        let [cli, desc = '', price = ''] = bits; if (!price && /^\d+(?:[.,]\d+)?\s*€?$/.test(desc)) { price = desc; desc = ''; }
+        const custs = Object.entries(allData().customers || {}).map(([id, x]) => ({ id, ...x })), nc = norm(cli);
+        const cu = nc ? (custs.find(x => norm(x.name) === nc) || (custs.filter(x => norm(x.name).includes(nc)).length === 1 ? custs.find(x => norm(x.name).includes(nc)) : null)) : null;
+        const pr = +numOf(price).toFixed(2), num = Math.max(0, ...Object.values(allData().jobs || {}).map(x => +x.num || 0)) + 1;
+        const j = { id: newId(), num, date: today, customerId: cu ? cu.id : '', customerName: cu ? cu.name : cli, cats, type: cats.join(' + '), device: '', brand: '', desc, status: 'pendiente', price: pr, priceMan: pr > 0, tip: 0, cost: 0, mat: 0, mats: [], hours: 0, paid: false, method: 'Efectivo', payDate: 0, notes: '', photos: [], deps: [], parts: [], by: 'telegram' };
+        store(j);
+        return [fill(t.jNew, { num: jnum(num), what: jobWhat(j) }), desc ? '📝 ' + esc(desc) : '', '💶 ' + jobMoney(j)].filter(Boolean).join('\n') + '\n\n' + fill(t.jNext, { n: num });
+      }
+      const ex = { jvisit: (en ? '/visit' : '/visita') + ' 2 12/12', jdone: (en ? '/done' : '/hecho') + ' 2 2h', jpaid: (en ? '/paid' : '/cobrado') + ' 2', jdep: (en ? '/deposit' : '/acuenta') + ' 2 10' }[cmd];
+      const f = findJob(arg, ex); if (f.err) return f.err;
+      const j = f.j, num = jnum(j.num), what = jobWhat(j); let rest = f.rest; j.parts = jParts(j).slice();
+      if (cmd === 'jvisit') {
+        const d = dateOf(rest); if (d) rest = rest.replace(d.m, '').trim();
+        j.parts.push({ s: d ? d.t : 0, e: 0, h: 0, n: rest.replace(/^[:\-·,\s]+/, '') });
+        if (j.status === 'listo' || j.status === 'entregado') j.status = 'curso';
+        store(j); const k = j.parts.length - 1;
+        return fill(t.jVisitOk, { p: pName(k), num, what, d: ' · ' + pWhen(j.parts[k]) });
+      }
+      if (cmd === 'jdone') {
+        const hm = rest.match(/(\d+(?:[.,]\d+)?)\s*(?:h|horas?|hours?)\b/i); let h = 0; if (hm) { h = +hm[1].replace(',', '.'); rest = rest.replace(hm[0], '').trim(); }
+        const note = rest.replace(/^[:\-·,\s]+/, ''); let k = j.parts.findIndex(x => !x.e);
+        if (k < 0) { j.parts.push({ s: today, e: today, h, n: note }); k = j.parts.length - 1; }
+        else { const x = j.parts[k]; if (!x.s || x.s > today) x.s = today; x.e = today; if (h) x.h = h; if (note) x.n = x.n ? x.n + ' · ' + note : note; }
+        sumHours(j); const left = pendList(j); if (!j.paid) j.status = left ? 'curso' : 'listo';
+        store(j);
+        return [fill(t.jDoneOk, { p: pName(k), num, what, h: h ? ' (' + String(h).replace('.', en ? '.' : ',') + ' h)' : '' }), '💶 ' + jobMoney(j), left ? fill(t.jLeft, { l: esc(left) }) : fill(t.jAllDone, { n: j.num })].join('\n');
+      }
+      if (cmd === 'jpaid') {
+        if (j.paid && j.status === 'entregado') return fill(t.jPaidAlready, { num });
+        j.parts.forEach(x => { if (!x.e) { if (!x.s || x.s > today) x.s = today; x.e = today; } });
+        sumHours(j); j.status = 'entregado'; j.paid = true; j.method = payOf(rest) || j.method || 'Efectivo'; j.payDate = j.payDate || now;
+        store(j);
+        return fill(t.jPaidOk, { num, what, total: money((+j.price || 0) + (+j.tip || 0)), m: esc(j.method) });
+      }
+      if (cmd === 'jdep') {
+        const a = +numOf(rest).toFixed(2); if (!(a > 0)) return fill(t.jDepAsk, { n: j.num });
+        j.deps = (j.deps || []).concat([{ d: now, a, m: payOf(rest) || 'Efectivo' }]);
+        if (+j.price > 0 && depSum(j.deps) >= +j.price - 0.004) { j.paid = true; j.payDate = j.payDate || now; const x = +(depSum(j.deps) - (+j.price || 0)).toFixed(2); if (x > 0) j.tip = x; }
+        store(j);
+        return fill(t.jDepOk, { a: money(a), num, what }) + '\n💶 ' + jobMoney(j);
+      }
+    } catch (e) { console.error('Telegram:', e.message); return t.jBusy; }
+    return t.unknown;
+  }
   function answer(cmd, arg = '') {
+    if (/^j(new|visit|done|paid|dep)$/.test(cmd)) return jobCmd(cmd, arg);
     const t = L();
     switch (cmd) {
       case 'status': return statusText();
@@ -460,6 +575,9 @@ function createTelegram({ getMeta, setMeta, allData, livePrinters, appName: appN
       // Un solo mensaje por guardado: cobrado > cambio de estado > pago a cuenta
       if (next.paid && !prev.paid) return notify(fill(t.jobPaid, { num, what, total: money((+next.price || 0) + (+next.tip || 0)) }));
       if (next.status !== prev.status && next.status && next.status !== 'pendiente') return notify(fill(t.jobSt, { num, what, st: t.st[next.status] || esc(next.status) }) + '\n💶 ' + jobMoney(next));
+      const pa = jParts(prev), pb = jParts(next), kd = pb.findIndex((x, k) => x.e && !(pa[k] && pa[k].e));
+      if (kd >= 0) return notify(fill(t.jobPartDone, { num, what, p: pName(kd) }) + '\n💶 ' + jobMoney(next) + (partsLine(next) ? '\n' + partsLine(next) : ''));
+      if (pb.length > pa.length) { const x = pb[pb.length - 1]; return notify(fill(t.jobPart, { num, what, p: pName(pb.length - 1), d: x.e ? '' : ' · ' + pWhen(x) })); }
       const dp = +(depSum(next.deps) - depSum(prev.deps)).toFixed(2);
       if (dp > 0 && !next.paid) return notify(fill(t.jobDep, { a: money(dp), num, what }) + '\n💶 ' + jobMoney(next));
     }
