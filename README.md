@@ -126,6 +126,7 @@ Los dos incluyen sus trabajos con cliente y estado, **pagos a cuenta**, **fotos*
   - Las horas de todas las partes **se suman solas** en «Horas trabajadas» y el precio se calcula con ellas.
   - En la lista de Servicios se ve, por ejemplo, **«🗓 2 partes (2ª pendiente 10 dic)»**. Lo que el cliente va pagando sigue en **«Pagos a cuenta»**, con lo que falta («Pagado 20 € de 30 € · faltan 10 €»).
   - El botón **«✓ Finalizado y cobrado»** cierra las partes que queden, deja el trabajo **entregado y cobrado** y lo guarda de una vez.
+  - La caja de **«Qué se hizo»** de cada parte sale grande, con letra normal, y **crece sola** al escribir (también se puede estirar con la esquina).
   - La fecha del trabajo se llama ahora **«Fecha de inicio»**, y las partes salen también en el **resguardo**.
 - **El bot de Telegram apunta servicios.** Escríbele `/nuevo Ana García; colgar la lámpara; 30` y queda apuntado (empieza por «manitas» o «informática» para elegir el tipo). Luego, con el número del servicio: `/visita 2 12/12 lo que falta` (otra visita pendiente), `/hecho 2 2h lo que hiciste` (la visita de hoy, hecha), `/acuenta 2 10 bizum` (un pago a cuenta) y `/cobrado 2` (finalizado y cobrado). Todo sale al momento en la web.
 - **`/servicios` en el bot** dice también la **visita pendiente** de cada trabajo, las **próximas visitas** con su fecha y los **terminados** de la última semana. Y te avisa cuando apuntas o terminas una parte desde la web.

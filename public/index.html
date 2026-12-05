@@ -9,11 +9,11 @@
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="i18n.js?v=1.0.143"></script>
+<script src="i18n.js?v=1.0.144"></script>
 <script>window.T=window.T||(s=>s);window.TL=window.TL||(s=>s);window.T3D_LANG=window.T3D_LANG||'es';window.T3D_LOCALE=window.T3D_LOCALE||T3D_LOCALE;window.setLang=window.setLang||(()=>{})</script>
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/JsBarcode.all.min.js"></script>
-<script src="filcat.js?v=1.0.143"></script>
+<script src="filcat.js?v=1.0.144"></script>
 <script src="vendor/jsQR.js"></script>
 <style>
 /* VOICE: panel de gestión personal, limpio y tranquilo, cifras grandes y claras
@@ -2978,9 +2978,11 @@ depBox('jdep',jdeps,()=>+f.price.value||0,depSync);f.price.addEventListener('inp
  const parts=jParts(j).map(x=>({s:ymd(x.s),e:ymd(x.e),h:x.h||'',n:x.n||''}));
  const finSync=()=>{$('#jfin').hidden=f.paid.value==='1'&&(f.status.value==='listo'||f.status.value==='entregado')};
  const partHrs=()=>{const h=+parts.reduce((t,x)=>t+(+x.h||0),0).toFixed(2);$('#jptot').textContent=parts.length?(h?T('Total: {} h en {} partes').replace('{}',String(h).replace('.',',')).replace('{}',parts.length):''):T('Aún no hay partes. Pulsa «+ Añadir parte» cada vez que vayas.');if(h&&Math.abs(h-(+f.hours.value||0))>0.004){f.hours.value=h;f.hours.oninput&&f.hours.oninput()}};
- const partPaint=()=>{$('#jparts').innerHTML=parts.map((x,k)=>`<div style="border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:8px;background:var(--card)"><div style="display:flex;gap:8px;align-items:center"><b>${esc(jpOrd(k))}</b><span data-jpt="${k}">${jpTag(x)}</span><button type="button" class="btn gh" data-jpx="${k}" aria-label="${esc(T('Quitar parte'))}" style="margin-left:auto;padding:0 12px;min-height:32px">✕</button></div><div class="f3"><label>Empieza o fecha prevista<input type="date" data-jps="${k}" value="${esc(x.s)}"></label><label>Termina<input type="date" data-jpe="${k}" value="${esc(x.e)}"></label><label>Horas<input type="number" step="0.25" min="0" inputmode="decimal" data-jph="${k}" value="${esc(x.h)}" placeholder="0"></label></div><label>Qué se hizo<textarea rows="2" data-jpn="${k}">${esc(x.n)}</textarea></label></div>`).join('');partHrs()};
+ const partPaint=()=>{$('#jparts').innerHTML=parts.map((x,k)=>`<div style="border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:8px;background:var(--card)"><div style="display:flex;gap:8px;align-items:center"><b>${esc(jpOrd(k))}</b><span data-jpt="${k}">${jpTag(x)}</span><button type="button" class="btn gh" data-jpx="${k}" aria-label="${esc(T('Quitar parte'))}" style="margin-left:auto;padding:0 12px;min-height:32px">✕</button></div><div class="f3"><label>Empieza o fecha prevista<input type="date" data-jps="${k}" value="${esc(x.s)}"></label><label>Termina<input type="date" data-jpe="${k}" value="${esc(x.e)}"></label><label>Horas<input type="number" step="0.25" min="0" inputmode="decimal" data-jph="${k}" value="${esc(x.h)}" placeholder="0"></label></div><label style="width:100%">Qué se hizo<textarea rows="4" data-jpn="${k}" style="width:100%;min-height:120px;resize:vertical;line-height:1.45;color:var(--ink);overflow:hidden">${esc(x.n)}</textarea></label></div>`).join('');partHrs();requestAnimationFrame(()=>$('#jparts').querySelectorAll('[data-jpn]').forEach(jpGrow))};
  $('#jpadd').onclick=()=>{const today=ymd(Date.now());parts.push({s:parts.length?today:(f.date.value||today),e:'',h:'',n:''});if(f.status.value==='pendiente')f.status.value='curso';partPaint();const l=$('#jparts').querySelectorAll('[data-jpn]');l[l.length-1].focus()};
- $('#jparts').oninput=e=>{const a=e.target.dataset,v=e.target.value;if(a.jps!=null)parts[+a.jps].s=v;if(a.jpe!=null){parts[+a.jpe].e=v;}if(a.jps!=null||a.jpe!=null){const k=a.jps!=null?a.jps:a.jpe,t=$('#jparts').querySelector(`[data-jpt="${k}"]`);if(t)t.innerHTML=jpTag(parts[+k])}if(a.jph!=null){parts[+a.jph].h=v;partHrs()}if(a.jpn!=null)parts[+a.jpn].n=v};
+ $('#jparts').oninput=e=>{const a=e.target.dataset,v=e.target.value;if(a.jps!=null)parts[+a.jps].s=v;if(a.jpe!=null){parts[+a.jpe].e=v;}if(a.jps!=null||a.jpe!=null){const k=a.jps!=null?a.jps:a.jpe,t=$('#jparts').querySelector(`[data-jpt="${k}"]`);if(t)t.innerHTML=jpTag(parts[+k])}if(a.jph!=null){parts[+a.jph].h=v;partHrs()}if(a.jpn!=null){parts[+a.jpn].n=v;jpGrow(e.target)}};
+ /* El texto de cada parte sale grande y crece solo al escribir (y se puede estirar con la esquina) */
+ function jpGrow(t){t.style.height='auto';t.style.height=Math.max(120,t.scrollHeight+2)+'px'}
  $('#jparts').onclick=e=>{const x=e.target.closest('[data-jpx]');if(x){parts.splice(+x.dataset.jpx,1);partPaint()}};partPaint();
  f.paid.addEventListener('change',finSync);f.status.addEventListener('change',finSync);finSync();
  $('#jfin').onclick=()=>{const today=ymd(Date.now());parts.forEach(x=>{if(!x.e){if(!x.s||x.s>today)x.s=today;x.e=today}});f.status.value='entregado';f.paid.value='1';f.requestSubmit?f.requestSubmit():$('#okj').click()};
@@ -4049,7 +4051,7 @@ function editUser(u){const isNew=!u;u=u||{name:'',username:'',role:'editor',acti
  const d=$('#delu');if(d)d.onclick=()=>confirmBox('¿Borrar el usuario @'+u.username+'?',async()=>{if(IN_ARTIFACT){if(u.role==='admin'&&S.appusers.filter(x=>x.role==='admin').length<=1){toast('Tiene que quedar al menos un administrador');return}await del('appusers',u.id);return}await api('DELETE','api/users/'+encodeURIComponent(u.id))})}
 
 /* ======================= AJUSTES ======================= */
-const WEB_VERSION='1.0.143';
+const WEB_VERSION='1.0.144';
 const appVersion=()=>(navigator.userAgent.match(/Taller3DPanelAndroid\/([\d.]+)/)||[])[1];
 const REPO_URL='https://github.com/iaonlineapps/taller3dpanel',APK_URL='app/Taller3DPanel.apk';
 /* La APK viaja con la web (public/app/): version.json dice cuál es la última. Si abres la web desde una app
@@ -4062,6 +4064,7 @@ async function appUpdateCheck(){const mine=appVersion();if(!mine)return;let v=''
 const webVer=()=>SRV.version||WEB_VERSION;
 /* Novedades de la web (las de la app Android van en android/NOVEDADES.md) */
 const NEWS=[
+ ['1.0.144',["**El texto de cada parte se ve grande.** En «Partes del trabajo (visitas)», la caja de «Qué se hizo» sale ya grande, con letra normal y bien legible, y **crece sola** mientras escribes. Si quieres, también la puedes estirar con la esquina."]],
  ['1.0.143',["**Servicios en varias partes (visitas).** Si un trabajo de Manitas o de informática lo haces en varios días, al abrirlo tienes un apartado nuevo, **«Partes del trabajo (visitas)»**. Con **«+ Añadir parte»** apuntas cada visita: **cuándo empieza** (o la fecha prevista), **cuándo termina**, las **horas** y **qué se hizo**. Una visita que aún no has hecho la dejas sin «Termina» y sale como **pendiente** (con su fecha o sin fecha). Las horas de todas las partes se suman solas y el precio se calcula con ellas. En la lista de Servicios ves, por ejemplo, **«🗓 2 partes (2ª pendiente)»**, y lo que te van pagando sigue en **«Pagos a cuenta»** con lo que falta. Cuando acabas, el botón **«✓ Finalizado y cobrado»** cierra las partes, lo marca entregado y cobrado y lo guarda. La fecha del trabajo ahora se llama **«Fecha de inicio»**, y las partes salen también en el resguardo.","**El bot de Telegram apunta servicios.** Escríbele **/nuevo Ana García; colgar la lámpara; 30** y queda apuntado el trabajo (empieza por «manitas» o «informática» para elegir el tipo). Luego, con su número: **/visita 2 12/12 lo que falta** apunta otra visita pendiente, **/hecho 2 2h lo que hiciste** marca la visita de hoy como hecha, **/acuenta 2 10 bizum** apunta un pago a cuenta y **/cobrado 2** lo deja finalizado y cobrado. Todo sale al momento en la web. **/servicios** ahora te dice también la visita pendiente de cada trabajo, las **próximas visitas** con su fecha y los **terminados** de la última semana, y te avisa cuando apuntas o terminas una parte."]],
  ['1.0.142',["**Fotos oficiales para las bobinas que ya tenías.** En **Filamentos** hay un botón nuevo, **«📷 Poner fotos oficiales»**. Repasa todas tus bobinas, las empareja con el catálogo por marca, tipo y color (aunque estén escritas en minúsculas o en español, como «negro» o «rojo») y les pone la foto oficial de la marca. Al final te dice cuántas tienen foto, cuántas son nuevas y cuáles no ha podido emparejar, y por qué."]],
  ['1.0.141',["**Más fotos oficiales de filamentos:** Kingroon, Geeetech, Tinmorry, FlashForge y Kexcelled."]],
