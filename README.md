@@ -128,7 +128,7 @@ Los dos incluyen sus trabajos con cliente y estado, **pagos a cuenta**, **fotos*
 - **Lo que ganas en cada pedido:** debajo del total, **lo que cobras, lo que te cuesta y lo que ganas** (en € y en %). Si cobras menos de lo que te cuesta, sale **«Pierdes»** en rojo con un aviso. En la lista de pedidos también sale lo que ganas en cada uno.
 - **Panel por fechas:** con el filtro de 7 días (o el que tengas), al pulsar **Ingresos cobrados** salen solo los tickets cobrados en esos días, **los más recientes primero**, con el total arriba. «✕ Ver todos» los enseña otra vez todos.
 - **Filamentos de Elegoo completos:** todas sus líneas de la web oficial (PLA, PLA+, Rapid PLA+, PLA Matte de 14 colores, Silk, PETG, TPU, ASA, PAHT-CF…), **27 tipos y 288 colores**.
-- **Fotos oficiales de los filamentos:** al elegir un filamento del catálogo sale la foto de la bobina de la web de la marca, y cada color con su foto (al tocarla se ve en grande). Ya están Elegoo, Eryone, Polymaker, Overture, Anycubic, Sunlu, SainSmart, Kingroon, Geeetech, Tinmorry, FlashForge y Kexcelled. Las fotos las descarga el servidor la primera vez (necesita internet) y luego las guarda.
+- **Fotos oficiales de los filamentos:** al elegir un filamento del catálogo sale la foto de la bobina de la web de la marca, y cada color con su foto (al tocarla se ve en grande). Ya están Elegoo, Eryone, Polymaker, Overture, Anycubic, Sunlu, SainSmart, Kingroon, Geeetech, Tinmorry, FlashForge y Kexcelled. Las fotos las descarga el servidor la primera vez (necesita internet) y luego las guarda. En **Filamentos**, el botón **«📷 Poner fotos oficiales»** repasa las bobinas que ya tenías, las empareja con el catálogo por marca, tipo y color (aunque estén en minúsculas o en español) y te dice cuáles no ha podido emparejar y por qué.
 
 | | |
 |---|---|
@@ -148,6 +148,8 @@ Los dos incluyen sus trabajos con cliente y estado, **pagos a cuenta**, **fotos*
 | **In English:** «Clear calculator» | **In English:** what you earn on each order |
 | <img src="docs/capturas/novedades-2026-12-04/fechas-movil-en-2-ingresos.png" width="260" alt="Dashboard by dates on mobile"> | <img src="docs/capturas/novedades-2026-12-04/servidor-movil-en.png" width="260" alt="USB printer on the server, on mobile"> |
 | **In English:** paid income by dates | **In English:** USB printer on the server |
+| ![Poner fotos oficiales a tus bobinas](docs/capturas/filamentos-fotos-oficiales.png) | <img src="docs/capturas/movil-filamentos-fotos.png" width="260" alt="Fotos oficiales en el móvil"> |
+| **«📷 Poner fotos oficiales»** a las bobinas que ya tenías | **Fotos oficiales**, en el móvil |
 
 ### Antes
 
@@ -383,7 +385,7 @@ SQLite database inside your installation. The interface is in Spanish.
 
 **Lithophane spheres:** a built-in generator of lithophane spheres for globe LEDs: upload a photo, pick your LED and hole size, choose the printer and the part name in «3 · Generate» and download a zip with the 3MF (with that printer's settings) and the STL, plus an LED fit test. It follows the app theme, in light and dark mode.
 
-**New on 4 December 2026:** the app can run on a **mini PC** (texts now say «the server» instead of «the Raspberry Pi»), USB receipt and label printers plugged into that server, the browser no longer autofills the Telegram bot token with your saved password, a **«Clear calculator»** button, **what you earn on each order** (and «You lose» in red), **dashboard by dates** (paid income shows only that period's tickets, newest first), the full **Elegoo** catalogue (27 types, 288 colours) and **official filament photos** from each brand's website.
+**New on 4 December 2026:** the app can run on a **mini PC** (texts now say «the server» instead of «the Raspberry Pi»), USB receipt and label printers plugged into that server, the browser no longer autofills the Telegram bot token with your saved password, a **«Clear calculator»** button, **what you earn on each order** (and «You lose» in red), **dashboard by dates** (paid income shows only that period's tickets, newest first), the full **Elegoo** catalogue (27 types, 288 colours) and **official filament photos** from each brand's website, with an **«Add official photos»** button that matches the spools you already had (brand, type and colour, even in Spanish) and lists the ones it could not match.
 
 **Recent additions:** multi-colour 3MF (each colour with its spool and price per kg, colour changes, purge and time, cost worked out on upload), 3MF beds (plates) saved with each part and created in an order with one button, duplicate orders/jobs/parts, profit per part (€ and %), sell from a part asking who it is for and with a past date, share by Instagram, WhatsApp and Telegram, printer hours and **maintenance reminders** every X hours (axes, lead screws, nozzle, belts, fans, PTFE) on the dashboard and Telegram.
 
