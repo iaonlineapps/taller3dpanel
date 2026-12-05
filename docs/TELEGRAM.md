@@ -123,6 +123,7 @@ pueden **pausar, seguir y parar** desde la app.
 | Lo que pasa | Qué hacer |
 |---|---|
 | «Telegram no reconoce ese token» | Cópialo otra vez entero de BotFather (con el número, los dos puntos y todo lo de después). |
+| «El token del bot no es válido» y tú no lo has cambiado | Era el navegador, que rellenaba el campo con tu contraseña guardada. Desde la versión 1.0.135 ya no lo hace: borra lo que haya en «Token del bot», pega el de BotFather y guarda. |
 | «No encuentro tu chat» | Abre tu bot, pulsa **Iniciar**, escríbele `hola` y vuelve a pulsar «Buscar mi chat». |
 | «No se ha podido conectar con Telegram» | El servidor no tiene Internet o un cortafuegos bloquea `api.telegram.org`. |
 | «Este bot ya lo está usando otro programa» | El mismo bot está puesto en otro sitio. Crea un bot nuevo solo para el taller. |
@@ -159,7 +160,7 @@ Use a bot **only for the workshop**: if another program uses the same bot, it wi
 
 Sign in as **administrator** and go to **Administration → Telegram bot**:
 
-1. Paste the **token**.
+1. Paste the **token**. (The browser no longer autofills this field with your saved password.)
 2. Press **Find my chat** (your chat number is filled in).
 3. Choose the bot **language** and **which alerts** you want.
 4. Press **Test** (you get a “It works!” message) and then **Save**.

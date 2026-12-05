@@ -3,7 +3,7 @@
 ![Taller3D Panel: tu taller de impresión 3D, bajo control](docs/promo/taller3dpanel-github-1280x640.png)
 
 Gestión completa para tu **taller de impresión 3D** (y tu **servicio informático**), en tu propio
-servidor: una Raspberry Pi o cualquier ordenador con Docker. Controla el **stock de tus piezas con
+servidor: un mini PC, una Raspberry Pi o cualquier ordenador con Docker. Controla el **stock de tus piezas con
 foto**, vende con **lector de códigos QR y de barras**, genera **tickets y presupuestos con el logo de tu
 empresa**, calcula **cuánto te cuesta cada impresión** a partir de un STL, 3MF o STEP y lleva las cuentas de
 **clientes, gastos y colaboradores**. Con modo claro y oscuro, **app para Android** y todos los datos en
@@ -25,18 +25,19 @@ una base de datos SQLite propia, dentro de tu instalación.
 
 - **Panel:** ingresos cobrados, gastos y beneficio con su gráfica, lo que te deben, piezas más
   vendidas, quién gasta más (clientes y colaboradores), ventas y gastos por categoría, uso de cada
-  impresora y lo que hay que reponer. Por periodos: 7 días, 1 mes, 3 meses, 1 año o todo.
+  impresora y lo que hay que reponer. Por periodos: 7 días, 1 mes, 3 meses, 1 año o todo. Al pulsar
+  **Ingresos cobrados** salen solo los tickets de ese periodo, los más recientes primero.
 - **Vender:** caja con lector QR / código de barras (USB, Bluetooth o la cámara del móvil), sonido al
   escanear, cantidad, efectivo con cálculo del cambio, tarjeta, Bizum, transferencia o **a deber**
   (pendiente de cobro). Pieza rápida con foto y cliente nuevo sin salir de la venta.
 - **Tickets** numerados con código de barras, logo y datos de tu empresa (NIF, dirección, IVA
-  desglosado). Botón **«Imprimir»**: sale directamente en la impresora de tickets o etiquetas de la
-  Raspberry, adaptado al ancho del papel (rollo continuo de 62, 54, 58 u 80 mm, o etiqueta de largo fijo),
+  desglosado). Botón **«Imprimir»**: sale directamente en la impresora de tickets o etiquetas del
+  servidor (enchufada por USB al mini PC o a la Raspberry), adaptado al ancho del papel (rollo continuo de 62, 54, 58 u 80 mm, o etiqueta de largo fijo),
   o en **A4** en una impresora normal; si no está, se abre la ventana de imprimir. También se descargan,
   se copian o se envían por WhatsApp. Se pueden anular (el stock vuelve solo) y, una vez anulados, borrar.
   Al leer el código de barras de un ticket impreso se abre ese ticket, desde cualquier pantalla.
-- **Impresoras de etiquetas y tickets por USB:** al actualizar con `update.sh`, la Raspberry (o el PC con
-  Linux donde esté instalada) instala sola las impresoras enchufadas por USB con `impresoras.sh`:
+- **Impresoras de etiquetas y tickets por USB:** al actualizar con `update.sh`, el servidor (el mini PC, la
+  Raspberry o el PC con Linux donde esté instalada) instala sola las impresoras enchufadas por USB con `impresoras.sh`:
   **Brother QL** (QL-700, QL-800, QL-810W, QL-820NWB… con rollos DK: 62 mm continuo, 54 mm, 62 × 29,
   62 × 100 y 29 × 90 mm) y **térmicas de tickets ESC/POS** de 80 o 58 mm (Xprinter, Epson TM, POS-80…).
   Avisa si la Brother está en modo «Editor Lite». Las **etiquetas** de piezas y de las impresoras de la
@@ -52,12 +53,14 @@ una base de datos SQLite propia, dentro de tu instalación.
   «Vender» y salen aparte en el Panel y en el `/stock` del bot.
 - **Diseños 3D:** ideas por diseñar, modelos en marcha y piezas terminadas.
 - **Filamentos:** catálogo de Bambu Lab, Prusament, Smart Materials 3D, Winkle, Polymaker, eSun, Sunlu,
-  Elegoo, Creality, SainSmart, Fiberlogy y genéricos. Lo que queda de cada bobina y **alta leyendo el
+  Elegoo (completo: 27 tipos y 288 colores), Creality, SainSmart, Fiberlogy y genéricos, con la **foto oficial
+  de cada bobina** y de cada color sacada de la web de la marca. Lo que queda de cada bobina y **alta leyendo el
   QR de la bobina**.
 - **Calculadora de impresión:** sube un **STL, 3MF o STEP** (el de Fusion 360). Si el 3MF está laminado en Bambu Studio usa sus
   gramos y su tiempo exactos; si no, los estima con el **perfil de tu impresora** (consumo, velocidad,
   boquilla, relleno, paredes, precio y vida útil). Calcula filamento, desperdicio, luz, desgaste,
-  fallos, tu trabajo y extras, y te da el precio recomendado con tu margen.
+  fallos, tu trabajo y extras, y te da el precio recomendado con tu margen. El botón **«🗑 Vaciar
+  calculadora»** lo deja todo como nuevo para empezar con otra pieza.
 - **Presupuestos** con tu logo, IVA, condiciones e IBAN. Se envían por WhatsApp y con un toque pasan a
   venta.
 - **Pedidos** de clientes: piezas, fecha de entrega, archivos del encargo y **fotos de cómo ha quedado**
@@ -66,7 +69,8 @@ una base de datos SQLite propia, dentro de tu instalación.
   **Muestras** («Ya hechas») que se descuentan de lo que falta por imprimir. **«Pasar a taller»** manda
   las piezas a la cola del Modo taller, también **en tandas** (por ejemplo 5 + 4), cada una a la impresora
   que elijas; un 3MF solo se ofrece a la impresora para la que se laminó. **Pagos a cuenta (señal)**:
-  «Pagado 50 € de 60 € · faltan 10 €», y al entregar la caja cobra solo lo que falta.
+  «Pagado 50 € de 60 € · faltan 10 €», y al entregar la caja cobra solo lo que falta. **Lo que ganas** en
+  cada pedido (lo que cobras menos el coste de la calculadora), y en rojo **«Pierdes»** si cobras menos de lo que te cuesta.
 - **Impresoras 3D** con su propia sección: foto grande, perfil, boquilla y lo que ha impreso cada una (piezas, horas y filamento por periodo). **Boquillas con un toque** (0,2 / 0,4 / 0,6 / 0,8 en acero inoxidable, endurecido o alto flujo, como las vende Bambu Lab), que ajustan solas la altura de capa y la velocidad, aviso si un filamento no va con la boquilla (fibra de carbono, glow, mármol…), **foto de cada impresora** (la tuya, como la tienes en el taller) y catálogo de modelos (Bambu Lab A1 mini, A1, P1S, P2S, X1 Carbon, H2D, H2S…, Prusa,
   Creality, Elegoo, Anycubic, Qidi, Flashforge, Sovol…) con su perfil para los cálculos.
 - **Servicios de informática y de manitas (módulos opcionales, aparte del taller 3D; ver más abajo):** **categorías con precio habitual** (formateo, limpieza de ordenador, limpieza de virus, recuperación de datos, ampliaciones, montaje… editables en Ajustes), se marcan varias por trabajo y el precio se suma solo; con cliente, equipo, estado,
@@ -115,11 +119,39 @@ Los dos incluyen sus trabajos con cliente y estado, **pagos a cuenta**, **fotos*
 
 ## Novedades recientes
 
-- **Fotos oficiales de los filamentos:** cada bobina sale con la foto de la web de su marca. En **Filamentos**, el botón **«📷 Poner fotos oficiales»** repasa las bobinas que ya tenías, las empareja con el catálogo por marca, tipo y color (aunque estén en minúsculas o en español) y te dice cuáles no ha podido emparejar y por qué.
+### Lo nuevo del 4 de diciembre de 2026
+
+- **Servidor nuevo: mini PC.** Taller3D Panel puede estar en un **mini PC**, una Raspberry o cualquier ordenador con Docker: donde antes ponía «la Raspberry» (imprimir etiquetas y tickets, copias de seguridad, la línea de actualizar) ahora pone **«el servidor»**. Los datos no cambian al mudarse: se copia la carpeta de datos y se instala igual.
+- **Impresora de tickets y etiquetas por USB al servidor.** Se enchufa por USB al mini PC (o a la Raspberry donde esté la app), se pega la línea de actualizar por SSH y se instala sola. Desde ahí sale en «Imprimir» de los tickets y de las etiquetas, también desde el móvil.
+- **Token del bot de Telegram:** el navegador ya no rellena solo ese campo con tu contraseña guardada (por eso podía salir «El token del bot no es válido»).
+- **Botón «🗑 Vaciar calculadora»:** quita el archivo y deja la calculadora como nueva para empezar con otra pieza.
+- **Lo que ganas en cada pedido:** debajo del total, **lo que cobras, lo que te cuesta y lo que ganas** (en € y en %). Si cobras menos de lo que te cuesta, sale **«Pierdes»** en rojo con un aviso. En la lista de pedidos también sale lo que ganas en cada uno.
+- **Panel por fechas:** con el filtro de 7 días (o el que tengas), al pulsar **Ingresos cobrados** salen solo los tickets cobrados en esos días, **los más recientes primero**, con el total arriba. «✕ Ver todos» los enseña otra vez todos.
+- **Filamentos de Elegoo completos:** todas sus líneas de la web oficial (PLA, PLA+, Rapid PLA+, PLA Matte de 14 colores, Silk, PETG, TPU, ASA, PAHT-CF…), **27 tipos y 288 colores**.
+- **Fotos oficiales de los filamentos:** al elegir un filamento del catálogo sale la foto de la bobina de la web de la marca, y cada color con su foto (al tocarla se ve en grande). Ya están Elegoo, Eryone, Polymaker, Overture, Anycubic, Sunlu, SainSmart, Kingroon, Geeetech, Tinmorry, FlashForge y Kexcelled. Las fotos las descarga el servidor la primera vez (necesita internet) y luego las guarda. En **Filamentos**, el botón **«📷 Poner fotos oficiales»** repasa las bobinas que ya tenías, las empareja con el catálogo por marca, tipo y color (aunque estén en minúsculas o en español) y te dice cuáles no ha podido emparejar y por qué.
 
 | | |
 |---|---|
+| ![Lo que ganas en el pedido](docs/capturas/novedades-2026-12-04/ganancia-pc-es-ganas.png) | ![Pierdes en el pedido](docs/capturas/novedades-2026-12-04/ganancia-pc-es-pierdes.png) |
+| **Lo que ganas** en cada pedido | En rojo si **pierdes** |
+| ![Vaciar calculadora](docs/capturas/novedades-2026-12-04/vaciar-pc-es.png) | ![Panel por fechas: ingresos cobrados](docs/capturas/novedades-2026-12-04/fechas-pc-es-2-ingresos.png) |
+| Botón **«Vaciar calculadora»** | **Ingresos cobrados** de los últimos 7 días, los más recientes primero |
+| ![Impresora por USB en el servidor](docs/capturas/novedades-2026-12-04/servidor-pc-es.png) | ![Token del bot de Telegram](docs/capturas/novedades-2026-12-04/token-pc-es.png) |
+| **Instalar la impresora por USB en el servidor** (mini PC o Raspberry) | **Token del bot**: el navegador ya no lo rellena solo |
+| ![Filamentos de Elegoo](docs/capturas/novedades-2026-12-04/elegoo-pc-es.png) | <img src="docs/capturas/novedades-2026-12-04/ganancia-movil-es-ganas.png" width="260" alt="Lo que ganas en el pedido, en el móvil"> |
+| **Elegoo**: 27 tipos y 288 colores | **Lo que ganas**, en el móvil |
+| <img src="docs/capturas/novedades-2026-12-04/fechas-movil-es-2-ingresos.png" width="260" alt="Panel por fechas en el móvil"> | <img src="docs/capturas/novedades-2026-12-04/servidor-movil-es.png" width="260" alt="Impresora por USB en el servidor, en el móvil"> |
+| **Panel por fechas**, en el móvil | **Impresora USB en el servidor**, en el móvil |
+| <img src="docs/capturas/novedades-2026-12-04/token-movil-es.png" width="260" alt="Token del bot en el móvil"> | <img src="docs/capturas/novedades-2026-12-04/elegoo-movil-es.png" width="260" alt="Elegoo en el móvil"> |
+| **Token del bot**, en el móvil | **Elegoo**, en el móvil |
+| <img src="docs/capturas/novedades-2026-12-04/vaciar-movil-en.png" width="260" alt="Clear calculator on mobile"> | <img src="docs/capturas/novedades-2026-12-04/ganancia-movil-en-lista.png" width="260" alt="Profit per order on mobile"> |
+| **In English:** «Clear calculator» | **In English:** what you earn on each order |
+| <img src="docs/capturas/novedades-2026-12-04/fechas-movil-en-2-ingresos.png" width="260" alt="Dashboard by dates on mobile"> | <img src="docs/capturas/novedades-2026-12-04/servidor-movil-en.png" width="260" alt="USB printer on the server, on mobile"> |
+| **In English:** paid income by dates | **In English:** USB printer on the server |
 | ![Poner fotos oficiales a tus bobinas](docs/capturas/filamentos-fotos-oficiales.png) | <img src="docs/capturas/movil-filamentos-fotos.png" width="260" alt="Fotos oficiales en el móvil"> |
+| **«📷 Poner fotos oficiales»** a las bobinas que ya tenías | **Fotos oficiales**, en el móvil |
+
+### Antes
 
 - **3MF de varios colores:** la calculadora y la ficha de la pieza leen **cada color** del 3MF (también lo pintado a mano), con su **bobina y su precio por kilo**, cuántos **cambios de color** hay, la **purga** y el tiempo de cada cambio. Te dice qué color es cada uno y te propone tu bobina más parecida. El **coste se calcula solo** al subir el archivo.
 - **Camas del 3MF:** al subir un 3MF (en un pedido o en la pieza) salen sus **camas (plates)** con su imagen, objetos, gramos y tiempo. Se guardan con la pieza y en el pedido se crean **con un botón**. En el Modo taller, **«+ Añadir una cama»**.
@@ -183,7 +215,7 @@ el icono y los avatares claro y oscuro.
 
 ## Instalar
 
-Necesitas un ordenador con **Docker** (una Raspberry Pi 4/5 va perfecta). Si no lo tienes:
+Necesitas un ordenador con **Docker** (un mini PC o una Raspberry Pi 4/5 van perfectos). Si no lo tienes:
 `curl -fsSL https://get.docker.com | sh`
 
 ```bash
@@ -192,7 +224,7 @@ cd taller3dpanel
 ./install.sh       # crea el .env, instala y arranca
 ```
 
-Abre **http://IP-DE-TU-PI:8095**. La primera vez te pide **crear el usuario administrador** (nick,
+Abre **http://IP-DE-TU-SERVIDOR:8095**. La primera vez te pide **crear el usuario administrador** (nick,
 email y contraseña). Después, en **Ajustes**, pon los **datos de tu empresa y tu logo**, añade
 **tus impresoras** desde el catálogo y revisa los costes (precio de la luz, tu hora de trabajo y tu
 margen).
@@ -201,7 +233,7 @@ margen).
 
 | Variable | Para qué sirve |
 |---|---|
-| `DATA_DIR` | Carpeta de los datos (la base de datos `taller3d.db`). En una Pi, mejor un disco externo. |
+| `DATA_DIR` | Carpeta de los datos (la base de datos `taller3d.db`). En una Raspberry, mejor un disco externo. |
 | `PORT` | Puerto de la web (8095). |
 | `TZ` | Zona horaria (`Europe/Madrid`). |
 | `PUID` / `PGID` | Tu usuario del sistema (`id -u`, `id -g`). |
@@ -224,7 +256,7 @@ services:
     volumes: ["./data:/data"]
 ```
 
-Funciona en PC (amd64), Raspberry Pi 4/5 (arm64) y Raspberry Pi de 32 bits (armv7).
+Funciona en mini PC o PC (amd64), Raspberry Pi 4/5 (arm64) y Raspberry Pi de 32 bits (armv7).
 
 ## Esferas litofanía
 
@@ -239,7 +271,7 @@ Generador de **esferas litofanía para LED de globo**, dentro de la app (menú *
 
 ## Granja de impresoras y servidor de impresión
 
-**Un solo equipo hace de todo.** Instala la app en una Raspberry Pi o un PC (Ubuntu Server, Debian…)
+**Un solo equipo hace de todo.** Instala la app en un mini PC, una Raspberry Pi o un PC (Ubuntu Server, Debian…)
 que esté **en la misma red** que tus impresoras, y ese equipo es a la vez la app y el **servidor de
 impresión**. No hace falta nada más.
 
@@ -278,7 +310,8 @@ pagos a cuenta y lo que falta por cobrar, más un recordatorio por la mañana si
 si le preguntas: `/estado`, `/stock` (todo tu stock), `/poco`, `/ventas`, `/servicios`, `/resumen`. Solo te habla a ti.
 
 Se crea en 2 minutos con **@BotFather** y se pone en **Administración → Bot de Telegram** (pegas el
-token, «Buscar mi chat», «Probar» y «Guardar»). Va dentro del mismo servidor: no hay que instalar nada
+token, «Buscar mi chat», «Probar» y «Guardar»). El campo del token no lo rellena el navegador con tus
+contraseñas guardadas: pega ahí solo el token que te da @BotFather. Va dentro del mismo servidor: no hay que instalar nada
 más. Paso a paso, todos los mensajes y qué hacer si algo falla: **[docs/TELEGRAM.md](docs/TELEGRAM.md)**.
 
 <img src="docs/capturas/bot-telegram-mensajes.png" width="300" alt="Avisos del bot de Telegram"> <img src="docs/capturas/bot-telegram-movil.png" width="300" alt="Bot de Telegram en Administración">
@@ -352,7 +385,9 @@ SQLite database inside your installation. The interface is in Spanish.
 
 **Lithophane spheres:** a built-in generator of lithophane spheres for globe LEDs: upload a photo, pick your LED and hole size, choose the printer and the part name in «3 · Generate» and download a zip with the 3MF (with that printer's settings) and the STL, plus an LED fit test. It follows the app theme, in light and dark mode.
 
-**Recent additions:** official filament photos from each brand's website, with an **«Add official photos»** button that matches the spools you already had (brand, type and colour, even in Spanish) and lists the ones it could not match, multi-colour 3MF (each colour with its spool and price per kg, colour changes, purge and time, cost worked out on upload), 3MF beds (plates) saved with each part and created in an order with one button, duplicate orders/jobs/parts, profit per part (€ and %), sell from a part asking who it is for and with a past date, share by Instagram, WhatsApp and Telegram, printer hours and **maintenance reminders** every X hours (axes, lead screws, nozzle, belts, fans, PTFE) on the dashboard and Telegram.
+**New on 4 December 2026:** the app can run on a **mini PC** (texts now say «the server» instead of «the Raspberry Pi»), USB receipt and label printers plugged into that server, the browser no longer autofills the Telegram bot token with your saved password, a **«Clear calculator»** button, **what you earn on each order** (and «You lose» in red), **dashboard by dates** (paid income shows only that period's tickets, newest first), the full **Elegoo** catalogue (27 types, 288 colours) and **official filament photos** from each brand's website, with an **«Add official photos»** button that matches the spools you already had (brand, type and colour, even in Spanish) and lists the ones it could not match.
+
+**Recent additions:** multi-colour 3MF (each colour with its spool and price per kg, colour changes, purge and time, cost worked out on upload), 3MF beds (plates) saved with each part and created in an order with one button, duplicate orders/jobs/parts, profit per part (€ and %), sell from a part asking who it is for and with a past date, share by Instagram, WhatsApp and Telegram, printer hours and **maintenance reminders** every X hours (axes, lead screws, nozzle, belts, fans, PTFE) on the dashboard and Telegram.
 
 **Install:** `git clone https://github.com/iaonlineapps/taller3dpanel.git && cd taller3dpanel && ./install.sh`
 (it creates `.env`, builds and starts). Open `http://YOUR-IP:8095` and
