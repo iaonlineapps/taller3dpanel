@@ -71,6 +71,7 @@ a cualquiera que esté en él.
 | Apuntas un servicio nuevo (Manitas o informática) | 🧰 Servicio nuevo **S-0012**: **Formateo e instalación de Windows** · 👤 Laura · 💻 Portátil HP · 💶 precio 40 € |
 | Un servicio pasa a en curso, terminado o entregado | 🧰 Servicio **S-0012** (Formateo… · Laura): **terminado** · 💶 precio 40 € · a cuenta 30 € · faltan **10 €** por cobrar |
 | Apuntas un pago a cuenta | 💶 Pago a cuenta de **30 €** en el servicio **S-0012** · faltan **10 €** por cobrar |
+| Apuntas o terminas una parte (visita) de un servicio | 🗓 Servicio **S-0012**: apuntada la 2ª parte · prevista 10 dic / ✅ 1ª parte hecha |
 | Un servicio queda cobrado | 💶 Servicio **S-0012** (Formateo… · Laura) cobrado: **40 €** |
 | Cada mañana a las 9:00, solo si hay servicios abiertos o por cobrar | 📋 **Recordatorio**: tienes servicios pendientes, con la lista y lo que falta en cada uno |
 
@@ -89,11 +90,16 @@ a mano (estado «libre», «imprimiendo»… que marcas tú) salen en `/estado` 
 | `/stock` | Todo tu stock: cada pieza que te queda con sus unidades (y aparte las agotadas) |
 | `/poco` | Solo las piezas agotadas o por debajo de su mínimo (sin las marcadas «No la voy a reponer») |
 | `/ventas` | Ventas de hoy y del mes, lo que te deben y la última venta |
-| `/servicios` | Trabajos abiertos (pendientes o en curso) y los terminados que faltan por cobrar, con cuánto falta en cada uno |
+| `/servicios` | Trabajos abiertos (pendientes o en curso) y los terminados que faltan por cobrar, con cuánto falta en cada uno; la visita pendiente de cada uno, las **próximas visitas** con su fecha y los **terminados** de la última semana |
+| `/nuevo Cliente; qué hay que hacer; precio` | **Apunta un servicio** (ej. `/nuevo Ana García; colgar la lámpara; 30`). Empieza por «manitas» o «informática» para elegir el tipo |
+| `/visita 2 12/12 lo que falta` | Apunta **otra visita** (parte) pendiente del servicio S-0002, con fecha prevista o sin fecha |
+| `/hecho 2 2h lo que hiciste` | La visita de hoy del servicio S-0002, **hecha** (con sus horas y lo que hiciste) |
+| `/acuenta 2 10 bizum` | Un **pago a cuenta** de 10 € en el servicio S-0002 |
+| `/cobrado 2 bizum` | Servicio S-0002 **finalizado y cobrado** (cierra las visitas que queden) |
 | `/resumen` | Todo lo anterior junto |
 | `/ayuda` | Lo que sabe hacer |
 
-También entiende las órdenes en inglés (`/status`, `/sales`, `/services`, `/summary`, `/help`). Al guardar el bot,
+También entiende las órdenes en inglés (`/status`, `/sales`, `/services`, `/summary`, `/help`, `/new`, `/visit`, `/done`, `/deposit`, `/paid`). Al guardar el bot,
 la app le pone el **menú de órdenes** para que salgan al escribir `/`.
 
 ## 5. Impresoras que avisan
@@ -141,6 +147,7 @@ Taller3D Panel can have **its own Telegram bot**. It is optional and free. Once 
   sale comes in**.
 - **It answers** when you ask: `/status`, `/stock`, `/low`, `/sales`, `/services`, `/summary` and `/help` (the Spanish
   commands work too).
+- **It records services:** `/new Customer; what needs doing; price`, then `/visit 2 12/12 what is left` (another pending visit), `/done 2 2h what you did`, `/deposit 2 10 bizum` and `/paid 2` (finished and paid). `/services` also lists pending and upcoming visits and recently finished jobs.
 - **It only talks to you.** It only answers the chat saved in the app.
 
 Nothing else to install: the bot runs **inside the Taller3D Panel server** (Raspberry Pi or PC). The

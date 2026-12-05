@@ -119,6 +119,45 @@ Los dos incluyen sus trabajos con cliente y estado, **pagos a cuenta**, **fotos*
 
 ## Novedades recientes
 
+### Lo nuevo del 5 de diciembre de 2026
+
+- **Servicios en varias partes (visitas).** Si un trabajo de Manitas o de informática lo haces en varios días, al abrirlo tienes **«Partes del trabajo (visitas)»**. Con **«+ Añadir parte»** apuntas cada visita: **cuándo empieza** (o la fecha prevista), **cuándo termina**, las **horas** y **qué se hizo**.
+  - Una visita que aún no has hecho se deja sin «Termina» y sale como **Pendiente** (con su fecha prevista o sin fecha). La que ya empezó sale **En curso** y la acabada, **Hecha**.
+  - Las horas de todas las partes **se suman solas** en «Horas trabajadas» y el precio se calcula con ellas.
+  - En la lista de Servicios se ve, por ejemplo, **«🗓 2 partes (2ª pendiente 10 dic)»**. Lo que el cliente va pagando sigue en **«Pagos a cuenta»**, con lo que falta («Pagado 20 € de 30 € · faltan 10 €»).
+  - El botón **«✓ Finalizado y cobrado»** cierra las partes que queden, deja el trabajo **entregado y cobrado** y lo guarda de una vez.
+  - La fecha del trabajo se llama ahora **«Fecha de inicio»**, y las partes salen también en el **resguardo**.
+- **El bot de Telegram apunta servicios.** Escríbele `/nuevo Ana García; colgar la lámpara; 30` y queda apuntado (empieza por «manitas» o «informática» para elegir el tipo). Luego, con el número del servicio: `/visita 2 12/12 lo que falta` (otra visita pendiente), `/hecho 2 2h lo que hiciste` (la visita de hoy, hecha), `/acuenta 2 10 bizum` (un pago a cuenta) y `/cobrado 2` (finalizado y cobrado). Todo sale al momento en la web.
+- **`/servicios` en el bot** dice también la **visita pendiente** de cada trabajo, las **próximas visitas** con su fecha y los **terminados** de la última semana. Y te avisa cuando apuntas o terminas una parte desde la web.
+
+| | |
+|---|---|
+| ![Lista de servicios con partes](docs/capturas/novedades-2026-12-05/partes-pc-1-lista.png) | ![Partes del trabajo](docs/capturas/novedades-2026-12-05/partes-pc-2-partes.png) |
+| La lista dice cuántas partes lleva y si queda alguna **pendiente** | **Partes del trabajo**: una hecha y otra pendiente con fecha prevista |
+| ![Pagos a cuenta](docs/capturas/novedades-2026-12-05/partes-pc-3-pagos.png) | ![Resguardo con las partes](docs/capturas/novedades-2026-12-05/partes-pc-4-resguardo.png) |
+| Lo pagado y **lo que falta** sigue en «Pagos a cuenta» | Las partes salen en el **resguardo** |
+| ![Finalizado y cobrado](docs/capturas/novedades-2026-12-05/partes-pc-5-finalizado.png) | <img src="docs/capturas/novedades-2026-12-05/partes-movil-es-2-partes.png" width="260" alt="Partes del trabajo en el móvil"> |
+| Tras pulsar **«✓ Finalizado y cobrado»** | **Partes**, en el móvil |
+| <img src="docs/capturas/novedades-2026-12-05/partes-movil-es-1-lista.png" width="260" alt="Lista de servicios en el móvil"> | <img src="docs/capturas/novedades-2026-12-05/partes-movil-es-3-finalizar.png" width="260" alt="Botón Finalizado y cobrado en el móvil"> |
+| **Lista**, en el móvil | **«✓ Finalizado y cobrado»**, en el móvil |
+| <img src="docs/capturas/novedades-2026-12-05/partes-movil-en-1-lista.png" width="260" alt="Services list in English"> | <img src="docs/capturas/novedades-2026-12-05/partes-movil-en-2-partes.png" width="260" alt="Job parts in English"> |
+| En inglés: **Services** | En inglés: **Job parts (visits)** |
+
+Ejemplo con el bot:
+
+```
+/nuevo Ana García; colgar la estantería y la lámpara; 30
+🧰 Apuntado el servicio S-0002: Manitas · Ana García
+/hecho 2 2h estantería colgada
+✅ 1ª parte del servicio S-0002 hecha hoy (2 h).
+/acuenta 2 20 efectivo
+💶 precio 30,00 € · a cuenta 20,00 € · faltan 10,00 € por cobrar
+/visita 2 10/12 poner la lámpara
+🗓 Apuntada la 2ª parte del servicio S-0002 · prevista 10 dic.
+/cobrado 2 bizum
+💶 Servicio S-0002 finalizado y cobrado: 30,00 € (Bizum). 👌
+```
+
 ### Lo nuevo del 4 de diciembre de 2026
 
 - **Servidor nuevo: mini PC.** Taller3D Panel puede estar en un **mini PC**, una Raspberry o cualquier ordenador con Docker: donde antes ponía «la Raspberry» (imprimir etiquetas y tickets, copias de seguridad, la línea de actualizar) ahora pone **«el servidor»**. Los datos no cambian al mudarse: se copia la carpeta de datos y se instala igual.
@@ -307,7 +346,8 @@ añadir la impresora, elige su tipo en «Conexión» y pon su IP.
 Tu propio bot de Telegram te **avisa en el móvil** cuando una impresora empieza, va por el 25, 50 y
 75 %, se pausa, termina o falla, cuando una pieza se agota, cuando entra una venta y de tus **servicios** (trabajo nuevo, terminado,
 pagos a cuenta y lo que falta por cobrar, más un recordatorio por la mañana si hay pendientes). Y te **contesta**
-si le preguntas: `/estado`, `/stock` (todo tu stock), `/poco`, `/ventas`, `/servicios`, `/resumen`. Solo te habla a ti.
+si le preguntas: `/estado`, `/stock` (todo tu stock), `/poco`, `/ventas`, `/servicios` (con las visitas pendientes y las próximas), `/resumen`. Solo te habla a ti.
+También **apunta servicios**: `/nuevo`, `/visita`, `/hecho`, `/acuenta` y `/cobrado`.
 
 Se crea en 2 minutos con **@BotFather** y se pone en **Administración → Bot de Telegram** (pegas el
 token, «Buscar mi chat», «Probar» y «Guardar»). El campo del token no lo rellena el navegador con tus
@@ -384,6 +424,8 @@ with roles, CSV export and full backups. Light and dark mode, Android app, and a
 SQLite database inside your installation. The interface is in Spanish.
 
 **Lithophane spheres:** a built-in generator of lithophane spheres for globe LEDs: upload a photo, pick your LED and hole size, choose the printer and the part name in «3 · Generate» and download a zip with the 3MF (with that printer's settings) and the STL, plus an LED fit test. It follows the app theme, in light and dark mode.
+
+**New on 5 December 2026:** Services jobs can have **several parts (visits)**, each with start or planned date, end date, hours and what was done; pending visits show in the list, hours add up on their own, payments on account keep showing what is left, and a **“✓ Finished and paid”** button closes it all. The **Telegram bot** can now record services (`/new`, `/visit`, `/done`, `/deposit`, `/paid`) and `/services` lists pending visits, upcoming visits and recently finished jobs.
 
 **New on 4 December 2026:** the app can run on a **mini PC** (texts now say «the server» instead of «the Raspberry Pi»), USB receipt and label printers plugged into that server, the browser no longer autofills the Telegram bot token with your saved password, a **«Clear calculator»** button, **what you earn on each order** (and «You lose» in red), **dashboard by dates** (paid income shows only that period's tickets, newest first), the full **Elegoo** catalogue (27 types, 288 colours) and **official filament photos** from each brand's website, with an **«Add official photos»** button that matches the spools you already had (brand, type and colour, even in Spanish) and lists the ones it could not match.
 
