@@ -6,7 +6,9 @@ Taller3D Panel puede tener **su propio bot de Telegram**. Es opcional y gratis. 
 
 - **Te avisa solo** en el móvil cuando una impresora **empieza**, va por el **25, 50 y 75 %**, se
   **pausa**, **termina**, **falla** o tiene un **aviso**; cuando una pieza **se agota** o le queda poco
-  stock, y cuando **entra una venta**.
+  stock, cuando **entra una venta**, de tus **pedidos** (nuevo, listo, entregado y cobrado) y de tus servicios.
+- En **Administración → Bot de Telegram** ves el **último aviso que se mandó** y, si no llegó, el error
+  que dio Telegram (sin Internet, token cambiado…).
 - **Te responde** si le preguntas: `/estado`, `/stock`, `/poco`, `/ventas`, `/servicios`, `/resumen` y `/ayuda`.
 - **Solo te habla a ti.** Contesta únicamente al chat que guardas en la app. Si otra persona encuentra
   tu bot y le escribe, no le cuenta nada.
@@ -68,6 +70,10 @@ a cualquiera que esté en él.
 | Se enciende (después de estar apagada) | 🟢 **MK4** se ha encendido |
 | Una pieza se agota o baja del mínimo | 📦 Queda poco de **Llavero gato**: 1 (aviso en 2) · 📦 **Llavero gato** se ha agotado |
 | Entra una venta | 🛒 Venta nueva **#0042**: **12,50 €** · 👤 Laura · Bizum · • 2× Llavero gato |
+| Apuntas un pedido nuevo | 📋 Pedido nuevo **#13** de Laura: **10,00 €** · a cuenta 4,00 € · • 2× Bola de Navidad |
+| Un pedido pasa a «Listo para entregar» | 🎁 Pedido **#13** de Laura listo para entregar · a cuenta 4,00 € · faltan **6,00 €** por cobrar |
+| Entregas y cobras un pedido con «Entregar y cobrar» (uno o varios en el mismo ticket) | ✅ Pedido **#12** de Laura entregado y cobrado: **30,00 €** · ticket #0041 · Bizum · a cuenta 10,00 € (en vez de «Venta nueva») |
+| Marcas un pedido como «Entregado» a mano | 📦 Pedido **#13** de Laura entregado · cobrado entero (o «faltan 6,00 € por cobrar») |
 | Apuntas un servicio nuevo (Manitas o informática) | 🧰 Servicio nuevo **S-0012**: **Formateo e instalación de Windows** · 👤 Laura · 💻 Portátil HP · 💶 precio 40 € |
 | Un servicio pasa a en curso, terminado o entregado | 🧰 Servicio **S-0012** (Formateo… · Laura): **terminado** · 💶 precio 40 € · a cuenta 30 € · faltan **10 €** por cobrar |
 | Apuntas un pago a cuenta | 💶 Pago a cuenta de **30 €** en el servicio **S-0012** · faltan **10 €** por cobrar |
