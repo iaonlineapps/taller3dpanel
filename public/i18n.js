@@ -17,6 +17,8 @@ window.setLang=function(l){if(l!=='es'&&l!=='en')return;try{localStorage.setItem
  try{window.T3DApp&&T3DApp.setLang&&T3DApp.setLang(l)}catch(e){}
  if(l!==LANG){var u=location.href.replace(/([?&])lang=(es|en)&?/,'$1').replace(/[?&]$/,'');location.replace(u)}};
 var EN={
+"📷 Cada bobina enseña solo la foto oficial de SU color (también si el color está en español o solo tiene el tono). Si no hay foto de ese color, sale el círculo de color en vez de la foto de otro color":"📷 Each spool only shows the official photo of ITS colour (also when the colour is written in Spanish or only has the shade). If there is no photo of that colour, you see the colour circle instead of a photo of another colour",
+"Las bobinas que tenían guardada la foto de otro color se arreglan solas; «Poner fotos oficiales» además la borra y te avisa si no encuentra el color":"Spools that had a photo of another colour saved are fixed by themselves; «Set official photos» also removes it and tells you if it cannot find the colour",
 "📷 «Poner fotos oficiales» ahora enlaza sola cada bobina con el catálogo cuando se puede saber la marca y el tipo (aunque la marca esté escrita distinta o falte el tipo)":"📷 «Set official photos» now links each spool to the catalogue by itself when the brand and type can be worked out (even if the brand is spelled differently or the type is missing)",
 "Solo te pide ayuda con las bobinas imposibles, con un botón «Abrir» y un mensaje claro de qué falta":"It only asks for your help with impossible spools, with an «Open» button and a clear message about what is missing",
 "Fotos oficiales nuevas: Prusament, Extrudr, 3DJake, Formfutura y Smart Materials 3D":"New official photos: Prusament, Extrudr, 3DJake, Formfutura and Smart Materials 3D",
@@ -25,7 +27,8 @@ var EN={
 "No pone la marca. Ábrela y elige la marca y el tipo.":"No brand is set. Open it and choose the brand and type.",
 "{} no está en el catálogo, así que no hay foto oficial. Si quieres, ponle tú una foto.":"{} isn't in the catalogue, so there's no official photo. You can add a photo yourself if you like.",
 "No sé qué tipo de {} es. Ábrela y elige el tipo.":"I can't tell which {} type it is. Open it and choose the type.",
-"Ya está enlazada con {}, pero aún no tengo la foto oficial. Saldrá sola cuando llegue en una actualización; no tienes que hacer nada.":"It's already linked to {}, but I don't have the official photo yet. It will appear by itself when it arrives in an update; you don't need to do anything.",
+"Ya está enlazada con {}, pero aún no tengo la foto oficial de ese color. Saldrá sola cuando llegue en una actualización; no tienes que hacer nada.":"Already linked to {}, but I don't have the official photo of that colour yet. It will appear by itself in an update; you don't need to do anything.",
+"No encuentro su color en {}. Ábrela y elige el color de la lista.":"I can't find its colour in {}. Open it and pick the colour from the list.",
 "Enlazadas con el catálogo: {}":"Linked to the catalogue: {}",
 "Tienes que elegir tú":"You need to choose",
 "Sin foto oficial todavía":"No official photo yet",

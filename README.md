@@ -119,6 +119,19 @@ Los dos incluyen sus trabajos con cliente y estado, **pagos a cuenta**, **fotos*
 
 ## Novedades recientes
 
+### Cada bobina con la foto de SU color (1.0.152)
+
+- **Ya no sale la foto de otro color.** Antes, si no había foto del color exacto, la bobina enseñaba la foto general del tipo, que muchas veces era de otro color (por ejemplo, todas las Smartfil con la misma bobina azul). Ahora solo sale la foto oficial del color de la bobina. Si no la hay, se ve el círculo con su color.
+- **Encuentra mejor el color:** también si está en español («Naranja» → Orange), si el nombre es un poco distinto («Galaxy Black» → «Prusa Galaxy Black») o por el tono.
+- **Las bobinas que tenían guardada una foto equivocada se arreglan solas.** El botón **«📷 Poner fotos oficiales»** además la borra. Si no encuentra el color, te lo dice en «Tienes que elegir tú»: «No encuentro su color en… Ábrela y elige el color de la lista».
+
+| | |
+|---|---|
+| ![Bobinas sin fotos de otro color](docs/capturas/novedades-2026-12-07c/colfix-lista-pc-es.png) | <img src="docs/capturas/novedades-2026-12-07c/colfix-lista-movil-es.png" width="260" alt="En el móvil"> |
+| Las Smartfil ya no llevan todas la misma foto azul | En el móvil |
+| ![El botón avisa si no encuentra el color](docs/capturas/novedades-2026-12-07c/colfix-boton-pc-es.png) | <img src="docs/capturas/novedades-2026-12-07c/colfix-lista-movil-en.png" width="260" alt="In English"> |
+| «Poner fotos oficiales» | In English, on mobile |
+
 ### «Poner fotos oficiales» enlaza solo tus bobinas, y 5 marcas más (1.0.151)
 
 - **El botón «📷 Poner fotos oficiales» ahora hace casi todo solo:** enlaza cada bobina con su marca y su tipo del catálogo aunque la marca esté escrita de otra forma («bambu», «prusa», «sm3d»...), aunque no pongas la marca pero se adivine por el tipo, o aunque no pongas el tipo (entonces usa el tipo básico de ese material, por ejemplo Winkle PETG → PETG Estándar). Guarda la marca y el tipo correctos en la bobina.

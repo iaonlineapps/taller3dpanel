@@ -9,11 +9,11 @@
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="i18n.js?v=1.0.151"></script>
+<script src="i18n.js?v=1.0.152"></script>
 <script>window.T=window.T||(s=>s);window.TL=window.TL||(s=>s);window.T3D_LANG=window.T3D_LANG||'es';window.T3D_LOCALE=window.T3D_LOCALE||T3D_LOCALE;window.setLang=window.setLang||(()=>{})</script>
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/JsBarcode.all.min.js"></script>
-<script src="filcat.js?v=1.0.151"></script>
+<script src="filcat.js?v=1.0.152"></script>
 <script src="vendor/jsQR.js"></script>
 <style>
 /* VOICE: panel de gestión personal, limpio y tranquilo, cifras grandes y claras
@@ -1630,8 +1630,9 @@ const spLines=brand=>{const l=FCAT.filter(x=>x.brand===brand);return l.length?l:
    Pasan por el servidor (api/filimg), que las guarda: así se ven aunque la marca no deje enlazarlas y luego sin internet. */
 const picUrl=(u,w)=>!u?'':'api/filimg?u='+encodeURIComponent(/cdn\.shopify\.com/.test(u)?u.split('?')[0]+'?width='+(w||200):/bblcdn\./.test(u)?u.split('__op__')[0]+'__op__resize,m_lfit,w_'+(w||200)+'__op__format,f_auto__op__quality,q_80':/s3\.extrudr\.com/.test(u)?'https://extrudr.com/_next/image/?url='+encodeURIComponent(u)+'&w='+((w||200)<=128?128:(w||200)<=256?256:576)+'&q=75':u);
 const cNorm=t=>String(t||'').toLowerCase().replace(/^(silk|matte|matt|mate)\s+/,'').replace(/[^a-z0-9áéíóúñ]+/g,' ').trim();
-function filPic(brand,line,color){const f=brand&&line?FCAT.find(x=>x.brand===brand&&x.line===line):null;if(!f)return '';const k=cNorm(color);
- const c=k&&f.colors?(f.colors.find(c=>cNorm(c[0])===k)||null):null;return (c&&c[2])||f.img||''}
+function filPic(brand,line,color,hex){const f=brand&&line?FCAT.find(x=>x.brand===brand&&x.line===line):null;if(!f)return '';return catPic(f,catCol(f,color,hex))}
+/* Todas las fotos del catálogo: si una bobina guardó una de estas que no es la de su color, se ignora */
+let _catPics=null;const catPics=()=>_catPics||(_catPics=new Set(FCAT.flatMap(f=>[f.img,...(f.colors||[]).map(c=>c[2])]).filter(Boolean)));
 /* Emparejar bobinas que ya tienes con el catálogo para ponerles la foto oficial: marca sin mayúsculas ni espacios,
    tipo parecido (o el material) y color por nombre (también en español) o por el tono más cercano */
 const bNorm=t=>String(t||'').toLowerCase().replace(/[^a-z0-9]+/g,'');
@@ -1648,6 +1649,13 @@ function spBrandOf(s){const all=catBrands(),bb=bNorm(s.brand);
  for(const b of all.sort((x,y)=>y.length-x.length)){if(txt.replace(/[^a-z0-9]+/g,' ').includes(' '+b.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()+' '))return {brand:b,guessed:true}}
  for(const [k,v] of Object.entries(BR_ALIAS)){if(k.length>3&&txt.replace(/[^a-z0-9]+/g,'').includes(k))return {brand:v,guessed:true}}
  return {brand:''}}
+/* Color de la bobina en una línea del catálogo: por nombre (también en español) o por el tono más cercano */
+function catCol(f,name,hex){const cl=f.colors||[],k=cWords(name);let c=k?cl.find(x=>cWords(x[0])===k):null;
+ /* Nombre parecido: todas las palabras de uno están en el otro («Galaxy Black» ↔ «Prusa Galaxy Black»); gana el que menos sobra */
+ if(!c&&k){const kw=k.split(' ');let bd=1e9;cl.forEach(x=>{const aw=cWords(x[0]).split(' ').filter(Boolean);if(!aw.length)return;const ina=kw.every(w=>aw.includes(w)),ink=aw.every(w=>kw.includes(w));if(ina||ink){const d=Math.abs(aw.length-kw.length);if(d<bd){bd=d;c=x}}})}
+ if(!c){const h=hexRGB(hex);if(h&&String(hex).toLowerCase()!=='#5750f1'){let bd=1e9;cl.forEach(x=>{const r=hexRGB(String(x[1]).split('/')[0]);if(r){const d=Math.hypot(r[0]-h[0],r[1]-h[1],r[2]-h[2]);if(d<bd){bd=d;c=x}}});if(bd>60)c=null}}return c}
+/* Foto de la bobina: solo la de SU color. La de la línea solo si la línea tiene un único color (si no, sería de otro color) */
+const catPic=(f,c)=>(c&&c[2])||((f.colors||[]).length<=1?f.img||'':'');
 const lineBase=t=>lNorm(t).replace(/\b(nfc|rfid|refill|recarga)\b/g,'').replace(/\s+/g,' ').trim();
 function spMatch(s){const B=spBrandOf(s);
  if(!B.brand)return B.typed?{why:'brand',brand:B.typed}:{why:'nobrand'};
@@ -1659,25 +1667,26 @@ function spMatch(s){const B=spBrandOf(s);
  if(!f&&String(s.line||'').trim()){const sc=x=>{const a=tok(lNorm(x.line)),b=tok(ln);const both=a.filter(w=>b.includes(w)).length;return both*10-(a.length-both)*3-(b.length-both)*2+(String(x.material).toUpperCase()===mt?4:0)};
   const best=lines.map(x=>[sc(x),x]).sort((a,b)=>b[0]-a[0])[0];if(best&&best[0]>=8)f=best[1]}
  if(!f)return {why:'line',brand:B.brand};
- const colOf=fl=>{const cl=fl.colors||[],k=cWords(s.color);let c=k?cl.find(x=>cWords(x[0])===k):null;
-  if(!c&&k)c=cl.find(x=>{const a=cWords(x[0]);return a&&(a.split(' ').includes(k)||k.split(' ').includes(a))})||null;
-  if(!c){const h=hexRGB(s.hex);if(h&&s.hex!=='#5750f1'){let bd=1e9;cl.forEach(x=>{const r=hexRGB(String(x[1]).split('/')[0]);if(r){const d=Math.hypot(r[0]-h[0],r[1]-h[1],r[2]-h[2]);if(d<bd){bd=d;c=x}}});if(bd>60)c=null}}return c};
- const c=colOf(f);let img=(c&&c[2])||f.img||'';
+ const colOf=fl=>catCol(fl,s.color,s.hex);
+ const c=colOf(f);let img=catPic(f,c);
  /* La misma línea con otro nombre (con NFC, RFID…) sí tiene foto de ese color */
- if(!img){const tw=lines.filter(x=>x!==f&&lineBase(x.line)===lineBase(f.line));for(const x of tw){const c2=colOf(x);if(c2&&c2[2]){img=c2[2];break}}if(!img){const t=tw.find(x=>x.img);if(t)img=t.img}}
+ if(!img){const tw=lines.filter(x=>x!==f&&lineBase(x.line)===lineBase(f.line));for(const x of tw){const c2=colOf(x);if(c2&&c2[2]){img=c2[2];break}}}
  const link={brand:f.brand,line:f.line,material:f.material,color:c?c[0]:'',guessed:B.guessed};
- return img?{img,...link}:{why:'nophoto',...link}}
-const spPic=s=>filPic(s.brand,s.line,s.color)||s.pic||'';
-async function spPicsAuto(){const ok=[],no=[];let nw=0,lk=0;
+ /* No se sabe qué color es (y la línea tiene varios): mejor sin foto que con la de otro color */
+ return img?{img,...link}:{why:!c&&(f.colors||[]).length>1?'nocolor':'nophoto',...link}}
+const spPic=s=>filPic(s.brand,s.line,s.color,s.hex)||(catPics().has(s.pic)?'':s.pic||'');
+async function spPicsAuto(){const ok=[],no=[];let nw=0,lk=0,bad=0;
  for(const s of S.spools){const m=spMatch(s);
   /* Si se ha sabido la marca y el tipo, la bobina se enlaza con el catálogo (así la foto sale sola en todas partes) */
   const ch={};if(m.line&&(s.brand!==m.brand||s.line!==m.line)){ch.brand=m.brand;ch.line=m.line;if(!s.material)ch.material=m.material}
   if(m.img&&m.img!==s.pic)ch.pic=m.img;
-  if(Object.keys(ch).length){if(ch.pic)nw++;if(ch.line)lk++;try{await put('spools',s.id,{...s,...ch})}catch(e){}}
+  /* Foto del catálogo de otro color guardada antes: se quita */
+  if(!m.img&&s.pic&&catPics().has(s.pic)){ch.pic='';bad++}
+  if(Object.keys(ch).length){if(ch.pic&&ch.pic!=='')nw++;if(ch.line)lk++;try{await put('spools',s.id,{...s,...ch})}catch(e){}}
   if(m.img)ok.push([s,m]);else no.push([s,m])}
  const row=(s,t,btn)=>`<div style="display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)">${spDot(s,28)}<div style="flex:1;min-width:0"><b>${esc(spoolName(s))}</b>${t}</div>${btn?`<button class="btn gh" type="button" data-spfix="${esc(s.id)}" style="flex:none">${esc(T('Abrir'))}</button>`:''}</div>`;
- const why=m=>m.why==='nobrand'?T('No pone la marca. Ábrela y elige la marca y el tipo.'):m.why==='brand'?T('{} no está en el catálogo, así que no hay foto oficial. Si quieres, ponle tú una foto.').replace('{}',m.brand):m.why==='line'?T('No sé qué tipo de {} es. Ábrela y elige el tipo.').replace('{}',m.brand):T('Ya está enlazada con {}, pero aún no tengo la foto oficial. Saldrá sola cuando llegue en una actualización; no tienes que hacer nada.').replace('{}',m.brand+' '+m.line);
- const fix=no.filter(([,m])=>m.why==='nobrand'||m.why==='line'),wait=no.filter(([,m])=>!(m.why==='nobrand'||m.why==='line'));
+ const why=m=>m.why==='nobrand'?T('No pone la marca. Ábrela y elige la marca y el tipo.'):m.why==='brand'?T('{} no está en el catálogo, así que no hay foto oficial. Si quieres, ponle tú una foto.').replace('{}',m.brand):m.why==='line'?T('No sé qué tipo de {} es. Ábrela y elige el tipo.').replace('{}',m.brand):m.why==='nocolor'?T('No encuentro su color en {}. Ábrela y elige el color de la lista.').replace('{}',m.brand+' '+m.line):T('Ya está enlazada con {}, pero aún no tengo la foto oficial de ese color. Saldrá sola cuando llegue en una actualización; no tienes que hacer nada.').replace('{}',m.brand+' '+m.line+(m.color?' · '+m.color:''));
+ const isFix=m=>m.why==='nobrand'||m.why==='line'||m.why==='nocolor',fix=no.filter(([,m])=>isFix(m)),wait=no.filter(([,m])=>!isFix(m));
  const sub=t=>`<div class="note" style="margin-top:2px">${esc(t)}</div>`;
  modal(`<h2>${esc(T('Fotos oficiales de tus bobinas'))}</h2>
  <p class="note">${esc(T('Con foto: {}').replace('{}',ok.length))} · ${esc(T('Nuevas: {}').replace('{}',nw))}${lk?' · '+esc(T('Enlazadas con el catálogo: {}').replace('{}',lk)):''} · ${esc(T('Sin foto: {}').replace('{}',no.length))}</p>
@@ -1748,7 +1757,7 @@ function editSpool(id,pre={}){const s=Object.assign({brand:'',line:'',material:'
  /* Colores: los oficiales de la marca y la línea (o los básicos). Multicolor: 1.er toque = color 1, 2.º toque = color 2 */
  let stage=0,n1='';const mshow=()=>{$('#mcol').style.display=f.multi.checked?'':'none';f.hex3.disabled=!f.tri.checked};
  const chipDot=h=>`<i style="width:14px;height:14px;border-radius:50%;background:${dotBg(h)};border:1px solid var(--line);flex:none"></i>`;
- const spic=()=>{const u=filPic(brandV(),lineV(),f.color.value)||(s.pic&&brandV()===s.brand&&lineV()===s.line&&f.color.value.trim()===s.color?s.pic:''),b=$('#spic');if(!b)return;b.style.display=u?'flex':'none';b.innerHTML=u?picTag(u,84,300)+`<span class="note">${esc(T('Foto oficial'))} · ${esc(brandV())}${f.color.value?' · '+esc(f.color.value):''}</span>`:''};
+ const spic=()=>{const u=filPic(brandV(),lineV(),f.color.value)||(s.pic&&!catPics().has(s.pic)&&brandV()===s.brand&&lineV()===s.line&&f.color.value.trim()===s.color?s.pic:''),b=$('#spic');if(!b)return;b.style.display=u?'flex':'none';b.innerHTML=u?picTag(u,84,300)+`<span class="note">${esc(T('Foto oficial'))} · ${esc(brandV())}${f.color.value?' · '+esc(f.color.value):''}</span>`:''};
  f.color.addEventListener('input',spic);
  const paintSw=()=>{spic();const fl=fcatFind(brandV(),lineV());let l=fl&&fl.colors&&fl.colors.length?fl.colors:null,t='';
   if(l)t=`Colores oficiales de ${brandV()} ${lineV()} (${l.length})`;
@@ -4157,7 +4166,7 @@ function editUser(u){const isNew=!u;u=u||{name:'',username:'',role:'editor',acti
  const d=$('#delu');if(d)d.onclick=()=>confirmBox('¿Borrar el usuario @'+u.username+'?',async()=>{if(IN_ARTIFACT){if(u.role==='admin'&&S.appusers.filter(x=>x.role==='admin').length<=1){toast('Tiene que quedar al menos un administrador');return}await del('appusers',u.id);return}await api('DELETE','api/users/'+encodeURIComponent(u.id))})}
 
 /* ======================= AJUSTES ======================= */
-const WEB_VERSION='1.0.151';
+const WEB_VERSION='1.0.152';
 const appVersion=()=>(navigator.userAgent.match(/Taller3DPanelAndroid\/([\d.]+)/)||[])[1];
 const REPO_URL='https://github.com/iaonlineapps/taller3dpanel',APK_URL='app/Taller3DPanel.apk';
 /* La APK viaja con la web (public/app/): version.json dice cuál es la última. Si abres la web desde una app
@@ -4170,6 +4179,7 @@ async function appUpdateCheck(){const mine=appVersion();if(!mine)return;let v=''
 const webVer=()=>SRV.version||WEB_VERSION;
 /* Novedades de la web (las de la app Android van en android/NOVEDADES.md) */
 const NEWS=[
+ ['1.0.152',["📷 Cada bobina enseña solo la foto oficial de SU color (también si el color está en español o solo tiene el tono). Si no hay foto de ese color, sale el círculo de color en vez de la foto de otro color", "Las bobinas que tenían guardada la foto de otro color se arreglan solas; «Poner fotos oficiales» además la borra y te avisa si no encuentra el color"]],
  ['1.0.151',["📷 «Poner fotos oficiales» ahora enlaza sola cada bobina con el catálogo cuando se puede saber la marca y el tipo (aunque la marca esté escrita distinta o falte el tipo)", "Solo te pide ayuda con las bobinas imposibles, con un botón «Abrir» y un mensaje claro de qué falta", "Fotos oficiales nuevas: Prusament, Extrudr, 3DJake, Formfutura y Smart Materials 3D", "Extrudr: líneas nuevas en el catálogo (PETG, GreenTEC Pro, DuraPro ASA, PCTG, FLEX Medium, BioFusion)"]],
  ['1.0.150',["**Más fotos oficiales de filamentos:** ya salen las de **Bambu Lab, Creality, Winkle y eSun**, casi todos los colores con la foto de su web oficial.", "**Catálogo de filamentos más completo:** líneas nuevas como Bambu **PETG Basic** y **PPA-CF**; Creality **Hyper PETG, Hyper PLA-CF, CR-Silk, Soleyin Ultra, Luminous, Rainbow y Stardust**; eSun **PETG+, PETG-Matte, ASA+ y ABS**; y en Winkle ya tienen sus colores **PLA PRO, Tough, Wood, TPU 95A, PEBA PRO, Silk Tricolor** y otras líneas que estaban vacías."]],
  ['1.0.149',["**Servicios: «Realizado» y «Cobrado» en vez de «Entregado».** El estado de un trabajo ahora es **Pendiente**, **En curso** o **Realizado** (ya lo has hecho), y aparte si está **cobrado**. En la lista sale **«Realizado»** si falta cobrarlo y **«Realizado y cobrado»** cuando ya te ha pagado. El botón **«✓ Realizado y cobrado»** te pregunta cómo te pagó (efectivo, tarjeta, Bizum…) y lo hace todo solo: el servicio queda **cobrado** y cuenta en el Panel, el cobro sale en **Tickets** con su ticket para **imprimir** o mandar por WhatsApp, y el bot avisa «✅ Servicio realizado y cobrado». Lo que te pagó **a cuenta** se descuenta y no se cobra dos veces: el ticket pone lo pagado a cuenta y lo cobrado ahora. Si pones el estado «Realizado» a mano y guardas, te pregunta lo mismo (o «Solo realizado (sin cobrar)» si aún no te ha pagado)."]],
