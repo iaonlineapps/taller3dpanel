@@ -15,10 +15,10 @@
 
 const TOKEN_RE = /^\d{5,15}:[A-Za-z0-9_-]{30,64}$/;
 const CHAT_RE = /^(-?\d{1,20}|@[A-Za-z0-9_]{5,32})$/;
-const EVENTS = ['start', 'progress', 'pause', 'finish', 'fail', 'alert', 'offline', 'stock', 'sale', 'jobs', 'jobsDay'];
+const EVENTS = ['start', 'progress', 'pause', 'finish', 'fail', 'alert', 'offline', 'stock', 'sale', 'orders', 'jobs', 'jobsDay'];
 // «offline» es ahora «se enciende»: cuando una impresora se apaga no se manda nada; solo un mensaje cuando
 // vuelve a encenderse. El progreso (25/50/75 %) viene apagado: ya sabes que está imprimiendo.
-const DEFAULT_ON = { start: true, progress: false, pause: true, finish: true, fail: true, alert: true, offline: true, stock: true, sale: true, jobs: true, jobsDay: true };
+const DEFAULT_ON = { start: true, progress: false, pause: true, finish: true, fail: true, alert: true, offline: true, stock: true, sale: true, orders: true, jobs: true, jobsDay: true };
 const STEPS = [25, 50, 75];
 const API = (process.env.TELEGRAM_API || 'https://api.telegram.org').replace(/\/+$/, ''); // para pruebas o un servidor propio de la Bot API
 
@@ -37,7 +37,9 @@ const TXT = {
     file: '📄 {file}', left: '⏱️ Quedan {t}', took: '⏱️ Ha tardado {t}', layer: 'capa {a} de {b}', at: 'al {pct} %',
     stockOut: '📦 <b>{name}</b> se ha agotado', stockLow: '📦 Queda poco de <b>{name}</b>: {n} (aviso en {min})',
     sale: '🛒 Venta nueva <b>{num}</b>: <b>{total}</b>', saleBy: 'vendida por {who}', salePend: 'a deber',
-    help: '👋 Soy el bot de <b>{app}</b>. Te aviso cuando una impresora empieza, va por la mitad, termina o falla, cuando se acaba el stock de una pieza, cuando entra una venta y de tus servicios (trabajos nuevos, terminados y lo que falta por cobrar).\n\nPuedes preguntarme:\n/estado · cómo están las impresoras\n/stock · todo tu stock (lo que queda de cada pieza)\n/bobinas · tus bobinas: marca, color, kilos y si están empezadas\n/poco · solo lo que hay que reponer\n/ventas · ventas de hoy y del mes\n/servicios · trabajos abiertos, visitas pendientes y lo que te deben\n/nuevo · apuntar un servicio (y /visita, /hecho, /acuenta, /cobrado)\n/resumen · todo junto\n/ayuda · este mensaje\n\n🔎 También puedes preguntarme por un producto con tus palabras, por ejemplo: <i>¿cuántos llaveros del Valencia me quedan?</i> o <i>/p imán Betis</i>',
+    ordPaid: '✅ Pedido <b>{ords}</b>{who} entregado y cobrado: <b>{total}</b>', ordPaidOwe: '📦 Pedido <b>{ords}</b>{who} entregado. Queda <b>a deber</b>: <b>{total}</b>', ordTicket: 'ticket {num}',
+    ordNew: '📋 Pedido nuevo <b>#{num}</b>{who}: <b>{total}</b>', ordDue: 'para el {d}', ordDone: '📦 Pedido <b>#{num}</b>{who} entregado', ordDeps: 'a cuenta {a}', ordOwe: 'faltan <b>{a}</b> por cobrar', ordAllPaid: 'cobrado entero', ordReady: '🎁 Pedido <b>#{num}</b>{who} listo para entregar', ordOf: ' de {who}',
+    help: '👋 Soy el bot de <b>{app}</b>. Te aviso cuando una impresora empieza, va por la mitad, termina o falla, cuando se acaba el stock de una pieza, cuando entra una venta, de tus pedidos (nuevos, listos y entregados y cobrados) y de tus servicios (trabajos nuevos, terminados y lo que falta por cobrar).\n\nPuedes preguntarme:\n/estado · cómo están las impresoras\n/stock · todo tu stock (lo que queda de cada pieza)\n/bobinas · tus bobinas: marca, color, kilos y si están empezadas\n/poco · solo lo que hay que reponer\n/ventas · ventas de hoy y del mes\n/servicios · trabajos abiertos, visitas pendientes y lo que te deben\n/nuevo · apuntar un servicio (y /visita, /hecho, /acuenta, /cobrado)\n/resumen · todo junto\n/ayuda · este mensaje\n\n🔎 También puedes preguntarme por un producto con tus palabras, por ejemplo: <i>¿cuántos llaveros del Valencia me quedan?</i> o <i>/p imán Betis</i>',
     who: 'Hola. Tu número de chat es <code>{id}</code>.\nPara que te avise, pon este número en Taller3D Panel → Ajustes → Bot de Telegram (o pulsa «Buscar mi chat» allí).',
     noPrinters: 'No hay impresoras en la granja todavía.', printers: '🖨️ <b>Impresoras</b>',
     idle: 'libre', printing: 'imprimiendo', paused: 'en pausa', done: 'terminada', failed: 'fallida', prep: 'preparando', off: 'apagada',
@@ -76,7 +78,9 @@ const TXT = {
     file: '📄 {file}', left: '⏱️ {t} left', took: '⏱️ It took {t}', layer: 'layer {a} of {b}', at: 'at {pct} %',
     stockOut: '📦 <b>{name}</b> is out of stock', stockLow: '📦 <b>{name}</b> is running low: {n} (warning at {min})',
     sale: '🛒 New sale <b>{num}</b>: <b>{total}</b>', saleBy: 'sold by {who}', salePend: 'unpaid',
-    help: '👋 I am the <b>{app}</b> bot. I let you know when a printer starts, reaches the halfway mark, finishes or fails, when a part runs out of stock, when a sale comes in and about your services (new jobs, finished ones and what is still owed).\n\nYou can ask me:\n/status · how the printers are doing\n/stock · all your stock (what is left of each part)\n/spools · your spools: brand, colour, kilos and whether they are open\n/low · only what needs restocking\n/sales · sales today and this month\n/services · open jobs and what you are owed\n/new · record a service (and /visit, /done, /deposit, /paid)\n/summary · everything at once\n/help · this message\n\n🔎 You can also ask me about a product in your own words, for example: <i>how many Valencia keychains are left?</i> or <i>/p magnet Betis</i>',
+    ordPaid: '✅ Order <b>{ords}</b>{who} delivered and paid: <b>{total}</b>', ordPaidOwe: '📦 Order <b>{ords}</b>{who} delivered. Left <b>unpaid</b>: <b>{total}</b>', ordTicket: 'receipt {num}',
+    ordNew: '📋 New order <b>#{num}</b>{who}: <b>{total}</b>', ordDue: 'due {d}', ordDone: '📦 Order <b>#{num}</b>{who} delivered', ordDeps: 'paid on account {a}', ordOwe: '<b>{a}</b> still owed', ordAllPaid: 'fully paid', ordReady: '🎁 Order <b>#{num}</b>{who} ready to deliver', ordOf: ' for {who}',
+    help: '👋 I am the <b>{app}</b> bot. I let you know when a printer starts, reaches the halfway mark, finishes or fails, when a part runs out of stock, when a sale comes in, about your orders (new, ready, delivered and paid) and about your services (new jobs, finished ones and what is still owed).\n\nYou can ask me:\n/status · how the printers are doing\n/stock · all your stock (what is left of each part)\n/spools · your spools: brand, colour, kilos and whether they are open\n/low · only what needs restocking\n/sales · sales today and this month\n/services · open jobs and what you are owed\n/new · record a service (and /visit, /done, /deposit, /paid)\n/summary · everything at once\n/help · this message\n\n🔎 You can also ask me about a product in your own words, for example: <i>how many Valencia keychains are left?</i> or <i>/p magnet Betis</i>',
     who: 'Hi. Your chat number is <code>{id}</code>.\nTo get alerts, put this number in Taller3D Panel → Settings → Telegram bot (or press «Find my chat» there).',
     noPrinters: 'There are no printers in the farm yet.', printers: '🖨️ <b>Printers</b>',
     idle: 'idle', printing: 'printing', paused: 'paused', done: 'finished', failed: 'failed', prep: 'preparing', off: 'off',
@@ -163,7 +167,12 @@ function createTelegram({ getMeta, setMeta, allData, saveDoc = null, newId = () 
   }
   async function sendTo(token, chat, text) { let r; for (const c of chunks(text)) r = await call(token, 'sendMessage', { chat_id: chat, text: c, parse_mode: 'HTML', disable_web_page_preview: true }); return r; }
   /** Manda un aviso a tu chat. Si Telegram falla, no pasa nada: el aviso sigue en la web. */
-  function notify(text) { if (!ready()) return; sendTo(cfg.token, cfg.chat, text).catch(e => console.error('Telegram:', e.message)); }
+  let lastSend = null; // último aviso: si llegó a Telegram o qué error dio (se ve en Administración → Bot de Telegram)
+  function notify(text) {
+    if (!ready()) return;
+    const what = String(text).split('\n')[0].replace(/<[^>]+>/g, '').slice(0, 120);
+    sendTo(cfg.token, cfg.chat, text).then(() => { lastSend = { at: Date.now(), ok: true, what }; }).catch(e => { lastSend = { at: Date.now(), ok: false, what, error: e.message }; console.error('Telegram:', e.message); });
+  }
 
   // ---------- datos para las respuestas ----------
   const money = n => { try { const cur = (((allData().config || {}).main || {}).currency) || 'EUR'; return new Intl.NumberFormat(cfg.lang === 'en' ? 'en-GB' : 'es-ES', { style: 'currency', currency: cur }).format(+n || 0); } catch { return (+n || 0).toFixed(2) + ' €'; } };
@@ -559,10 +568,30 @@ function createTelegram({ getMeta, setMeta, allData, saveDoc = null, newId = () 
       if (b <= 0 && a > 0) notify(fill(t.stockOut, { name: esc(next.name) }));
       else if (min > 0 && b <= min && a > min) notify(fill(t.stockLow, { name: esc(next.name), n: b, min }));
     }
-    if (col === 'sales' && cfg.on.sale && !prev && next.status !== 'anulado' && !(Date.now() - (+next.date || Date.now()) > 864e5)) { // las ventas antiguas que se pasan a mano no avisan
+    if (col === 'sales' && !prev && next.status !== 'anulado' && !(Date.now() - (+next.date || Date.now()) > 864e5)) { // las ventas antiguas que se pasan a mano no avisan
+      const ords = Array.isArray(next.orderNums) ? next.orderNums.filter(Boolean) : [];
+      // Venta que sale de uno o varios pedidos («Entregar y cobrar»): un solo mensaje de «entregado y cobrado»
+      if (ords.length ? !(cfg.on.orders || cfg.on.sale) : !cfg.on.sale) return;
       const items = (next.items || []).slice(0, 8).map(i => `• ${i.qty}× ${esc(i.name)}`).join('\n');
-      const extra = [next.customerName ? '👤 ' + esc(next.customerName) : '', next.sellerName && next.sellerId ? fill(t.saleBy, { who: esc(next.sellerName) }) : '', next.method ? esc(next.method) : '', next.status === 'pendiente' ? t.salePend : ''].filter(Boolean).join(' · ');
-      notify([fill(t.sale, { num: tnum(next.num), total: money(next.total) }), extra, items].filter(Boolean).join('\n'));
+      const extra = [!ords.length && next.customerName ? '👤 ' + esc(next.customerName) : '', ords.length ? fill(t.ordTicket, { num: tnum(next.num) }) : '', next.sellerName && next.sellerId ? fill(t.saleBy, { who: esc(next.sellerName) }) : '', next.status !== 'pendiente' && next.method ? esc(next.method) : '', !ords.length && next.status === 'pendiente' ? t.salePend : '', next.deposit > 0 ? fill(t.ordDeps, { a: money(next.deposit) }) : ''].filter(Boolean).join(' · ');
+      const head = ords.length ? fill(next.status === 'pendiente' ? t.ordPaidOwe : t.ordPaid, { ords: ords.map(n => '#' + n).join(', '), who: next.customerName ? fill(t.ordOf, { who: esc(next.customerName) }) : '', total: money(next.total) }) : fill(t.sale, { num: tnum(next.num), total: money(next.total) });
+      notify([head, extra, items].filter(Boolean).join('\n'));
+    }
+    if (col === 'orders' && cfg.on.orders) {
+      const tot = +((next.lines || []).reduce((a, l) => a + (+l.qty || 0) * (+l.price || 0), 0)).toFixed(2), dep = depSum(next.deps);
+      const who = next.customerName ? fill(t.ordOf, { who: esc(next.customerName) }) : '';
+      const money2 = () => [dep > 0 ? fill(t.ordDeps, { a: money(dep) }) : '', tot > 0 ? (dep >= tot - 0.004 ? t.ordAllPaid : fill(t.ordOwe, { a: money(tot - dep) })) : ''].filter(Boolean).join(' · ');
+      if (!prev) {
+        if (Date.now() - (+next.date || Date.now()) > 3 * 864e5 || next.status === 'entregado' || next.status === 'cancelado') return;
+        const ls = (next.lines || []).slice(0, 8).map(l => `• ${l.qty}× ${esc(l.name)}`).join('\n');
+        notify([fill(t.ordNew, { num: next.num, who, total: money(tot) }), [next.due ? fill(t.ordDue, { d: new Date(next.due).toLocaleDateString(cfg.lang === 'en' ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'short' }) }) : '', dep > 0 ? fill(t.ordDeps, { a: money(dep) }) : ''].filter(Boolean).join(' · '), ls].filter(Boolean).join('\n'));
+        return;
+      }
+      if (next.status === 'entregado' && prev.status !== 'entregado') {
+        if (next.saleId) return; // se cobró con «Entregar y cobrar»: el aviso ya salió con la venta
+        return notify([fill(t.ordDone, { num: next.num, who }), money2()].filter(Boolean).join('\n'));
+      }
+      if (next.status === 'listo' && prev.status !== 'listo') return notify([fill(t.ordReady, { num: next.num, who }), money2()].filter(Boolean).join('\n'));
     }
     if (col === 'jobs' && cfg.on.jobs && jobOn(next)) {
       const num = jnum(next.num), what = jobWhat(next);
@@ -585,7 +614,7 @@ function createTelegram({ getMeta, setMeta, allData, saveDoc = null, newId = () 
 
   // ---------- Ajustes (solo administrador) ----------
   function view() {
-    return { bot: cfg.bot || '', token_set: !!cfg.token, token_hint: cfg.token ? '…' + cfg.token.slice(-4) : '', chat: cfg.chat, lang: cfg.lang, on: cfg.on, steps: cfg.steps, listening: polling };
+    return { bot: cfg.bot || '', token_set: !!cfg.token, token_hint: cfg.token ? '…' + cfg.token.slice(-4) : '', chat: cfg.chat, lang: cfg.lang, on: cfg.on, steps: cfg.steps, listening: polling, last: lastSend };
   }
   function checkIn(b) {
     const token = b.token != null ? String(b.token).trim() : '';

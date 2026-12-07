@@ -119,6 +119,29 @@ Los dos incluyen sus trabajos con cliente y estado, **pagos a cuenta**, **fotos*
 
 ## Novedades recientes
 
+### Lo nuevo del 7 de diciembre de 2026 (1.0.145)
+
+- **El bot de Telegram avisa de tus pedidos.** Al entregar y cobrar un pedido con **«Entregar y cobrar»** te llega **«✅ Pedido #12 de Laura entregado y cobrado: 30,00 €»**, con el ticket, cómo te pagaron y lo que ya te había dado a cuenta (antes solo llegaba «Venta nueva» y no decía de qué pedido era). Si un pedido lo marcas como **«Entregado»** a mano, también te avisa y te dice si **queda algo por cobrar**. Además te avisa de cada **pedido nuevo** y cuando un pedido pasa a **«Listo para entregar»**. Se enciende o apaga en **Administración → Bot de Telegram → «Pedidos»**.
+- **Varios pedidos del mismo cliente en un solo ticket.** Si pasas al ticket dos pedidos (por ejemplo dos de Laura) y los cobras juntos, ahora **los dos** quedan entregados (antes solo el último) y se descuentan los pagos a cuenta de los dos.
+- **Pedidos entregados sin venta.** Si marcas un pedido como **«Entregado»** a mano (sin «Entregar y cobrar»), no se apuntaba ninguna venta y ese dinero **no contaba** en los ingresos ni en el beneficio del Panel. Ahora la app te pregunta **«¿Lo has cobrado?»** y con **«💶 Apuntar la venta»** lo pasas al ticket y lo cobras (los pagos a cuenta se descuentan solos). Los pedidos que ya estaban así salen en «Entregados» con **«sin venta apuntada»** y, al abrirlos, tienen el botón **«💶 Apuntar la venta»**.
+- **¿Llegan los avisos?** En **Administración → Bot de Telegram** se ve el **último aviso que se mandó** y, si Telegram dio un error (sin Internet, token cambiado…), **cuál fue**.
+
+| | |
+|---|---|
+| ![Bot de Telegram con el último aviso](docs/capturas/novedades-2026-12-07/bot-pc-es.png) | <img src="docs/capturas/novedades-2026-12-07/bot-movil-es.png" width="260" alt="Bot de Telegram en el móvil"> |
+| **Administración → Bot de Telegram**: el interruptor de **Pedidos** y el **último aviso enviado** | Lo mismo, en el móvil |
+| ![Novedades de la versión](docs/capturas/novedades-2026-12-07/novedades-pc-es.png) | <img src="docs/capturas/novedades-2026-12-07/bot-movil-en.png" width="260" alt="Telegram bot in English"> |
+| La ventana de **novedades** | En inglés |
+
+Ejemplo de los avisos:
+
+```
+📋 Pedido nuevo #13 de Laura: 10,00 €
+🎁 Pedido #13 de Laura listo para entregar
+✅ Pedido #1, #2 de Laura entregado y cobrado: 42,00 €
+   ticket #0001 · Bizum · a cuenta 10,00 €
+```
+
 ### Lo nuevo del 5 de diciembre de 2026
 
 - **Servicios en varias partes (visitas).** Si un trabajo de Manitas o de informática lo haces en varios días, al abrirlo tienes **«Partes del trabajo (visitas)»**. Con **«+ Añadir parte»** apuntas cada visita: **cuándo empieza** (o la fecha prevista), **cuándo termina**, las **horas** y **qué se hizo**.
@@ -425,6 +448,8 @@ with roles, CSV export and full backups. Light and dark mode, Android app, and a
 SQLite database inside your installation. The interface is in Spanish.
 
 **Lithophane spheres:** a built-in generator of lithophane spheres for globe LEDs: upload a photo, pick your LED and hole size, choose the printer and the part name in «3 · Generate» and download a zip with the 3MF (with that printer's settings) and the STL, plus an LED fit test. It follows the app theme, in light and dark mode.
+
+**New on 7 December 2026:** the **Telegram bot now tells you about orders**: a new order, an order ready to deliver, and “✅ Order #12 for Laura delivered and paid” (with receipt, payment method and what was paid on account) when you use «Deliver and charge», or “delivered” plus what is still owed when you mark it by hand. Several orders from the same customer charged on one receipt are now **all** marked delivered. Orders marked “Delivered” by hand now ask **“Have you been paid?”** and offer **“💶 Record the sale”**, so the money counts in income and profit. Administration → Telegram bot shows the **last alert sent** or the error Telegram returned.
 
 **New on 5 December 2026:** Services jobs can have **several parts (visits)**, each with start or planned date, end date, hours and what was done; pending visits show in the list, hours add up on their own, payments on account keep showing what is left, and a **“✓ Finished and paid”** button closes it all. The **Telegram bot** can now record services (`/new`, `/visit`, `/done`, `/deposit`, `/paid`) and `/services` lists pending visits, upcoming visits and recently finished jobs.
 
