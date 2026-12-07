@@ -17,6 +17,14 @@ window.setLang=function(l){if(l!=='es'&&l!=='en')return;try{localStorage.setItem
  try{window.T3DApp&&T3DApp.setLang&&T3DApp.setLang(l)}catch(e){}
  if(l!==LANG){var u=location.href.replace(/([?&])lang=(es|en)&?/,'$1').replace(/[?&]$/,'');location.replace(u)}};
 var EN={
+"**Entregado y cobrado, sin pasar por Vender.** En el pedido hay un botón **«✓ Entregado y cobrado»**: eliges cómo te pagó (efectivo, tarjeta, Bizum…) y la app **guarda la venta y el ticket sola**, descuenta lo que ya te dio **a cuenta** (no se cobra dos veces), quita las piezas del stock, deja el pedido **entregado y enlazado** con su ticket y el bot avisa «✅ Pedido entregado y cobrado». Si cambias el estado a «Entregado» y guardas, te pregunta lo mismo. «Entregar y cobrar» sigue estando por si quieres añadir más cosas en Vender.":"**Delivered and paid, without going through Sell.** Orders have a **“✓ Delivered and paid”** button: pick how you were paid (cash, card, Bizum…) and the app **saves the sale and the receipt by itself**, takes off what was already paid **on account** (no double charge), removes the parts from stock, marks the order **delivered and linked** to its receipt and the bot sends “✅ Order delivered and paid”. If you change the status to “Delivered” and save, it asks the same. “Deliver and charge” is still there if you want to add more things in Sell.",
+"✓ Entregado y cobrado":"✓ Delivered and paid",
+"Entregado y cobrado":"Delivered and paid",
+"a cuenta":"on account",
+"falta":"left",
+"Elige cómo te ha pagado. Se guarda la venta con su ticket, se quitan las piezas del stock y el pedido queda entregado.":"Pick how you were paid. The sale is saved with its receipt, the parts come off stock and the order is marked delivered.",
+"Solo entregado (sin cobrar)":"Only delivered (not paid)",
+"Este pedido ya tiene su venta":"This order already has its sale",
 "**«🧾 Ya lo cobré en un ticket» enseña todos los tickets.** Antes solo salían los tickets que llevaban la misma pieza del pedido, y si lo cobraste con otra pieza o con una línea escrita a mano no aparecía. Ahora salen **todos los tickets de los últimos 90 días** (primero los que llevan sus piezas, luego los del mismo cliente y luego los más recientes) y hay un **buscador** por número de ticket, cliente, pieza o importe.":"**“🧾 I already charged it on a receipt” now shows every receipt.** Before, only receipts with the same part as the order showed up, so one charged with another part or a hand-typed line was missing. Now **all receipts from the last 90 days** show (first those with its parts, then the same customer, then the newest) with a **search box** for receipt number, customer, part or amount.",
 "Buscar: nº de ticket, cliente, pieza o importe":"Search: receipt no., customer, part or amount",
 "No hay tickets en los últimos 90 días. Pulsa «Apuntar la venta» para cobrarlo.":"There are no receipts in the last 90 days. Press “Record the sale” to charge it.",

@@ -9,11 +9,11 @@
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="i18n.js?v=1.0.147"></script>
+<script src="i18n.js?v=1.0.148"></script>
 <script>window.T=window.T||(s=>s);window.TL=window.TL||(s=>s);window.T3D_LANG=window.T3D_LANG||'es';window.T3D_LOCALE=window.T3D_LOCALE||T3D_LOCALE;window.setLang=window.setLang||(()=>{})</script>
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/JsBarcode.all.min.js"></script>
-<script src="filcat.js?v=1.0.147"></script>
+<script src="filcat.js?v=1.0.148"></script>
 <script src="vendor/jsQR.js"></script>
 <style>
 /* VOICE: panel de gestión personal, limpio y tranquilo, cifras grandes y claras
@@ -3560,7 +3560,7 @@ function editOrder(id,dr){const o0=(S.orders||[]).find(x=>x.id===id),o={date:Dat
  <div><b>Pagos a cuenta</b><div id="odep" style="display:grid;gap:8px;margin-top:6px"></div></div>
  <label>Notas<textarea name="notes" rows="2" placeholder="Personalizada con foto, nombre, color…">${esc(o.notes||'')}</textarea></label>
  <div class="note" id="otot"></div><div id="oprofb"></div>
- <div class="acts">${id?'<button type="button" class="btn rd" id="delo">Borrar</button><button type="button" class="btn gh" id="dupo" style="margin-right:auto">⧉ Duplicar</button>':''}<button type="button" class="btn gh" data-close>Cancelar</button>${id&&oOpen(o)?'<button type="button" class="btn gh" id="otall">🛠 Pasar a taller</button><button type="button" class="btn sf" id="osell">Entregar y cobrar</button>':''}${id&&o.status==='entregado'&&!o.saleId?`<button type="button" class="btn gh" id="olink">${esc(T('🧾 Ya lo cobré en un ticket'))}</button><button type="button" class="btn sf" id="osell">${esc(T('💶 Apuntar la venta'))}</button>`:''}<button class="btn" id="oko">Guardar</button></div></form>`,true);
+ <div class="acts">${id?'<button type="button" class="btn rd" id="delo">Borrar</button><button type="button" class="btn gh" id="dupo" style="margin-right:auto">⧉ Duplicar</button>':''}<button type="button" class="btn gh" data-close>Cancelar</button>${id&&oOpen(o)?'<button type="button" class="btn gh" id="otall">🛠 Pasar a taller</button><button type="button" class="btn sf" id="osell">Entregar y cobrar</button><button type="button" class="btn" id="opaid">'+esc(T('✓ Entregado y cobrado'))+'</button>':''}${id&&o.status==='entregado'&&!o.saleId?`<button type="button" class="btn gh" id="olink">${esc(T('🧾 Ya lo cobré en un ticket'))}</button><button type="button" class="btn sf" id="osell">${esc(T('💶 Apuntar la venta'))}</button>`:''}<button class="btn" id="oko">Guardar</button></div></form>`,true);
  const f=$('#fo'),box=$('#olines');
  const is3d=x=>/\.(stl|3mf|step|stp|obj)$/i.test(x.name||'');
  const paintFiles=()=>{$('#ofl').innerHTML=files.map((x,k)=>`<div class="fchip">${ico('box')}<div class="fcn"><b>${esc(x.name)}</b><div class="note">${x.size?fsize(x.size):''}</div></div>${x.id?`<a class="btn gh" href="api/files/${esc(x.id)}" download="${esc(x.name)}">Descargar</a>`:''}${x.id&&/\.(stl|3mf|step|stp)$/i.test(x.name||'')?`<button type="button" class="btn gh" data-ofc="${k}">⚖ Calcular el coste</button>`:''}${is3d(x)?`<button type="button" class="btn gh" data-ofp="${k}">Crear pieza con este archivo</button>`:''}${/\.3mf$/i.test(x.name||'')&&oOpen(o)?`<button type="button" class="btn sf" data-ofcm="${k}">${esc(T('Ver las camas del 3MF'))}</button>`:''}<button type="button" class="btn rd" data-ofx="${k}" aria-label="Quitar el archivo">✕</button></div>`).join('')||'<div class="note">Sin archivos.</div>'};paintFiles();
@@ -3601,8 +3601,8 @@ function editOrder(id,dr){const o0=(S.orders||[]).find(x=>x.id===id),o={date:Dat
  $('#ophs').onclick=e=>{const x=e.target.closest('[data-ophx]');if(x){photos.splice(+x.dataset.ophx,1);paintPh();return}const v=e.target.closest('[data-ophv]');if(v)bigPhoto(photos[+v.dataset.ophv])};
  const build=()=>{const cn=f.cn.value.trim().slice(0,120),c=S.customers.find(x=>ntxt(x.name)===ntxt(cn)),ls=L.filter(x=>x.pid).map(x=>({pid:x.pid,name:x.name,qty:Math.max(1,Math.round(+x.qty||1)),price:+(+x.price||0).toFixed(2),note:String(x.note||'').trim().slice(0,120),...(oMade(x)?{made:oMade(x)}:{})})),st=f.st.value;
   return {num:o.num||Math.max(0,...(S.orders||[]).map(x=>+x.num||0))+1,date:o.date||Date.now(),due:f.due.value?(([y,m,d])=>new Date(y,m-1,d,12).getTime()||0)(f.due.value.split('-').map(Number)):0,customerId:c?c.id:'',customerName:c?c.name:cn,phone:f.ph.value.trim().slice(0,30),lines:ls,notes:f.notes.value.trim().slice(0,500),status:st,files:files.filter(x=>x.name).map(x=>({id:x.id||'',name:x.name,size:+x.size||0})),photos:photos.slice(0,OPH_MAX),deps:deps.map(x=>({d:+x.d||Date.now(),a:+(+x.a||0).toFixed(2),m:String(x.m||'')})),...(st==='entregado'&&!o.doneAt?{doneAt:Date.now()}:{}),...(o.saleId?{saleId:o.saleId}:{}),...(o.stocked?{stocked:o.stocked}:{})}};
- const save=async()=>{const n=build();if(!n.lines.length){toast('Elige al menos una pieza');return null}const nid=await put('orders',id,n);((o0&&o0.files)||[]).filter(x=>x.id&&!n.files.some(y=>y.id===x.id)).forEach(x=>dropFile(x.id,id||nid));return {...n,id:id||nid}};
- f.onsubmit=async e=>{e.preventDefault();$('#oko').disabled=true;try{const n=await save();if(n){closeModal();toast('Pedido guardado');if(S.view!=='pedidos')go('pedidos');if(n.status==='listo'&&!n.stocked&&(!o0||o0.status!=='listo'))setTimeout(()=>orderToStock(n),250);if(n.status==='entregado'&&!n.saleId&&(!o0||o0.status!=='entregado'))setTimeout(()=>orderNoSale(n),250)}else $('#oko').disabled=false}catch(_){$('#oko').disabled=false}};
+ const save=async(st)=>{const n=build();if(st)n.status=st;if(!n.lines.length){toast('Elige al menos una pieza');return null}const nid=await put('orders',id,n);((o0&&o0.files)||[]).filter(x=>x.id&&!n.files.some(y=>y.id===x.id)).forEach(x=>dropFile(x.id,id||nid));return {...n,id:id||nid}};
+ f.onsubmit=async e=>{e.preventDefault();$('#oko').disabled=true;try{const ask=f.st.value==='entregado'&&!o.saleId&&(!o0||o0.status!=='entregado');if(ask){const n=await save(o0&&o0.status!=='entregado'?o0.status:'listo');if(n){closeModal();setTimeout(()=>orderPay(n,true),200)}else $('#oko').disabled=false;return}const n=await save();if(n){closeModal();toast('Pedido guardado');if(S.view!=='pedidos')go('pedidos');if(n.status==='listo'&&!n.stocked&&(!o0||o0.status!=='listo'))setTimeout(()=>orderToStock(n),250)}else $('#oko').disabled=false}catch(_){$('#oko').disabled=false}};
  const dpo=$('#dupo');if(dpo)dpo.onclick=()=>{const b=draft();closeModal();setTimeout(()=>editOrder('',{customerName:b.customerName,phone:b.phone,notes:b.notes,status:'pendiente',due:0,files:b.files,photos:b.photos,deps:[],L:b.L.filter(x=>x.pid).map(x=>({pid:x.pid,name:x.name,qty:x.qty,price:x.price,note:x.note||''})),dupOf:o.num||''}),250)};
  const ds=$('#delo');if(ds)ds.onclick=()=>confirmBox('¿Borrar este pedido? No toca ventas ni stock.',async()=>{const fs0=(o0&&o0.files)||[];await del('orders',id);fs0.forEach(x=>dropFile(x.id,id));toast('Pedido borrado')});
  /* Camas desde el 3MF: lee los plates de Bambu Studio (qué objetos van en cada uno, su imagen, gramos y tiempo) y crea una cama por plate */
@@ -3672,12 +3672,35 @@ function editOrder(id,dr){const o0=(S.orders||[]).find(x=>x.id===id),o={date:Dat
   t.disabled=true;try{const n=await save();if(!n){t.disabled=false;return}closeModal();await orderToShop(n,+t.dataset.ocn||0)}catch(_){t.disabled=false}})}}
  const tb=$('#otall');if(tb)tb.onclick=async()=>{tb.disabled=true;try{const n=await save();if(!n){tb.disabled=false;return}closeModal();await orderToShop(n)}catch(_){tb.disabled=false}};
  const olk=$('#olink');if(olk)olk.onclick=()=>{closeModal();setTimeout(()=>orderLinkSale({...o,id}),200)};
- const sl=$('#osell');if(sl)sl.onclick=async()=>{sl.disabled=true;try{const n=await save();if(!n){sl.disabled=false;return}closeModal();sellOrder(n)}catch(_){sl.disabled=false}};
+ const opd=$('#opaid');if(opd)opd.onclick=async()=>{opd.disabled=true;try{const n=await save();if(!n){opd.disabled=false;return}closeModal();setTimeout(()=>orderPay(n),200)}catch(_){opd.disabled=false}};
+ const sl=$('#osell');if(sl)sl.onclick=async()=>{sl.disabled=true;try{const n=await save();if(!n){sl.disabled=false;return}closeModal();if(n.status==='entregado'&&!n.saleId)setTimeout(()=>orderPay(n),200);else sellOrder(n)}catch(_){sl.disabled=false}};
 }
+/* «✓ Entregado y cobrado»: pregunta cómo te pagó y guarda la venta (ticket) sin pasar por Vender.
+   Lo pagado a cuenta se descuenta (va en la venta como «deposit», igual que en Vender). sinCobrar = viene de poner «Entregado» a mano. */
+function orderPay(o,sinCobrar){const tot=+oTot(o).toFixed(2),dep=depSum(o.deps),left=Math.max(0,+(tot-dep).toFixed(2));
+ modal(`<h2>${esc(T('Entregado y cobrado'))}</h2><p class="note" style="margin:0">${esc(T('Pedido #{}').replace('{}',o.num||''))}${o.customerName?' · '+esc(o.customerName):''} · ${esc(T('Total'))} <b>${money(tot)}</b>${dep?` · ${esc(T('a cuenta'))} ${money(dep)} · ${esc(T('falta'))} <b>${money(left)}</b>`:''}</p>
+ <p class="note" style="margin:0">${esc(T('Elige cómo te ha pagado. Se guarda la venta con su ticket, se quitan las piezas del stock y el pedido queda entregado.'))}</p>
+ <div class="btns">${PAYS.map(([k])=>`<button type="button" class="btn" data-opay="${esc(k)}">${esc(T(k))}</button>`).join('')}<button type="button" class="btn gh" data-opay="A deber">${esc(T('A deber'))}</button></div>
+ <div class="acts">${sinCobrar?`<button type="button" class="btn gh" id="opnop">${esc(T('Solo entregado (sin cobrar)'))}</button>`:''}<button type="button" class="btn gh" data-close>${esc(T('Cancelar'))}</button></div>`);
+ const np=$('#opnop');if(np)np.onclick=async()=>{np.disabled=true;try{await patch('orders',o.id,{status:'entregado',doneAt:o.doneAt||Date.now()});closeModal();toast('Pedido guardado')}catch(_){np.disabled=false}};
+ $('#dlg').onclick=e=>{const b=e.target.closest('[data-opay]');if(!b)return;$('#dlg').onclick=null;document.querySelectorAll('[data-opay]').forEach(x=>x.disabled=true);orderAutoSale(o,b.dataset.opay)}}
+async function orderAutoSale(o,method){if(ME&&ME.role==='lector'){toast('Tu usuario solo puede ver, no cobrar');return}
+ const cur=(S.orders||[]).find(x=>x.id===o.id)||o;if(cur.saleId){closeModal();toast(T('Este pedido ya tiene su venta'));return}
+ try{const l=ordMissing(cur,true).filter(x=>x.falta>0);if(l.length)await ordAddStock(cur,l.map(x=>({p:x.p,n:x.falta})))}catch(_){}
+ const c=S.customers.find(x=>x.id===cur.customerId)||null,tot=+oTot(cur).toFixed(2),dep=depSum(cur.deps),left=Math.max(0,+(tot-dep).toFixed(2)),deber=method==='A deber';
+ const items=(cur.lines||[]).filter(l=>l.pid).map(l=>{const p=S.products.find(x=>x.id===l.pid),qty=Math.max(1,Math.round(+l.qty||1));if(!p)return {pid:'',name:l.name||'',cat:'',qty,price:+l.price||0,cost:0};
+  let base=+p.cost||0,comps=[];if(!isRes(p)){comps=compsOf(p).map(k=>({pid:k.pid,qty:+k.qty||1,name:compName(k)}))}
+  const it={pid:p.id,name:l.name||p.name,cat:p.cat||'',qty,price:+l.price||0,cost:(fifoNext(p,qty))??+(base+compCost(comps)).toFixed(4),...(comps.length?{comps:comps.map(k=>({...k,cost:compUnit(k)}))}:{})};if(solP(p)){it.sol=true;it.solTo=solLabel(p);if(p.solOrg)it.solOrg=p.solOrg}return it});
+ if(!items.length){toast('Elige al menos una pieza');closeModal();return}
+ const sale={num:nextNum(),date:Date.now(),items,total:tot,units:items.reduce((t,i)=>t+i.qty,0),method:deber?'':method,cash:method==='Efectivo'?left:0,change:0,...(dep?{deposit:dep}:{}),customerId:c?c.id:'',customerName:c?c.name:(cur.customerName||''),sellerId:'',sellerName:'',status:deber?'pendiente':'pagado',orderIds:[cur.id],orderNums:[cur.num]};
+ try{const id=await put('sales','',sale);
+  for(const i of items){const p=S.products.find(x=>x.id===i.pid);if(p)await stockMove(p,-i.qty,'venta','Ticket '+tnum(sale.num),{amount:i.qty*i.price});for(const k of i.comps||[]){const q=S.products.find(x=>x.id===k.pid);if(q)await stockMove(q,-(+k.qty||1)*i.qty,'venta','Ticket '+tnum(sale.num)+' · '+i.name)}}
+  await patch('orders',cur.id,{status:'entregado',saleId:id,doneAt:cur.doneAt||Date.now()});beep();render();receiptModal({...sale,id},true)}
+ catch(e){toast('No se pudo guardar la venta')}}
 /* Pedido marcado «Entregado» a mano: no hay venta, así que no cuenta en el Panel ni en el beneficio. Se ofrece apuntarla. */
 function orderNoSale(o){modal(`<h2>${esc(T('¿Lo has cobrado?'))}</h2><p class="note" style="margin:0">${esc(T('El pedido #{} está entregado, pero no tiene venta apuntada: ese dinero no cuenta en los ingresos ni en el beneficio del Panel. Pulsa «Apuntar la venta» y cóbralo en el ticket (los pagos a cuenta se descuentan solos).').replace('{}',o.num||''))}</p>
  <div class="acts"><button class="btn gh" data-close>${esc(T('Ahora no'))}</button><button class="btn gh" id="onslk">${esc(T('🧾 Ya lo cobré en un ticket'))}</button><button class="btn" id="onsok">${esc(T('💶 Apuntar la venta'))}</button></div>`);
- $('#onsok').onclick=()=>{closeModal();sellOrder(o)};$('#onslk').onclick=()=>{closeModal();setTimeout(()=>orderLinkSale(o),200)}}
+ $('#onsok').onclick=()=>{closeModal();setTimeout(()=>orderPay(o),200)};$('#onslk').onclick=()=>{closeModal();setTimeout(()=>orderLinkSale(o),200)}}
 /* Tickets que pueden ser el cobro de un pedido: llevan alguna de sus piezas y no están enlazados a otro pedido (los del mismo cliente primero) */
 const ordSaleCands=o=>{const used=new Set((S.orders||[]).filter(x=>x.saleId&&x.id!==o.id).map(x=>x.saleId)),pids=(o.lines||[]).map(l=>l.pid).filter(Boolean),from=Date.now()-90*864e5,
   sc=s=>((s.items||[]).some(i=>pids.includes(i.pid))?2:0)+((o.customerId&&s.customerId===o.customerId)||(o.customerName&&s.customerName&&ntxt(s.customerName)===ntxt(o.customerName))?1:0);
@@ -4072,7 +4095,7 @@ function editUser(u){const isNew=!u;u=u||{name:'',username:'',role:'editor',acti
  const d=$('#delu');if(d)d.onclick=()=>confirmBox('¿Borrar el usuario @'+u.username+'?',async()=>{if(IN_ARTIFACT){if(u.role==='admin'&&S.appusers.filter(x=>x.role==='admin').length<=1){toast('Tiene que quedar al menos un administrador');return}await del('appusers',u.id);return}await api('DELETE','api/users/'+encodeURIComponent(u.id))})}
 
 /* ======================= AJUSTES ======================= */
-const WEB_VERSION='1.0.147';
+const WEB_VERSION='1.0.148';
 const appVersion=()=>(navigator.userAgent.match(/Taller3DPanelAndroid\/([\d.]+)/)||[])[1];
 const REPO_URL='https://github.com/iaonlineapps/taller3dpanel',APK_URL='app/Taller3DPanel.apk';
 /* La APK viaja con la web (public/app/): version.json dice cuál es la última. Si abres la web desde una app
@@ -4085,6 +4108,7 @@ async function appUpdateCheck(){const mine=appVersion();if(!mine)return;let v=''
 const webVer=()=>SRV.version||WEB_VERSION;
 /* Novedades de la web (las de la app Android van en android/NOVEDADES.md) */
 const NEWS=[
+ ['1.0.148',["**Entregado y cobrado, sin pasar por Vender.** En el pedido hay un botón **«✓ Entregado y cobrado»**: eliges cómo te pagó (efectivo, tarjeta, Bizum…) y la app **guarda la venta y el ticket sola**, descuenta lo que ya te dio **a cuenta** (no se cobra dos veces), quita las piezas del stock, deja el pedido **entregado y enlazado** con su ticket y el bot avisa «✅ Pedido entregado y cobrado». Si cambias el estado a «Entregado» y guardas, te pregunta lo mismo. «Entregar y cobrar» sigue estando por si quieres añadir más cosas en Vender."]],
  ['1.0.147',["**«🧾 Ya lo cobré en un ticket» enseña todos los tickets.** Antes solo salían los tickets que llevaban la misma pieza del pedido, y si lo cobraste con otra pieza o con una línea escrita a mano no aparecía. Ahora salen **todos los tickets de los últimos 90 días** (primero los que llevan sus piezas, luego los del mismo cliente y luego los más recientes) y hay un **buscador** por número de ticket, cliente, pieza o importe."]],
  ['1.0.146',["**Pedidos que ya cobraste en un ticket.** Si un pedido ya lo cobraste en Vender (con un ticket) pero sale «sin venta apuntada», ábrelo y pulsa **«🧾 Ya lo cobré en un ticket»**: eliges el ticket y queda enlazado, **sin cobrarlo dos veces**. Esa venta ya cuenta en el Panel y en el beneficio. Y a partir de ahora, si vendes en Vender las piezas de un pedido con el cliente puesto, el pedido **se enlaza solo**, queda entregado y el bot avisa «✅ Pedido entregado y cobrado»."]],
  ['1.0.145',["**El bot de Telegram avisa de tus pedidos.** Cuando entregas y cobras un pedido con «Entregar y cobrar», te llega «✅ Pedido #12 de Laura entregado y cobrado» con el total y el ticket (antes solo llegaba «Venta nueva»). Si lo marcas como «Entregado» a mano, también te avisa y te dice si queda algo por cobrar. Y te avisa de cada **pedido nuevo** y cuando un pedido está **listo para entregar**. Lo puedes apagar en Administración → Bot de Telegram.","**Varios pedidos del mismo cliente en un ticket.** Si pasas al ticket dos pedidos (por ejemplo dos de Laura) y los cobras juntos, ahora **los dos** quedan entregados, y se descuentan los pagos a cuenta de los dos.","**Pedidos entregados sin venta.** Si marcas un pedido como «Entregado» a mano, ese dinero no contaba en el Panel ni en el beneficio. Ahora te pregunta **«¿Lo has cobrado?»** y con **«💶 Apuntar la venta»** lo pasas al ticket. Los pedidos que ya estaban así salen en la lista con **«sin venta apuntada»** y tienen ese botón al abrirlos.","**¿Llegan los avisos?** En Administración → Bot de Telegram se ve el último aviso que se mandó y, si Telegram dio un error, cuál fue."]],
