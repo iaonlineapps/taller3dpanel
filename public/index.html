@@ -9,11 +9,11 @@
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="i18n.js?v=1.0.146"></script>
+<script src="i18n.js?v=1.0.147"></script>
 <script>window.T=window.T||(s=>s);window.TL=window.TL||(s=>s);window.T3D_LANG=window.T3D_LANG||'es';window.T3D_LOCALE=window.T3D_LOCALE||T3D_LOCALE;window.setLang=window.setLang||(()=>{})</script>
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/JsBarcode.all.min.js"></script>
-<script src="filcat.js?v=1.0.146"></script>
+<script src="filcat.js?v=1.0.147"></script>
 <script src="vendor/jsQR.js"></script>
 <style>
 /* VOICE: panel de gestión personal, limpio y tranquilo, cifras grandes y claras
@@ -3679,15 +3679,17 @@ function orderNoSale(o){modal(`<h2>${esc(T('¿Lo has cobrado?'))}</h2><p class="
  <div class="acts"><button class="btn gh" data-close>${esc(T('Ahora no'))}</button><button class="btn gh" id="onslk">${esc(T('🧾 Ya lo cobré en un ticket'))}</button><button class="btn" id="onsok">${esc(T('💶 Apuntar la venta'))}</button></div>`);
  $('#onsok').onclick=()=>{closeModal();sellOrder(o)};$('#onslk').onclick=()=>{closeModal();setTimeout(()=>orderLinkSale(o),200)}}
 /* Tickets que pueden ser el cobro de un pedido: llevan alguna de sus piezas y no están enlazados a otro pedido (los del mismo cliente primero) */
-const ordSaleCands=o=>{const used=new Set((S.orders||[]).filter(x=>x.saleId&&x.id!==o.id).map(x=>x.saleId)),pids=(o.lines||[]).map(l=>l.pid).filter(Boolean),same=s=>(o.customerId&&s.customerId===o.customerId)||(o.customerName&&ntxt(s.customerName||'')===ntxt(o.customerName))?1:0;
- return (S.sales||[]).filter(s=>s.status!=='anulado'&&!used.has(s.id)&&(s.items||[]).some(i=>pids.includes(i.pid))).sort((a,b)=>same(b)-same(a)||b.date-a.date).slice(0,12)};
+const ordSaleCands=o=>{const used=new Set((S.orders||[]).filter(x=>x.saleId&&x.id!==o.id).map(x=>x.saleId)),pids=(o.lines||[]).map(l=>l.pid).filter(Boolean),from=Date.now()-90*864e5,
+  sc=s=>((s.items||[]).some(i=>pids.includes(i.pid))?2:0)+((o.customerId&&s.customerId===o.customerId)||(o.customerName&&s.customerName&&ntxt(s.customerName)===ntxt(o.customerName))?1:0);
+ return (S.sales||[]).filter(s=>s.status!=='anulado'&&!used.has(s.id)&&(+s.date||0)>=from).map(s=>({s,k:sc(s)})).sort((a,b)=>b.k-a.k||b.s.date-a.s.date).map(x=>x.s)};
 /* Al cobrar en Vender sin venir de «Entregar y cobrar»: si el cliente tiene un pedido sin cobrar con esas mismas piezas, se enlaza solo */
 const ordAuto=(c,items)=>c?(S.orders||[]).filter(od=>od.customerId===c.id&&!od.saleId&&od.status!=='cancelado'&&(od.lines||[]).some(l=>l.pid)&&(od.lines||[]).every(l=>!l.pid||items.some(i=>i.pid===l.pid))):[];
 /* «Ya lo cobré en un ticket»: enlaza el pedido con la venta que ya existe (no se cobra dos veces) */
 function orderLinkSale(o){const l=ordSaleCands(o);
  modal(`<h2>${esc(T('¿Con qué ticket lo cobraste?'))}</h2><p class="note" style="margin:0">${esc(T('Elige el ticket del pedido #{}. Queda enlazado y entregado, sin cobrarlo otra vez. Esa venta ya cuenta en los ingresos y en el beneficio del Panel.').replace('{}',o.num||''))}</p>
- ${l.length?`<div style="display:grid;gap:8px">${l.map(s=>`<button type="button" class="btn gh" data-olks="${esc(s.id)}" style="justify-content:space-between;text-align:left;height:auto;padding:10px 12px;white-space:normal"><span><b>${esc(T('Ticket'))} ${esc(tnum(s.num))}</b> · ${esc(fdt(s.date))}${s.customerName?' · 👤 '+esc(s.customerName):''}<br><small class="note">${esc((s.items||[]).filter(i=>!i.tip).map(i=>i.qty+'× '+i.name).join(', ').slice(0,140))}</small></span><b>${money(s.total)}</b></button>`).join('')}</div>`:`<div class="note">${esc(T('No hay ningún ticket con las piezas de este pedido. Pulsa «Apuntar la venta» para cobrarlo.'))}</div>`}
+ ${l.length?`<input id="olkq" type="search" placeholder="${esc(T('Buscar: nº de ticket, cliente, pieza o importe'))}" autocomplete="off"><div id="olkl" style="display:grid;gap:8px;max-height:55vh;overflow:auto">${l.map(s=>`<button type="button" class="btn gh" data-olks="${esc(s.id)}" data-olkt="${esc(ntxt([tnum(s.num),s.num,s.customerName,s.billName,(s.items||[]).map(i=>i.name).join(' '),(+s.total||0).toFixed(2),String((+s.total||0).toFixed(2)).replace('.',','),fdt(s.date)].join(' ')))}" style="justify-content:space-between;text-align:left;height:auto;padding:10px 12px;white-space:normal"><span><b>${esc(T('Ticket'))} ${esc(tnum(s.num))}</b> · ${esc(fdt(s.date))}${s.customerName?' · 👤 '+esc(s.customerName):''}<br><small class="note">${esc((s.items||[]).filter(i=>!i.tip).map(i=>i.qty+'× '+i.name).join(', ').slice(0,140))}</small></span><b>${money(s.total)}</b></button>`).join('')}</div>`:`<div class="note">${esc(T('No hay tickets en los últimos 90 días. Pulsa «Apuntar la venta» para cobrarlo.'))}</div>`}
  <div class="acts"><button class="btn gh" data-close>${esc(T('Cancelar'))}</button></div>`);
+ {const q=$('#olkq');if(q)q.oninput=()=>{const w=ntxt(q.value).split(/\s+/).filter(Boolean);document.querySelectorAll('#olkl [data-olks]').forEach(b=>{b.hidden=!w.every(x=>b.dataset.olkt.includes(x))})}}
  $('#dlg').onclick=async e=>{const b=e.target.closest('[data-olks]');if(!b)return;$('#dlg').onclick=null;const s=(S.sales||[]).find(x=>x.id===b.dataset.olks);
   try{await patch('orders',o.id,{status:'entregado',saleId:b.dataset.olks,doneAt:o.doneAt||(s&&s.date)||Date.now()});closeModal();toast(T('Pedido enlazado con el ticket {}').replace('{}',s?tnum(s.num):''))}catch(_){toast('No se pudo guardar')}}}
 /* «Entregar y cobrar»: pone las piezas del pedido en el ticket con su precio. Al cobrar, el pedido queda como entregado. */
@@ -4070,7 +4072,7 @@ function editUser(u){const isNew=!u;u=u||{name:'',username:'',role:'editor',acti
  const d=$('#delu');if(d)d.onclick=()=>confirmBox('¿Borrar el usuario @'+u.username+'?',async()=>{if(IN_ARTIFACT){if(u.role==='admin'&&S.appusers.filter(x=>x.role==='admin').length<=1){toast('Tiene que quedar al menos un administrador');return}await del('appusers',u.id);return}await api('DELETE','api/users/'+encodeURIComponent(u.id))})}
 
 /* ======================= AJUSTES ======================= */
-const WEB_VERSION='1.0.146';
+const WEB_VERSION='1.0.147';
 const appVersion=()=>(navigator.userAgent.match(/Taller3DPanelAndroid\/([\d.]+)/)||[])[1];
 const REPO_URL='https://github.com/iaonlineapps/taller3dpanel',APK_URL='app/Taller3DPanel.apk';
 /* La APK viaja con la web (public/app/): version.json dice cuál es la última. Si abres la web desde una app
@@ -4083,6 +4085,7 @@ async function appUpdateCheck(){const mine=appVersion();if(!mine)return;let v=''
 const webVer=()=>SRV.version||WEB_VERSION;
 /* Novedades de la web (las de la app Android van en android/NOVEDADES.md) */
 const NEWS=[
+ ['1.0.147',["**«🧾 Ya lo cobré en un ticket» enseña todos los tickets.** Antes solo salían los tickets que llevaban la misma pieza del pedido, y si lo cobraste con otra pieza o con una línea escrita a mano no aparecía. Ahora salen **todos los tickets de los últimos 90 días** (primero los que llevan sus piezas, luego los del mismo cliente y luego los más recientes) y hay un **buscador** por número de ticket, cliente, pieza o importe."]],
  ['1.0.146',["**Pedidos que ya cobraste en un ticket.** Si un pedido ya lo cobraste en Vender (con un ticket) pero sale «sin venta apuntada», ábrelo y pulsa **«🧾 Ya lo cobré en un ticket»**: eliges el ticket y queda enlazado, **sin cobrarlo dos veces**. Esa venta ya cuenta en el Panel y en el beneficio. Y a partir de ahora, si vendes en Vender las piezas de un pedido con el cliente puesto, el pedido **se enlaza solo**, queda entregado y el bot avisa «✅ Pedido entregado y cobrado»."]],
  ['1.0.145',["**El bot de Telegram avisa de tus pedidos.** Cuando entregas y cobras un pedido con «Entregar y cobrar», te llega «✅ Pedido #12 de Laura entregado y cobrado» con el total y el ticket (antes solo llegaba «Venta nueva»). Si lo marcas como «Entregado» a mano, también te avisa y te dice si queda algo por cobrar. Y te avisa de cada **pedido nuevo** y cuando un pedido está **listo para entregar**. Lo puedes apagar en Administración → Bot de Telegram.","**Varios pedidos del mismo cliente en un ticket.** Si pasas al ticket dos pedidos (por ejemplo dos de Laura) y los cobras juntos, ahora **los dos** quedan entregados, y se descuentan los pagos a cuenta de los dos.","**Pedidos entregados sin venta.** Si marcas un pedido como «Entregado» a mano, ese dinero no contaba en el Panel ni en el beneficio. Ahora te pregunta **«¿Lo has cobrado?»** y con **«💶 Apuntar la venta»** lo pasas al ticket. Los pedidos que ya estaban así salen en la lista con **«sin venta apuntada»** y tienen ese botón al abrirlos.","**¿Llegan los avisos?** En Administración → Bot de Telegram se ve el último aviso que se mandó y, si Telegram dio un error, cuál fue."]],
  ['1.0.144',["**El texto de cada parte se ve grande.** En «Partes del trabajo (visitas)», la caja de «Qué se hizo» sale ya grande, con letra normal y bien legible, y **crece sola** mientras escribes. Si quieres, también la puedes estirar con la esquina."]],
