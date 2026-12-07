@@ -379,7 +379,7 @@ const canWrite = u => u && (u.role === 'admin' || u.role === 'editor');
 function cleanDoc(d) { if (!d || typeof d !== 'object' || Array.isArray(d)) throw httpErr(400, 'Documento no válido'); return d; }
 
 // ---------- fotos del catálogo de filamentos ----------
-const FILIMG_HOSTS = ['cdn.shopify.com', 'tinmorry.com', 'bblcdn.eu', 'bblcdn.com', 'esun3d.com', 'winkle.shop'];
+const FILIMG_HOSTS = ['cdn.shopify.com', 'tinmorry.com', 'bblcdn.eu', 'bblcdn.com', 'esun3d.com', 'winkle.shop', 'prusa3d.com', 'extrudr.com', 'nice-cdn.com', 'formfutura.com', 'smartmaterials3d.com'];
 const FILIMG_DIR = path.join(DATA, 'filimg');
 const filImgBusy = new Map();
 async function filImg(res, u) {

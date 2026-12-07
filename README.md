@@ -119,6 +119,22 @@ Los dos incluyen sus trabajos con cliente y estado, **pagos a cuenta**, **fotos*
 
 ## Novedades recientes
 
+### «Poner fotos oficiales» enlaza solo tus bobinas, y 5 marcas más (1.0.151)
+
+- **El botón «📷 Poner fotos oficiales» ahora hace casi todo solo:** enlaza cada bobina con su marca y su tipo del catálogo aunque la marca esté escrita de otra forma («bambu», «prusa», «sm3d»...), aunque no pongas la marca pero se adivine por el tipo, o aunque no pongas el tipo (entonces usa el tipo básico de ese material, por ejemplo Winkle PETG → PETG Estándar). Guarda la marca y el tipo correctos en la bobina.
+- **Solo te pide ayuda cuando es imposible**, en un apartado «Tienes que elegir tú» con un botón **«Abrir»** y una frase clara: «No pone la marca...» o «No sé qué tipo de Creality es...». Las que ya están enlazadas pero aún no tienen foto oficial salen aparte, con el aviso de que la foto llegará sola en una actualización y no hay que hacer nada.
+- **Fotos oficiales nuevas:** **Prusament** (cada color con su foto), **Extrudr** (PLA NX2 Matt, PLA HS, PLA Basic, PETG Matt), **3DJake** (ecoPLA, ASA, PCTG, PETG y Silk), **Formfutura** (EasyFil ePLA con 65 colores y ReForm rPET) y **Smart Materials 3D** (foto de cada tipo, 57 tipos).
+- **Extrudr**: tipos nuevos en el catálogo: PETG (32 colores), GreenTEC Pro, GreenTEC Pro CF, DuraPro ASA, PCTG, FLEX Medium (TPU) y BioFusion.
+
+| | |
+|---|---|
+| ![Fotos oficiales: solo pide ayuda en lo imposible](docs/capturas/novedades-2026-12-07b/fotosbtn-pc-es.png) | <img src="docs/capturas/novedades-2026-12-07b/fotosbtn-movil-es.png" width="260" alt="El botón en el móvil"> |
+| El botón en el PC: 7 con foto, solo 2 para elegir a mano | En el móvil |
+| ![Extrudr en el catálogo](docs/capturas/novedades-2026-12-07b/pc-es-extrudr.png) | <img src="docs/capturas/novedades-2026-12-07b/fotosbtn-movil-en.png" width="260" alt="Official photos in English"> |
+| **Extrudr** con sus tipos nuevos | In English, on mobile |
+| <img src="docs/capturas/novedades-2026-12-07b/movil-en-3djake.png" width="260" alt="3DJake in English"> | |
+| **3DJake**, in English on mobile | |
+
 ### Fotos oficiales de Bambu Lab, Creality, Winkle y eSun (1.0.150)
 
 - **Más fotos oficiales de filamentos:** al elegir un filamento de **Bambu Lab, Creality, Winkle o eSun** ya sale la foto de la bobina de su web oficial, y casi todos los colores con su propia foto (Bambu Lab: 41 tipos; Creality: 15; Winkle: 30; eSun: 21). Las fotos las baja el servidor la primera vez y luego las guarda, como las demás marcas.
@@ -216,7 +232,7 @@ Ejemplo con el bot:
 - **Lo que ganas en cada pedido:** debajo del total, **lo que cobras, lo que te cuesta y lo que ganas** (en € y en %). Si cobras menos de lo que te cuesta, sale **«Pierdes»** en rojo con un aviso. En la lista de pedidos también sale lo que ganas en cada uno.
 - **Panel por fechas:** con el filtro de 7 días (o el que tengas), al pulsar **Ingresos cobrados** salen solo los tickets cobrados en esos días, **los más recientes primero**, con el total arriba. «✕ Ver todos» los enseña otra vez todos.
 - **Filamentos de Elegoo completos:** todas sus líneas de la web oficial (PLA, PLA+, Rapid PLA+, PLA Matte de 14 colores, Silk, PETG, TPU, ASA, PAHT-CF…), **27 tipos y 288 colores**.
-- **Fotos oficiales de los filamentos:** al elegir un filamento del catálogo sale la foto de la bobina de la web de la marca, y cada color con su foto (al tocarla se ve en grande). Ya están Elegoo, Eryone, Polymaker, Overture, Anycubic, Sunlu, SainSmart, Kingroon, Geeetech, Tinmorry, FlashForge, Kexcelled, Bambu Lab, Creality, Winkle y eSun. Las fotos las descarga el servidor la primera vez (necesita internet) y luego las guarda. En **Filamentos**, el botón **«📷 Poner fotos oficiales»** repasa las bobinas que ya tenías, las empareja con el catálogo por marca, tipo y color (aunque estén en minúsculas o en español) y te dice cuáles no ha podido emparejar y por qué.
+- **Fotos oficiales de los filamentos:** al elegir un filamento del catálogo sale la foto de la bobina de la web de la marca, y cada color con su foto (al tocarla se ve en grande). Ya están Elegoo, Eryone, Polymaker, Overture, Anycubic, Sunlu, SainSmart, Kingroon, Geeetech, Tinmorry, FlashForge, Kexcelled, Bambu Lab, Creality, Winkle, eSun, Prusament, Extrudr, 3DJake, Formfutura y Smart Materials 3D. Las fotos las descarga el servidor la primera vez (necesita internet) y luego las guarda. En **Filamentos**, el botón **«📷 Poner fotos oficiales»** repasa las bobinas que ya tenías, las empareja con el catálogo por marca, tipo y color (aunque estén en minúsculas o en español) y te dice cuáles no ha podido emparejar y por qué.
 
 | | |
 |---|---|
