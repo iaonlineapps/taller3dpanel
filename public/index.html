@@ -9,11 +9,11 @@
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="i18n.js?v=1.0.150"></script>
+<script src="i18n.js?v=1.0.151"></script>
 <script>window.T=window.T||(s=>s);window.TL=window.TL||(s=>s);window.T3D_LANG=window.T3D_LANG||'es';window.T3D_LOCALE=window.T3D_LOCALE||T3D_LOCALE;window.setLang=window.setLang||(()=>{})</script>
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/JsBarcode.all.min.js"></script>
-<script src="filcat.js?v=1.0.150"></script>
+<script src="filcat.js?v=1.0.151"></script>
 <script src="vendor/jsQR.js"></script>
 <style>
 /* VOICE: panel de gestión personal, limpio y tranquilo, cifras grandes y claras
@@ -1628,7 +1628,7 @@ const spBrands=cur=>{const l=[...new Set([...FBRANDS,...TARAS.map(t=>t[1]),...S.
 const spLines=brand=>{const l=FCAT.filter(x=>x.brand===brand);return l.length?l:FCAT.filter(x=>x.brand==='Genérico')};
 /* Fotos oficiales de la web de cada marca: la del color si la hay, si no la de la línea. Shopify da miniaturas con ?width=.
    Pasan por el servidor (api/filimg), que las guarda: así se ven aunque la marca no deje enlazarlas y luego sin internet. */
-const picUrl=(u,w)=>!u?'':'api/filimg?u='+encodeURIComponent(/cdn\.shopify\.com/.test(u)?u.split('?')[0]+'?width='+(w||200):/bblcdn\./.test(u)?u.split('__op__')[0]+'__op__resize,m_lfit,w_'+(w||200)+'__op__format,f_auto__op__quality,q_80':u);
+const picUrl=(u,w)=>!u?'':'api/filimg?u='+encodeURIComponent(/cdn\.shopify\.com/.test(u)?u.split('?')[0]+'?width='+(w||200):/bblcdn\./.test(u)?u.split('__op__')[0]+'__op__resize,m_lfit,w_'+(w||200)+'__op__format,f_auto__op__quality,q_80':/s3\.extrudr\.com/.test(u)?'https://extrudr.com/_next/image/?url='+encodeURIComponent(u)+'&w='+((w||200)<=128?128:(w||200)<=256?256:576)+'&q=75':u);
 const cNorm=t=>String(t||'').toLowerCase().replace(/^(silk|matte|matt|mate)\s+/,'').replace(/[^a-z0-9áéíóúñ]+/g,' ').trim();
 function filPic(brand,line,color){const f=brand&&line?FCAT.find(x=>x.brand===brand&&x.line===line):null;if(!f)return '';const k=cNorm(color);
  const c=k&&f.colors?(f.colors.find(c=>cNorm(c[0])===k)||null):null;return (c&&c[2])||f.img||''}
@@ -1638,26 +1638,54 @@ const bNorm=t=>String(t||'').toLowerCase().replace(/[^a-z0-9]+/g,'');
 const lNorm=t=>String(t||'').toLowerCase().replace(/™|®/g,'').replace(/\bmate\b/g,'matte').replace(/\bseda\b/g,'silk').replace(/[^a-z0-9+]+/g,' ').trim();
 const ES_COL={negro:'black',blanco:'white',rojo:'red',azul:'blue',verde:'green',amarillo:'yellow',gris:'grey',naranja:'orange',rosa:'pink',morado:'purple',lila:'lilac',violeta:'violet',marron:'brown',marrón:'brown',dorado:'gold',oro:'gold',plata:'silver',plateado:'silver',transparente:'clear',natural:'natural',beige:'beige',cian:'cyan',turquesa:'turquoise',granate:'burgundy',bronce:'bronze',cobre:'copper',piel:'skin',crema:'cream',oliva:'olive',celeste:'sky blue',fucsia:'fuchsia',magenta:'magenta',menta:'mint',marfil:'ivory',caqui:'khaki'};
 const cWords=t=>{let k=cNorm(t).replace(/\bgray\b/g,'grey');Object.entries(ES_COL).forEach(([e,n])=>{k=k.replace(new RegExp('(^| )'+e+'( |$)','g'),'$1'+n+'$2')});return k.replace(/\b(oscuro)\b/,'dark').replace(/\b(claro)\b/,'light').trim()};
-function spMatch(s){const bb=bNorm(s.brand);if(!bb)return {why:'Sin marca'};
- const lines=FCAT.filter(x=>x.brand!=='Genérico'&&(bNorm(x.brand)===bb||bNorm(x.brand).startsWith(bb)||bb.startsWith(bNorm(x.brand))));if(!lines.length)return {why:'Marca que no está en el catálogo'};
+/* Marcas escritas de otra forma (o abreviadas) → la del catálogo */
+const BR_ALIAS={bambu:'Bambu Lab',bambulab:'Bambu Lab',bbl:'Bambu Lab',prusa:'Prusament',prusament:'Prusament',smartmaterials:'Smart Materials 3D',smartmaterials3d:'Smart Materials 3D',sm3d:'Smart Materials 3D',smartfil:'Smart Materials 3D',esun:'eSun',esun3d:'eSun',jake:'3DJake','3djake':'3DJake',jake3d:'3DJake',polymaker:'Polymaker',polyterra:'Polymaker',polylite:'Polymaker',creality:'Creality',elegoo:'Elegoo',eryone:'Eryone',sunlu:'Sunlu',overture:'Overture',anycubic:'Anycubic',geeetech:'Geeetech',kingroon:'Kingroon',tinmorry:'Tinmorry',flashforge:'FlashForge',sainsmart:'SainSmart',kexcelled:'Kexcelled',winkle:'Winkle',extrudr:'Extrudr',formfutura:'Formfutura',easyfil:'Formfutura'};
+const catBrands=()=>[...new Set(FCAT.map(x=>x.brand))].filter(b=>b!=='Genérico');
+/* Marca de la bobina: la escrita (aunque vaya distinta) o, si no hay, la que salga en el tipo, las notas o el enlace */
+function spBrandOf(s){const all=catBrands(),bb=bNorm(s.brand);
+ if(bb){const f=all.find(b=>bNorm(b)===bb)||BR_ALIAS[bb]||all.find(b=>bNorm(b).startsWith(bb)||bb.startsWith(bNorm(b)))||Object.entries(BR_ALIAS).find(([k])=>bb.startsWith(k))?.[1];return f?{brand:f,guessed:false}:{brand:'',typed:s.brand}}
+ const txt=' '+[s.line,s.notes,s.url,s.color].map(x=>String(x||'').toLowerCase()).join(' ')+' ';
+ for(const b of all.sort((x,y)=>y.length-x.length)){if(txt.replace(/[^a-z0-9]+/g,' ').includes(' '+b.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()+' '))return {brand:b,guessed:true}}
+ for(const [k,v] of Object.entries(BR_ALIAS)){if(k.length>3&&txt.replace(/[^a-z0-9]+/g,'').includes(k))return {brand:v,guessed:true}}
+ return {brand:''}}
+const lineBase=t=>lNorm(t).replace(/\b(nfc|rfid|refill|recarga)\b/g,'').replace(/\s+/g,' ').trim();
+function spMatch(s){const B=spBrandOf(s);
+ if(!B.brand)return B.typed?{why:'brand',brand:B.typed}:{why:'nobrand'};
+ const lines=FCAT.filter(x=>x.brand===B.brand);
  const ln=lNorm(s.line||s.material),mt=String(s.material||'').toUpperCase(),tok=t=>t.split(' ').filter(Boolean);
- let f=lines.find(x=>lNorm(x.line)===ln);
- if(!f){const sc=x=>{const a=tok(lNorm(x.line)),b=tok(ln);const both=a.filter(w=>b.includes(w)).length;return both*10-(a.length-both)*3-(b.length-both)*2+(String(x.material).toUpperCase()===mt?4:0)};
+ let f=lines.find(x=>lNorm(x.line)===ln)||lines.find(x=>lineBase(x.line)===lineBase(s.line||s.material));
+ /* Sin tipo escrito: la línea básica de ese material (la que se llama igual que el material, «Basic» o «Estándar») */
+ if(!f&&!String(s.line||'').trim()&&mt){const same=lines.filter(x=>String(x.material).toUpperCase()===mt);f=same.find(x=>lNorm(x.line)===lNorm(mt))||same.find(x=>/(^|\s)(basic|est[aá]ndar|standard|hd)(\s|$)/i.test(x.line))||(same.length===1?same[0]:null)}
+ if(!f&&String(s.line||'').trim()){const sc=x=>{const a=tok(lNorm(x.line)),b=tok(ln);const both=a.filter(w=>b.includes(w)).length;return both*10-(a.length-both)*3-(b.length-both)*2+(String(x.material).toUpperCase()===mt?4:0)};
   const best=lines.map(x=>[sc(x),x]).sort((a,b)=>b[0]-a[0])[0];if(best&&best[0]>=8)f=best[1]}
- if(!f)return {why:'Tipo que no encuentro en esa marca'};
- const cl=f.colors||[],k=cWords(s.color);let c=k?cl.find(x=>cWords(x[0])===k):null;
- if(!c&&k)c=cl.find(x=>{const a=cWords(x[0]);return a&&(a.split(' ').includes(k)||k.split(' ').includes(a))})||null;
- if(!c){const h=hexRGB(s.hex);if(h&&s.hex!=='#5750f1'){let bd=1e9;cl.forEach(x=>{const r=hexRGB(String(x[1]).split('/')[0]);if(r){const d=Math.hypot(r[0]-h[0],r[1]-h[1],r[2]-h[2]);if(d<bd){bd=d;c=x}}});if(bd>60)c=null}}
- const img=(c&&c[2])||f.img||'';return img?{img,line:f.line,brand:f.brand,color:c?c[0]:''}:{why:'Esa línea aún no tiene foto oficial'}}
+ if(!f)return {why:'line',brand:B.brand};
+ const colOf=fl=>{const cl=fl.colors||[],k=cWords(s.color);let c=k?cl.find(x=>cWords(x[0])===k):null;
+  if(!c&&k)c=cl.find(x=>{const a=cWords(x[0]);return a&&(a.split(' ').includes(k)||k.split(' ').includes(a))})||null;
+  if(!c){const h=hexRGB(s.hex);if(h&&s.hex!=='#5750f1'){let bd=1e9;cl.forEach(x=>{const r=hexRGB(String(x[1]).split('/')[0]);if(r){const d=Math.hypot(r[0]-h[0],r[1]-h[1],r[2]-h[2]);if(d<bd){bd=d;c=x}}});if(bd>60)c=null}}return c};
+ const c=colOf(f);let img=(c&&c[2])||f.img||'';
+ /* La misma línea con otro nombre (con NFC, RFID…) sí tiene foto de ese color */
+ if(!img){const tw=lines.filter(x=>x!==f&&lineBase(x.line)===lineBase(f.line));for(const x of tw){const c2=colOf(x);if(c2&&c2[2]){img=c2[2];break}}if(!img){const t=tw.find(x=>x.img);if(t)img=t.img}}
+ const link={brand:f.brand,line:f.line,material:f.material,color:c?c[0]:'',guessed:B.guessed};
+ return img?{img,...link}:{why:'nophoto',...link}}
 const spPic=s=>filPic(s.brand,s.line,s.color)||s.pic||'';
-async function spPicsAuto(){const ok=[],no=[];let nw=0;
- for(const s of S.spools){const m=spMatch(s);if(m.img){ok.push([s,m]);if(m.img!==s.pic){nw++;try{await put('spools',s.id,{...s,pic:m.img})}catch(e){}}}else no.push([s,m.why])}
- const row=(s,t)=>`<div style="display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)">${spDot(s,28)}${t}<div><b>${esc(spoolName(s))}</b></div></div>`;
+async function spPicsAuto(){const ok=[],no=[];let nw=0,lk=0;
+ for(const s of S.spools){const m=spMatch(s);
+  /* Si se ha sabido la marca y el tipo, la bobina se enlaza con el catálogo (así la foto sale sola en todas partes) */
+  const ch={};if(m.line&&(s.brand!==m.brand||s.line!==m.line)){ch.brand=m.brand;ch.line=m.line;if(!s.material)ch.material=m.material}
+  if(m.img&&m.img!==s.pic)ch.pic=m.img;
+  if(Object.keys(ch).length){if(ch.pic)nw++;if(ch.line)lk++;try{await put('spools',s.id,{...s,...ch})}catch(e){}}
+  if(m.img)ok.push([s,m]);else no.push([s,m])}
+ const row=(s,t,btn)=>`<div style="display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)">${spDot(s,28)}<div style="flex:1;min-width:0"><b>${esc(spoolName(s))}</b>${t}</div>${btn?`<button class="btn gh" type="button" data-spfix="${esc(s.id)}" style="flex:none">${esc(T('Abrir'))}</button>`:''}</div>`;
+ const why=m=>m.why==='nobrand'?T('No pone la marca. Ábrela y elige la marca y el tipo.'):m.why==='brand'?T('{} no está en el catálogo, así que no hay foto oficial. Si quieres, ponle tú una foto.').replace('{}',m.brand):m.why==='line'?T('No sé qué tipo de {} es. Ábrela y elige el tipo.').replace('{}',m.brand):T('Ya está enlazada con {}, pero aún no tengo la foto oficial. Saldrá sola cuando llegue en una actualización; no tienes que hacer nada.').replace('{}',m.brand+' '+m.line);
+ const fix=no.filter(([,m])=>m.why==='nobrand'||m.why==='line'),wait=no.filter(([,m])=>!(m.why==='nobrand'||m.why==='line'));
+ const sub=t=>`<div class="note" style="margin-top:2px">${esc(t)}</div>`;
  modal(`<h2>${esc(T('Fotos oficiales de tus bobinas'))}</h2>
- <p class="note">${esc(T('Con foto: {}').replace('{}',ok.length))} · ${esc(T('Nuevas: {}').replace('{}',nw))} · ${esc(T('Sin foto: {}').replace('{}',no.length))}</p>
- ${ok.length?`<details ${no.length?'':'open'}><summary>${esc(T('Con foto'))} (${ok.length})</summary>${ok.map(([s,m])=>row(s,picTag(m.img,44,120)+`<span class="note" style="order:9;margin-left:auto">${esc(m.brand+' '+m.line+(m.color?' · '+m.color:''))}</span>`)).join('')}</details>`:''}
- ${no.length?`<details open><summary>${esc(T('Sin foto'))} (${no.length})</summary>${no.map(([s,w])=>row(s,`<span class="note" style="order:9;margin-left:auto">${esc(T(w))}</span>`)).join('')}<p class="note">${esc(T('Para que salga la foto, abre la bobina y elige su marca y tipo del catálogo.'))}</p></details>`:''}
- <div class="btns" style="justify-content:flex-end;margin-top:12px"><button class="btn" type="button" data-close>${esc(T('Hecho'))}</button></div>`,true)}
+ <p class="note">${esc(T('Con foto: {}').replace('{}',ok.length))} · ${esc(T('Nuevas: {}').replace('{}',nw))}${lk?' · '+esc(T('Enlazadas con el catálogo: {}').replace('{}',lk)):''} · ${esc(T('Sin foto: {}').replace('{}',no.length))}</p>
+ ${fix.length?`<details open><summary>${esc(T('Tienes que elegir tú'))} (${fix.length})</summary>${fix.map(([s,m])=>row(s,sub(why(m)),1)).join('')}</details>`:''}
+ ${wait.length?`<details ${fix.length?'':'open'}><summary>${esc(T('Sin foto oficial todavía'))} (${wait.length})</summary>${wait.map(([s,m])=>row(s,sub(why(m)))).join('')}</details>`:''}
+ ${ok.length?`<details ${no.length?'':'open'}><summary>${esc(T('Con foto'))} (${ok.length})</summary>${ok.map(([s,m])=>row(s,sub(m.brand+' '+m.line+(m.color?' · '+m.color:'')+(m.guessed?' · '+T('marca deducida'):'')),0).replace('<div style="flex:1',picTag(m.img,44,120)+'<div style="flex:1')).join('')}</details>`:''}
+ <div class="btns" style="justify-content:flex-end;margin-top:12px"><button class="btn" type="button" data-close>${esc(T('Hecho'))}</button></div>`,true);
+ document.querySelectorAll('#dlg [data-spfix]').forEach(b=>b.onclick=()=>editSpool(b.dataset.spfix))}
 const picTag=(u,px,w)=>u?`<img src="${esc(picUrl(u,w||px*2))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" style="flex:none;width:${px}px;height:${px}px;object-fit:cover;border-radius:10px;background:#fff;border:1px solid var(--line)">`:'';
 const fcatFind=(brand,line)=>FCAT.find(x=>x.brand===brand&&x.line===line)||FCAT.find(x=>x.brand==='Genérico'&&x.line===line);
 function editSpool(id,pre={}){const s=Object.assign({brand:'',line:'',material:'PLA',color:'',size:1000,left:1000,priceKg:'',min:150,hex:'#5750f1',density:1.24,tNozzle:'',tBed:'',diameter:1.75,code:'',url:'',notes:'',tareKey:'',tare:'',weighed:0,closed:0,started:false,boxW:'',loc:'',locPr:'',locSlot:'',dryName:'',dryW:''},S.spools.find(x=>x.id===id)||{},pre);
@@ -4129,7 +4157,7 @@ function editUser(u){const isNew=!u;u=u||{name:'',username:'',role:'editor',acti
  const d=$('#delu');if(d)d.onclick=()=>confirmBox('¿Borrar el usuario @'+u.username+'?',async()=>{if(IN_ARTIFACT){if(u.role==='admin'&&S.appusers.filter(x=>x.role==='admin').length<=1){toast('Tiene que quedar al menos un administrador');return}await del('appusers',u.id);return}await api('DELETE','api/users/'+encodeURIComponent(u.id))})}
 
 /* ======================= AJUSTES ======================= */
-const WEB_VERSION='1.0.150';
+const WEB_VERSION='1.0.151';
 const appVersion=()=>(navigator.userAgent.match(/Taller3DPanelAndroid\/([\d.]+)/)||[])[1];
 const REPO_URL='https://github.com/iaonlineapps/taller3dpanel',APK_URL='app/Taller3DPanel.apk';
 /* La APK viaja con la web (public/app/): version.json dice cuál es la última. Si abres la web desde una app
@@ -4142,6 +4170,7 @@ async function appUpdateCheck(){const mine=appVersion();if(!mine)return;let v=''
 const webVer=()=>SRV.version||WEB_VERSION;
 /* Novedades de la web (las de la app Android van en android/NOVEDADES.md) */
 const NEWS=[
+ ['1.0.151',["📷 «Poner fotos oficiales» ahora enlaza sola cada bobina con el catálogo cuando se puede saber la marca y el tipo (aunque la marca esté escrita distinta o falte el tipo)", "Solo te pide ayuda con las bobinas imposibles, con un botón «Abrir» y un mensaje claro de qué falta", "Fotos oficiales nuevas: Prusament, Extrudr, 3DJake, Formfutura y Smart Materials 3D", "Extrudr: líneas nuevas en el catálogo (PETG, GreenTEC Pro, DuraPro ASA, PCTG, FLEX Medium, BioFusion)"]],
  ['1.0.150',["**Más fotos oficiales de filamentos:** ya salen las de **Bambu Lab, Creality, Winkle y eSun**, casi todos los colores con la foto de su web oficial.", "**Catálogo de filamentos más completo:** líneas nuevas como Bambu **PETG Basic** y **PPA-CF**; Creality **Hyper PETG, Hyper PLA-CF, CR-Silk, Soleyin Ultra, Luminous, Rainbow y Stardust**; eSun **PETG+, PETG-Matte, ASA+ y ABS**; y en Winkle ya tienen sus colores **PLA PRO, Tough, Wood, TPU 95A, PEBA PRO, Silk Tricolor** y otras líneas que estaban vacías."]],
  ['1.0.149',["**Servicios: «Realizado» y «Cobrado» en vez de «Entregado».** El estado de un trabajo ahora es **Pendiente**, **En curso** o **Realizado** (ya lo has hecho), y aparte si está **cobrado**. En la lista sale **«Realizado»** si falta cobrarlo y **«Realizado y cobrado»** cuando ya te ha pagado. El botón **«✓ Realizado y cobrado»** te pregunta cómo te pagó (efectivo, tarjeta, Bizum…) y lo hace todo solo: el servicio queda **cobrado** y cuenta en el Panel, el cobro sale en **Tickets** con su ticket para **imprimir** o mandar por WhatsApp, y el bot avisa «✅ Servicio realizado y cobrado». Lo que te pagó **a cuenta** se descuenta y no se cobra dos veces: el ticket pone lo pagado a cuenta y lo cobrado ahora. Si pones el estado «Realizado» a mano y guardas, te pregunta lo mismo (o «Solo realizado (sin cobrar)» si aún no te ha pagado)."]],
  ['1.0.148',["**Entregado y cobrado, sin pasar por Vender.** En el pedido hay un botón **«✓ Entregado y cobrado»**: eliges cómo te pagó (efectivo, tarjeta, Bizum…) y la app **guarda la venta y el ticket sola**, descuenta lo que ya te dio **a cuenta** (no se cobra dos veces), quita las piezas del stock, deja el pedido **entregado y enlazado** con su ticket y el bot avisa «✅ Pedido entregado y cobrado». Si cambias el estado a «Entregado» y guardas, te pregunta lo mismo. «Entregar y cobrar» sigue estando por si quieres añadir más cosas en Vender."]],
