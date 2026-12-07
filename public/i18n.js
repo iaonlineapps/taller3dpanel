@@ -17,6 +17,20 @@ window.setLang=function(l){if(l!=='es'&&l!=='en')return;try{localStorage.setItem
  try{window.T3DApp&&T3DApp.setLang&&T3DApp.setLang(l)}catch(e){}
  if(l!==LANG){var u=location.href.replace(/([?&])lang=(es|en)&?/,'$1').replace(/[?&]$/,'');location.replace(u)}};
 var EN={
+"**Servicios: «Realizado» y «Cobrado» en vez de «Entregado».** El estado de un trabajo ahora es **Pendiente**, **En curso** o **Realizado** (ya lo has hecho), y aparte si está **cobrado**. En la lista sale **«Realizado»** si falta cobrarlo y **«Realizado y cobrado»** cuando ya te ha pagado. El botón **«✓ Realizado y cobrado»** te pregunta cómo te pagó (efectivo, tarjeta, Bizum…) y lo hace todo solo: el servicio queda **cobrado** y cuenta en el Panel, el cobro sale en **Tickets** con su ticket para **imprimir** o mandar por WhatsApp, y el bot avisa «✅ Servicio realizado y cobrado». Lo que te pagó **a cuenta** se descuenta y no se cobra dos veces: el ticket pone lo pagado a cuenta y lo cobrado ahora. Si pones el estado «Realizado» a mano y guardas, te pregunta lo mismo (o «Solo realizado (sin cobrar)» si aún no te ha pagado).":"**Services: “Completed” and “Paid” instead of “Delivered”.** A job's status is now **Pending**, **In progress** or **Completed** (you have done it), and separately whether it is **paid**. The list shows **“Completed”** while it is still owed and **“Completed and paid”** once you are paid. The **“✓ Completed and paid”** button asks how you were paid (cash, card, Bizum…) and does everything by itself: the service is marked **paid** and counts in the Dashboard, the payment shows in **Receipts** with its receipt to **print** or send by WhatsApp, and the bot sends “✅ Service completed and paid”. What was paid **on account** is taken off and never charged twice: the receipt shows what was paid on account and what was paid now. If you set the status to “Completed” by hand and save, it asks the same (or “Only completed (not paid)” if you have not been paid yet).",
+"Realizado":"Completed",
+"Realizado y cobrado":"Completed and paid",
+"✓ Realizado y cobrado":"✓ Completed and paid",
+"✅ Servicio realizado y cobrado":"✅ Service completed and paid",
+"Servicio realizado y cobrado":"Service completed and paid",
+"Pagado a cuenta":"Paid on account",
+"Cobrado ahora":"Paid now",
+"Falta por cobrar":"Still owed",
+"Elige cómo te ha pagado. El servicio queda realizado y cobrado, el cobro sale en Tickets con su ticket y el bot te avisa.":"Pick how you were paid. The service is marked completed and paid, the payment shows in Receipts with its receipt and the bot lets you know.",
+"Lo que te pagó a cuenta ya está cobrado: solo se cobra lo que falta.":"What they paid on account is already counted: only what is left is charged.",
+"Solo realizado (sin cobrar)":"Only completed (not paid)",
+"Este servicio ya estaba cobrado":"This service was already paid",
+"Realizado · pendiente de pago":"Completed · payment pending",
 "**Entregado y cobrado, sin pasar por Vender.** En el pedido hay un botón **«✓ Entregado y cobrado»**: eliges cómo te pagó (efectivo, tarjeta, Bizum…) y la app **guarda la venta y el ticket sola**, descuenta lo que ya te dio **a cuenta** (no se cobra dos veces), quita las piezas del stock, deja el pedido **entregado y enlazado** con su ticket y el bot avisa «✅ Pedido entregado y cobrado». Si cambias el estado a «Entregado» y guardas, te pregunta lo mismo. «Entregar y cobrar» sigue estando por si quieres añadir más cosas en Vender.":"**Delivered and paid, without going through Sell.** Orders have a **“✓ Delivered and paid”** button: pick how you were paid (cash, card, Bizum…) and the app **saves the sale and the receipt by itself**, takes off what was already paid **on account** (no double charge), removes the parts from stock, marks the order **delivered and linked** to its receipt and the bot sends “✅ Order delivered and paid”. If you change the status to “Delivered” and save, it asks the same. “Deliver and charge” is still there if you want to add more things in Sell.",
 "✓ Entregado y cobrado":"✓ Delivered and paid",
 "Entregado y cobrado":"Delivered and paid",
