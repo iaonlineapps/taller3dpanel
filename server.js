@@ -379,7 +379,7 @@ const canWrite = u => u && (u.role === 'admin' || u.role === 'editor');
 function cleanDoc(d) { if (!d || typeof d !== 'object' || Array.isArray(d)) throw httpErr(400, 'Documento no válido'); return d; }
 
 // ---------- fotos del catálogo de filamentos ----------
-const FILIMG_HOSTS = ['cdn.shopify.com', 'tinmorry.com'];
+const FILIMG_HOSTS = ['cdn.shopify.com', 'tinmorry.com', 'bblcdn.eu', 'bblcdn.com', 'esun3d.com', 'winkle.shop'];
 const FILIMG_DIR = path.join(DATA, 'filimg');
 const filImgBusy = new Map();
 async function filImg(res, u) {
@@ -391,7 +391,7 @@ async function filImg(res, u) {
   if (out()) return;
   try {
     if (!filImgBusy.has(key)) filImgBusy.set(key, (async () => {
-      const r = await fetch(url.href, { signal: AbortSignal.timeout(15000), headers: { 'User-Agent': 'Taller3DPanel' } });
+      const r = await fetch(url.href, { signal: AbortSignal.timeout(15000), headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 Taller3DPanel', 'Accept': 'image/avif,image/webp,image/png,image/jpeg,*/*;q=0.8' } });
       const t = String(r.headers.get('content-type') || '');
       if (!r.ok || !/^image\/(jpeg|png|webp|gif|avif)/.test(t)) throw new Error('no es una imagen');
       const buf = Buffer.from(await r.arrayBuffer()); if (buf.length > 4e6) throw new Error('demasiado grande');

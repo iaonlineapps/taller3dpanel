@@ -119,6 +119,21 @@ Los dos incluyen sus trabajos con cliente y estado, **pagos a cuenta**, **fotos*
 
 ## Novedades recientes
 
+### Fotos oficiales de Bambu Lab, Creality, Winkle y eSun (1.0.150)
+
+- **Más fotos oficiales de filamentos:** al elegir un filamento de **Bambu Lab, Creality, Winkle o eSun** ya sale la foto de la bobina de su web oficial, y casi todos los colores con su propia foto (Bambu Lab: 41 tipos; Creality: 15; Winkle: 30; eSun: 21). Las fotos las baja el servidor la primera vez y luego las guarda, como las demás marcas.
+- **Catálogo más completo:** tipos nuevos como Bambu **PETG Basic** y **PPA-CF**; Creality **Hyper PETG, Hyper PLA-CF, CR-Silk, Soleyin Ultra, Hyper Luminous, Hyper Rainbow, Hyper RFID Stardust, HP-TPU y HP-ASA**; eSun **PETG+, PETG-Matte, ASA+ y ABS**. En Winkle ya tienen sus colores **PLA PRO, PLA Tough, PLA Wood, TPU 95A, PEBA PRO, PLA Silk Tricolor (13 colores), PETG Glitter, Texture, Prototype, Retardante de llama y Reciclado**, que antes estaban vacíos, y hay colores nuevos en PLA HD, ASA, PETG y Pastel/Texture. Para los colores nuevos sin código oficial, el tono es aproximado.
+- Para el botón **«📷 Poner fotos oficiales»** de Filamentos sirve igual: ahora empareja también las bobinas de estas cuatro marcas.
+
+| | |
+|---|---|
+| ![Bambu Lab: PETG Basic nuevo](docs/capturas/novedades-2026-12-07/filamentos-pc-es-bambu.png) | ![Creality: tipos Hyper](docs/capturas/novedades-2026-12-07/filamentos-pc-es-creality.png) |
+| **Bambu Lab**: tipo nuevo PETG Basic (17 colores) | **Creality**: Hyper PETG, Hyper PLA-CF y más |
+| ![eSun: PETG+, PETG-Matte y PETG Basic](docs/capturas/novedades-2026-12-07/filamentos-pc-es-esun.png) | <img src="docs/capturas/novedades-2026-12-07/filamentos-movil-es-winkle.png" width="260" alt="Winkle en el móvil"> |
+| **eSun**: PETG+, PETG-Matte y PETG Basic | **Winkle** PLA Silk Tricolor, en el móvil |
+| <img src="docs/capturas/novedades-2026-12-07/filamentos-movil-en-creality.png" width="260" alt="Creality in English on mobile"> | |
+| Creality, in English on mobile | |
+
 ### Lo nuevo del 7 de diciembre de 2026 (1.0.145)
 
 - **Servicios: «Realizado» y «Cobrado» en vez de «Entregado» (1.0.149).** «Entregado» no dejaba claro si lo habías entregado tú o te habían pagado. Ahora un trabajo de Servicios está **Pendiente**, **En curso** o **Realizado** (ya lo has hecho) y, aparte, **cobrado** o sin cobrar: en la lista sale **«Realizado»** mientras te lo deben y **«Realizado y cobrado»** cuando ya te ha pagado. El botón **«✓ Realizado y cobrado»** (abajo, junto a «Guardar») te pregunta cómo te pagó (efectivo, tarjeta, Bizum, transferencia o PayPal) y lo hace todo solo: cierra las visitas, el trabajo queda **cobrado** y cuenta en el Panel, el cobro sale en **Tickets** con su **ticket** (con **Imprimir** en la impresora de tickets, Descargar y WhatsApp) y el bot avisa **«✅ Servicio realizado y cobrado»** con lo pagado a cuenta y lo cobrado ahora. Lo que te dio **a cuenta** se descuenta y **no se cobra dos veces** (el ticket pone «Pagado a cuenta» y «Cobrado ahora»). No se crea una venta aparte, porque el cobro del servicio ya cuenta en el Panel y saldría doble. Si pones el estado **«Realizado»** a mano y guardas, te pregunta lo mismo (o **«Solo realizado (sin cobrar)»** si aún no te ha pagado). En inglés: «Completed» y «Completed and paid».
@@ -201,7 +216,7 @@ Ejemplo con el bot:
 - **Lo que ganas en cada pedido:** debajo del total, **lo que cobras, lo que te cuesta y lo que ganas** (en € y en %). Si cobras menos de lo que te cuesta, sale **«Pierdes»** en rojo con un aviso. En la lista de pedidos también sale lo que ganas en cada uno.
 - **Panel por fechas:** con el filtro de 7 días (o el que tengas), al pulsar **Ingresos cobrados** salen solo los tickets cobrados en esos días, **los más recientes primero**, con el total arriba. «✕ Ver todos» los enseña otra vez todos.
 - **Filamentos de Elegoo completos:** todas sus líneas de la web oficial (PLA, PLA+, Rapid PLA+, PLA Matte de 14 colores, Silk, PETG, TPU, ASA, PAHT-CF…), **27 tipos y 288 colores**.
-- **Fotos oficiales de los filamentos:** al elegir un filamento del catálogo sale la foto de la bobina de la web de la marca, y cada color con su foto (al tocarla se ve en grande). Ya están Elegoo, Eryone, Polymaker, Overture, Anycubic, Sunlu, SainSmart, Kingroon, Geeetech, Tinmorry, FlashForge y Kexcelled. Las fotos las descarga el servidor la primera vez (necesita internet) y luego las guarda. En **Filamentos**, el botón **«📷 Poner fotos oficiales»** repasa las bobinas que ya tenías, las empareja con el catálogo por marca, tipo y color (aunque estén en minúsculas o en español) y te dice cuáles no ha podido emparejar y por qué.
+- **Fotos oficiales de los filamentos:** al elegir un filamento del catálogo sale la foto de la bobina de la web de la marca, y cada color con su foto (al tocarla se ve en grande). Ya están Elegoo, Eryone, Polymaker, Overture, Anycubic, Sunlu, SainSmart, Kingroon, Geeetech, Tinmorry, FlashForge, Kexcelled, Bambu Lab, Creality, Winkle y eSun. Las fotos las descarga el servidor la primera vez (necesita internet) y luego las guarda. En **Filamentos**, el botón **«📷 Poner fotos oficiales»** repasa las bobinas que ya tenías, las empareja con el catálogo por marca, tipo y color (aunque estén en minúsculas o en español) y te dice cuáles no ha podido emparejar y por qué.
 
 | | |
 |---|---|

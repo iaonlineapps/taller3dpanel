@@ -9,11 +9,11 @@
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="i18n.js?v=1.0.149"></script>
+<script src="i18n.js?v=1.0.150"></script>
 <script>window.T=window.T||(s=>s);window.TL=window.TL||(s=>s);window.T3D_LANG=window.T3D_LANG||'es';window.T3D_LOCALE=window.T3D_LOCALE||T3D_LOCALE;window.setLang=window.setLang||(()=>{})</script>
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/JsBarcode.all.min.js"></script>
-<script src="filcat.js?v=1.0.149"></script>
+<script src="filcat.js?v=1.0.150"></script>
 <script src="vendor/jsQR.js"></script>
 <style>
 /* VOICE: panel de gestión personal, limpio y tranquilo, cifras grandes y claras
@@ -1628,7 +1628,7 @@ const spBrands=cur=>{const l=[...new Set([...FBRANDS,...TARAS.map(t=>t[1]),...S.
 const spLines=brand=>{const l=FCAT.filter(x=>x.brand===brand);return l.length?l:FCAT.filter(x=>x.brand==='Genérico')};
 /* Fotos oficiales de la web de cada marca: la del color si la hay, si no la de la línea. Shopify da miniaturas con ?width=.
    Pasan por el servidor (api/filimg), que las guarda: así se ven aunque la marca no deje enlazarlas y luego sin internet. */
-const picUrl=(u,w)=>!u?'':'api/filimg?u='+encodeURIComponent(/cdn\.shopify\.com/.test(u)?u.split('?')[0]+'?width='+(w||200):u);
+const picUrl=(u,w)=>!u?'':'api/filimg?u='+encodeURIComponent(/cdn\.shopify\.com/.test(u)?u.split('?')[0]+'?width='+(w||200):/bblcdn\./.test(u)?u.split('__op__')[0]+'__op__resize,m_lfit,w_'+(w||200)+'__op__format,f_auto__op__quality,q_80':u);
 const cNorm=t=>String(t||'').toLowerCase().replace(/^(silk|matte|matt|mate)\s+/,'').replace(/[^a-z0-9áéíóúñ]+/g,' ').trim();
 function filPic(brand,line,color){const f=brand&&line?FCAT.find(x=>x.brand===brand&&x.line===line):null;if(!f)return '';const k=cNorm(color);
  const c=k&&f.colors?(f.colors.find(c=>cNorm(c[0])===k)||null):null;return (c&&c[2])||f.img||''}
@@ -4129,7 +4129,7 @@ function editUser(u){const isNew=!u;u=u||{name:'',username:'',role:'editor',acti
  const d=$('#delu');if(d)d.onclick=()=>confirmBox('¿Borrar el usuario @'+u.username+'?',async()=>{if(IN_ARTIFACT){if(u.role==='admin'&&S.appusers.filter(x=>x.role==='admin').length<=1){toast('Tiene que quedar al menos un administrador');return}await del('appusers',u.id);return}await api('DELETE','api/users/'+encodeURIComponent(u.id))})}
 
 /* ======================= AJUSTES ======================= */
-const WEB_VERSION='1.0.149';
+const WEB_VERSION='1.0.150';
 const appVersion=()=>(navigator.userAgent.match(/Taller3DPanelAndroid\/([\d.]+)/)||[])[1];
 const REPO_URL='https://github.com/iaonlineapps/taller3dpanel',APK_URL='app/Taller3DPanel.apk';
 /* La APK viaja con la web (public/app/): version.json dice cuál es la última. Si abres la web desde una app
@@ -4142,6 +4142,7 @@ async function appUpdateCheck(){const mine=appVersion();if(!mine)return;let v=''
 const webVer=()=>SRV.version||WEB_VERSION;
 /* Novedades de la web (las de la app Android van en android/NOVEDADES.md) */
 const NEWS=[
+ ['1.0.150',["**Más fotos oficiales de filamentos:** ya salen las de **Bambu Lab, Creality, Winkle y eSun**, casi todos los colores con la foto de su web oficial.", "**Catálogo de filamentos más completo:** líneas nuevas como Bambu **PETG Basic** y **PPA-CF**; Creality **Hyper PETG, Hyper PLA-CF, CR-Silk, Soleyin Ultra, Luminous, Rainbow y Stardust**; eSun **PETG+, PETG-Matte, ASA+ y ABS**; y en Winkle ya tienen sus colores **PLA PRO, Tough, Wood, TPU 95A, PEBA PRO, Silk Tricolor** y otras líneas que estaban vacías."]],
  ['1.0.149',["**Servicios: «Realizado» y «Cobrado» en vez de «Entregado».** El estado de un trabajo ahora es **Pendiente**, **En curso** o **Realizado** (ya lo has hecho), y aparte si está **cobrado**. En la lista sale **«Realizado»** si falta cobrarlo y **«Realizado y cobrado»** cuando ya te ha pagado. El botón **«✓ Realizado y cobrado»** te pregunta cómo te pagó (efectivo, tarjeta, Bizum…) y lo hace todo solo: el servicio queda **cobrado** y cuenta en el Panel, el cobro sale en **Tickets** con su ticket para **imprimir** o mandar por WhatsApp, y el bot avisa «✅ Servicio realizado y cobrado». Lo que te pagó **a cuenta** se descuenta y no se cobra dos veces: el ticket pone lo pagado a cuenta y lo cobrado ahora. Si pones el estado «Realizado» a mano y guardas, te pregunta lo mismo (o «Solo realizado (sin cobrar)» si aún no te ha pagado)."]],
  ['1.0.148',["**Entregado y cobrado, sin pasar por Vender.** En el pedido hay un botón **«✓ Entregado y cobrado»**: eliges cómo te pagó (efectivo, tarjeta, Bizum…) y la app **guarda la venta y el ticket sola**, descuenta lo que ya te dio **a cuenta** (no se cobra dos veces), quita las piezas del stock, deja el pedido **entregado y enlazado** con su ticket y el bot avisa «✅ Pedido entregado y cobrado». Si cambias el estado a «Entregado» y guardas, te pregunta lo mismo. «Entregar y cobrar» sigue estando por si quieres añadir más cosas en Vender."]],
  ['1.0.147',["**«🧾 Ya lo cobré en un ticket» enseña todos los tickets.** Antes solo salían los tickets que llevaban la misma pieza del pedido, y si lo cobraste con otra pieza o con una línea escrita a mano no aparecía. Ahora salen **todos los tickets de los últimos 90 días** (primero los que llevan sus piezas, luego los del mismo cliente y luego los más recientes) y hay un **buscador** por número de ticket, cliente, pieza o importe."]],
