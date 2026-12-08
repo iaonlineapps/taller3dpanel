@@ -9,11 +9,11 @@
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="i18n.js?v=1.0.152"></script>
+<script src="i18n.js?v=1.0.153"></script>
 <script>window.T=window.T||(s=>s);window.TL=window.TL||(s=>s);window.T3D_LANG=window.T3D_LANG||'es';window.T3D_LOCALE=window.T3D_LOCALE||T3D_LOCALE;window.setLang=window.setLang||(()=>{})</script>
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/JsBarcode.all.min.js"></script>
-<script src="filcat.js?v=1.0.152"></script>
+<script src="filcat.js?v=1.0.153"></script>
 <script src="vendor/jsQR.js"></script>
 <style>
 /* VOICE: panel de gestión personal, limpio y tranquilo, cifras grandes y claras
@@ -1276,7 +1276,7 @@ function matPk(m){const sp=m.spool&&S.spools.find(s=>s.id===m.spool);return sp&&
 async function autoCost3D(file){const m=await analyzeModel(file),pr=fleet()[0]||PDEF;let mats,hours=0;
  if(m.sliced){const fil=(m.fil||[]).filter(x=>x.g>0),cl=colsFromFil(fil);mats=(cl.length?cl:[{type:(fil[0]||{}).type||'PLA',g:m.grams}]).map(x=>{const sp=x.spool&&S.spools.find(s=>s.id===x.spool);return {spool:sp?sp.id:'',material:sp?sp.material:(x.type||'PLA'),color:sp?sp.color:T(colName(x.color)||'')||x.color||'',grams:+(+x.g).toFixed(1),priceKg:''}});hours=m.hours}
  else{const t0=(m.filU&&m.filU[0]||{}).type||'PLA',e=estimate(m,pr,DENS[t0]||1.24,false),d0=mcDef(pr);hours=e.hours||0;
-  if(m.filU&&m.filU.length>1){const ch=Math.max(m.filU.length-1,Math.round(+m.changes||0)),pg=ch*(+m.pg>0?+m.pg:d0.pg);hours+=ch*d0.ps/3600;
+  if(m.filU&&m.filU.length>1){const k=mcFrom(m,pr),ch=k.changes,pg=ch*(k.pg+k.tw);hours+=ch*k.ps/3600;
    mats=colsFromFil(m.filU.map(x=>({type:x.type,color:x.color,g:e.grams*x.share+pg*x.share}))).map(x=>{const sp=x.spool&&S.spools.find(s=>s.id===x.spool);return {spool:sp?sp.id:'',material:sp?sp.material:(x.type||'PLA'),color:sp?sp.color:T(colName(x.color)||'')||x.color,grams:+(+x.g).toFixed(1),priceKg:''}})}
   else mats=[{spool:'',material:t0,color:'',grams:+e.grams.toFixed(1),priceKg:''}]}
  const r=pieceCost(mats,hours,pr.alias);return {...matsSave(mats),hours:+(+hours).toFixed(2),cost:+r.total.toFixed(2),costManual:false,printer:pr.alias||'',_price:r.price}}
@@ -1364,11 +1364,11 @@ function editProduct(id,pre={}){
     if(fil.length>1)mats=fil.map(x=>{const sp=S.spools.find(s=>lc(s.hex)===lc(x.color)&&(!x.type||String(s.material).toLowerCase()===x.type.toLowerCase()));return {spool:sp?sp.id:'',material:sp?sp.material:x.type,color:sp?sp.color:'',grams:+x.g.toFixed(1),priceKg:''}});
     else if(mats.length===1)mats[0].grams=+m.grams.toFixed(1);
     f.hours.value=+m.hours.toFixed(2);how='exactos de Bambu Studio'}
-   else if(m.filU&&m.filU.length>1){const t0=m.filU[0].type,e=estimate(m,pr,DENS[t0]||1.24,false),d0=mcDef(pr),ch=Math.max(m.filU.length-1,Math.round(+m.changes||0)),pg=ch*(+m.pg>0?+m.pg:d0.pg);
+   else if(m.filU&&m.filU.length>1){const t0=m.filU[0].type,e=estimate(m,pr,DENS[t0]||1.24,false),k=mcFrom(m,pr),ch=k.changes,pg=ch*(k.pg+k.tw);
     /* varios colores del 3MF: cada color con su bobina (si tienes una de ese color), sus gramos y su parte de la purga de los cambios de color */
     const cl=colsFromFil(m.filU.map(x=>({type:x.type,color:x.color,g:e.grams*x.share+pg*x.share})));
     mats=cl.map(x=>{const sp=x.spool&&S.spools.find(s=>s.id===x.spool);return {spool:sp?sp.id:'',material:sp?sp.material:(x.type||'PLA'),color:sp?sp.color:T(colName(x.color)||'')||x.color,grams:+(+x.g).toFixed(1),priceKg:''}});
-    f.hours.value=+((e.hours||0)+ch*d0.ps/3600).toFixed(2);how=T('{} colores del 3MF, con {} cambios de color').replace('{}',cl.length).replace('{}',ch)}
+    f.hours.value=+((e.hours||0)+ch*k.ps/3600).toFixed(2);how=T('{} colores del 3MF, con {} cambios de color').replace('{}',cl.length).replace('{}',ch)}
    else{const e=estimate(m,pr,DENS[(mats[0]||{}).material]||1.24,false);if(mats.length===1)mats[0].grams=+e.grams.toFixed(1);if(e.hours)f.hours.value=+e.hours.toFixed(2);how='estimados con tu impresora'}
    manual=false;paintMats();paintCost();return how}).catch(()=>null);
  $('#p3d').onchange=async e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;const st=$('#p3dst'),bt=$('#p3dbtn');
@@ -2473,7 +2473,7 @@ function pfFill(){const m=PF.m,fm=$('#pff');if(!m||!fm)return;let g,h;
    se redondea a ,90 y nunca baja del precio mínimo. Con «Es para mí» solo cuenta lo que gastas (sin trabajo ni margen). */
 function pfCalc(f,fm){const g=+fm.grams.value||0,h=+fm.hours.value||0,own=fm.own.checked,q=own?1:Math.max(1,Math.round(+fm.qty.value||1));
  const sp=S.spools.find(s=>s.id===fm.spool.value),pk=sp&&+sp.priceKg>0?+sp.priceKg:spoolPk(sp&&sp.material||((PF.m&&(PF.m.fil||[])[0]||{}).type)||'PLA');
- const r=calcCompute({...calcDefaults(),cols:PF.cols,changes:PF.changes,pg:PF.pg,ps:PF.ps,sliced:!!(PF.m&&PF.m.sliced),div:q,printer:f&&f.fleetId||'',priceKg:pk,grams:g/q,hours:h/q,qty:q,waste:PF.m&&PF.m.sliced?0:5,fail:own?0:+fm.fail.value||0,laborMin:own?0:(+fm.labor.value||0)/q,laborRate:+S.cfg.labor||15,extras:own?0:(+fm.extras.value||0)/q,margin:own?0:+fm.margin.value||0,round:'0'});
+ const r=calcCompute({...calcDefaults(),cols:PF.cols,changes:PF.changes,pg:PF.pg,tw:PF.tw,ps:PF.ps,sliced:!!(PF.m&&PF.m.sliced),div:q,printer:f&&f.fleetId||'',priceKg:pk,grams:g/q,hours:h/q,qty:q,waste:PF.m&&PF.m.sliced?0:5,fail:own?0:+fm.fail.value||0,laborMin:own?0:(+fm.labor.value||0)/q,laborRate:+S.cfg.labor||15,extras:own?0:(+fm.extras.value||0)/q,margin:own?0:+fm.margin.value||0,round:'0'});
  const v=+S.cfg.vat||0,incl=v>0&&S.cfg.vatIncl!==false;let price=r.unit*(1+(own?0:+fm.margin.value||0)/100)*(incl?1+v/100:1);
  price=Math.max(price,+fm.minp.value||0);const r90=Math.ceil(price-0.9)+0.9;price=r90<price-1e-9?r90+1:r90;
  const net=incl?price/(1+v/100):price;const mc=multiCol({...PF,sliced:!!(PF.m&&PF.m.sliced),div:1});return {r,q,g:mc?mc.g:g,h:h+(mc?mc.h:0),mc,own,unit:r.unit,total:r.unit*q,price,net,profit:net-r.unit,v,incl}}
@@ -2492,7 +2492,7 @@ function pfPaint(){const fm=$('#pff');if(!fm)return;const m=PF.m,f=S.farm.find(x
  const c=pfCalc(f,fm),r=c.r,sp=S.spools.find(s=>s.id===fm.spool.value),est=$('#pfest'),sale=$('#pfsale');
  if(est)est.style.display=m&&!m.sliced?'grid':'none';if(sale)sale.style.display=own?'none':'grid';const cp=$('#pfcopy');if(cp)cp.hidden=own;
  const tile=(l,v,col,sub)=>`<div class="sm" style="border-left-color:${col}"><div class="l">${esc(T(l))}</div><div class="v">${v}</div>${sub?`<div class="note">${esc(sub)}</div>`:''}</div>`;
- cb.innerHTML=`<div class="sum" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">${tile('Filamento',num(c.g,1)+' g','var(--pri)',c.mc?T('{} colores').replace('{}',c.mc.n)+(c.mc.purge?' · '+T('{} g de purga').replace('{}',num(c.mc.purge,1)):''):'')}${tile('Tiempo',esc(hhmm(c.h)),'var(--pri)',c.mc&&c.mc.h?T('+{} de cambios de color').replace('{}',fmtMin(Math.round(c.mc.h*60))):'')}
+ cb.innerHTML=`<div class="sum" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">${tile('Filamento',num(c.g,1)+' g','var(--pri)',c.mc?T('{} colores').replace('{}',c.mc.n)+(c.mc.purge?' · '+T('{} g de purga').replace('{}',num(c.mc.purge,1)):'')+(c.mc.tower?' · '+T('{} g de torre').replace('{}',num(c.mc.tower,1)):''):'')}${tile('Tiempo',esc(hhmm(c.h)),'var(--pri)',c.mc&&c.mc.h?T('+{} de cambios de color').replace('{}',fmtMin(Math.round(c.mc.h*60))):'')}
  ${own?'':tile('Te cuesta',money(c.total),'var(--exp)',c.q>1?T('{} por pieza').replace('{}',money(c.unit)):'')+tile(c.q>1?'Precio por pieza':'Precio recomendado',money(c.price),'var(--inc)',c.incl?T('IVA incluido ({}%)').replace('{}',num(c.v,1)):'')+tile(c.q>1?'Ganas por pieza':'Ganas',`<span class="${c.profit>=0?'up':'dn'}">${money(c.profit)}</span>`,'var(--inc)',c.q>1?T('{} en total').replace('{}',money(c.profit*c.q)):'')}</div>
  ${own?`<div class="note">${esc(T('Es para ti: no cuenta como dinero ganado ni perdido. El filamento sí se resta de la bobina.'))}</div>`:`<div class="note">${r.parts.filter(p=>p[1]>0.0005).map(([k,v])=>esc(T(k))+' '+money(v*c.q)).join(' · ')}</div>`}
  ${(c.mc?c.mc.spend:[{spool:fm.spool.value,g:c.g}]).map(x=>{const b=S.spools.find(s=>s.id===x.spool);return b&&x.g>(+b.left||0)+spClosedN(b)*spSize(b)?`<div class="note dn">${esc(T('A {} solo le quedan {} g.').replace('{}',spoolName(b)).replace('{}',num(b.left)))}</div>`:''}).join('')}${busy}`}
@@ -3264,11 +3264,11 @@ async function unzip(buf){
   return await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()};
  return {names:Object.keys(files),get};
 }
-function meshStats(V,T){let vol=0,area=0;const mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];
+function meshStats(V,T){let vol=0,area=0,ha=0;const mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];
  for(let i=0;i<V.length;i+=3)for(let a=0;a<3;a++){const v=V[i+a];if(v<mn[a])mn[a]=v;if(v>mx[a])mx[a]=v}
  for(let i=0;i<T.length;i+=3){const a=T[i]*3,b=T[i+1]*3,c=T[i+2]*3;const ax=V[a],ay=V[a+1],az=V[a+2],bx=V[b],by=V[b+1],bz=V[b+2],cx=V[c],cy=V[c+1],cz=V[c+2];
-  vol+=(ax*(by*cz-bz*cy)-ay*(bx*cz-bz*cx)+az*(bx*cy-by*cx))/6;const ux=bx-ax,uy=by-ay,uz=bz-az,vx=cx-ax,vy=cy-ay,vz=cz-az;area+=Math.hypot(uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx)/2}
- return {vol:Math.abs(vol),area,box:mx.map((v,i)=>Math.max(0,v-mn[i])),tris:T.length/3,mn,mx}}
+  vol+=(ax*(by*cz-bz*cy)-ay*(bx*cz-bz*cx)+az*(bx*cy-by*cx))/6;const ux=bx-ax,uy=by-ay,uz=bz-az,vx=cx-ax,vy=cy-ay,vz=cz-az,nz=ux*vy-uy*vx,a2=Math.hypot(uy*vz-uz*vy,uz*vx-ux*vz,nz)/2;area+=a2;if(a2>0&&Math.abs(nz)/2>a2*.7)ha+=a2}
+ return {vol:Math.abs(vol),area,ha,box:mx.map((v,i)=>Math.max(0,v-mn[i])),tris:T.length/3,mn,mx}}
 function parseSTL(buf){const dv=new DataView(buf);
  if(buf.byteLength>=84){const n=dv.getUint32(80,true);if(84+n*50===buf.byteLength){const V=new Float32Array(n*9),T=new Uint32Array(n*3);for(let i=0;i<n;i++){const o=84+i*50+12;for(let k=0;k<9;k++)V[i*9+k]=dv.getFloat32(o+k*4,true);T[i*3]=i*3;T[i*3+1]=i*3+1;T[i*3+2]=i*3+2}return meshStats(V,T)}}
  const txt=new TextDecoder().decode(buf),re=/vertex\s+([-+\d.eE]+)\s+([-+\d.eE]+)\s+([-+\d.eE]+)/g,V=[];let m;while(m=re.exec(txt))V.push(+m[1],+m[2],+m[3]);
@@ -3281,15 +3281,15 @@ function parseSTEP(buf){return new Promise((ok,ko)=>{let w;
  w.onerror=()=>{clearTimeout(t);w.terminate();ko(new Error('No se pudo cargar el lector de STEP'))};
  w.onmessage=ev=>{clearTimeout(t);w.terminate();const res=ev.data;
   if(!res||!res.success||!res.meshes||!res.meshes.length)return ko(new Error(res&&res.error?'No se pudo cargar el lector de STEP en este navegador':'No he podido leer el STEP (¿está vacío o dañado?)'));
-  const mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];let tot={vol:0,area:0,tris:0,parts:res.meshes.length};
-  for(const m of res.meshes){const V=m.attributes.position.array,T=m.index.array,s=meshStats(V,T);tot.vol+=s.vol;tot.area+=s.area;tot.tris+=s.tris;
+  const mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];let tot={vol:0,area:0,ha:0,tris:0,parts:res.meshes.length};
+  for(const m of res.meshes){const V=m.attributes.position.array,T=m.index.array,s=meshStats(V,T);tot.vol+=s.vol;tot.area+=s.area;tot.ha+=s.ha;tot.tris+=s.tris;
    for(let i=0;i<V.length;i+=3)for(let a=0;a<3;a++){if(V[i+a]<mn[a])mn[a]=V[i+a];if(V[i+a]>mx[a])mx[a]=V[i+a]}}
   tot.box=mx.map((v,i)=>Math.max(0,v-mn[i]));ok(tot)};
  w.postMessage({format:'step',buffer:new Uint8Array(buf),params:{linearUnit:'millimeter',linearDeflectionType:'bounding_box_ratio',linearDeflection:0.001,angularDeflection:0.5}})})}
 function parseModelXML(txt){const doc=new DOMParser().parseFromString(txt,'application/xml');const unit=(doc.documentElement.getAttribute('unit')||'millimeter').toLowerCase(),k={micron:.001,millimeter:1,centimeter:10,inch:25.4,foot:304.8,meter:1000}[unit]||1;
- let tot={vol:0,area:0,box:[0,0,0],tris:0};
+ let tot={vol:0,area:0,ha:0,box:[0,0,0],tris:0};
  doc.querySelectorAll('mesh').forEach(me=>{const V=[],T=[];me.querySelectorAll('vertex').forEach(v=>V.push(+v.getAttribute('x')*k,+v.getAttribute('y')*k,+v.getAttribute('z')*k));me.querySelectorAll('triangle').forEach(t=>T.push(+t.getAttribute('v1'),+t.getAttribute('v2'),+t.getAttribute('v3')));
-  if(T.length){const s=meshStats(V,T);tot.vol+=s.vol;tot.area+=s.area;tot.tris+=s.tris;tot.box=tot.box.map((b,i)=>Math.max(b,s.box[i]));const o=me.closest('object');if(o)(tot.objs=tot.objs||{})[o.getAttribute('id')]=s}});
+  if(T.length){const s=meshStats(V,T);tot.vol+=s.vol;tot.area+=s.area;tot.ha+=s.ha;tot.tris+=s.tris;tot.box=tot.box.map((b,i)=>Math.max(b,s.box[i]));const o=me.closest('object');if(o)(tot.objs=tot.objs||{})[o.getAttribute('id')]=s}});
  const comp={},items=[];doc.querySelectorAll('object').forEach(o=>{const c=[...o.querySelectorAll('component')];if(c.length)comp[o.getAttribute('id')]=c.map(x=>({path:x.getAttribute('p:path')||x.getAttribute('path')||'',id:x.getAttribute('objectid'),tr:x.getAttribute('transform')||''}))});
  doc.querySelectorAll('build > item').forEach(it=>items.push({id:it.getAttribute('objectid'),tr:it.getAttribute('transform')||''}));tot.comp=comp;tot.items=items;return tot}
 /* 3MF: las piezas se guardan sin escalar y la escala va aparte (en cada objeto y en cada cuerpo). Aquí se aplica,
@@ -3299,8 +3299,8 @@ const mxP=s=>{const a=String(s||'').trim().split(/\s+/).map(Number);return a.len
 const mxMul=(A,B)=>{const r=[];for(let i=0;i<3;i++)for(let j=0;j<3;j++)r.push(A[i*3]*B[j]+A[i*3+1]*B[3+j]+A[i*3+2]*B[6+j]);for(let j=0;j<3;j++)r.push(A[9]*B[j]+A[10]*B[3+j]+A[11]*B[6+j]+B[9+j]);return r};
 const mxDet=M=>Math.abs(M[0]*(M[4]*M[8]-M[5]*M[7])-M[1]*(M[3]*M[8]-M[5]*M[6])+M[2]*(M[3]*M[7]-M[4]*M[6]));
 function mf3Scaled(files,skip,only){const mainP=Object.keys(files).find(n=>/^\/?3D\/3dmodel\.model$/i.test(n));if(!mainP)return null;const main=files[mainP];if(!main.items||!main.items.length)return null;
- const r={vol:0,area:0,tris:0},mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];let n=0;
- const one=(s,M)=>{if(!s)return;const d=mxDet(M);r.vol+=s.vol*d;r.area+=s.area*Math.pow(d,2/3);r.tris+=s.tris;n++;
+ const r={vol:0,area:0,ha:0,tris:0},mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];let n=0;
+ const one=(s,M)=>{if(!s)return;const d=mxDet(M);r.vol+=s.vol*d;r.area+=s.area*Math.pow(d,2/3);r.ha+=(s.ha||0)*Math.pow(d,2/3);r.tris+=s.tris;n++;
   for(let k=0;k<8;k++){const v=[k&1?s.mx[0]:s.mn[0],k&2?s.mx[1]:s.mn[1],k&4?s.mx[2]:s.mn[2]];for(let j=0;j<3;j++){const w=v[0]*M[j]+v[1]*M[3+j]+v[2]*M[6+j]+M[9+j];if(w<mn[j])mn[j]=w;if(w>mx[j])mx[j]=w}}};
  for(const it of main.items){if(only&&!only.has(String(it.id)))continue;const I=mxP(it.tr),cs=main.comp[it.id];
   if(cs)cs.forEach(c=>{if(skip&&skip[it.id+'|'+c.id])return;const f=files[Object.keys(files).find(k=>k.replace(/^\//,'')===String(c.path||mainP).replace(/^\//,''))||mainP];one(f&&f.objs&&f.objs[c.id],mxMul(mxP(c.tr),I))});
@@ -3354,13 +3354,24 @@ async function analyzeModel(file,sel){
  if(!r.prKey){const ps=z.names.find(n=>/project_settings\.config$/i.test(n));if(ps)try{const j=JSON.parse(td.decode(await z.get(ps)));const v=j.printer_model||(Array.isArray(j.printer_settings_id)?j.printer_settings_id[0]:j.printer_settings_id)||'';r.prKey=prKey(v)}catch(_){}}
  const th=z.names.find(n=>/Metadata\/plate_1\.png$/i.test(n))||z.names.find(n=>/thumbnail.*\.png$/i.test(n));
  if(th){try{r.thumb=URL.createObjectURL(new Blob([await z.get(th)],{type:'image/png'}))}catch(e){}}
- let tot=null;const files={};for(const n of z.names.filter(n=>/\.model$/i.test(n))){const s=parseModelXML(td.decode(await z.get(n)));files[n]=s;if(s.tris){tot=tot||{vol:0,area:0,box:[0,0,0],tris:0};tot.vol+=s.vol;tot.area+=s.area;tot.tris+=s.tris;tot.box=tot.box.map((b,i)=>Math.max(b,s.box[i]))}}
+ let tot=null;const files={};for(const n of z.names.filter(n=>/\.model$/i.test(n))){const s=parseModelXML(td.decode(await z.get(n)));files[n]=s;if(s.tris){tot=tot||{vol:0,area:0,ha:0,box:[0,0,0],tris:0};tot.vol+=s.vol;tot.area+=s.area;tot.ha+=s.ha||0;tot.tris+=s.tris;tot.box=tot.box.map((b,i)=>Math.max(b,s.box[i]))}}
  try{const sc=mf3Scaled(files,await mf3Skip(z),only);if(sc&&sc.vol>0)tot=sc}catch(_){}
  if(tot)Object.assign(r,tot);
  if(!r.sliced&&!tot)throw new Error('El 3MF no tiene ninguna pieza ni datos de laminado');
  if(!r.sliced)try{Object.assign(r,await mf3Colors(z,only))}catch(_){}
+ if(!r.sliced)try{const sl=await mf3Slicing(z,only);if(sl)r.slic=sl}catch(_){}
  if(r.pls&&selS){const k=selS.filter(x=>r.pls.some(p=>String(p.index)===x));if(k.length&&k.length<r.pls.length)r.sel=k}
  return r}
+/* Cómo está preparado el 3MF para laminar (Bambu Studio / Orca): paredes, relleno, capas de arriba y abajo y altura de capa.
+   Primero lo del proyecto y encima lo que tenga cambiado la pieza (clic derecho > ajustes del objeto). */
+async function mf3Slicing(z,only){const td=new TextDecoder(),ps=z.names.find(n=>/project_settings\.config$/i.test(n));if(!ps)return null;
+ const j=JSON.parse(td.decode(await z.get(ps))),v=(o,k)=>{const x=[].concat(o[k]??[])[0];return x==null||x===''?null:parseFloat(String(x))},out={};
+ const take=o=>{const w=v(o,'wall_loops'),f=v(o,'sparse_infill_density'),t=v(o,'top_shell_layers'),b=v(o,'bottom_shell_layers'),l=v(o,'layer_height');
+  if(w!=null&&!isNaN(w))out.walls=w;if(f!=null&&!isNaN(f))out.infill=f;if(t!=null&&!isNaN(t))out.top=t;if(b!=null&&!isNaN(b))out.bottom=b;if(l>0)out.lh=l};
+ take(j);const ms=z.names.find(n=>/model_settings\.config$/i.test(n));
+ if(ms){const d=new DOMParser().parseFromString(td.decode(await z.get(ms)),'application/xml');const ob=[...d.documentElement.children].filter(e=>e.tagName==='object'&&(!only||only.has(String(e.getAttribute('id')))))[0];
+  if(ob){const o={};[...ob.children].filter(e=>e.tagName==='metadata'&&e.getAttribute('key')).forEach(e=>o[e.getAttribute('key')]=e.getAttribute('value'));take(o)}}
+ return Object.keys(out).length?{...out,src:'3mf'}:null}
 /* Qué objetos van en cada cama (plate) de un 3MF de Bambu Studio u Orca */
 async function mf3PlateObjs(z){const td=new TextDecoder(),ms=z.names.find(n=>/model_settings\.config$/i.test(n));if(!ms)return [];
  const d=new DOMParser().parseFromString(td.decode(await z.get(ms)),'application/xml'),md=(el,k)=>{const e=[...el.children].find(x=>x.tagName==='metadata'&&x.getAttribute('key')===k);return e?e.getAttribute('value'):''},names={};
@@ -3390,8 +3401,6 @@ async function mf3Colors(z,only){const td=new TextDecoder(),X=t=>new DOMParser()
  const ps=z.names.find(n=>/project_settings\.config$/i.test(n));if(!ps)return {};
  const j=JSON.parse(td.decode(await z.get(ps))),cols=[].concat(j.filament_colour||[]),types=[].concat(j.filament_type||[]);if(cols.length<2)return {};
  const lh=Math.max(.04,+([].concat(j.layer_height||[])[0])||.2);
- /* purga por cambio: la media de la tabla de purga de Bambu Studio (mm³) × multiplicador, pasada a gramos */
- let pg=0;try{const fm=[].concat(j.flush_volumes_matrix||[]).map(Number),nf=Math.round(Math.sqrt(fm.length)),mul=+([].concat(j.flush_multiplier||[1])[0])||1;if(nf>1){let s=0,c=0;for(let a=0;a<nf;a++)for(let b=0;b<nf;b++)if(a!==b&&fm[a*nf+b]>0){s+=fm[a*nf+b];c++}if(c)pg=s/c*mul*(DENS[types[0]]||1.24)/1000}}catch(_){}
  const md=(el,k)=>{const e=[...el.children].find(x=>x.tagName==='metadata'&&x.getAttribute('key')===k);return e?e.getAttribute('value'):''};
  const ext={},pext={},skip={},ms=z.names.find(n=>/model_settings\.config$/i.test(n));
  if(ms){const d=X(td.decode(await z.get(ms)));[...d.documentElement.children].filter(e=>e.tagName==='object').forEach(o=>{const id=o.getAttribute('id');ext[id]=+md(o,'extruder')||1;[...o.children].filter(e=>e.tagName==='part').forEach(p=>{const e=+md(p,'extruder');if(e)pext[id+'|'+p.getAttribute('id')]=e;if((p.getAttribute('subtype')||'normal_part')!=='normal_part')skip[id+'|'+p.getAttribute('id')]=1})})}
@@ -3422,10 +3431,23 @@ async function mf3Colors(z,only){const td=new TextDecoder(),X=t=>new DOMParser()
   let z0=1e9;for(let i=0;i<acc.length;){z0=Math.min(z0,acc[i]);i+=3+acc[i+2]}
   for(let i=0;i<acc.length;){const a=Math.floor((acc[i]-z0)/lh),b=Math.floor((acc[i+1]-z0)/lh),n=acc[i+2];for(let k=0;k<n;k++){const e=acc[i+3+k];for(let L=Math.max(0,a);L<=Math.min(b,5000);L++)(layers[L]=layers[L]||new Set()).add(e)}i+=3+n}});
  const tot=Object.values(share).reduce((a,b)=>a+b,0);const used=Object.keys(share).map(Number).filter(e=>share[e]>0&&cols[e-1]).sort((a,b)=>a-b);if(!tot||used.length<2)return {};
- let changes=0,prev=null;Object.keys(layers).map(Number).sort((a,b)=>a-b).forEach(L=>{const s=layers[L],k=[...s].filter(e=>used.includes(e)).length;if(!k)return;changes+=Math.max(0,k-1);if(prev&&k===1&&!prev.has([...s][0]))changes++;prev=s});
- return {filU:used.map(e=>({type:types[e-1]||types[0]||'PLA',color:String(cols[e-1]).slice(0,7),share:share[e]/tot})),painted,changes:Math.max(used.length-1,changes),...(pg>0?{pg:+pg.toFixed(2)}:{})}}
+ let changes=0,prev=null,lastL=0;Object.keys(layers).map(Number).sort((a,b)=>a-b).forEach(L=>{const s=layers[L],k=[...s].filter(e=>used.includes(e)).length;if(!k)return;const c0=changes;changes+=Math.max(0,k-1);if(prev&&k===1&&!prev.has([...s][0]))changes++;if(changes>c0)lastL=L;prev=s});
+ changes=Math.max(used.length-1,changes);
+ /* purga por cambio, como Bambu Studio: la tabla de purga (mm³) solo entre los colores que de verdad lleva la pieza, × multiplicador, pasada a gramos */
+ const dn=e=>+([].concat(j.filament_density||[])[e-1])||DENS[types[e-1]]||1.24,dA=used.reduce((t,e)=>t+dn(e),0)/used.length;let fv=0;
+ try{const fm=[].concat(j.flush_volumes_matrix||[]).map(Number),nf=Math.round(Math.sqrt(fm.length)),mul=+([].concat(j.flush_multiplier||[1])[0])||1;
+  if(nf>1){let t=0,c=0;for(const a of used)for(const b of used)if(a!==b&&a<=nf&&b<=nf&&fm[(a-1)*nf+b-1]>0){t+=fm[(a-1)*nf+b-1];c++}
+   if(!c)for(let a=0;a<nf;a++)for(let b=0;b<nf;b++)if(a!==b&&fm[a*nf+b]>0){t+=fm[a*nf+b];c++}if(c)fv=t/c*mul}}catch(_){}
+ const pg=fv*dA/1000;
+ /* torre de purga: en cada cambio se ceba un poco (prime volume) y la torre sube capa a capa hasta el último cambio */
+ const tower=String([].concat(j.enable_prime_tower??1)[0])!=='0',pv=used.reduce((t,e)=>t+(+([].concat(j.filament_prime_volume||j.prime_volume||[])[e-1]||[].concat(j.prime_volume||[45])[0])||45),0)/used.length,tl=tower?lastL+1:0;
+ const tw=tower&&changes?(changes*pv*dA/1000+tl*TOWER_G)/changes:0;
+ return {filU:used.map(e=>({type:types[e-1]||types[0]||'PLA',color:String(cols[e-1]).slice(0,7),share:share[e]/tot})),painted,changes,tl,...(pg>0?{pg:+pg.toFixed(2),fv:Math.round(fv)}:{}),...(tw>0?{tw:+tw.toFixed(3)}:{})}}
 function estimate(m,pr,dens,supp){ // gramos y horas aproximados a partir del volumen y el perfil de la impresora
- const wallT=Math.max(.4,(+pr.walls||2)*(+pr.nozzle||.4)*1.05),shell=Math.min(m.vol,m.area*wallT),inf=Math.max(0,m.vol-shell)*(+pr.infill||15)/100;
+ const sl=m.slic||{},walls=sl.walls!=null?+sl.walls:(+pr.walls||2),infill=sl.infill!=null?+sl.infill:(+pr.infill||15),lh=+sl.lh||+pr.layer||.2;
+ /* paredes en los lados; capas macizas arriba y abajo en las caras planas; el resto, relleno */
+ const wallT=Math.max(.4,walls*(+pr.nozzle||.4)*1.05),tbT=Math.max(lh,((sl.top!=null?+sl.top:5)+(sl.bottom!=null?+sl.bottom:3))/2*lh),
+  shell=Math.min(m.vol,m.ha>0?(m.area-m.ha)*wallT+m.ha*tbT:m.area*wallT),inf=Math.max(0,m.vol-shell)*infill/100;
  const g=(shell+inf)/1000*(dens||1.24)*(1+(supp?0.15:0.04)),h=pr.gh?g/pr.gh+0.15:0;return {grams:g,hours:h}}
 
 /* ======================= VARIOS COLORES (hasta 16: dos AMS) =======================
@@ -3448,10 +3470,18 @@ function colsFromFil(fil){fil=Object.values((fil||[]).reduce((a,x)=>{const k=(x.
  return (fil||[]).filter(x=>+x.g>0).slice(0,MCMAX).map(x=>{const sp=S.spools.find(s=>ok(s)&&x.color&&lc(s.hex)===lc(x.color)&&(!x.type||String(s.material).toLowerCase()===String(x.type).toLowerCase()))||S.spools.find(s=>ok(s)&&x.color&&lc(s.hex)===lc(x.color));
   if(sp)used.add(sp.id);return {spool:sp?sp.id:'',type:x.type||(sp&&sp.material)||'',color:x.color||'',g:+(+x.g).toFixed(1)}})}
 function colsFromMats(mats){return (mats||[]).filter(m=>+m.grams>0).slice(0,MCMAX).map(m=>({spool:m.spool||'',type:m.material||'',color:m.color||'',g:+(+m.grams).toFixed(1)}))}
-const mcDef=pr=>({changes:0,pg:0.6,ps:/A1/i.test(pr&&(pr.model||pr.alias)||'')?70:45});
-function multiCol(c){const cl=c.cols;if(!Array.isArray(cl)||cl.length<2)return null;const dv=Math.max(1,+c.div||1),base=cl.reduce((t,x)=>t+(+x.g||0),0)/dv,ch=c.sliced?0:Math.max(0,+c.changes||0),pg=ch*(+c.pg||0)/dv,eh=ch*(+c.ps||0)/3600/dv;
- const cost=cl.reduce((t,x)=>t+(+x.g||0)*colPk(x,c.priceKg)/1000,0)/dv,avg=base?cost/base*1000:colPk({},c.priceKg),g=base+pg;
- return {n:cl.length,base,purge:pg,g,h:eh,ch,pk:g?(cost+pg*avg/1000)/g*1000:avg,spend:cl.map(x=>({spool:x.spool,g:((+x.g||0)+(base?pg*dv*(+x.g||0)/(base*dv):0))}))}}
+/* Cambios de color sin laminar, ajustado con lo que da Bambu Studio en una X1 Carbon (194 cambios: 89,98 g expulsados,
+   16,86 g de torre y 8 h 4 min). Cada cambio: cortar y cargar el filamento (unos 45 s; 70 s en la A1), expulsar la purga
+   (unos 5 mm³/s) y la torre, que gana una capa más en cada capa con cambios. */
+const FLUSH_MM3S=5,TOWER_G=0.035,TOWER_S=2;
+const mcBase=pr=>/A1/i.test(pr&&(pr.model||pr.alias)||'')?70:45;
+const mcDef=pr=>({changes:0,pg:0.46,tw:0.09,ps:Math.round(mcBase(pr)+370/FLUSH_MM3S+2)});
+/* purga, torre y segundos por cambio a partir del 3MF (tabla de purga de tus filamentos y capas con cambios) */
+function mcFrom(m,pr){const d0=mcDef(pr),ch=Math.max((m.filU||[]).length-1,Math.round(+m.changes||0));
+ return {changes:ch,pg:+m.pg>0?+m.pg:d0.pg,tw:+m.tw>0?+m.tw:d0.tw,ps:Math.round(mcBase(pr)+(+m.fv>0?+m.fv:370)/FLUSH_MM3S+(ch&&m.tl?m.tl*TOWER_S/ch:2))}}
+function multiCol(c){const cl=c.cols;if(!Array.isArray(cl)||cl.length<2)return null;const dv=Math.max(1,+c.div||1),base=cl.reduce((t,x)=>t+(+x.g||0),0)/dv,ch=c.sliced?0:Math.max(0,+c.changes||0),pg=ch*(+c.pg||0)/dv,tw=ch*(+c.tw||0)/dv,eh=ch*(+c.ps||0)/3600/dv,pt=pg+tw;
+ const cost=cl.reduce((t,x)=>t+(+x.g||0)*colPk(x,c.priceKg)/1000,0)/dv,avg=base?cost/base*1000:colPk({},c.priceKg),g=base+pt;
+ return {n:cl.length,base,purge:pg,tower:tw,g,h:eh,ch,pk:g?(cost+pt*avg/1000)/g*1000:avg,spend:cl.map(x=>({spool:x.spool,g:((+x.g||0)+(base?pt*dv*(+x.g||0)/(base*dv):0))}))}}
 function colsUI(c,k){const cl=Array.isArray(c.cols)&&c.cols.length>1?c.cols:null,sp=S.spools;
  const opts=v=>sp.map(s=>`<option value="${esc(s.id)}" ${s.id===v?'selected':''}>${esc(spoolName(s))}${+s.priceKg?' · '+esc(money(s.priceKg))+'/kg':''}</option>`).join('');
  return `<div data-mc="${k}" style="display:grid;gap:8px;padding:12px;border:1px solid var(--line);border-radius:14px">
@@ -3460,13 +3490,13 @@ function colsUI(c,k){const cl=Array.isArray(c.cols)&&c.cols.length>1?c.cols:null
  ${cl?cl.map((x,i)=>{const sp=x.spool&&S.spools.find(s=>s.id===x.spool),pk=colPk(x,c.priceKg);return `<div style="display:grid;gap:6px;padding-top:8px;border-top:1px solid var(--line)"><div style="display:grid;grid-template-columns:18px minmax(0,1fr) 40px;gap:8px;align-items:center"><i style="width:18px;height:18px;border-radius:50%;background:${colorHex(x)||'transparent'};border:1px solid var(--line)"></i><select data-mci="${i}" data-mck="spool" aria-label="Bobina"><option value="">${esc(T('Otra bobina'))}${x.type?' · '+esc(x.type):''}${x.color&&hexRGB(x.color)?' · '+esc(T(colName(x.color))):''}</option>${opts(x.spool)}</select><button type="button" class="btn gh" data-mcdel="${k}:${i}" aria-label="Quitar" style="padding:0;min-width:40px">✕</button></div>
  ${x.color&&hexRGB(x.color)?(()=>{const ns=!x.spool&&nearSpool(x,cl.map(y=>y.spool).filter(Boolean));return `<div class="note" style="padding-left:26px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">${esc(T('Color de la pieza:'))} <b>${esc(T(colName(x.color)))}</b> <span>${esc(String(x.color).toUpperCase().slice(0,7))}</span>${ns?` · ${esc(T('Tu bobina más parecida:'))} <i style="display:inline-block;width:11px;height:11px;border-radius:50%;background:${esc(ns.hex)};border:1px solid var(--line)"></i> ${esc(spoolName(ns))} <button type="button" class="btn sf" data-mcsug="${k}:${i}:${esc(ns.id)}" style="min-height:28px;padding:2px 10px;font-size:12px">${esc(T('Usar esta'))}</button>`:x.spool?'':`<span>· ${esc(T('No tienes ninguna bobina parecida'))}</span>`}</div>${x.spool?'':(()=>{const cn=catNear(x,3);return cn.length?`<div class="note" style="padding-left:26px">${esc(T('Parecidos en el catálogo de filamentos:'))} ${cn.map(o=>`<span style="white-space:nowrap"><i style="display:inline-block;width:11px;height:11px;border-radius:50%;background:${esc(o.hex)};border:1px solid var(--line);vertical-align:-1px"></i> ${esc(o.brand)} ${esc(o.line)} «${esc(o.name)}»</span>`).join(' · ')}</div>`:''})()}`})():''}
  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end;padding-left:26px"><label>${esc(T('Gramos'))}<input data-mci="${i}" data-mck="g" type="number" min="0" step="any" inputmode="decimal" value="${esc(x.g)}" placeholder="g"></label><label>${esc(T('Precio /kg'))}<input data-mci="${i}" data-mck="pk" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(+pk.toFixed(2))}" ${sp&&+sp.priceKg>0?'readonly title="'+esc(T('Precio de la bobina'))+'"':''}></label><div style="display:grid;gap:4px"><span class="note">${esc(T('Coste'))}</span><b data-mccost="${i}" style="min-height:40px;display:flex;align-items:center">${money((+x.g||0)*pk/1000)}</b></div></div></div>`}).join(''):''}
- ${cl&&!c.sliced?`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px"><label>Cambios de color<input data-mcp="changes" type="number" min="0" step="1" value="${esc(c.changes||0)}"></label><label>Purga por cambio (g)<input data-mcp="pg" type="number" min="0" step="0.1" value="${esc(c.pg??0.6)}"></label><label>Segundos por cambio<input data-mcp="ps" type="number" min="0" step="5" value="${esc(c.ps??45)}"></label></div><div class="note">${esc(T(c.chAuto?'Calculado a partir del 3MF: cuántas capas llevan varios colores y la purga de tu proyecto. Bambu Studio te da el número exacto al laminar.':'Cambios de color: si cada capa lleva varios colores, son muchos (capas × colores). Bambu Studio te dice el número exacto al laminar.'))}</div>`:''}</div>`}
+ ${cl&&!c.sliced?`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px"><label>${esc(T('Cambios de color'))}<input data-mcp="changes" type="number" min="0" step="1" value="${esc(c.changes||0)}"></label><label>${esc(T('Purga por cambio (g)'))}<input data-mcp="pg" type="number" min="0" step="0.01" value="${esc(c.pg??0.46)}"></label><label>${esc(T('Torre por cambio (g)'))}<input data-mcp="tw" type="number" min="0" step="0.01" value="${esc(c.tw??0)}"></label><label>${esc(T('Segundos por cambio'))}<input data-mcp="ps" type="number" min="0" step="1" value="${esc(c.ps??120)}"></label></div><div class="note">${esc(T(c.chAuto?'Calculado a partir del 3MF: cuántas capas llevan varios colores, la tabla de purga de tus filamentos y la torre. Cada cambio corta, carga y purga el filamento, por eso tarda más de un minuto. Bambu Studio te da el número exacto al laminar.':'Cambios de color: si cada capa lleva varios colores, son muchos (capas × colores). Bambu Studio te dice el número exacto al laminar.'))}</div>`:''}</div>`}
 /* el estado de cada caja de colores y qué hacer cuando cambia */
 const MCS={pf:()=>PF,calc:()=>S.calc};
 const MCA={pf:re=>pfMC(re),calc:re=>calcMC(re)};
 function mcEvent(e){const box=e.target.closest&&e.target.closest('[data-mc]');if(!box)return;const k=box.dataset.mc,c=MCS[k]&&MCS[k]();if(!c)return;const after=MCA[k];
  if(e.type==='click'){const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.mcadd!=null){if(!Array.isArray(c.cols)||c.cols.length<2){const g0=+c.grams||0;c.cols=[{spool:c.spool||'',type:(S.spools.find(s=>s.id===c.spool)||{}).material||c.material||'',color:'',g:+g0.toFixed(1)}];Object.assign(c,{...mcDef(mcPrinter(k)),...(c.pg!=null?{pg:c.pg,ps:c.ps}:{})})}
+  if(d.mcadd!=null){if(!Array.isArray(c.cols)||c.cols.length<2){const g0=+c.grams||0;c.cols=[{spool:c.spool||'',type:(S.spools.find(s=>s.id===c.spool)||{}).material||c.material||'',color:'',g:+g0.toFixed(1)}];Object.assign(c,{...mcDef(mcPrinter(k)),...(c.pg!=null?{pg:c.pg,ps:c.ps,tw:c.tw??mcDef(mcPrinter(k)).tw}:{})})}
    if(c.cols.length>=MCMAX){toast('Como mucho 16 colores (dos AMS)');return}c.cols.push({spool:'',type:c.cols[0].type||'',color:'',g:0});if(!c.sliced)c.changes=Math.max(+c.changes||0,c.cols.length-1);after(true)}
   else if(d.mceq!=null){const t=c.cols.reduce((a,x)=>a+(+x.g||0),0);c.cols.forEach(x=>x.g=+(t/c.cols.length).toFixed(1));after(true)}
   else if(d.mcsug!=null){const [,i,sid]=d.mcsug.split(':'),x=c.cols[+i],sp=S.spools.find(s=>s.id===sid);if(x&&sp){x.spool=sp.id;x.type=sp.material||x.type;after(true)}}
@@ -3522,7 +3552,9 @@ function vCalc(){
 function modelInfo(m){if(!m)return '';const pr=fleet().find(x=>x.id===(S.calc||{}).printer)||fleet()[0];const vol=(pr&&pr.v||'').split('×').map(Number),fits=vol.length===3&&m.box?m.box.every((b,i)=>b<=vol[i]+.01)||[m.box[1],m.box[0],m.box[2]].every((b,i)=>b<=vol[i]+.01):null;
  return `<div class="card" style="display:grid;grid-template-columns:${m.thumb?'84px ':''}minmax(0,1fr);gap:14px;align-items:center;background:var(--soft)">${m.thumb?`<img src="${m.thumb}" alt="" style="width:84px;height:84px;object-fit:contain;background:#fff;border-radius:12px">`:''}<div><b>${esc(m.name)}</b>
  <div class="note">${m.box?`${m.box.map(v=>num(v,1)).join(' × ')} mm · `:''}${m.vol?num(m.vol/1000,2)+' cm³':''}${m.tris?' · '+num(m.tris)+' triángulos':''}${m.parts>1?' · '+m.parts+' cuerpos':''}</div>
- ${m.pls&&m.pls.length>1?`<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0"><span class="note"><b>${esc(T('Camas que cuentan:'))}</b></span>${m.pls.map((p,i)=>{const on=!m.sel||m.sel.includes(String(p.index));return `<button type="button" class="btn ${on?'':'gh'}" data-cpl="${esc(p.index)}" title="${esc((p.objs||[]).map(o=>(o.c>1?o.c+' × ':'')+o.n).join(', '))}" style="min-height:34px;padding:4px 12px;font-size:14px">${on?'✓ ':''}${esc(T('Cama {}').replace('{}',i+1))}</button>`}).join('')}<span class="note">${esc(T('Toca una cama para quitarla o volver a contarla.'))}</span></div>`:''}${m.sliced?`<div class="note"><b class="up">Laminado en Bambu Studio:</b> ${num(m.grams,1)} g · ${hhmm(m.hours)}${m.plates.length>1?' · '+esc(T('{} camas').replace('{}',m.plates.length)):''}${m.fil&&m.fil.length?' · '+esc([...new Set(m.fil.map(f=>f.type))].join(', ')):''}</div>`:`<div class="note">Estimación con el perfil de <b>${esc(pr?pr.alias:'tu impresora')}</b> (relleno ${num(pr&&pr.infill)}%, ${num(pr&&pr.walls)} paredes). Para el dato exacto, súbelo laminado (.3mf de Bambu Studio).</div>`}${m.filU&&m.filU.length>1?`<div class="note"><b class="up">${esc(T('Colores del 3MF:'))}</b> ${m.filU.map(x=>`<span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:${esc(x.color)};border:1px solid var(--line);vertical-align:-1px"></span> ${esc(x.type)} ${num(x.share*100)}%`).join(' · ')}${m.painted?' · '+esc(T('lo pintado a mano es aproximado')):''}</div>`:''}
+ ${m.pls&&m.pls.length>1?`<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0"><span class="note"><b>${esc(T('Camas que cuentan:'))}</b></span>${m.pls.map((p,i)=>{const on=!m.sel||m.sel.includes(String(p.index));return `<button type="button" class="btn ${on?'':'gh'}" data-cpl="${esc(p.index)}" title="${esc((p.objs||[]).map(o=>(o.c>1?o.c+' × ':'')+o.n).join(', '))}" style="min-height:34px;padding:4px 12px;font-size:14px">${on?'✓ ':''}${esc(T('Cama {}').replace('{}',i+1))}</button>`}).join('')}<span class="note">${esc(T('Toca una cama para quitarla o volver a contarla.'))}</span></div>`:''}${m.sliced?`<div class="note"><b class="up">Laminado en Bambu Studio:</b> ${num(m.grams,1)} g · ${hhmm(m.hours)}${m.plates.length>1?' · '+esc(T('{} camas').replace('{}',m.plates.length)):''}${m.fil&&m.fil.length?' · '+esc([...new Set(m.fil.map(f=>f.type))].join(', ')):''}</div>`:(()=>{const sl=m.slic||{},v=(k,d)=>sl[k]!=null?sl[k]:d,box=(k,lb,val,st)=>`<label style="font-size:13px">${esc(T(lb))}<input data-msl="${k}" type="number" min="0" step="${st}" value="${esc(val)}" style="min-height:34px;padding:4px 8px"></label>`;
+ return `<div class="note">${esc(T(sl.src==='3mf'?'Estimación con los ajustes de tu 3MF y el perfil de {}.':'Estimación con el perfil de {}.').replace('{}',pr?pr.alias:T('tu impresora')))} ${esc(T('Cambia el relleno o las paredes y recalculo los gramos y las horas. Para el dato exacto, súbelo laminado (.3mf de Bambu Studio).'))}</div>
+ <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px">${box('infill','Relleno (%)',v('infill',+(pr&&pr.infill)||15),1)}${box('walls','Paredes',v('walls',+(pr&&pr.walls)||2),1)}${box('top','Capas arriba',v('top',5),1)}${box('bottom','Capas abajo',v('bottom',3),1)}</div>`})()}${m.filU&&m.filU.length>1?`<div class="note"><b class="up">${esc(T('Colores del 3MF:'))}</b> ${m.filU.map(x=>`<span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:${esc(x.color)};border:1px solid var(--line);vertical-align:-1px"></span> ${esc(x.type)} ${num(x.share*100)}%`).join(' · ')}${m.painted?' · '+esc(T('lo pintado a mano es aproximado')):''}</div>`:''}
  ${fits===false?`<div class="note dn">Ojo: no cabe en ${esc(pr.alias)} (${esc(pr.v)} mm)</div>`:''}</div></div>`}
 const hhmm=h=>{const m=Math.round((+h||0)*60);return Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')+' min'};
 function calcOut(){const c=S.calc||calcDefaults(),r=calcCompute(c),mx=Math.max(...r.parts.map(p=>p[1]),0.0001),pal=['#5750f1','#9b97ff','#e0a100','#fb6b2b','#ef4b4b','#12a150','#06b6d4'];
@@ -3531,7 +3563,8 @@ function calcOut(){const c=S.calc||calcDefaults(),r=calcCompute(c),mx=Math.max(.
  ${r.qty>1?`<div class="sum" style="grid-template-columns:1fr 1fr"><div class="sm"><div class="l">Total ${r.qty} piezas</div><div class="v">${money(r.price*r.qty)}</div></div><div class="sm" style="border-left-color:var(--inc)"><div class="l">Beneficio total</div><div class="v">${money(r.profit*r.qty)}</div></div></div>`:''}
  <div class="bars">${r.parts.filter(p=>p[1]>0.0005).map(([k,v],i)=>`<div class="bar"><div class="h"><span>${k}</span><span>${money(v)}</span></div><div class="trk"><i style="width:${(v/mx*100).toFixed(1)}%;background:${pal[i]}"></i></div></div>`).join('')}</div>
  ${(()=>{const sp=S.spools.find(x=>x.id===c.spool),w=nozzleWarn(r.pr,[c.material,sp&&sp.material,sp&&sp.line].filter(Boolean).join(' '));return w?`<div class="note" style="color:var(--exp);background:color-mix(in srgb,var(--exp) 10%,transparent);padding:8px 10px;border-radius:10px">⚠ ${esc(w)}</div>`:''})()}
- ${r.mc?`<div class="note">${esc(T('{} colores').replace('{}',r.mc.n))} · ${num(r.mc.base,1)} g${r.mc.purge?' + '+esc(T('{} g de purga').replace('{}',num(r.mc.purge,1))):''}${r.mc.h?' · '+esc(T('+{} de cambios de color').replace('{}',fmtMin(Math.round(r.mc.h*60)))):''}</div>`:''}
+ ${r.mc?`<div class="note">${esc(T('{} colores').replace('{}',r.mc.n))} · ${num(r.mc.base,1)} g${r.mc.purge?' + '+esc(T('{} g de purga').replace('{}',num(r.mc.purge,1))):''}${r.mc.tower?' + '+esc(T('{} g de torre').replace('{}',num(r.mc.tower,1))):''}${r.mc.ch?' · '+esc(T('{} cambios de color').replace('{}',num(r.mc.ch))):''}${r.mc.h?' · '+esc(T('+{} de cambios de color').replace('{}',fmtMin(Math.round(r.mc.h*60)))):''}</div>`:''}
+ ${r.h>0?`<div class="note"><b>${esc(T('Tiempo total en la impresora: {}').replace('{}',hhmm(r.h)))}</b> · ${esc(T('{} g de filamento en total').replace('{}',num(r.g,1)))} · ${esc(T('la luz, el desgaste y los fallos se calculan con estas horas'))}</div>`:''}
  <div class="note">${esc(r.pr.alias||'')}${r.pr.nozzle?' · boquilla '+esc(nozzleTxt(r.pr)):''}: ${num(r.pr.w)} W${r.pr.buy?` · desgaste ${money((+r.pr.buy||0)/(+r.pr.life||5000)+(+r.pr.maint||0))}/h`:' · pon lo que te costó la impresora en Ajustes para contar su desgaste'}</div>
  <div class="btns"><button class="btn" id="c2o">${esc(T('Añadir a un pedido'))}</button><button class="btn sf" id="c2q">Crear presupuesto</button><button class="btn sf" id="c2p">Crear pieza o aplicar a una</button><button class="btn sf" id="c2v">Venderlo tal cual</button><button class="btn gh" id="c2s">Guardar como valores por defecto</button></div>`}
 function calcMC(re){const c=S.calc,f=$('#calcf'),mc=multiCol({...c,div:1});if(f){if(mc){f.grams.value=+mc.base.toFixed(1);c.grams=f.grams.value}f.grams.readOnly=!!mc;f.spool.disabled=!!mc;if(!mc&&re&&c.spool!=null)f.spool.value=c.spool}
@@ -3539,12 +3572,18 @@ function calcMC(re){const c=S.calc,f=$('#calcf'),mc=multiCol({...c,div:1});if(f)
 function calcPlate(ix){const m=lastModel;if(!m||!m.pls||!lastFile)return;const all=m.pls.map(p=>String(p.index));let s=m.sel?[...m.sel]:all.slice();ix=String(ix);
  if(s.includes(ix)){if(s.length===1){toast(T('Tiene que contar al menos una cama'));return}s=s.filter(x=>x!==ix)}else s.push(ix);loadModel(lastFile,s.length===all.length?null:all.filter(x=>s.includes(x)))}
 function paintCalc(){const o=$('#calcout');if(o)o.innerHTML=calcOut();const mi=$('#minfo');if(mi)mi.innerHTML=modelInfo(lastModel)}
+/* Estimación sin laminar: gramos y horas de la pieza (paredes, capas macizas y relleno) y, si lleva varios colores, sus cambios */
+function calcFromModel(c,m,pr){c.sliced=false;c.chAuto=false;if(Array.isArray(c.cols)&&c.cols.length>1)c.cols=null;if(m.filU&&m.filU.length>1){const t=m.filU[0].type;if(t&&DENS[t])c.material=t}const e=estimate(m,pr,DENS[c.material],c.supp);c.grams=+e.grams.toFixed(1);c.hours=+e.hours.toFixed(2);
+ if(m.filU&&m.filU.length>1){const cl=colsFromFil(m.filU.map(x=>({type:x.type,color:x.color,g:e.grams*x.share})));if(cl.length>1){c.cols=cl;Object.assign(c,mcFrom(m,pr));c.changes=Math.max(cl.length-1,c.changes);c.chAuto=true}}}
+/* cambiar paredes, relleno o capas macizas en la calculadora y recalcular sin volver a subir el archivo */
+document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.msl;if(!k||!lastModel||lastModel.sliced)return;const c=calcRead(),pr=fleet().find(x=>x.id===c.printer)||fleet()[0]||PDEF;
+ lastModel.slic={...(lastModel.slic||{}),[k]:Math.max(0,+e.target.value||0),src:(lastModel.slic&&lastModel.slic.src)||'manual'};const keep=Array.isArray(c.cols)&&c.cols.length>1?c.cols.map(x=>({spool:x.spool,pk:x.pk})):null;
+ calcFromModel(c,lastModel,pr);if(keep&&Array.isArray(c.cols))c.cols.forEach((x,i)=>{if(keep[i]){if(keep[i].spool)x.spool=keep[i].spool;if(keep[i].pk)x.pk=keep[i].pk}});S.calc=c;render()});
 async function loadModel(file,sel){
  if(!file)return;const mi=$('#minfo');if(mi)mi.innerHTML=`<div class="note">${/\.(step|stp)$/i.test(file.name)?'Leyendo el STEP… la primera vez descarga el lector (unos 8 MB)':'Leyendo el archivo…'}</div>`;
  try{const m=await analyzeModel(file,sel);lastModel=m;lastFile=file;const c=calcRead();const pr=fleet().find(x=>x.id===c.printer)||fleet()[0]||PDEF;
   if(m.sliced){c.grams=+m.grams.toFixed(1);c.hours=+m.hours.toFixed(2);const t=(m.fil[0]||{}).type;if(t&&DENS[t])c.material=t;const cl=colsFromFil(m.fil);c.cols=cl.length>1?cl:null;c.sliced=true}
-  else{c.sliced=false;c.chAuto=false;if(Array.isArray(c.cols)&&c.cols.length>1)c.cols=null;if(m.filU&&m.filU.length>1){const t=m.filU[0].type;if(t&&DENS[t])c.material=t}const e=estimate(m,pr,DENS[c.material],c.supp);c.grams=+e.grams.toFixed(1);c.hours=+e.hours.toFixed(2);
-   if(m.filU&&m.filU.length>1){const cl=colsFromFil(m.filU.map(x=>({type:x.type,color:x.color,g:e.grams*x.share})));if(cl.length>1){c.cols=cl;const d0=mcDef(pr);c.changes=Math.max(cl.length-1,Math.round(+m.changes||0));c.chAuto=true;c.pg=m.pg>0?m.pg:(c.pg??d0.pg);c.ps=c.ps??d0.ps}}}
+  else calcFromModel(c,m,pr);
   c.name=m.name.replace(/(\.gcode)?\.(stl|3mf|step|stp)$/i,'');S.calc=c;render();toast(m.sliced?'Datos de Bambu Studio cargados':m.filU&&m.filU.length>1?T('Estimación calculada con {} colores del 3MF').replace('{}',m.filU.length)+(c.changes?' · '+T('{} cambios de color').replace('{}',c.changes):''):'Estimación calculada')}
  catch(e){lastModel=null;if(mi)mi.innerHTML=`<div class="note dn">${esc(e.message||'No se pudo leer el archivo')}</div>`}}
 function calcPieceData(){const c=S.calc,r=calcCompute(c);
@@ -4166,7 +4205,7 @@ function editUser(u){const isNew=!u;u=u||{name:'',username:'',role:'editor',acti
  const d=$('#delu');if(d)d.onclick=()=>confirmBox('¿Borrar el usuario @'+u.username+'?',async()=>{if(IN_ARTIFACT){if(u.role==='admin'&&S.appusers.filter(x=>x.role==='admin').length<=1){toast('Tiene que quedar al menos un administrador');return}await del('appusers',u.id);return}await api('DELETE','api/users/'+encodeURIComponent(u.id))})}
 
 /* ======================= AJUSTES ======================= */
-const WEB_VERSION='1.0.152';
+const WEB_VERSION='1.0.153';
 const appVersion=()=>(navigator.userAgent.match(/Taller3DPanelAndroid\/([\d.]+)/)||[])[1];
 const REPO_URL='https://github.com/iaonlineapps/taller3dpanel',APK_URL='app/Taller3DPanel.apk';
 /* La APK viaja con la web (public/app/): version.json dice cuál es la última. Si abres la web desde una app
@@ -4179,6 +4218,7 @@ async function appUpdateCheck(){const mine=appVersion();if(!mine)return;let v=''
 const webVer=()=>SRV.version||WEB_VERSION;
 /* Novedades de la web (las de la app Android van en android/NOVEDADES.md) */
 const NEWS=[
+ ['1.0.153',["🎨 **Piezas de varios colores con tiempos reales.** Cada cambio de color tarda lo que de verdad tarda (cortar, cargar y purgar: unos 2 minutos en la X1 Carbon), no 45 segundos. Con tu 3MF de prueba salen 8 h 6 min, como Bambu Studio (8 h 4 min)", "**Purga y torre como Bambu Studio:** la purga sale de la tabla de purga de los colores que lleva la pieza (antes hacía la media de todos tus filamentos) y se suma la **torre de purga**. Con tu pieza: 90 g de purga y 17 g de torre (Bambu Studio: 89,98 g y 16,86 g)", "**La luz, el desgaste y los fallos se calculan con las horas totales**, con los cambios de color incluidos. Debajo del precio ves el tiempo total y los gramos totales", "**Relleno, paredes y capas del 3MF:** la calculadora lee el relleno (%), las paredes y las capas de arriba y abajo que pusiste en Bambu Studio, y puedes cambiarlos ahí mismo (por ejemplo del 15 % al 20 %) para ver cuánto material y tiempo más gasta", "Si subes el 3MF **laminado** (o el G-code), se usan los datos exactos de Bambu Studio: tiempo total y gramos con purga y torre"]],
  ['1.0.152',["📷 Cada bobina enseña solo la foto oficial de SU color (también si el color está en español o solo tiene el tono). Si no hay foto de ese color, sale el círculo de color en vez de la foto de otro color", "Las bobinas que tenían guardada la foto de otro color se arreglan solas; «Poner fotos oficiales» además la borra y te avisa si no encuentra el color"]],
  ['1.0.151',["📷 «Poner fotos oficiales» ahora enlaza sola cada bobina con el catálogo cuando se puede saber la marca y el tipo (aunque la marca esté escrita distinta o falte el tipo)", "Solo te pide ayuda con las bobinas imposibles, con un botón «Abrir» y un mensaje claro de qué falta", "Fotos oficiales nuevas: Prusament, Extrudr, 3DJake, Formfutura y Smart Materials 3D", "Extrudr: líneas nuevas en el catálogo (PETG, GreenTEC Pro, DuraPro ASA, PCTG, FLEX Medium, BioFusion)"]],
  ['1.0.150',["**Más fotos oficiales de filamentos:** ya salen las de **Bambu Lab, Creality, Winkle y eSun**, casi todos los colores con la foto de su web oficial.", "**Catálogo de filamentos más completo:** líneas nuevas como Bambu **PETG Basic** y **PPA-CF**; Creality **Hyper PETG, Hyper PLA-CF, CR-Silk, Soleyin Ultra, Luminous, Rainbow y Stardust**; eSun **PETG+, PETG-Matte, ASA+ y ABS**; y en Winkle ya tienen sus colores **PLA PRO, Tough, Wood, TPU 95A, PEBA PRO, Silk Tricolor** y otras líneas que estaban vacías."]],

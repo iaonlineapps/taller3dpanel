@@ -119,6 +119,35 @@ Los dos incluyen sus trabajos con cliente y estado, **pagos a cuenta**, **fotos*
 
 ## Novedades recientes
 
+### Piezas de varios colores: tiempo, purga y torre como Bambu Studio (1.0.153)
+
+- **Cada cambio de color tarda lo que de verdad tarda.** Antes se contaban 45 segundos por cambio. Ahora sale de lo que hace la impresora: cortar y cargar el filamento (unos 45 s en la X1/P1, 70 s en la A1), expulsar la purga y subir la torre. En una X1 Carbon son unos **2 minutos por cambio**.
+- **Purga y torre de purga como Bambu Studio.** La purga sale de la **tabla de purga de los colores que lleva la pieza** (antes se hacía la media de todos los filamentos del proyecto, y salía de menos), y se suma la **torre de purga**. En la calculadora hay un campo nuevo, **«Torre por cambio (g)»**.
+- **La luz, el desgaste y los fallos usan las horas totales**, con los cambios de color incluidos. Debajo del precio se ve el **tiempo total en la impresora** y los **gramos totales**.
+- **Relleno, paredes y capas del 3MF.** La calculadora lee el **relleno (%)**, las **paredes** y las **capas de arriba y abajo** que pusiste en Bambu Studio (también si los cambiaste solo en esa pieza). Puedes cambiarlos ahí mismo, por ejemplo del 15 % al 20 %, y se recalculan los gramos y las horas.
+- **Con el 3MF laminado o el G-code** se siguen usando los datos exactos de Bambu Studio: tiempo total y gramos con purga y torre incluidas.
+
+Prueba con una pieza real de 2 colores en una X1 Carbon (3MF sin laminar):
+
+| | Bambu Studio | Antes | Ahora |
+|---|---|---|---|
+| Tiempo total | 8 h 4 min | 3 h 58 min | **8 h 6 min** |
+| Cambios de color | 194 | 196 | **196** |
+| Purga expulsada | 89,98 g | 68,6 g | **90,2 g** |
+| Torre de purga | 16,86 g | no se contaba | **17,1 g** |
+| Filamento total | 141,40 g | 102,8 g | **141,2 g** |
+
+| | |
+|---|---|
+| ![Resultado con el tiempo total](docs/capturas/novedades-2026-12-08/mc-resultado-pc-es.png) | <img src="docs/capturas/novedades-2026-12-08/mc-resultado-movil-es.png" width="260" alt="En el móvil"> |
+| El precio con las horas y los gramos totales | En el móvil |
+| ![Colores, purga, torre y segundos por cambio](docs/capturas/novedades-2026-12-08/mc-colores-pc-es.png) | <img src="docs/capturas/novedades-2026-12-08/mc-colores-movil-es.png" width="260" alt="Colores en el móvil"> |
+| Purga, torre y segundos por cambio, calculados del 3MF | En el móvil |
+| ![Relleno y paredes del 3MF](docs/capturas/novedades-2026-12-08/mc-relleno20-pc-es.png) | <img src="docs/capturas/novedades-2026-12-08/mc-resultado-movil-en.png" width="260" alt="In English"> |
+| Relleno, paredes y capas, cambiados al 20 % | In English, on mobile |
+
+**Multi-colour parts: time, purge and prime tower like Bambu Studio.** Each colour change now takes its real time (cut, load, purge and tower: about 2 minutes on an X1 Carbon instead of 45 s). The purge comes from the flushing table of the colours the part really uses, and the prime tower is added (new field «Tower per change (g)»). Electricity, wear and failures use the total hours, shown under the price with the total grams. The calculator also reads the infill (%), walls and top/bottom layers from the 3MF, and you can change them there to recalculate. With a sliced 3MF or G-code, Bambu Studio's exact data are still used. Test part (2 colours, X1 Carbon): Bambu Studio 8 h 4 min and 141.40 g; now 8 h 6 min and 141.2 g (before: 3 h 58 min and 102.8 g).
+
 ### Cada bobina con la foto de SU color (1.0.152)
 
 - **Ya no sale la foto de otro color.** Antes, si no había foto del color exacto, la bobina enseñaba la foto general del tipo, que muchas veces era de otro color (por ejemplo, todas las Smartfil con la misma bobina azul). Ahora solo sale la foto oficial del color de la bobina. Si no la hay, se ve el círculo con su color.
