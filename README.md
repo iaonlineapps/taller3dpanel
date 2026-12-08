@@ -119,6 +119,24 @@ Los dos incluyen sus trabajos con cliente y estado, **pagos a cuenta**, **fotos*
 
 ## Novedades recientes
 
+### Pedidos y presupuestos desde la calculadora, con su cliente (1.0.154)
+
+- **«Añadir a un pedido» → «＋ Pedido nuevo» pregunta para qué cliente es.** Antes la ventana siguiente era la ficha de la pieza, que no tiene cliente. Ahora, al elegir «Pedido nuevo», escribes el **cliente** (te sugiere los que ya tienes) y su **teléfono** antes de pulsar «Seguir». Sin cliente no te deja seguir.
+- **El pedido queda guardado de verdad.** Al guardar la ficha de la pieza, el pedido se guarda solo con el cliente, la pieza con su precio y **el archivo que subiste a la calculadora**, y se abre en **Pedidos** para que lo veas («Pedido #1 guardado para María López»).
+- **Ya no vuelve a la calculadora.** Antes, después de guardar el pedido te devolvía a la calculadora y parecía que no se había guardado. Ahora te quedas en Pedidos.
+- **Presupuestos:** al pulsar «Crear presupuesto» y guardarlo, te lleva a la lista de **Presupuestos** con su número (P-0001…). Si creas el cliente con el «+», ya no se pierde el botón «Abrir en la calculadora».
+
+| | |
+|---|---|
+| ![Pedido nuevo: para qué cliente es](docs/capturas/novedades-2026-12-08b/c2o-cliente-pc-es.png) | <img src="docs/capturas/novedades-2026-12-08b/c2o-cliente-movil-es.png" width="260" alt="En el móvil"> |
+| «Pedido nuevo» pide el cliente y el teléfono | En el móvil |
+| ![El pedido guardado con su cliente](docs/capturas/novedades-2026-12-08b/c2o-pedido-pc-es.png) | <img src="docs/capturas/novedades-2026-12-08b/c2o-pedido-movil-es.png" width="260" alt="Pedido en el móvil"> |
+| Al guardar la pieza, el pedido queda guardado y se abre | En el móvil |
+| ![Lista de presupuestos](docs/capturas/novedades-2026-12-08b/presu-lista-pc-es.png) | <img src="docs/capturas/novedades-2026-12-08b/c2o-cliente-movil-en.png" width="260" alt="In English"> |
+| El presupuesto guardado aparece en «Presupuestos» | In English, on mobile |
+
+**Orders and quotes from the calculator, with their customer.** «Add to an order» → «＋ New order» now asks who the customer is (and their phone) before going on. When you save the part, the order is saved with the customer, the part and the calculator's file, and opens in «Orders» (before, it went back to the calculator and looked unsaved). Quotes made from the calculator take you to the «Quotes» list when saved.
+
 ### Piezas de varios colores: tiempo, purga y torre como Bambu Studio (1.0.153)
 
 - **Cada cambio de color tarda lo que de verdad tarda.** Antes se contaban 45 segundos por cambio. Ahora sale de lo que hace la impresora: cortar y cargar el filamento (unos 45 s en la X1/P1, 70 s en la A1), expulsar la purga y subir la torre. En una X1 Carbon son unos **2 minutos por cambio**.

@@ -17,6 +17,16 @@ window.setLang=function(l){if(l!=='es'&&l!=='en')return;try{localStorage.setItem
  try{window.T3DApp&&T3DApp.setLang&&T3DApp.setLang(l)}catch(e){}
  if(l!==LANG){var u=location.href.replace(/([?&])lang=(es|en)&?/,'$1').replace(/[?&]$/,'');location.replace(u)}};
 var EN={
+"¿Para qué cliente es?":"Who is the customer?",
+"Escribe para qué cliente es":"Type who the customer is",
+"Después rellenas la ficha de la pieza y, al guardarla, el pedido queda guardado con el cliente en «Pedidos».":"Next you fill in the part's details and, when you save it, the order is saved with the customer in «Orders».",
+"Guardando el archivo…":"Saving the file…",
+"Pedido #{} guardado para {}":"Order #{} saved for {}",
+"No se pudo guardar el pedido":"The order could not be saved",
+"Presupuesto {} guardado en «Presupuestos»":"Quote {} saved in «Quotes»",
+"📋 **Pedido nuevo desde la calculadora, con su cliente.** En «Añadir a un pedido» → «＋ Pedido nuevo» ahora te pregunta **para qué cliente es** (y su teléfono) antes de seguir. Al guardar la ficha de la pieza, el pedido **queda guardado** con el cliente, la pieza y el archivo, y se abre en «Pedidos» para que lo veas":"📋 **New order from the calculator, with its customer.** In «Add to an order» → «＋ New order» it now asks **who the customer is** (and their phone) before going on. When you save the part's details, the order **is saved** with the customer, the part and the file, and opens in «Orders» so you can see it",
+"**Ya no se pierde nada al guardar.** Antes, después de guardar el pedido te devolvía a la calculadora y parecía que no se había guardado. Ahora te quedas en «Pedidos» con el pedido a la vista":"**Nothing gets lost when saving.** Before, after saving the order it took you back to the calculator and it looked as if it had not been saved. Now you stay in «Orders» with the order in view",
+"**Presupuestos de la calculadora:** al guardarlo te lleva a la lista de «Presupuestos» con su número (P-0001…), y si creas el cliente con el «+» ya no se pierde el botón «Abrir en la calculadora»":"**Quotes from the calculator:** when you save one it takes you to the «Quotes» list with its number (P-0001…), and if you create the customer with «+» the «Open in the calculator» button is no longer lost",
 "Torre por cambio (g)":"Tower per change (g)",
 "{} g de torre":"{} g of tower",
 "Tiempo total en la impresora: {}":"Total time on the printer: {}",
