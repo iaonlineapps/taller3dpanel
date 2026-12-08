@@ -9,11 +9,11 @@
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="i18n.js?v=1.0.153"></script>
+<script src="i18n.js?v=1.0.154"></script>
 <script>window.T=window.T||(s=>s);window.TL=window.TL||(s=>s);window.T3D_LANG=window.T3D_LANG||'es';window.T3D_LOCALE=window.T3D_LOCALE||T3D_LOCALE;window.setLang=window.setLang||(()=>{})</script>
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/JsBarcode.all.min.js"></script>
-<script src="filcat.js?v=1.0.153"></script>
+<script src="filcat.js?v=1.0.154"></script>
 <script src="vendor/jsQR.js"></script>
 <style>
 /* VOICE: panel de gestión personal, limpio y tranquilo, cifras grandes y claras
@@ -3605,15 +3605,28 @@ function calcToOrder(){const c=calcRead(),r=calcCompute(c),d=calcPieceData(),ord
  const def=(o,ls)=>{if(!ls.length)return -1;const fid=co&&co.file&&co.file.id,nm=ntxt(c.name);let i=ls.findIndex(l=>{const p=S.products.find(q=>q.id===l.pid);return fid&&p&&p.fileId===fid});if(i<0&&nm)i=ls.findIndex(l=>ntxt(l.name)===nm);return i>=0?i:0};
  modal(`<h2>${esc(T('Añadir a un pedido'))}</h2><p class="note" style="margin:0">${esc(T('La pieza se guarda con su coste ({}), su material, sus gramos y sus horas, y entra en el pedido con el precio de venta ({}).').replace('{}',money(r.unit)).replace('{}',money(r.price)))}</p>
  <label>${esc(T('Pedido'))}<select id="c2oo"><option value="">${esc(T('＋ Pedido nuevo'))}</option>${ords.map(o=>`<option value="${esc(o.id)}" ${co&&co.id===o.id||(!co&&o===ords[0])?'selected':''}>#${esc(o.num)} · ${esc(o.customerName||T('Sin cliente'))} · ${esc(ostL(o.status))}</option>`).join('')}</select></label>
+ <div id="c2oc" class="f2" hidden><label>${esc(T('¿Para qué cliente es?'))}<input id="c2ocn" list="c2ocl" placeholder="${esc(T('Nombre del cliente'))}" autocomplete="off" value="${esc(co&&co.cn||'')}"><datalist id="c2ocl">${S.customers.slice().sort((a,b)=>a.name.localeCompare(b.name,'es')).map(x=>`<option value="${esc(x.name)}">`).join('')}</datalist></label><label>${esc(T('Teléfono (opcional)'))}<input id="c2oph" inputmode="tel"></label></div>
  <div id="c2ol"></div>
  <div class="acts"><button class="btn gh" data-close>${esc(T('Cancelar'))}</button><button class="btn" id="c2ook">${esc(T('Seguir'))}</button></div>`);
- const paint=()=>{const o=ords.find(x=>x.id===$('#c2oo').value),ls=lines(o);$('#c2ol').innerHTML=`<label>${esc(T('¿Qué pieza es?'))}<select id="c2op"><option value="">${esc(T('Una pieza nueva con estos datos'))}</option>${ls.map((l,i)=>`<option value="${i}" ${i===def(o,ls)?'selected':''}>${esc(T('Es «{}», que ya está en el pedido').replace('{}',l.name))}</option>`).join('')}</select></label>${ls.length?`<div class="note">${esc(T('Si es la que ya está, se actualiza con los nuevos costes y no se repite.'))}</div>`:''}`};
+ const paint=()=>{const oid=$('#c2oo').value,o=ords.find(x=>x.id===oid),ls=lines(o);$('#c2oc').hidden=!!oid;$('#c2ol').innerHTML=`<label>${esc(T('¿Qué pieza es?'))}<select id="c2op"><option value="">${esc(T('Una pieza nueva con estos datos'))}</option>${ls.map((l,i)=>`<option value="${i}" ${i===def(o,ls)?'selected':''}>${esc(T('Es «{}», que ya está en el pedido').replace('{}',l.name))}</option>`).join('')}</select></label>${ls.length?`<div class="note">${esc(T('Si es la que ya está, se actualiza con los nuevos costes y no se repite.'))}</div>`:''}${oid?'':`<div class="note">${esc(T('Después rellenas la ficha de la pieza y, al guardarla, el pedido queda guardado con el cliente en «Pedidos».'))}</div>`}`};
+ {const cn=$('#c2ocn'),ph=$('#c2oph'),fill=()=>{const k=S.customers.find(x=>ntxt(x.name)===ntxt(cn.value));if(k&&k.phone&&!ph.value.trim())ph.value=k.phone};cn.addEventListener('input',fill);cn.addEventListener('change',fill)}
  $('#c2oo').onchange=paint;paint();
  $('#c2ook').onclick=async()=>{const oid=$('#c2oo').value,o=ords.find(x=>x.id===oid),li=$('#c2op').value,base=co&&co.id===oid&&co.dr?co.dr:null;
+  const cn=($('#c2ocn').value||'').trim().slice(0,120),ph=($('#c2oph').value||'').trim().slice(0,30);
+  if(!oid&&!cn){toast(T('Escribe para qué cliente es'));$('#c2ocn').focus();return}
   const L0=base&&base.L?base.L.filter(z=>z.pid):(o?o.lines||[]:[]).map(x=>({...x}));
-  const open=L=>{S.calcOrder=null;closeModal();go('pedidos');setTimeout(()=>editOrder(oid||'',{...(base||{}),L}),250)};
+  const open=L=>{S.calcOrder=null;go('pedidos');setTimeout(()=>editOrder(oid||'',{...(base||{}),L}),250)};
   if(li!==''){const l=lines(o)[+li],L=L0.map(x=>x.pid===l.pid?{...x,price:+r.price.toFixed(2)}:x);await patch('products',l.pid,d);toast(T('Pieza actualizada con el coste de la calculadora'));open(L);return}
-  closeModal();editProduct('',{...d,name:c.name||'',estado:'listo',...(co&&co.file?{fileId:co.file.id,fileName:co.file.name,fileSize:co.file.size}:{}),notes:o?'Pieza creada desde la calculadora para el pedido #'+o.num:'',onSaved:(pid,x)=>{const q=S.products.find(z=>z.id===pid)||{...x,id:pid};open([...L0,{pid,name:q.name||x.name,qty:+c.qty||1,price:+(q.price||x.price||r.price)||0,note:''}])}})}}
+  /* El archivo de la calculadora se guarda con la pieza (y con el pedido nuevo) para no tener que volver a subirlo */
+  let fl=co&&co.file?co.file:null;
+  if(!fl&&lastFile&&!IN_ARTIFACT){const b=$('#c2ook');b.disabled=true;b.textContent=T('Guardando el archivo…');try{const up=await uploadFile(lastFile);fl={id:up.id,name:up.name,size:up.size}}catch(_){fl=null}}
+  const k=S.customers.find(x=>ntxt(x.name)===ntxt(cn));
+  afterClose(()=>editProduct('',{...d,name:c.name||'',estado:'listo',...(fl?{fileId:fl.id,fileName:fl.name,fileSize:fl.size}:{}),notes:o?'Pieza creada desde la calculadora para el pedido #'+o.num:'Pieza creada desde la calculadora para '+cn,
+   onSaved:async(pid,x)=>{const q=S.products.find(z=>z.id===pid)||{...x,id:pid},ln={pid,name:q.name||x.name,qty:+c.qty||1,price:+(q.price||x.price||r.price)||0,note:''};
+    if(oid){open([...L0,ln]);return}
+    /* Pedido nuevo: se guarda ya, con su cliente, y se abre para verlo */
+    const n={num:Math.max(0,...(S.orders||[]).map(z=>+z.num||0))+1,date:Date.now(),due:0,customerId:k?k.id:'',customerName:k?k.name:cn,phone:ph||(k&&k.phone)||'',lines:[ln],notes:'',status:'pendiente',files:fl?[{id:fl.id,name:fl.name,size:+fl.size||0}]:[],photos:[],deps:[]};
+    try{const nid=await put('orders','',n);S.calcOrder=null;go('pedidos');toast(T('Pedido #{} guardado para {}').replace('{}',n.num).replace('{}',n.customerName));setTimeout(()=>editOrder(nid),250)}catch(_){closeModal();toast(T('No se pudo guardar el pedido'))}}}))}}
 
 /* ======================= PRESUPUESTOS ======================= */
 const QST={borrador:['Pendiente',''],enviado:['Enviado','y'],aceptado:['Aceptado','g'],rechazado:['Rechazado','r']};
@@ -3979,11 +3992,11 @@ function editQuote(id,pre={}){
  f.addEventListener('input',e=>{const t=e.target;if(t.dataset.qi!=null){L[+t.dataset.qi][t.dataset.f]=t.dataset.f==='d'?t.value:+t.value}$('#qtot').textContent=tot()});
  box.addEventListener('click',e=>{const b=e.target.closest('[data-qdel]');if(!b)return;L.splice(+b.dataset.qdel,1);if(!L.length)L.push({d:'',q:1,u:0});box.innerHTML=lines();$('#qtot').textContent=tot()});
  $('#qadd').onclick=()=>{L.push({d:'',q:1,u:0});box.innerHTML=lines();box.lastElementChild.querySelector('input').focus()};
- $('#qnc').onclick=()=>{const keep={title:f.title.value,disc:f.disc.value,valid:f.valid.value,notes:f.notes.value,status:f.status.value};quickClient(nid=>editQuote(id,{...keep,lines:L,customerId:nid}))};
+ $('#qnc').onclick=()=>{const keep={title:f.title.value,disc:f.disc.value,valid:f.valid.value,notes:f.notes.value,status:f.status.value};quickClient(nid=>editQuote(id,{...keep,lines:L,customerId:nid,...(q.calc?{calc:q.calc}:{})}))};
  {const b=$('#dupq');if(b)b.onclick=()=>{const c=JSON.parse(JSON.stringify(q0||q));['id','num','sent','sentAt','accepted','orderId','saleId'].forEach(k=>delete c[k]);Object.assign(c,{date:Date.now(),status:'borrador'});closeModal();setTimeout(()=>editQuote('',c),250)}}
  f.onsubmit=async e=>{e.preventDefault();$('#okq').disabled=true;const c=S.customers.find(x=>x.id===f.customerId.value);
   const n={num:q.num||Math.max(0,...S.quotes.map(x=>+x.num||0))+1,date:q.date||Date.now(),customerId:c?c.id:'',customerName:c?c.name:'',title:f.title.value.trim(),lines:L.filter(l=>l.d||+l.u).map(l=>({d:String(l.d||'').trim(),q:+l.q||0,u:+(+l.u||0).toFixed(2)})),disc:+f.disc.value||0,valid:+f.valid.value||15,notes:f.notes.value.trim(),status:f.status.value,...(q.calc?{calc:q.calc}:{})};
-  try{const nid=await put('quotes',id,n);closeModal();toast('Presupuesto guardado');setTimeout(()=>viewQuote(id||nid,n),60)}catch(_){$('#okq').disabled=false}};
+  try{const nid=await put('quotes',id,n);closeModal();if(!id&&S.view!=='presu')go('presu');toast(id?T('Presupuesto guardado'):T('Presupuesto {} guardado en «Presupuestos»').replace('{}',qnum(n.num)));setTimeout(()=>viewQuote(id||nid,n),id?60:250)}catch(_){$('#okq').disabled=false}};
  const dq=$('#delq');if(dq)dq.onclick=()=>confirmBox('¿Borrar este presupuesto?',async()=>{await del('quotes',id)});
 }
 function quoteDoc(q){const sub=(q.lines||[]).reduce((t,l)=>t+(+l.q||0)*(+l.u||0),0);
@@ -4205,7 +4218,7 @@ function editUser(u){const isNew=!u;u=u||{name:'',username:'',role:'editor',acti
  const d=$('#delu');if(d)d.onclick=()=>confirmBox('¿Borrar el usuario @'+u.username+'?',async()=>{if(IN_ARTIFACT){if(u.role==='admin'&&S.appusers.filter(x=>x.role==='admin').length<=1){toast('Tiene que quedar al menos un administrador');return}await del('appusers',u.id);return}await api('DELETE','api/users/'+encodeURIComponent(u.id))})}
 
 /* ======================= AJUSTES ======================= */
-const WEB_VERSION='1.0.153';
+const WEB_VERSION='1.0.154';
 const appVersion=()=>(navigator.userAgent.match(/Taller3DPanelAndroid\/([\d.]+)/)||[])[1];
 const REPO_URL='https://github.com/iaonlineapps/taller3dpanel',APK_URL='app/Taller3DPanel.apk';
 /* La APK viaja con la web (public/app/): version.json dice cuál es la última. Si abres la web desde una app
@@ -4218,6 +4231,7 @@ async function appUpdateCheck(){const mine=appVersion();if(!mine)return;let v=''
 const webVer=()=>SRV.version||WEB_VERSION;
 /* Novedades de la web (las de la app Android van en android/NOVEDADES.md) */
 const NEWS=[
+ ['1.0.154',["📋 **Pedido nuevo desde la calculadora, con su cliente.** En «Añadir a un pedido» → «＋ Pedido nuevo» ahora te pregunta **para qué cliente es** (y su teléfono) antes de seguir. Al guardar la ficha de la pieza, el pedido **queda guardado** con el cliente, la pieza y el archivo, y se abre en «Pedidos» para que lo veas","**Ya no se pierde nada al guardar.** Antes, después de guardar el pedido te devolvía a la calculadora y parecía que no se había guardado. Ahora te quedas en «Pedidos» con el pedido a la vista","**Presupuestos de la calculadora:** al guardarlo te lleva a la lista de «Presupuestos» con su número (P-0001…), y si creas el cliente con el «+» ya no se pierde el botón «Abrir en la calculadora»"]],
  ['1.0.153',["🎨 **Piezas de varios colores con tiempos reales.** Cada cambio de color tarda lo que de verdad tarda (cortar, cargar y purgar: unos 2 minutos en la X1 Carbon), no 45 segundos. Con tu 3MF de prueba salen 8 h 6 min, como Bambu Studio (8 h 4 min)", "**Purga y torre como Bambu Studio:** la purga sale de la tabla de purga de los colores que lleva la pieza (antes hacía la media de todos tus filamentos) y se suma la **torre de purga**. Con tu pieza: 90 g de purga y 17 g de torre (Bambu Studio: 89,98 g y 16,86 g)", "**La luz, el desgaste y los fallos se calculan con las horas totales**, con los cambios de color incluidos. Debajo del precio ves el tiempo total y los gramos totales", "**Relleno, paredes y capas del 3MF:** la calculadora lee el relleno (%), las paredes y las capas de arriba y abajo que pusiste en Bambu Studio, y puedes cambiarlos ahí mismo (por ejemplo del 15 % al 20 %) para ver cuánto material y tiempo más gasta", "Si subes el 3MF **laminado** (o el G-code), se usan los datos exactos de Bambu Studio: tiempo total y gramos con purga y torre"]],
  ['1.0.152',["📷 Cada bobina enseña solo la foto oficial de SU color (también si el color está en español o solo tiene el tono). Si no hay foto de ese color, sale el círculo de color en vez de la foto de otro color", "Las bobinas que tenían guardada la foto de otro color se arreglan solas; «Poner fotos oficiales» además la borra y te avisa si no encuentra el color"]],
  ['1.0.151',["📷 «Poner fotos oficiales» ahora enlaza sola cada bobina con el catálogo cuando se puede saber la marca y el tipo (aunque la marca esté escrita distinta o falte el tipo)", "Solo te pide ayuda con las bobinas imposibles, con un botón «Abrir» y un mensaje claro de qué falta", "Fotos oficiales nuevas: Prusament, Extrudr, 3DJake, Formfutura y Smart Materials 3D", "Extrudr: líneas nuevas en el catálogo (PETG, GreenTEC Pro, DuraPro ASA, PCTG, FLEX Medium, BioFusion)"]],
