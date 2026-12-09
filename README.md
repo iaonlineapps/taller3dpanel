@@ -119,6 +119,32 @@ Los dos incluyen sus trabajos con cliente y estado, **pagos a cuenta**, **fotos*
 
 ## Novedades recientes
 
+### Te avisa de las citas con tus clientes, con antelación (1.0.160)
+
+- En cada trabajo de **Servicios**, al pulsar **«+ Añadir parte»**, pon la **fecha** y la **«Hora de la cita»** de la visita.
+- En **Servicios** sale arriba **«Próximas citas con clientes»**: hoy, mañana y los próximos días, con el **teléfono del cliente**, dónde es y qué hay que hacer. En el **Panel** salen las de hoy y mañana.
+- **Tú eliges cuánto antes** te avisa (en **«Avisarme»**): 15 minutos, 30 minutos, 1 hora, 2 horas o el día antes. Con la app abierta sale una ventana con la cita (y un aviso del navegador si lo permites).
+- **Por Telegram, aunque no tengas la app abierta:** en Administración → Bot de Telegram marca **«Citas con clientes»** y elige **«¿Cuánto antes?»**. Si la cita no tiene hora, avisa a las 9:00 de ese día.
+- Desde el bot también puedes apuntar la cita con su hora: `/visita 2 12/12 10:30 cambiar el grifo`.
+
+```
+⏰ Cita hoy a las 19:14 (dentro de 49 min): servicio S-0001 (Manitas · Ana García)
+👤 Ana García · 📞 612 345 678
+📍 Calle Mayor 12, 3º B
+🗓 1ª parte · Colgar la lámpara y revisar el enchufe
+```
+
+| | |
+|---|---|
+| ![Próximas citas en Servicios](docs/capturas/citas-clientes/pc-es-3-servicios.png) | <img src="docs/capturas/citas-clientes/movil-es-1-aviso.png" width="260" alt="Aviso en el móvil"> |
+| «Próximas citas con clientes» y cuánto antes te avisa | El aviso antes de la cita, en el móvil |
+| ![Citas de hoy y mañana en el Panel](docs/capturas/citas-clientes/pc-es-2-panel.png) | <img src="docs/capturas/citas-clientes/movil-es-4-hora.png" width="260" alt="Hora de la cita"> |
+| Las citas de hoy y mañana en el Panel | La «Hora de la cita» en cada parte del trabajo |
+| ![Bot de Telegram](docs/capturas/citas-clientes/pc-es-5-telegram.png) | <img src="docs/capturas/citas-clientes/movil-en-3-servicios.png" width="260" alt="In English"> |
+| Telegram: «Citas con clientes» y «¿Cuánto antes?» | In English, on mobile |
+
+**Appointment reminders, in advance.** Give each visit of a service a date and time. Services shows the upcoming appointments (with the customer's phone), the Dashboard shows today's and tomorrow's, and you choose how far ahead to be reminded (15 min to the day before): in the app and, if you turn it on, by the Telegram bot even when the app is closed.
+
 ### Un 3MF con varias piezas: tú eliges qué pieza es cada objeto (1.0.159)
 
 - Pon en Bambu Studio varias piezas en la misma placa (por ejemplo, la **bola roja y la verde**), guarda **un solo 3MF** y súbelo en cualquier pieza del pedido.
