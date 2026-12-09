@@ -119,6 +119,22 @@ Los dos incluyen sus trabajos con cliente y estado, **pagos a cuenta**, **fotos*
 
 ## Novedades recientes
 
+### Dos piezas distintas en la misma cama, con un solo 3MF (1.0.158)
+
+- Si en Bambu Studio pones, por ejemplo, la **bola roja y la verde en la misma placa** y guardas un solo 3MF, súbelo en una de las dos piezas del pedido («Cambiar por otro 3MF» o «Subir el 3MF de esta pieza») y en la otra elígelo en **«O elige uno ya subido…»**.
+- Las dos se juntan en un bloque (**«Van juntas en la misma cama porque usan el mismo 3MF»**) y se crea **una cama con las dos**, con sus gramos, su tiempo y su coste.
+- Al marcarla como impresa (o al terminarla en la impresora), **cada pieza se suma a su stock** (1 bola roja y 1 bola verde). En la cama se ve «1 × Bola roja + 1 × Bola verde» y los nombres.
+- Si cada pieza tiene su propio 3MF, siguen yendo en camas distintas.
+
+| | |
+|---|---|
+| ![Dos piezas con el mismo 3MF, juntas](docs/capturas/novedades-2026-12-09d/pc-es-1-juntas.png) | <img src="docs/capturas/novedades-2026-12-09d/movil-es-1-juntas.png" width="260" alt="En el móvil"> |
+| La bola roja y la verde con el mismo 3MF van juntas | En el móvil |
+| ![Una cama con las dos](docs/capturas/novedades-2026-12-09d/pc-es-2-cama.png) | <img src="docs/capturas/novedades-2026-12-09d/movil-en-2-cama.png" width="260" alt="In English"> |
+| Una sola cama: 1 × roja + 1 × verde | In English, on mobile |
+
+**Two different parts on the same plate with one 3MF.** Put both parts on one plate in Bambu Studio, save one 3MF, and choose it on both parts of the order: they join in one block and one plate is created with both. When it is printed, each part is added to its own stock. Parts with their own 3MF still go on separate plates.
+
 ### Cambiar o quitar el 3MF de cada pieza del pedido (1.0.157)
 
 - Si la pieza del catálogo ya tiene un 3MF en su ficha, el pedido lo usa y lo dice: **«Es el 3MF de la ficha de la pieza»** (o **«Subido a este pedido»** si lo subiste tú).
