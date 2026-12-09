@@ -119,6 +119,26 @@ Los dos incluyen sus trabajos con cliente y estado, **pagos a cuenta**, **fotos*
 
 ## Novedades recientes
 
+### Cada pieza del pedido aparte, con su 3MF y sus camas (1.0.156)
+
+- **Un bloque por cada pieza que te han pedido.** En el pedido, en «Camas», sale cada pieza en su bloque: «1. Bola inicial 2026 roja», «2. Bola inicial 2026 verde», «3. Ángel con nombre»… Cada una tiene su botón **«Subir el 3MF de esta pieza»** (o «O elige uno ya subido…»). Si la pieza ya tiene su 3MF en la ficha, se usa solo.
+- **Tú eliges en cuántas camas va.** Pones **cuántas caben en una cama** (sale sola del 3MF) y la app reparte: 6 ángeles con 4 por cama = **Cama 1: 4** y **Cama 2: 2**. Puedes cambiar el número de camas y las piezas de cada cama a mano. Ves los **gramos, el tiempo y el coste** de esa pieza.
+- **Mismo diseño y color en la misma cama; si no, aparte.** La bola roja y la verde van siempre en camas distintas. Si pones la misma pieza varias veces con nombres distintos (Ana, Marta…) y con el mismo 3MF, se juntan y caben en la misma cama, y en la cama se ven los nombres.
+- Con cada pieza: **«🛠 Crear y mandar al taller»** o **«⏸ Crearlas en espera»**. Después, **«Mandar al taller»**, **«Dejar en espera»** y **«✓ Ya impreso»** (sin cobrar).
+- **Nada desaparece**: al crear las camas de una pieza, las demás siguen con su botón hasta que todas tengan cama.
+- **Arreglado:** con dos piezas que tenían su 3MF en la ficha, al crear la cama de la segunda salía la del primer archivo, y una pieza sin 3MF (el ángel) no tenía botón.
+
+| | |
+|---|---|
+| ![Cada pieza en su bloque](docs/capturas/novedades-2026-12-09b/pc-es-1-piezas.png) | <img src="docs/capturas/novedades-2026-12-09b/movil-es-1-piezas.png" width="260" alt="En el móvil"> |
+| Cada pieza del pedido con su 3MF | En el móvil |
+| ![Elegir en cuántas camas](docs/capturas/novedades-2026-12-09b/pc-es-2-angel.png) | <img src="docs/capturas/novedades-2026-12-09b/movil-es-3-camas.png" width="260" alt="Camas en el móvil"> |
+| 6 ángeles, 4 por cama: Cama 1 con 4 y Cama 2 con 2 | Las camas creadas, en el móvil |
+| ![Camas creadas](docs/capturas/novedades-2026-12-09b/pc-es-3-camas.png) | <img src="docs/capturas/novedades-2026-12-09b/movil-en-1-piezas.png" width="260" alt="In English"> |
+| Bolas en el taller y ángeles en espera | In English, on mobile |
+
+**Each part of the order separately, with its 3MF and its plates.** In the order, under «Plates», every ordered part has its own block with «Upload this part's 3MF» (or it uses the 3MF from the part's card). You set how many fit on one plate and how many plates it goes in (6 angels, 4 per plate = 4 + 2), and you can change each plate by hand; it shows grams, time and cost. Different designs or colours never share a plate; the same part with the same 3MF and different names does. Each part can be sent to the workshop or kept on hold, and nothing disappears when you create another part's plates.
+
 ### Un pedido grande en «Pedido 1», «Pedido 2»… con su 3MF cada uno (1.0.155)
 
 - **Dos 3MF en el mismo pedido, cada uno es un pedido.** Si un pedido lleva dos cosas, por ejemplo **esferas de Navidad** y **ángeles**, pon las dos piezas en el pedido y sube los dos 3MF en «Archivos del pedido». Pulsa **«Ver las camas del 3MF»** en cada archivo: sus camas se crean como **«Pedido 1»**, **«Pedido 2»**…, cada uno con **sus camas, sus gramos y su tiempo**. La app elige sola la pieza del pedido que aún no tiene camas.
