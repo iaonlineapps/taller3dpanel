@@ -119,6 +119,23 @@ Los dos incluyen sus trabajos con cliente y estado, **pagos a cuenta**, **fotos*
 
 ## Novedades recientes
 
+### Un 3MF con varias piezas: tú eliges qué pieza es cada objeto (1.0.159)
+
+- Pon en Bambu Studio varias piezas en la misma placa (por ejemplo, la **bola roja y la verde**), guarda **un solo 3MF** y súbelo en cualquier pieza del pedido.
+- La app enseña los **objetos que hay dentro** del 3MF y en **«¿Qué pieza del pedido es cada objeto del 3MF?»** eliges a qué pieza del pedido corresponde cada uno. Lo intenta adivinar por el nombre del objeto; si alguno no es del pedido, elige **«No es de este pedido»**.
+- Calcula para **cada pieza** sus **gramos, su tiempo y su coste** («1 por vuelta · ≈ 39,6 g · ≈ 2 h 23 min · coste ≈ 1,07 €»).
+- Te dice cuántas veces hay que imprimir el 3MF (**«¿Cuántas veces imprimes este 3MF?»**) y qué lleva cada cama. Si una pieza pide más unidades que otra, la última cama lleva solo lo que falta.
+- Al crear la cama y marcarla como impresa, **cada pieza suma su stock**.
+
+| | |
+|---|---|
+| ![Qué pieza es cada objeto](docs/capturas/novedades-2026-12-09e/pc-es-1-mapa.png) | <img src="docs/capturas/novedades-2026-12-09e/movil-es-1-mapa.png" width="260" alt="En el móvil"> |
+| Cada objeto del 3MF con su pieza, sus gramos, su tiempo y su coste | En el móvil |
+| ![La cama creada](docs/capturas/novedades-2026-12-09e/pc-es-2-cama.png) | <img src="docs/capturas/novedades-2026-12-09e/movil-en-1-mapa.png" width="260" alt="In English"> |
+| La cama creada: 1 × roja + 1 × verde | In English, on mobile |
+
+**One 3MF with several parts.** Upload one 3MF with several objects on any part of the order. The app lists the objects inside and you choose which order part each one is (it guesses from the name). It works out grams, time and cost for each part, how many times to print the 3MF, and each part adds its own stock when printed.
+
 ### Dos piezas distintas en la misma cama, con un solo 3MF (1.0.158)
 
 - Si en Bambu Studio pones, por ejemplo, la **bola roja y la verde en la misma placa** y guardas un solo 3MF, súbelo en una de las dos piezas del pedido («Cambiar por otro 3MF» o «Subir el 3MF de esta pieza») y en la otra elígelo en **«O elige uno ya subido…»**.
