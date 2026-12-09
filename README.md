@@ -119,6 +119,26 @@ Los dos incluyen sus trabajos con cliente y estado, **pagos a cuenta**, **fotos*
 
 ## Novedades recientes
 
+### Un pedido grande en «Pedido 1», «Pedido 2»… con su 3MF cada uno (1.0.155)
+
+- **Dos 3MF en el mismo pedido, cada uno es un pedido.** Si un pedido lleva dos cosas, por ejemplo **esferas de Navidad** y **ángeles**, pon las dos piezas en el pedido y sube los dos 3MF en «Archivos del pedido». Pulsa **«Ver las camas del 3MF»** en cada archivo: sus camas se crean como **«Pedido 1»**, **«Pedido 2»**…, cada uno con **sus camas, sus gramos y su tiempo**. La app elige sola la pieza del pedido que aún no tiene camas.
+- **Mandar al taller uno y dejar el otro en espera.** Al crear las camas eliges **«Mandarlo ya al taller»** o **«Dejarlo en espera»**. Lo que está en espera **no sale en la cola del Modo taller** ni al asignar una pieza a una impresora (en «Pedidos por camas» sale en amarillo). Cuando quieras, pulsa **«🛠 Mandar al taller»** en ese pedido o toca la cama en el Modo taller. También puedes **«⏸ Dejar en espera»** uno que aún no se esté imprimiendo.
+- **«✓ Ya impreso».** Si una parte ya la imprimiste en otra cama (por ejemplo **2 ángeles de este cliente y 2 de otro en la misma cama**), pulsa **«✓ Ya impreso»** en ese pedido: sus camas quedan impresas, se suman al stock y en el Modo taller salen con ✓. **No se cobra nada**: el pedido sigue sin cobrar hasta que lo entregues.
+- Al añadir una cama a mano puedes elegir **de qué pedido es** y ponerla **en espera**.
+
+| | |
+|---|---|
+| ![El segundo 3MF será el Pedido 2, en espera](docs/capturas/novedades-2026-12-09/pc-es-1-3mf.png) | <img src="docs/capturas/novedades-2026-12-09/movil-es-1-3mf.png" width="260" alt="En el móvil"> |
+| El 3MF de los ángeles será el «Pedido 2»: eliges mandarlo ya o dejarlo en espera | En el móvil |
+| ![Pedido 1 en el taller y Pedido 2 en espera](docs/capturas/novedades-2026-12-09/pc-es-2-pedidos.png) | <img src="docs/capturas/novedades-2026-12-09/movil-es-2-pedidos.png" width="260" alt="Camas en el móvil"> |
+| Cada pedido con sus camas, su estado y sus botones | En el móvil |
+| ![Modo taller: solo sale el Pedido 1 en la cola](docs/capturas/novedades-2026-12-09/pc-es-3-taller.png) | ![Tocar la cama en espera](docs/capturas/novedades-2026-12-09/pc-es-4-espera.png) |
+| En el Modo taller solo sale en la cola lo que mandaste; la cama en espera sale en amarillo | Tocas la cama en espera y la mandas al taller |
+| ![Ya impreso, sin cobrar](docs/capturas/novedades-2026-12-09/pc-es-5-ya-impreso.png) | <img src="docs/capturas/novedades-2026-12-09/movil-en-2-pedidos.png" width="260" alt="In English"> |
+| «✓ Ya impreso»: se suma al stock y el pedido sigue sin cobrar | In English, on mobile |
+
+**A big order split into «Order 1», «Order 2»…, each with its own 3MF.** Upload both 3MF files to the order (for example Christmas baubles and angels) and press «See the plates in the 3MF» on each: its plates are created as «Order 1», «Order 2»…, each with its own plates, grams and time. When creating them you choose «Send it to the workshop now» or «Put it on hold»; what is on hold does not show in the Workshop mode queue until you press «🛠 Send to the workshop». «✓ Already printed» marks one of them as printed (for example when you printed 2 angels of this order with 2 of another order on the same plate): its parts go to stock and nothing is charged.
+
 ### Pedidos y presupuestos desde la calculadora, con su cliente (1.0.154)
 
 - **«Añadir a un pedido» → «＋ Pedido nuevo» pregunta para qué cliente es.** Antes la ventana siguiente era la ficha de la pieza, que no tiene cliente. Ahora, al elegir «Pedido nuevo», escribes el **cliente** (te sugiere los que ya tienes) y su **teléfono** antes de pulsar «Seguir». Sin cliente no te deja seguir.
