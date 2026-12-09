@@ -17,6 +17,8 @@ window.setLang=function(l){if(l!=='es'&&l!=='en')return;try{localStorage.setItem
  try{window.T3DApp&&T3DApp.setLang&&T3DApp.setLang(l)}catch(e){}
  if(l!==LANG){var u=location.href.replace(/([?&])lang=(es|en)&?/,'$1').replace(/[?&]$/,'');location.replace(u)}};
 var EN={
+"🎄 **Un 3MF con varias piezas: tú dices qué es cada objeto.** Si en Bambu Studio pones, por ejemplo, la **bola roja y la verde en la misma placa** y guardas un solo 3MF, súbelo en cualquier pieza del pedido. La app te enseña los **objetos que hay dentro** y, en **«¿Qué pieza del pedido es cada objeto del 3MF?»**, eliges a qué pieza va cada uno (lo intenta adivinar por el nombre). Si alguno no es del pedido, pon **«No es de este pedido»**.":"🎄 **One 3MF with several parts: you say what each object is.** If in Bambu Studio you put, for example, the **red and the green bauble on the same plate** and save one 3MF, upload it on any part of the order. The app shows you the **objects inside** and, in **«Which order piece is each object in the 3MF?»**, you choose which part each one is (it tries to guess from the name). If one is not part of the order, choose **«Not part of this order»**.",
+"🧮 Con eso calcula para **cada pieza** sus **gramos, su tiempo y su coste**, y te propone cuántas veces imprimir el 3MF (**«¿Cuántas veces imprimes este 3MF?»**). Al crear la cama, cada pieza va a su sitio y al marcarla impresa **suma stock a cada una**.":"🧮 With that it works out the **grams, time and cost of each part**, and suggests how many times to print the 3MF (**«How many times do you print this 3MF?»**). When the plate is created each part goes to its place, and marking it printed **adds stock to each one**.",
 "🎄 **Dos piezas distintas en la misma cama.** Si en Bambu Studio pones, por ejemplo, la **bola roja y la verde en la misma placa** y guardas un solo 3MF, súbelo en una de las dos piezas del pedido y en la otra elígelo en **«O elige uno ya subido…»**. Las dos se juntan en un solo bloque (**«Van juntas en la misma cama porque usan el mismo 3MF»**) y se crea **una cama con las dos**, con sus gramos, su tiempo y su coste.":"🎄 **Two different parts on the same plate.** If in Bambu Studio you put, for example, the **red and the green bauble on the same plate** and save one 3MF, upload it on one of the two parts of the order and pick it on the other one in **«Or pick one already uploaded…»**. Both are joined in one block (**«They go together on the same plate because they use the same 3MF»**) and **one plate with both** is created, with its grams, time and cost.",
 "Al marcar esa cama como impresa (o al terminarla en la impresora), **cada pieza se suma a su stock**: 1 bola roja y 1 bola verde. En la cama se ve «1 × Bola roja + 1 × Bola verde» y los nombres.":"When you mark that plate as printed (or finish it on the printer), **each part is added to its own stock**: 1 red bauble and 1 green bauble. The plate shows «1 × Red bauble + 1 × Green bauble» and the names.",
 "Si cada pieza tiene su propio 3MF, siguen yendo en camas distintas, como antes.":"If each part has its own 3MF, they still go on different plates, as before.",
@@ -392,6 +394,11 @@ var EN={
 "Muestra":"Sample",
 "✓ Ya hecha":"✓ Already made",
 "Cama nueva":"New plate",
+"¿Qué pieza del pedido es cada objeto del 3MF?":"Which order piece is each object in the 3MF?",
+"No es de este pedido":"Not part of this order",
+"1 por vuelta":"1 per print",
+"{} por vuelta":"{} per print",
+"¿Cuántas veces imprimes este 3MF?":"How many times do you print this 3MF?",
 "Van juntas en la misma cama porque usan el mismo 3MF":"They go together on the same plate because they use the same 3MF",
 "El 3MF que se usa para imprimir cada pieza se elige arriba, en «Camas»: ahí puedes cambiarlo o quitarlo.":"The 3MF used to print each part is chosen above, in «Plates»: you can change it or remove it there.",
 "Quitado: sube otro 3MF o elige uno":"Removed: upload another 3MF or pick one",
