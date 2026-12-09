@@ -17,6 +17,8 @@ window.setLang=function(l){if(l!=='es'&&l!=='en')return;try{localStorage.setItem
  try{window.T3DApp&&T3DApp.setLang&&T3DApp.setLang(l)}catch(e){}
  if(l!==LANG){var u=location.href.replace(/([?&])lang=(es|en)&?/,'$1').replace(/[?&]$/,'');location.replace(u)}};
 var EN={
+"**El 3MF de cada pieza, a tu elección.** Si la pieza del catálogo ya tiene un 3MF en su ficha, el pedido lo usa y te dice **«Es el 3MF de la ficha de la pieza»**. Ahora puedes pulsar **«Cambiar por otro 3MF»** para subir uno nuevo solo para este pedido, o **«Quitar»** para dejarla sin 3MF y elegir otro. Lo que elijas se guarda con el pedido y no vuelve solo el de la ficha.":"**Each part's 3MF, your choice.** If the catalogue part already has a 3MF in its card, the order uses it and says **«It's the 3MF from the part's card»**. Now you can press **«Change to another 3MF»** to upload a new one just for this order, or **«Remove»** to leave it without a 3MF and pick another. What you choose is saved with the order and the card's one doesn't come back by itself.",
+"En «Archivos del pedido» se avisa de que el 3MF de cada pieza se elige arriba, en «Camas».":"«Order files» now says that each part's 3MF is chosen above, in «Plates».",
 "🧩 **Cada pieza del pedido, aparte, con su 3MF.** Debajo de lo que te han pedido, en «Camas», sale **cada pieza en su bloque** (por ejemplo «1. Bola inicial 2026 roja», «2. Bola inicial 2026 verde», «3. Ángel»). Cada una tiene su botón **«Subir el 3MF de esta pieza»** (o eliges uno ya subido) y, si la pieza ya tiene su 3MF en la ficha, se usa solo. Ya no desaparece nada al crear las camas de otra pieza: cada bloque sigue ahí hasta que todas sus piezas tengan cama.":"🧩 **Each part of the order, separately, with its own 3MF.** Below what was ordered, in «Plates», **each part gets its own block** (for example «1. Initial bauble 2026 red», «2. Initial bauble 2026 green», «3. Angel»). Each one has its **«Upload this part's 3MF»** button (or you pick one already uploaded), and if the part already has its 3MF in its card, it is used automatically. Nothing disappears any more when you create another part's plates: each block stays until all its parts have a plate.",
 "**Tú eliges en cuántas camas va.** En cada pieza pones **cuántas caben en una cama** (sale sola del 3MF) y la app la reparte: 6 ángeles con 4 por cama = **Cama 1: 4** y **Cama 2: 2**. Puedes cambiar el número de camas y las piezas de cada cama a mano. Te dice los **gramos, el tiempo y el coste** de esa pieza.":"**You choose how many plates it goes in.** For each part you set **how many fit on one plate** (it comes from the 3MF) and the app splits it: 6 angels with 4 per plate = **Plate 1: 4** and **Plate 2: 2**. You can change the number of plates and the parts on each plate by hand. It shows that part's **grams, time and cost**.",
 "**Mismo diseño y color, en la misma cama; si no, aparte.** La bola roja y la verde van siempre en camas distintas. Si pones la misma pieza varias veces con nombres distintos (Ana, Marta…) y con el mismo 3MF, se juntan y caben en la misma cama; en la cama se ven los nombres.":"**Same design and colour on the same plate; otherwise separately.** The red and the green bauble always go on different plates. If you add the same part several times with different names (Ana, Marta…) and the same 3MF, they are grouped and can share a plate; the plate shows the names.",
@@ -387,6 +389,11 @@ var EN={
 "Muestra":"Sample",
 "✓ Ya hecha":"✓ Already made",
 "Cama nueva":"New plate",
+"El 3MF que se usa para imprimir cada pieza se elige arriba, en «Camas»: ahí puedes cambiarlo o quitarlo.":"The 3MF used to print each part is chosen above, in «Plates»: you can change it or remove it there.",
+"Quitado: sube otro 3MF o elige uno":"Removed: upload another 3MF or pick one",
+"Es el 3MF de la ficha de la pieza":"It's the 3MF from the part's card",
+"Subido a este pedido":"Uploaded to this order",
+"Cambiar por otro 3MF":"Change to another 3MF",
 "(faltan {} por poner: tienen que ser {})":"({} still to place: it must add up to {})",
 "+ Añadir una cama a mano":"+ Add a plate by hand",
 "Cada objeto es una pieza entera":"Each object is a whole part",

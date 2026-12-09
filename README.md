@@ -119,6 +119,21 @@ Los dos incluyen sus trabajos con cliente y estado, **pagos a cuenta**, **fotos*
 
 ## Novedades recientes
 
+### Cambiar o quitar el 3MF de cada pieza del pedido (1.0.157)
+
+- Si la pieza del catálogo ya tiene un 3MF en su ficha, el pedido lo usa y lo dice: **«Es el 3MF de la ficha de la pieza»** (o **«Subido a este pedido»** si lo subiste tú).
+- **«Cambiar por otro 3MF»**: subes uno nuevo solo para este pedido (por ejemplo, el de otro color). **«Quitar»**: la pieza se queda sin 3MF y puedes subir otro o elegir uno ya subido. Se guarda con el pedido: el de la ficha no vuelve solo.
+- En «Archivos del pedido» se avisa de que el 3MF de cada pieza se elige arriba, en «Camas».
+
+| | |
+|---|---|
+| ![El 3MF de la ficha, con Cambiar y Quitar](docs/capturas/novedades-2026-12-09c/pc-es-1-ficha.png) | <img src="docs/capturas/novedades-2026-12-09c/movil-es-1-ficha.png" width="260" alt="En el móvil"> |
+| Cada pieza dice qué 3MF usa, con «Cambiar por otro 3MF» y «Quitar» | En el móvil |
+| ![Cambiado por otro 3MF](docs/capturas/novedades-2026-12-09c/pc-es-2-cambiado.png) | <img src="docs/capturas/novedades-2026-12-09c/movil-en-2-cambiado.png" width="260" alt="In English"> |
+| Con otro 3MF subido a este pedido | In English, on mobile |
+
+**Change or remove each part's 3MF.** When the catalogue part already has a 3MF, the order uses it and says so; «Change to another 3MF» uploads a new one just for this order and «Remove» leaves the part without a 3MF so you can pick another. The choice is saved with the order.
+
 ### Cada pieza del pedido aparte, con su 3MF y sus camas (1.0.156)
 
 - **Un bloque por cada pieza que te han pedido.** En el pedido, en «Camas», sale cada pieza en su bloque: «1. Bola inicial 2026 roja», «2. Bola inicial 2026 verde», «3. Ángel con nombre»… Cada una tiene su botón **«Subir el 3MF de esta pieza»** (o «O elige uno ya subido…»). Si la pieza ya tiene su 3MF en la ficha, se usa solo.
