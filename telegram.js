@@ -15,10 +15,12 @@
 
 const TOKEN_RE = /^\d{5,15}:[A-Za-z0-9_-]{30,64}$/;
 const CHAT_RE = /^(-?\d{1,20}|@[A-Za-z0-9_]{5,32})$/;
-const EVENTS = ['start', 'progress', 'pause', 'finish', 'fail', 'alert', 'offline', 'stock', 'sale', 'orders', 'jobs', 'jobsDay'];
+const EVENTS = ['start', 'progress', 'pause', 'finish', 'fail', 'alert', 'offline', 'stock', 'sale', 'orders', 'jobs', 'jobsDay', 'visits'];
 // «offline» es ahora «se enciende»: cuando una impresora se apaga no se manda nada; solo un mensaje cuando
 // vuelve a encenderse. El progreso (25/50/75 %) viene apagado: ya sabes que está imprimiendo.
-const DEFAULT_ON = { start: true, progress: false, pause: true, finish: true, fail: true, alert: true, offline: true, stock: true, sale: true, orders: true, jobs: true, jobsDay: true };
+const DEFAULT_ON = { start: true, progress: false, pause: true, finish: true, fail: true, alert: true, offline: true, stock: true, sale: true, orders: true, jobs: true, jobsDay: true, visits: true };
+// Minutos antes de cada cita con un cliente (visita de un servicio con hora) en que avisa el bot
+const BEFORE = [15, 30, 60, 120, 1440];
 const STEPS = [25, 50, 75];
 const API = (process.env.TELEGRAM_API || 'https://api.telegram.org').replace(/\/+$/, ''); // para pruebas o un servidor propio de la Bot API
 
@@ -52,11 +54,13 @@ const TXT = {
     jobOwe: 'faltan <b>{n}</b> por cobrar', jobDeps: 'a cuenta {n}', jobPrice: 'precio {n}', jobNoPrice: 'sin precio todavía', jobIsPaid: 'cobrado', st: { pendiente: 'pendiente', curso: 'en curso', listo: 'realizado (sin cobrar)', entregado: 'realizado y cobrado' },
     svT: '🧰 <b>Servicios</b>', svOpen: '🔧 <b>Abiertos</b> ({n})', svOwe: '💶 <b>Por cobrar</b> ({n}): faltan <b>{total}</b>', svNone: '🧰 No tienes servicios pendientes: todo realizado y cobrado. 👌', svOff: '🧰 Los servicios están desactivados en Ajustes.',
     svDay: '📋 <b>Recordatorio</b>: tienes servicios pendientes',
+    vRem: '⏰ <b>Cita {when}</b>{at}: servicio <b>{num}</b> ({what})', vSoon: 'dentro de {t}', vTodayAt: 'hoy a las {h}', vTmrAt: 'mañana a las {h}', vToday: 'hoy', vTmr: 'mañana', vAtDay: 'el {d}', vAtH: ' a las {h}', vPhone: '📞 {t}', vWhere: '📍 {t}',
+    jVisitHelp: 'Para poner la hora: <i>/visita {n} 12/12 10:30 lo que falta</i>',
     pPart: '{n}ª parte', pPend: '🗓 {p} pendiente', pCur: '🗓 {p} en curso', pPlan: 'prevista {d}', pNoDate: 'sin fecha', pToday: '<b>hoy</b>',
     svDone: '✅ <b>Realizados y cobrados</b> en los últimos 7 días ({n})', svVisits: '🗓 <b>Próximas visitas</b>',
     jobPart: '🗓 Servicio <b>{num}</b> ({what}): apuntada la {p}{d}', jobPartDone: '✅ Servicio <b>{num}</b> ({what}): {p} hecha',
     jNew: '🧰 Apuntado el servicio <b>{num}</b>: {what}', jNewHelp: '🧰 Para apuntar un servicio escribe:\n<code>/nuevo Cliente; qué hay que hacer; precio</code>\nEj.: <i>/nuevo Ana García; colgar la lámpara del salón; 30</i>\nEmpieza por «manitas» o «informática» para elegir el tipo: <i>/nuevo informática Pepe; formatear el portátil; 40</i>',
-    jNext: 'Luego, con su número:\n/visita {n} 12/12 lo que falta · apunta otra visita (pendiente)\n/hecho {n} 2h lo que hiciste · la visita de hoy, hecha\n/acuenta {n} 10 bizum · un pago a cuenta\n/cobrado {n} · realizado y cobrado',
+    jNext: 'Luego, con su número:\n/visita {n} 12/12 10:30 lo que falta · apunta una cita (te aviso antes)\n/hecho {n} 2h lo que hiciste · la visita de hoy, hecha\n/acuenta {n} 10 bizum · un pago a cuenta\n/cobrado {n} · realizado y cobrado',
     jAsk: '🔎 Dime el número del servicio, por ejemplo: <i>{ex}</i>. Con /servicios ves los números.', jNotFound: '🔎 No encuentro el servicio «{q}». Con /servicios ves los números.',
     jVisitOk: '🗓 Apuntada la {p} del servicio <b>{num}</b> ({what}){d}.', jDoneOk: '✅ {p} del servicio <b>{num}</b> ({what}) hecha hoy{h}.', jLeft: 'Quedan visitas pendientes: {l}', jAllDone: 'No quedan visitas pendientes. Cuando te pague: /cobrado {n}',
     jPaidOk: '💶 Servicio <b>{num}</b> ({what}) realizado y cobrado: <b>{total}</b> ({m}). 👌', jPaidAlready: '💶 El servicio <b>{num}</b> ya estaba cobrado.', jDepOk: '💶 Apuntado un pago a cuenta de <b>{a}</b> en el servicio <b>{num}</b> ({what}).', jDepAsk: '💶 Dime cuánto te ha pagado, por ejemplo: <i>/acuenta {n} 10 bizum</i>', jNoSvc: '🧰 Activa los servicios en Taller3D Panel → Administración → Servicios para apuntarlos desde aquí.', jBusy: 'No se pudo guardar. Inténtalo otra vez.',
@@ -93,11 +97,13 @@ const TXT = {
     jobOwe: '<b>{n}</b> still owed', jobDeps: 'paid on account {n}', jobPrice: 'price {n}', jobNoPrice: 'no price yet', jobIsPaid: 'paid', st: { pendiente: 'pending', curso: 'in progress', listo: 'completed (not paid yet)', entregado: 'completed and paid' },
     svT: '🧰 <b>Services</b>', svOpen: '🔧 <b>Open</b> ({n})', svOwe: '💶 <b>To be paid</b> ({n}): <b>{total}</b> owed', svNone: '🧰 No pending services: everything is completed and paid. 👌', svOff: '🧰 Services are turned off in Settings.',
     svDay: '📋 <b>Reminder</b>: you have pending services',
+    vRem: '⏰ <b>Appointment {when}</b>{at}: service <b>{num}</b> ({what})', vSoon: 'in {t}', vTodayAt: 'today at {h}', vTmrAt: 'tomorrow at {h}', vToday: 'today', vTmr: 'tomorrow', vAtDay: 'on {d}', vAtH: ' at {h}', vPhone: '📞 {t}', vWhere: '📍 {t}',
+    jVisitHelp: 'To set the time: <i>/visit {n} 12/12 10:30 what is left</i>',
     pPart: 'part {n}', pPend: '🗓 {p} pending', pCur: '🗓 {p} in progress', pPlan: 'planned {d}', pNoDate: 'no date', pToday: '<b>today</b>',
     svDone: '✅ <b>Completed and paid</b> in the last 7 days ({n})', svVisits: '🗓 <b>Upcoming visits</b>',
     jobPart: '🗓 Service <b>{num}</b> ({what}): {p} added{d}', jobPartDone: '✅ Service <b>{num}</b> ({what}): {p} done',
     jNew: '🧰 Service <b>{num}</b> recorded: {what}', jNewHelp: '🧰 To record a service, write:\n<code>/new Customer; what needs doing; price</code>\nE.g.: <i>/new Ana García; hang the living room lamp; 30</i>\nStart with “handyman” or “IT” to choose the type: <i>/new IT Pepe; format the laptop; 40</i>',
-    jNext: 'Then, with its number:\n/visit {n} 12/12 what is left · add another visit (pending)\n/done {n} 2h what you did · today\'s visit, done\n/deposit {n} 10 bizum · a payment on account\n/paid {n} · completed and paid',
+    jNext: 'Then, with its number:\n/visit {n} 12/12 10:30 what is left · add an appointment (I will remind you)\n/done {n} 2h what you did · today\'s visit, done\n/deposit {n} 10 bizum · a payment on account\n/paid {n} · completed and paid',
     jAsk: '🔎 Tell me the service number, for example: <i>{ex}</i>. /services shows the numbers.', jNotFound: '🔎 I can\'t find service “{q}”. /services shows the numbers.',
     jVisitOk: '🗓 Added {p} of service <b>{num}</b> ({what}){d}.', jDoneOk: '✅ Done today: {p} of service <b>{num}</b> ({what}){h}.', jLeft: 'Visits still pending: {l}', jAllDone: 'No visits left. When they pay you: /paid {n}',
     jPaidOk: '💶 Service <b>{num}</b> ({what}) completed and paid: <b>{total}</b> ({m}). 👌', jPaidAlready: '💶 Service <b>{num}</b> was already paid.', jDepOk: '💶 Recorded a payment on account of <b>{a}</b> on service <b>{num}</b> ({what}).', jDepAsk: '💶 Tell me how much they paid, for example: <i>/deposit {n} 10 bizum</i>', jNoSvc: '🧰 Turn on services in Taller3D Panel → Administration → Services to record them from here.', jBusy: 'Could not save. Please try again.',
@@ -129,7 +135,7 @@ function createTelegram({ getMeta, setMeta, allData, saveDoc = null, newId = () 
     let c = {}; try { c = JSON.parse(getMeta('telegram') || '{}') || {}; } catch { }
     // 1.0.54: los avisos de «apagada» y del % molestaban (de noche sobre todo). Se pasa una vez a lo nuevo.
     if (c.on && !c.v2) { c.on.progress = false; c.on.offline = true; c.v2 = 1; try { setMeta('telegram', JSON.stringify(c)); } catch { } }
-    return { v2: 1, token: c.token || '', bot: c.bot || '', chat: c.chat || '', lang: c.lang === 'en' ? 'en' : 'es', on: { ...DEFAULT_ON, ...(c.on || {}) }, steps: Array.isArray(c.steps) && c.steps.length ? c.steps.filter(n => n > 0 && n < 100) : STEPS };
+    return { v2: 1, token: c.token || '', bot: c.bot || '', chat: c.chat || '', lang: c.lang === 'en' ? 'en' : 'es', on: { ...DEFAULT_ON, ...(c.on || {}) }, steps: Array.isArray(c.steps) && c.steps.length ? c.steps.filter(n => n > 0 && n < 100) : STEPS, before: BEFORE.includes(+c.before) ? +c.before : 60 };
   }
   const save = () => setMeta('telegram', JSON.stringify(cfg));
   const L = () => TXT[cfg.lang] || TXT.es;
@@ -334,9 +340,10 @@ function createTelegram({ getMeta, setMeta, allData, saveDoc = null, newId = () 
   const jParts = j => Array.isArray(j.parts) ? j.parts : [];
   const day0 = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
   const sDay = x => x ? new Date(x).toLocaleDateString(cfg.lang === 'en' ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'short' }) : '';
-  const partSt = x => x.e ? 'done' : x.s && x.s < day0(Date.now()) + 864e5 ? 'cur' : 'pend';
+  const partSt = x => x.e ? 'done' : x.s && x.s < day0(Date.now()) + 864e5 && !(hOk(x.t) && citaAt(x) > Date.now()) ? 'cur' : 'pend';
   const pName = k => fill(L().pPart, { n: k + 1 });
-  const pWhen = x => { const t = L(); return x.s ? (day0(x.s) === day0(Date.now()) ? t.pToday : fill(t.pPlan, { d: sDay(x.s) })) : t.pNoDate; };
+  const hOk = h => /^([01]?\d|2[0-3]):[0-5]\d$/.test(String(h || '')) ? String(h).padStart(5, '0') : '';
+  const pWhen = x => { const t = L(), h = hOk(x.t); return x.s ? (day0(x.s) === day0(Date.now()) ? t.pToday : fill(t.pPlan, { d: sDay(x.s) })) + (h ? ' · ' + h : '') : t.pNoDate; };
   /** «🗓 2ª parte pendiente · prevista 10 dic» de la primera visita sin terminar */
   function partsLine(j) {
     const l = jParts(j), k = l.findIndex(x => !x.e); if (k < 0) return '';
@@ -351,14 +358,14 @@ function createTelegram({ getMeta, setMeta, allData, saveDoc = null, newId = () 
     const js = Object.values(allData().jobs || {}).filter(jobOn).sort((a, b) => (a.date || 0) - (b.date || 0));
     const open = js.filter(openJ), owe = js.filter(oweJ), wk = Date.now() - 7 * 864e5;
     const done = compact ? [] : js.filter(j => !openJ(j) && !oweJ(j) && (+j.payDate || +j.date || 0) >= wk);
-    const visits = js.filter(j => !(j.paid && j.status === 'entregado')).flatMap(j => jParts(j).map((x, k) => ({ j, x, k }))).filter(o => !o.x.e && o.x.s && o.x.s >= day0(Date.now())).sort((a, b) => a.x.s - b.x.s);
+    const visits = js.filter(j => !(j.paid && j.status === 'entregado')).flatMap(j => jParts(j).map((x, k) => ({ j, x, k }))).filter(o => !o.x.e && o.x.s && o.x.s >= day0(Date.now())).sort((a, b) => citaAt(a.x) - citaAt(b.x));
     if (!open.length && !owe.length) return compact ? '' : [t.svNone, done.length ? fill(t.svDone, { n: done.length }) + '\n' + done.slice(0, 10).map(j => `• <b>${jnum(j.num)}</b> ${jobWhat(j)} · ${jobMoney(j)}`).join('\n') : ''].filter(Boolean).join('\n\n');
     const d = x => x.date ? new Date(x.date).toLocaleDateString(cfg.lang === 'en' ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'short' }) : '';
     const row = j => `• <b>${jnum(j.num)}</b> ${jobWhat(j)}${j.device ? ' · ' + esc(j.device) : ''}${d(j) ? ' · <i>' + d(j) + '</i>' : ''}\n    ${openJ(j) ? (t.st[j.status] || t.st.pendiente) + ' · ' : ''}${jobMoney(j)}${partsLine(j) ? '\n    ' + partsLine(j) : ''}`;
     const out = [compact ? '' : t.svT];
     if (open.length) out.push(fill(t.svOpen, { n: open.length }) + '\n' + open.slice(0, 25).map(row).join('\n') + (open.length > 25 ? '\n' + fill(t.more, { n: open.length - 25 }) : ''));
     if (owe.length) out.push(fill(t.svOwe, { n: owe.length, total: money(owe.reduce((a, j) => a + jobOwed(j), 0)) }) + '\n' + owe.slice(0, 25).map(row).join('\n') + (owe.length > 25 ? '\n' + fill(t.more, { n: owe.length - 25 }) : ''));
-    if (visits.length) out.push(t.svVisits + '\n' + visits.slice(0, 10).map(o => `• ${day0(o.x.s) === day0(Date.now()) ? t.pToday : '<b>' + sDay(o.x.s) + '</b>'} · <b>${jnum(o.j.num)}</b> ${jobWhat(o.j)} · ${pName(o.k)}${o.x.n ? ' · ' + esc(String(o.x.n).slice(0, 80)) : ''}`).join('\n'));
+    if (visits.length) out.push(t.svVisits + '\n' + visits.slice(0, 10).map(o => `• ${day0(o.x.s) === day0(Date.now()) ? t.pToday : '<b>' + sDay(o.x.s) + '</b>'}${hOk(o.x.t) ? ' <b>' + hOk(o.x.t) + '</b>' : ''} · <b>${jnum(o.j.num)}</b> ${jobWhat(o.j)} · ${pName(o.k)}${o.x.n ? ' · ' + esc(String(o.x.n).slice(0, 80)) : ''}`).join('\n'));
     if (done.length) out.push(fill(t.svDone, { n: done.length }) + '\n' + done.slice(0, 10).map(j => `• <b>${jnum(j.num)}</b> ${jobWhat(j)} · ${jobMoney(j)}`).join('\n'));
     return out.filter(Boolean).join('\n');
   }
@@ -375,6 +382,42 @@ function createTelegram({ getMeta, setMeta, allData, saveDoc = null, newId = () 
   }
   setInterval(() => { try { dailyCheck(); } catch (e) { console.error('Telegram:', e.message); } }, 5 * 60000).unref();
   setTimeout(() => { try { dailyCheck(); } catch { } }, 60000).unref();
+  // ---------- citas con clientes: aviso antes de cada visita pendiente de un servicio ----------
+  /** Hora de la cita: el día de la visita y su hora (sin hora: a las 9 de la mañana de ese día). */
+  function citaAt(x) { const d = new Date(x.s), h = hOk(x.t); if (h) d.setHours(+h.slice(0, 2), +h.slice(3), 0, 0); else d.setHours(DAY_HOUR, 0, 0, 0); return d.getTime(); }
+  let citaSent = {}; try { citaSent = JSON.parse(getMeta('telegram_citas') || '{}') || {}; } catch { }
+  function citaCheck() {
+    if (!ready() || !cfg.on.visits || !svcOn()) return;
+    const now = Date.now(), t = L(), en = cfg.lang === 'en', before = (BEFORE.includes(+cfg.before) ? +cfg.before : 60) * 6e4;
+    const loc = en ? 'en-GB' : 'es-ES', cs = Object.values(allData().customers || {});
+    let changed = false;
+    for (const j of Object.values(allData().jobs || {})) {
+      if (!jobOn(j) || (j.paid && j.status === 'entregado')) continue;
+      jParts(j).forEach((x, k) => {
+        if (x.e || !x.s) return;
+        const at = citaAt(x), h = hOk(x.t), key = j.id + ':' + k, sig = at + '';
+        if (citaSent[key] === sig || at < now - 30 * 6e4) return;
+        // Con hora: X minutos antes. Sin hora: a las 9 de ese día (o la víspera si se pidió «el día antes»).
+        const when = h ? at - before : (before >= 1440 * 6e4 ? at - 864e5 : at);
+        if (now < when) return;
+        citaSent[key] = sig; changed = true;
+        if (at < now - 5 * 6e4) return; // ya pasó: no se avisa tarde
+        const diff = Math.round((at - now) / 6e4), today = day0(at) === day0(now), tmr = day0(at) === day0(now + 864e5);
+        const wh = h ? (today ? fill(t.vTodayAt, { h }) : tmr ? fill(t.vTmrAt, { h }) : fill(t.vAtDay, { d: sDay(at) }) + fill(t.vAtH, { h })) : (today ? t.vToday : tmr ? t.vTmr : fill(t.vAtDay, { d: sDay(at) }));
+        const c = cs.find(z => z.id === j.customerId) || cs.find(z => j.customerName && z.name === j.customerName) || {};
+        const tel = c.phone || c.tel || c.telefono || '';
+        notify([fill(t.vRem, { when: wh, at: h && diff > 0 && diff <= 180 ? ' (' + fill(t.vSoon, { t: fmtMin(diff) }) + ')' : '', num: jnum(j.num), what: jobWhat(j) }),
+          j.customerName ? '👤 ' + esc(j.customerName) + (tel ? ' · ' + fill(t.vPhone, { t: esc(tel) }) : '') : '',
+          j.device && jobCats(j).includes('Manitas') ? fill(t.vWhere, { t: esc(j.device) }) : '',
+          '🗓 ' + pName(k) + (x.n ? ' · ' + esc(String(x.n).slice(0, 160)) : j.desc ? ' · ' + esc(String(j.desc).slice(0, 160)) : '')].filter(Boolean).join('\n'));
+      });
+    }
+    // Se olvidan las citas de hace más de 2 días
+    for (const [k, v] of Object.entries(citaSent)) if (+v < now - 2 * 864e5) { delete citaSent[k]; changed = true; }
+    if (changed) try { setMeta('telegram_citas', JSON.stringify(citaSent)); } catch { }
+  }
+  setInterval(() => { try { citaCheck(); } catch (e) { console.error('Telegram:', e.message); } }, 60000).unref();
+  setTimeout(() => { try { citaCheck(); } catch { } }, 20000).unref();
   // ---------- apuntar servicios desde el bot ----------
   const PAYW = { efectivo: 'Efectivo', cash: 'Efectivo', tarjeta: 'Tarjeta', card: 'Tarjeta', bizum: 'Bizum', transferencia: 'Transferencia', transfer: 'Transferencia', banco: 'Transferencia', bank: 'Transferencia', paypal: 'PayPal' };
   const numOf = s => { const m = String(s).match(/(\d+(?:[.,]\d+)?)/); return m ? +m[1].replace(',', '.') : 0; };
@@ -425,10 +468,13 @@ function createTelegram({ getMeta, setMeta, allData, saveDoc = null, newId = () 
       const j = f.j, num = jnum(j.num), what = jobWhat(j); let rest = f.rest; j.parts = jParts(j).slice();
       if (cmd === 'jvisit') {
         const d = dateOf(rest); if (d) rest = rest.replace(d.m, '').trim();
-        j.parts.push({ s: d ? d.t : 0, e: 0, h: 0, n: rest.replace(/^[:\-·,\s]+/, '') });
+        // Hora: «10:30», «a las 10», «at 10» (el aviso del bot sale antes de la cita)
+        let hr = ''; const hm = rest.match(/(?:\b(?:a las|a la|at)\s+)?\b([01]?\d|2[0-3])[:h.]([0-5]\d)\b|\b(?:a las|a la|at)\s+([01]?\d|2[0-3])\b(?:\s*h\b)?/i);
+        if (hm) { hr = String(hm[1] || hm[3]).padStart(2, '0') + ':' + (hm[2] || '00'); rest = rest.replace(hm[0], '').trim(); }
+        j.parts.push({ s: d ? d.t : 0, e: 0, h: 0, n: rest.replace(/^[:\-·,\s]+/, ''), ...(hr ? { t: hr } : {}) });
         if (j.status === 'listo' || j.status === 'entregado') j.status = 'curso';
         store(j); const k = j.parts.length - 1;
-        return fill(t.jVisitOk, { p: pName(k), num, what, d: ' · ' + pWhen(j.parts[k]) });
+        return fill(t.jVisitOk, { p: pName(k), num, what, d: ' · ' + pWhen(j.parts[k]) }) + (j.parts[k].t ? '' : '\n' + fill(t.jVisitHelp, { n: j.num }));
       }
       if (cmd === 'jdone') {
         const hm = rest.match(/(\d+(?:[.,]\d+)?)\s*(?:h|horas?|hours?)\b/i); let h = 0; if (hm) { h = +hm[1].replace(',', '.'); rest = rest.replace(hm[0], '').trim(); }
@@ -619,7 +665,7 @@ function createTelegram({ getMeta, setMeta, allData, saveDoc = null, newId = () 
 
   // ---------- Ajustes (solo administrador) ----------
   function view() {
-    return { bot: cfg.bot || '', token_set: !!cfg.token, token_hint: cfg.token ? '…' + cfg.token.slice(-4) : '', chat: cfg.chat, lang: cfg.lang, on: cfg.on, steps: cfg.steps, listening: polling, last: lastSend };
+    return { bot: cfg.bot || '', token_set: !!cfg.token, token_hint: cfg.token ? '…' + cfg.token.slice(-4) : '', chat: cfg.chat, lang: cfg.lang, on: cfg.on, steps: cfg.steps, before: cfg.before, listening: polling, last: lastSend };
   }
   function checkIn(b) {
     const token = b.token != null ? String(b.token).trim() : '';
@@ -636,6 +682,7 @@ function createTelegram({ getMeta, setMeta, allData, saveDoc = null, newId = () 
     if (chat !== null) cfg.chat = chat;
     if (b.lang === 'es' || b.lang === 'en') cfg.lang = b.lang;
     if (b.on && typeof b.on === 'object') for (const k of EVENTS) if (k in b.on) cfg.on[k] = !!b.on[k];
+    if (BEFORE.includes(+b.before)) cfg.before = +b.before;
     save();
     if (tokenChanged) restart();
     if (cfg.token && (tokenChanged || b.lang)) setCommands();
