@@ -119,6 +119,18 @@ Los dos incluyen sus trabajos con cliente y estado, **pagos a cuenta**, **fotos*
 
 ## Novedades recientes
 
+### La cita sale también si la pones en el propio trabajo (1.0.161)
+
+- Junto a la **«Fecha de inicio»** del trabajo hay ahora **«Hora de la cita»**. No hace falta añadir una parte: un trabajo pendiente o en curso con su fecha de inicio en un día que aún no ha llegado (o con hora) sale en **«Próximas citas con clientes»** y te avisa antes, en la app y por Telegram.
+- **«Próximas citas con clientes»** enseña todas las que vienen, no solo las de la próxima semana.
+
+| | |
+|---|---|
+| ![Todas las citas que vienen](docs/capturas/citas-clientes/pc-es-6-todas.png) | <img src="docs/capturas/citas-clientes/movil-es-7-hora-trabajo.png" width="260" alt="Hora de la cita en el trabajo"> |
+| Todas las citas que vienen, también las del propio trabajo | «Hora de la cita» junto a la fecha de inicio |
+
+**Appointments set on the job itself.** Next to the job's start date there is now an appointment time; a pending job whose start date is still to come (or has a time) shows up in the appointments list and reminds you beforehand. The list now shows all upcoming appointments.
+
 ### Te avisa de las citas con tus clientes, con antelación (1.0.160)
 
 - En cada trabajo de **Servicios**, al pulsar **«+ Añadir parte»**, pon la **fecha** y la **«Hora de la cita»** de la visita.
