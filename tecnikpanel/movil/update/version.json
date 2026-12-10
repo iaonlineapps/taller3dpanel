@@ -1,9 +1,9 @@
 {
- "versionCode": 13,
- "versionName": "0.1.12",
+ "versionCode": 14,
+ "versionName": "0.1.13",
  "apk": "TecnikPanelMovil.apk",
- "sha256": "f06f086fffcd678c521d2f1c169a13827e155f87abc131a9dd366e7a0facc52a",
+ "sha256": "1b318bcc261d1cd3249ff6a7c5afd7d358b8885d1490f7d4b7bb28a41faeaff8",
  "size": 943415,
- "notes_es": "Actualizaciones automáticas: al abrir la app, si hay versión nueva te avisa y se actualiza sola. Ya no hace falta pasar la APK.|La primera vez Android pide un permiso y una confirmación; después es casi automático.|En Ajustes hay un botón «Buscar actualizaciones».",
- "notes_en": "Automatic updates: when you open the app, if there is a new version it tells you and updates itself. No need to pass the APK around any more.|The first time Android asks for one permission and a confirmation; after that it is almost automatic.|Settings has a «Check for updates» button."
+ "notes_es": "Telegram sin token: el informe llega a 3DPCServicio a través de su servidor. Ya no hace falta poner el telegram.txt en cada móvil (solo sirve para las copias a Telegram).|Tablet: si no ve dos dedos a la vez ya no sale «mal», sale «a vigilar» con un consejo claro (repetir con dos dedos separados).|Carga: ya no sale una corriente imposible (2.147.484 mA) en aparatos que no la dan.|Batería: no se muestra «0 ciclos» cuando el aparato no los cuenta.",
+ "notes_en": "Telegram without a token: the report reaches 3DPCServicio through its server. No need to put telegram.txt on each phone any more (it is only used for backups to Telegram).|Tablet: if two fingers are not seen at once it no longer says «bad», it says «watch» with clear advice (repeat with two fingers apart).|Charging: no more impossible current (2,147,484 mA) on devices that do not report it.|Battery: «0 cycles» is not shown when the device does not count them."
 }
