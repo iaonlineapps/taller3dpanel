@@ -54,7 +54,7 @@ const TXT = {
     jobOwe: 'faltan <b>{n}</b> por cobrar', jobDeps: 'a cuenta {n}', jobPrice: 'precio {n}', jobNoPrice: 'sin precio todavía', jobIsPaid: 'cobrado', st: { pendiente: 'pendiente', curso: 'en curso', listo: 'realizado (sin cobrar)', entregado: 'realizado y cobrado' },
     svT: '🧰 <b>Servicios</b>', svOpen: '🔧 <b>Abiertos</b> ({n})', svOwe: '💶 <b>Por cobrar</b> ({n}): faltan <b>{total}</b>', svNone: '🧰 No tienes servicios pendientes: todo realizado y cobrado. 👌', svOff: '🧰 Los servicios están desactivados en Ajustes.',
     svDay: '📋 <b>Recordatorio</b>: tienes servicios pendientes',
-    vRem: '⏰ <b>Cita {when}</b>{at}: servicio <b>{num}</b> ({what})', vSoon: 'dentro de {t}', vTodayAt: 'hoy a las {h}', vTmrAt: 'mañana a las {h}', vToday: 'hoy', vTmr: 'mañana', vAtDay: 'el {d}', vAtH: ' a las {h}', vPhone: '📞 {t}', vWhere: '📍 {t}',
+    vStart: 'empieza el trabajo', vRem: '⏰ <b>Cita {when}</b>{at}: servicio <b>{num}</b> ({what})', vSoon: 'dentro de {t}', vTodayAt: 'hoy a las {h}', vTmrAt: 'mañana a las {h}', vToday: 'hoy', vTmr: 'mañana', vAtDay: 'el {d}', vAtH: ' a las {h}', vPhone: '📞 {t}', vWhere: '📍 {t}',
     jVisitHelp: 'Para poner la hora: <i>/visita {n} 12/12 10:30 lo que falta</i>',
     pPart: '{n}ª parte', pPend: '🗓 {p} pendiente', pCur: '🗓 {p} en curso', pPlan: 'prevista {d}', pNoDate: 'sin fecha', pToday: '<b>hoy</b>',
     svDone: '✅ <b>Realizados y cobrados</b> en los últimos 7 días ({n})', svVisits: '🗓 <b>Próximas visitas</b>',
@@ -97,7 +97,7 @@ const TXT = {
     jobOwe: '<b>{n}</b> still owed', jobDeps: 'paid on account {n}', jobPrice: 'price {n}', jobNoPrice: 'no price yet', jobIsPaid: 'paid', st: { pendiente: 'pending', curso: 'in progress', listo: 'completed (not paid yet)', entregado: 'completed and paid' },
     svT: '🧰 <b>Services</b>', svOpen: '🔧 <b>Open</b> ({n})', svOwe: '💶 <b>To be paid</b> ({n}): <b>{total}</b> owed', svNone: '🧰 No pending services: everything is completed and paid. 👌', svOff: '🧰 Services are turned off in Settings.',
     svDay: '📋 <b>Reminder</b>: you have pending services',
-    vRem: '⏰ <b>Appointment {when}</b>{at}: service <b>{num}</b> ({what})', vSoon: 'in {t}', vTodayAt: 'today at {h}', vTmrAt: 'tomorrow at {h}', vToday: 'today', vTmr: 'tomorrow', vAtDay: 'on {d}', vAtH: ' at {h}', vPhone: '📞 {t}', vWhere: '📍 {t}',
+    vStart: 'the job starts', vRem: '⏰ <b>Appointment {when}</b>{at}: service <b>{num}</b> ({what})', vSoon: 'in {t}', vTodayAt: 'today at {h}', vTmrAt: 'tomorrow at {h}', vToday: 'today', vTmr: 'tomorrow', vAtDay: 'on {d}', vAtH: ' at {h}', vPhone: '📞 {t}', vWhere: '📍 {t}',
     jVisitHelp: 'To set the time: <i>/visit {n} 12/12 10:30 what is left</i>',
     pPart: 'part {n}', pPend: '🗓 {p} pending', pCur: '🗓 {p} in progress', pPlan: 'planned {d}', pNoDate: 'no date', pToday: '<b>today</b>',
     svDone: '✅ <b>Completed and paid</b> in the last 7 days ({n})', svVisits: '🗓 <b>Upcoming visits</b>',
@@ -358,14 +358,14 @@ function createTelegram({ getMeta, setMeta, allData, saveDoc = null, newId = () 
     const js = Object.values(allData().jobs || {}).filter(jobOn).sort((a, b) => (a.date || 0) - (b.date || 0));
     const open = js.filter(openJ), owe = js.filter(oweJ), wk = Date.now() - 7 * 864e5;
     const done = compact ? [] : js.filter(j => !openJ(j) && !oweJ(j) && (+j.payDate || +j.date || 0) >= wk);
-    const visits = js.filter(j => !(j.paid && j.status === 'entregado')).flatMap(j => jParts(j).map((x, k) => ({ j, x, k }))).filter(o => !o.x.e && o.x.s && o.x.s >= day0(Date.now())).sort((a, b) => citaAt(a.x) - citaAt(b.x));
+    const visits = js.filter(j => !(j.paid && j.status === 'entregado')).flatMap(j => { const l = jParts(j).map((x, k) => ({ j, x, k })).filter(o => !o.x.e && o.x.s); if (!l.length && openJ(j) && j.date && (hOk(j.t) || day0(j.date) > day0(Date.now()))) l.push({ j, x: { s: j.date, t: j.t, n: '' }, k: -1 }); return l; }).filter(o => !o.x.e && o.x.s && o.x.s >= day0(Date.now())).sort((a, b) => citaAt(a.x) - citaAt(b.x));
     if (!open.length && !owe.length) return compact ? '' : [t.svNone, done.length ? fill(t.svDone, { n: done.length }) + '\n' + done.slice(0, 10).map(j => `• <b>${jnum(j.num)}</b> ${jobWhat(j)} · ${jobMoney(j)}`).join('\n') : ''].filter(Boolean).join('\n\n');
     const d = x => x.date ? new Date(x.date).toLocaleDateString(cfg.lang === 'en' ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'short' }) : '';
     const row = j => `• <b>${jnum(j.num)}</b> ${jobWhat(j)}${j.device ? ' · ' + esc(j.device) : ''}${d(j) ? ' · <i>' + d(j) + '</i>' : ''}\n    ${openJ(j) ? (t.st[j.status] || t.st.pendiente) + ' · ' : ''}${jobMoney(j)}${partsLine(j) ? '\n    ' + partsLine(j) : ''}`;
     const out = [compact ? '' : t.svT];
     if (open.length) out.push(fill(t.svOpen, { n: open.length }) + '\n' + open.slice(0, 25).map(row).join('\n') + (open.length > 25 ? '\n' + fill(t.more, { n: open.length - 25 }) : ''));
     if (owe.length) out.push(fill(t.svOwe, { n: owe.length, total: money(owe.reduce((a, j) => a + jobOwed(j), 0)) }) + '\n' + owe.slice(0, 25).map(row).join('\n') + (owe.length > 25 ? '\n' + fill(t.more, { n: owe.length - 25 }) : ''));
-    if (visits.length) out.push(t.svVisits + '\n' + visits.slice(0, 10).map(o => `• ${day0(o.x.s) === day0(Date.now()) ? t.pToday : '<b>' + sDay(o.x.s) + '</b>'}${hOk(o.x.t) ? ' <b>' + hOk(o.x.t) + '</b>' : ''} · <b>${jnum(o.j.num)}</b> ${jobWhat(o.j)} · ${pName(o.k)}${o.x.n ? ' · ' + esc(String(o.x.n).slice(0, 80)) : ''}`).join('\n'));
+    if (visits.length) out.push(t.svVisits + '\n' + visits.slice(0, 10).map(o => `• ${day0(o.x.s) === day0(Date.now()) ? t.pToday : '<b>' + sDay(o.x.s) + '</b>'}${hOk(o.x.t) ? ' <b>' + hOk(o.x.t) + '</b>' : ''} · <b>${jnum(o.j.num)}</b> ${jobWhat(o.j)} · ${o.k < 0 ? L().vStart : pName(o.k)}${o.x.n ? ' · ' + esc(String(o.x.n).slice(0, 80)) : ''}`).join('\n'));
     if (done.length) out.push(fill(t.svDone, { n: done.length }) + '\n' + done.slice(0, 10).map(j => `• <b>${jnum(j.num)}</b> ${jobWhat(j)} · ${jobMoney(j)}`).join('\n'));
     return out.filter(Boolean).join('\n');
   }
@@ -393,7 +393,10 @@ function createTelegram({ getMeta, setMeta, allData, saveDoc = null, newId = () 
     let changed = false;
     for (const j of Object.values(allData().jobs || {})) {
       if (!jobOn(j) || (j.paid && j.status === 'entregado')) continue;
-      jParts(j).forEach((x, k) => {
+      // Las partes pendientes con fecha y, si no tiene ninguna, el trabajo abierto con su fecha de inicio (con hora o de otro día)
+      const l = jParts(j).map((x, k) => ({ x, k })).filter(o => !o.x.e && o.x.s);
+      if (!l.length && openJ(j) && j.date && (hOk(j.t) || day0(j.date) > day0(now))) l.push({ x: { s: j.date, t: j.t, n: '' }, k: -1 });
+      l.forEach(({ x, k }) => {
         if (x.e || !x.s) return;
         const at = citaAt(x), h = hOk(x.t), key = j.id + ':' + k, sig = at + '';
         if (citaSent[key] === sig || at < now - 30 * 6e4) return;
@@ -409,7 +412,7 @@ function createTelegram({ getMeta, setMeta, allData, saveDoc = null, newId = () 
         notify([fill(t.vRem, { when: wh, at: h && diff > 0 && diff <= 180 ? ' (' + fill(t.vSoon, { t: fmtMin(diff) }) + ')' : '', num: jnum(j.num), what: jobWhat(j) }),
           j.customerName ? '👤 ' + esc(j.customerName) + (tel ? ' · ' + fill(t.vPhone, { t: esc(tel) }) : '') : '',
           j.device && jobCats(j).includes('Manitas') ? fill(t.vWhere, { t: esc(j.device) }) : '',
-          '🗓 ' + pName(k) + (x.n ? ' · ' + esc(String(x.n).slice(0, 160)) : j.desc ? ' · ' + esc(String(j.desc).slice(0, 160)) : '')].filter(Boolean).join('\n'));
+          '🗓 ' + (k < 0 ? t.vStart : pName(k)) + (x.n ? ' · ' + esc(String(x.n).slice(0, 160)) : j.desc ? ' · ' + esc(String(j.desc).slice(0, 160)) : '')].filter(Boolean).join('\n'));
       });
     }
     // Se olvidan las citas de hace más de 2 días

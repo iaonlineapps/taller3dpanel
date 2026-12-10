@@ -17,6 +17,8 @@ window.setLang=function(l){if(l!=='es'&&l!=='en')return;try{localStorage.setItem
  try{window.T3DApp&&T3DApp.setLang&&T3DApp.setLang(l)}catch(e){}
  if(l!==LANG){var u=location.href.replace(/([?&])lang=(es|en)&?/,'$1').replace(/[?&]$/,'');location.replace(u)}};
 var EN={
+"🗓 **La cita sale aunque la pongas en el propio trabajo.** Junto a la **«Fecha de inicio»** del trabajo hay ahora **«Hora de la cita»**. Un trabajo pendiente o en curso con su fecha de inicio en un día que aún no ha llegado (o con hora) sale en **«Próximas citas con clientes»** y te avisa antes, igual que las partes.":"🗓 **The appointment shows up even if you set it on the job itself.** Next to the job's **«Start date»** there is now **«Appointment time»**. A pending or in-progress job whose start date has not arrived yet (or that has a time) shows up in **«Upcoming appointments with customers»** and reminds you beforehand, just like parts.",
+"📅 **«Próximas citas con clientes» enseña todas las que vienen**, no solo las de la próxima semana.":"📅 **«Upcoming appointments with customers» lists all upcoming ones**, not just next week's.",
 "Mañana":"Tomorrow",
 "Avisarme":"Remind me",
 "Cita":"Appointment",
@@ -28,7 +30,8 @@ var EN={
 "1 hora antes":"1 hour before",
 "2 horas antes":"2 hours before",
 "El día antes":"The day before",
-"No tienes citas en los próximos días. Abre un trabajo y en «+ Añadir parte» pon la fecha y la hora de la visita: la app y el bot de Telegram te avisan antes.":"You have no appointments in the next few days. Open a job and in «+ Add part» set the date and time of the visit: the app and the Telegram bot will remind you beforehand.",
+"No tienes citas próximas. En el trabajo pon la «Fecha de inicio» y la «Hora de la cita» (o, si va en varias visitas, en «+ Añadir parte»): la app y el bot de Telegram te avisan antes.":"You have no upcoming appointments. In the job set the «Start date» and the «Appointment time» (or, if it takes several visits, in «+ Add part»): the app and the Telegram bot will remind you beforehand.",
+"Empieza":"Starts",
 "Con la app abierta te sale un aviso antes de cada cita. Para que te llegue al móvil aunque no tengas la app abierta, activa en Administración → Bot de Telegram «Citas con clientes».":"With the app open you get a reminder before each appointment. To get it on your phone even when the app is closed, turn on «Appointments with customers» in Administration → Telegram bot.",
 "Avisos del navegador":"Browser notifications",
 "Tienes una cita con un cliente":"You have an appointment with a customer",
