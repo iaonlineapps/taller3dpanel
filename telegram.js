@@ -340,7 +340,8 @@ function createTelegram({ getMeta, setMeta, allData, saveDoc = null, newId = () 
   const jParts = j => Array.isArray(j.parts) ? j.parts : [];
   const day0 = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
   const sDay = x => x ? new Date(x).toLocaleDateString(cfg.lang === 'en' ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'short' }) : '';
-  const partSt = x => x.e ? 'done' : x.s && x.s < day0(Date.now()) + 864e5 && !(hOk(x.t) && citaAt(x) > Date.now()) ? 'cur' : 'pend';
+  const partFut = x => (x.e && x.e >= day0(Date.now()) + 864e5) || (x.s && hOk(x.t) && citaAt(x) > Date.now());
+  const partSt = x => x.e && !partFut(x) ? 'done' : x.e ? 'pend' : x.s && x.s < day0(Date.now()) + 864e5 && !(hOk(x.t) && citaAt(x) > Date.now()) ? 'cur' : 'pend';
   const pName = k => fill(L().pPart, { n: k + 1 });
   const hOk = h => /^([01]?\d|2[0-3]):[0-5]\d$/.test(String(h || '')) ? String(h).padStart(5, '0') : '';
   const pWhen = x => { const t = L(), h = hOk(x.t); return x.s ? (day0(x.s) === day0(Date.now()) ? t.pToday : fill(t.pPlan, { d: sDay(x.s) })) + (h ? ' · ' + h : '') : t.pNoDate; };
@@ -358,7 +359,7 @@ function createTelegram({ getMeta, setMeta, allData, saveDoc = null, newId = () 
     const js = Object.values(allData().jobs || {}).filter(jobOn).sort((a, b) => (a.date || 0) - (b.date || 0));
     const open = js.filter(openJ), owe = js.filter(oweJ), wk = Date.now() - 7 * 864e5;
     const done = compact ? [] : js.filter(j => !openJ(j) && !oweJ(j) && (+j.payDate || +j.date || 0) >= wk);
-    const visits = js.filter(j => !(j.paid && j.status === 'entregado')).flatMap(j => { const l = jParts(j).map((x, k) => ({ j, x, k })).filter(o => !o.x.e && o.x.s); if (!l.length && openJ(j) && j.date && (hOk(j.t) || day0(j.date) > day0(Date.now()))) l.push({ j, x: { s: j.date, t: j.t, n: '' }, k: -1 }); return l; }).filter(o => !o.x.e && o.x.s && o.x.s >= day0(Date.now())).sort((a, b) => citaAt(a.x) - citaAt(b.x));
+    const visits = js.filter(j => !(j.paid && j.status === 'entregado')).flatMap(j => jobCitas(j).map(o => ({ j, ...o }))).filter(o => o.x.s >= day0(Date.now())).sort((a, b) => citaAt(a.x) - citaAt(b.x));
     if (!open.length && !owe.length) return compact ? '' : [t.svNone, done.length ? fill(t.svDone, { n: done.length }) + '\n' + done.slice(0, 10).map(j => `• <b>${jnum(j.num)}</b> ${jobWhat(j)} · ${jobMoney(j)}`).join('\n') : ''].filter(Boolean).join('\n\n');
     const d = x => x.date ? new Date(x.date).toLocaleDateString(cfg.lang === 'en' ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'short' }) : '';
     const row = j => `• <b>${jnum(j.num)}</b> ${jobWhat(j)}${j.device ? ' · ' + esc(j.device) : ''}${d(j) ? ' · <i>' + d(j) + '</i>' : ''}\n    ${openJ(j) ? (t.st[j.status] || t.st.pendiente) + ' · ' : ''}${jobMoney(j)}${partsLine(j) ? '\n    ' + partsLine(j) : ''}`;
@@ -385,6 +386,13 @@ function createTelegram({ getMeta, setMeta, allData, saveDoc = null, newId = () 
   // ---------- citas con clientes: aviso antes de cada visita pendiente de un servicio ----------
   /** Hora de la cita: el día de la visita y su hora (sin hora: a las 9 de la mañana de ese día). */
   function citaAt(x) { const d = new Date(x.s), h = hOk(x.t); if (h) d.setHours(+h.slice(0, 2), +h.slice(3), 0, 0); else d.setHours(DAY_HOUR, 0, 0, 0); return d.getTime(); }
+  /** Citas de un trabajo: partes sin terminar (o con su hora aún por llegar) y, si no hay una parte ese día, su fecha de inicio
+   *  cuando es de un día que aún no ha llegado o tiene hora (k = -1). */
+  function jobCitas(j) {
+    const t0 = day0(Date.now()), l = jParts(j).map((x, k) => ({ x, k })).filter(o => o.x.s && (!o.x.e || partFut(o.x)));
+    if (j.date && !(j.paid && j.status === 'entregado') && day0(j.date) >= t0 && (hOk(j.t) || day0(j.date) > t0) && !l.some(o => day0(o.x.s) === day0(j.date))) l.push({ x: { s: j.date, t: j.t, n: '' }, k: -1 });
+    return l;
+  }
   let citaSent = {}; try { citaSent = JSON.parse(getMeta('telegram_citas') || '{}') || {}; } catch { }
   function citaCheck() {
     if (!ready() || !cfg.on.visits || !svcOn()) return;
@@ -394,10 +402,7 @@ function createTelegram({ getMeta, setMeta, allData, saveDoc = null, newId = () 
     for (const j of Object.values(allData().jobs || {})) {
       if (!jobOn(j) || (j.paid && j.status === 'entregado')) continue;
       // Las partes pendientes con fecha y, si no tiene ninguna, el trabajo abierto con su fecha de inicio (con hora o de otro día)
-      const l = jParts(j).map((x, k) => ({ x, k })).filter(o => !o.x.e && o.x.s);
-      if (!l.length && openJ(j) && j.date && (hOk(j.t) || day0(j.date) > day0(now))) l.push({ x: { s: j.date, t: j.t, n: '' }, k: -1 });
-      l.forEach(({ x, k }) => {
-        if (x.e || !x.s) return;
+      jobCitas(j).forEach(({ x, k }) => {
         const at = citaAt(x), h = hOk(x.t), key = j.id + ':' + k, sig = at + '';
         if (citaSent[key] === sig || at < now - 30 * 6e4) return;
         // Con hora: X minutos antes. Sin hora: a las 9 de ese día (o la víspera si se pidió «el día antes»).

@@ -119,6 +119,19 @@ Los dos incluyen sus trabajos con cliente y estado, **pagos a cuenta**, **fotos*
 
 ## Novedades recientes
 
+### Arreglado: la cita sale aunque rellenes «Termina» (1.0.162)
+
+- Si en una parte pones la fecha y la hora de la cita y también **«Termina»** (por ejemplo, empieza el 16 a las 14:05 y termina el 17), ya no sale como «Hecha»: sale **pendiente**, aparece en **«Próximas citas con clientes»** y te avisa antes. Una parte solo cuenta como hecha cuando su día y su hora ya han pasado.
+- Si el trabajo tiene una parte antigua sin terminar, su «Fecha de inicio» con hora también sale como cita.
+- Arreglado también que algunos trabajos no se abrían cuando las horas de las partes no coincidían con las del trabajo.
+
+| | |
+|---|---|
+| ![Parte con Termina, pendiente](docs/capturas/citas-clientes/pc-es-8-termina.png) | <img src="docs/capturas/citas-clientes/movil-es-8-termina.png" width="260" alt="En el móvil"> |
+| La 2ª parte, con «Termina» el 17, sale pendiente | En el móvil |
+
+**Fixed: a part with a future «Ends» date or a time still to come no longer counts as done**, so it shows up in upcoming appointments and reminds you.
+
 ### La cita sale también si la pones en el propio trabajo (1.0.161)
 
 - Junto a la **«Fecha de inicio»** del trabajo hay ahora **«Hora de la cita»**. No hace falta añadir una parte: un trabajo pendiente o en curso con su fecha de inicio en un día que aún no ha llegado (o con hora) sale en **«Próximas citas con clientes»** y te avisa antes, en la app y por Telegram.

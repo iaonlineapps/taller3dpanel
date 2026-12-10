@@ -9,11 +9,11 @@
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="i18n.js?v=1.0.161"></script>
+<script src="i18n.js?v=1.0.162"></script>
 <script>window.T=window.T||(s=>s);window.TL=window.TL||(s=>s);window.T3D_LANG=window.T3D_LANG||'es';window.T3D_LOCALE=window.T3D_LOCALE||T3D_LOCALE;window.setLang=window.setLang||(()=>{})</script>
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/JsBarcode.all.min.js"></script>
-<script src="filcat.js?v=1.0.161"></script>
+<script src="filcat.js?v=1.0.162"></script>
 <script src="vendor/jsQR.js"></script>
 <style>
 /* VOICE: panel de gestión personal, limpio y tranquilo, cifras grandes y claras
@@ -2961,7 +2961,9 @@ const jobCost=j=>(+j.cost||0)+(+j.mat||0);
 const jParts=j=>Array.isArray(j.parts)?j.parts:[];
 const jpOrd=k=>T('{}ª parte').replace('{}',k+1);
 /* Estado de una parte: hecha (tiene fin), en curso (empezó y no ha acabado) o pendiente (sin fecha o con fecha futura) */
-const jpSt=x=>x.e?'hecha':x.s&&x.s<=day0(Date.now())+864e5-1&&!(hOk(x.t)&&citaAt(x)>Date.now())?'curso':'pend';
+/* Una parte con «Termina» en un día que aún no ha llegado, o con la hora de la cita por llegar, no está hecha */
+const jpFut=x=>(x.e&&x.e>day0(Date.now())+D-1)||(x.s&&hOk(x.t)&&citaAt(x)>Date.now());
+const jpSt=x=>x.e&&!jpFut(x)?'hecha':x.e?'pend':x.s&&x.s<=day0(Date.now())+864e5-1&&!(hOk(x.t)&&citaAt(x)>Date.now())?'curso':'pend';
 const jpDays=x=>x.s?fdate(x.s)+(x.e&&fdate(x.e)!==fdate(x.s)?' – '+fdate(x.e):''):'';
 const jpLine=x=>{const st=jpSt(x);return [st==='pend'?(x.s?T('prevista {}').replace('{}',fdate(x.s)+(hOk(x.t)?' '+hOk(x.t):'')):T('pendiente, sin fecha')):jpDays(x)+(st==='curso'&&hOk(x.t)&&!x.e?' '+hOk(x.t):''),st==='curso'?T('sin terminar'):'',+x.h>0?String(+x.h).replace('.',',')+' h':''].filter(Boolean).join(' · ')};
 const jpList=j=>{const l=jParts(j);if(!l.length)return '';const o=l.findIndex(x=>!x.e),x=l[o];return (l.length===1?T('1 parte'):T('{} partes').replace('{}',l.length))+(o>=0&&!(j.paid&&j.status==='entregado')?' ('+(jpSt(x)==='pend'?T('{}ª pendiente').replace('{}',o+1)+(x.s?' '+fdate(x.s)+(hOk(x.t)?' '+hOk(x.t):''):''):T('{}ª en curso').replace('{}',o+1))+')':'')};
@@ -2973,8 +2975,11 @@ const citaAt=x=>{const d=new Date(x.s),h=hOk(x.t);if(h)d.setHours(+h.slice(0,2),
 /* Sin «dias»: todas las que vienen. Cuentan las partes pendientes con fecha y, si el trabajo no tiene ninguna,
    el propio trabajo abierto con su «Fecha de inicio» si tiene «Hora de la cita» o es de un día que aún no ha llegado (k = -1). */
 const jobCitaOpen=j=>(j.status==='pendiente'||j.status==='curso'||!j.status);
-function jobCitas(j,t0){const l=jParts(j).map((x,k)=>({j,x,k})).filter(o=>!o.x.e&&o.x.s);
- if(!l.length&&jobCitaOpen(j)&&j.date&&(hOk(j.t)||day0(j.date)>t0))l.push({j,x:{s:j.date,t:j.t,n:''},k:-1});return l}
+/* Una parte cuenta como cita si no está terminada o si su hora aún no ha llegado (aunque se rellenara «Termina»).
+   El trabajo cuenta por su «Fecha de inicio» si es de un día que aún no ha llegado o tiene hora, salvo que ya haya una parte ese día. */
+const citaPend=x=>x.s&&(!x.e||jpFut(x));
+function jobCitas(j,t0){const l=jParts(j).map((x,k)=>({j,x,k})).filter(o=>citaPend(o.x));
+ if(j.date&&!(j.paid&&jDone(j))&&day0(j.date)>=t0&&(hOk(j.t)||day0(j.date)>t0)&&!l.some(o=>day0(o.x.s)===day0(j.date)))l.push({j,x:{s:j.date,t:j.t,n:''},k:-1});return l}
 function citas(dias){if(!svcOn())return [];const t0=day0(Date.now()),t1=dias?t0+dias*D:Infinity;
  return (S.jobs||[]).filter(j=>!(j.paid&&j.status==='entregado')).flatMap(j=>jobCitas(j,t0)).map(o=>({...o,at:citaAt(o.x)})).filter(o=>o.x.s>=t0&&o.x.s<t1).sort((a,b)=>a.at-b.at)}
 const citaOrd=k=>k<0?T('Empieza'):jpOrd(k);
@@ -3058,13 +3063,13 @@ depBox('jdep',jdeps,()=>+f.price.value||0,depSync);f.price.addEventListener('inp
  $('#jmats').oninput=e=>{const a=e.target.dataset;if(a.jmn!=null)mats[+a.jmn].n=e.target.value;if(a.jmp!=null){mats[+a.jmp].p=e.target.value;matSync()}};
  $('#jmats').onclick=e=>{const x=e.target.closest('[data-jmx]');if(x){mats.splice(+x.dataset.jmx,1);matPaint()}};matPaint();
  const ymd=t=>t?new Date(t-new Date(t).getTimezoneOffset()*6e4).toISOString().slice(0,10):'',ts=v=>{if(!v)return 0;const [y,m,d]=v.split('-').map(Number);return new Date(y,m-1,d,12).getTime()};
- const jpTag=x=>{const st=jpSt({s:ts(x.s),e:ts(x.e)});return `<span class="tag ${st==='hecha'?'g':st==='curso'?'':'y'}">${esc(T(st==='hecha'?'Hecha':st==='curso'?'En curso':'Pendiente'))}</span>`};
+ const jpTag=x=>{const st=jpSt({s:ts(x.s),e:ts(x.e),t:x.t});return `<span class="tag ${st==='hecha'?'g':st==='curso'?'':'y'}">${esc(T(st==='hecha'?'Hecha':st==='curso'?'En curso':'Pendiente'))}</span>`};
  const parts=jParts(j).map(x=>({s:ymd(x.s),t:hOk(x.t),e:ymd(x.e),h:x.h||'',n:x.n||''}));
  const finSync=()=>{$('#jfin').hidden=!!(j.paid&&jDone(j))};
- const partHrs=()=>{const h=+parts.reduce((t,x)=>t+(+x.h||0),0).toFixed(2);$('#jptot').textContent=parts.length?(h?T('Total: {} h en {} partes').replace('{}',String(h).replace('.',',')).replace('{}',parts.length):''):T('Aún no hay partes. Pulsa «+ Añadir parte» cada vez que vayas.');if(h&&Math.abs(h-(+f.hours.value||0))>0.004){f.hours.value=h;f.hours.oninput&&f.hours.oninput()}};
+ const partHrs=()=>{const h=+parts.reduce((t,x)=>t+(+x.h||0),0).toFixed(2);$('#jptot').textContent=parts.length?(h?T('Total: {} h en {} partes').replace('{}',String(h).replace('.',',')).replace('{}',parts.length):''):T('Aún no hay partes. Pulsa «+ Añadir parte» cada vez que vayas.');if(h&&Math.abs(h-(+f.hours.value||0))>0.004){f.hours.value=h;setTimeout(()=>f.hours.oninput&&f.hours.oninput(),0)}};
  const partPaint=()=>{$('#jparts').innerHTML=parts.map((x,k)=>`<div style="border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:8px;background:var(--card)"><div style="display:flex;gap:8px;align-items:center"><b>${esc(jpOrd(k))}</b><span data-jpt="${k}">${jpTag(x)}</span><button type="button" class="btn gh" data-jpx="${k}" aria-label="${esc(T('Quitar parte'))}" style="margin-left:auto;padding:0 12px;min-height:32px">✕</button></div><div class="f3" style="grid-template-columns:repeat(auto-fit,minmax(118px,1fr))"><label>Empieza o fecha prevista<input type="date" data-jps="${k}" value="${esc(x.s)}"></label><label>Hora de la cita<input type="time" data-jpt2="${k}" value="${esc(x.t)}"></label><label>Termina<input type="date" data-jpe="${k}" value="${esc(x.e)}"></label><label>Horas<input type="number" step="0.25" min="0" inputmode="decimal" data-jph="${k}" value="${esc(x.h)}" placeholder="0"></label></div><label style="width:100%">Qué se hizo<textarea rows="4" data-jpn="${k}" style="width:100%;min-height:120px;resize:vertical;line-height:1.45;color:var(--ink);overflow:hidden">${esc(x.n)}</textarea></label></div>`).join('');partHrs();requestAnimationFrame(()=>$('#jparts').querySelectorAll('[data-jpn]').forEach(jpGrow))};
  $('#jpadd').onclick=()=>{const today=ymd(Date.now());parts.push({s:parts.length?today:(f.date.value||today),t:'',e:'',h:'',n:''});if(f.status.value==='pendiente')f.status.value='curso';partPaint();const l=$('#jparts').querySelectorAll('[data-jpn]');l[l.length-1].focus()};
- $('#jparts').oninput=e=>{const a=e.target.dataset,v=e.target.value;if(a.jps!=null)parts[+a.jps].s=v;if(a.jpt2!=null)parts[+a.jpt2].t=v;if(a.jpe!=null){parts[+a.jpe].e=v;}if(a.jps!=null||a.jpe!=null){const k=a.jps!=null?a.jps:a.jpe,t=$('#jparts').querySelector(`[data-jpt="${k}"]`);if(t)t.innerHTML=jpTag(parts[+k])}if(a.jph!=null){parts[+a.jph].h=v;partHrs()}if(a.jpn!=null){parts[+a.jpn].n=v;jpGrow(e.target)}};
+ $('#jparts').oninput=e=>{const a=e.target.dataset,v=e.target.value;if(a.jps!=null)parts[+a.jps].s=v;if(a.jpt2!=null){parts[+a.jpt2].t=v;const t=$('#jparts').querySelector(`[data-jpt="${a.jpt2}"]`);if(t)t.innerHTML=jpTag(parts[+a.jpt2])}if(a.jpe!=null){parts[+a.jpe].e=v;}if(a.jps!=null||a.jpe!=null){const k=a.jps!=null?a.jps:a.jpe,t=$('#jparts').querySelector(`[data-jpt="${k}"]`);if(t)t.innerHTML=jpTag(parts[+k])}if(a.jph!=null){parts[+a.jph].h=v;partHrs()}if(a.jpn!=null){parts[+a.jpn].n=v;jpGrow(e.target)}};
  /* El texto de cada parte sale grande y crece solo al escribir (y se puede estirar con la esquina) */
  function jpGrow(t){t.style.height='auto';t.style.height=Math.max(120,t.scrollHeight+2)+'px'}
  $('#jparts').onclick=e=>{const x=e.target.closest('[data-jpx]');if(x){parts.splice(+x.dataset.jpx,1);partPaint()}};partPaint();
@@ -4367,7 +4372,7 @@ function editUser(u){const isNew=!u;u=u||{name:'',username:'',role:'editor',acti
  const d=$('#delu');if(d)d.onclick=()=>confirmBox('¿Borrar el usuario @'+u.username+'?',async()=>{if(IN_ARTIFACT){if(u.role==='admin'&&S.appusers.filter(x=>x.role==='admin').length<=1){toast('Tiene que quedar al menos un administrador');return}await del('appusers',u.id);return}await api('DELETE','api/users/'+encodeURIComponent(u.id))})}
 
 /* ======================= AJUSTES ======================= */
-const WEB_VERSION='1.0.161';
+const WEB_VERSION='1.0.162';
 const appVersion=()=>(navigator.userAgent.match(/Taller3DPanelAndroid\/([\d.]+)/)||[])[1];
 const REPO_URL='https://github.com/iaonlineapps/taller3dpanel',APK_URL='app/Taller3DPanel.apk';
 /* La APK viaja con la web (public/app/): version.json dice cuál es la última. Si abres la web desde una app
@@ -4380,6 +4385,7 @@ async function appUpdateCheck(){const mine=appVersion();if(!mine)return;let v=''
 const webVer=()=>SRV.version||WEB_VERSION;
 /* Novedades de la web (las de la app Android van en android/NOVEDADES.md) */
 const NEWS=[
+ ['1.0.162',["🛠 **Arreglado: la cita sale aunque rellenes «Termina».** Si en una parte pones la fecha de la cita y también **«Termina»** (por ejemplo, empieza el 16 a las 14:05 y termina el 17), ya no sale como «Hecha»: sale como **pendiente** en **«Próximas citas con clientes»** y te avisa antes. Una parte solo cuenta como hecha cuando su día y su hora ya han pasado.", "Si el trabajo tiene una parte antigua sin terminar, su **«Fecha de inicio»** con hora también sale como cita."]],
  ['1.0.161',["🗓 **La cita sale aunque la pongas en el propio trabajo.** Junto a la **«Fecha de inicio»** del trabajo hay ahora **«Hora de la cita»**. Un trabajo pendiente o en curso con su fecha de inicio en un día que aún no ha llegado (o con hora) sale en **«Próximas citas con clientes»** y te avisa antes, igual que las partes.", "📅 **«Próximas citas con clientes» enseña todas las que vienen**, no solo las de la próxima semana."]],
  ['1.0.160',["🗓 **Te avisa de las citas con tus clientes, con antelación.** En cada trabajo de Servicios, al pulsar **«+ Añadir parte»**, pon la **fecha** y ahora también la **«Hora de la cita»**. En **Servicios** sale arriba la tarjeta **«Próximas citas con clientes»** (hoy, mañana y los próximos días, con el teléfono del cliente) y en el **Panel** las de hoy y mañana.", "⏰ **Tú eliges cuánto antes:** 15 minutos, 30 minutos, 1 hora, 2 horas o el día antes (en **«Avisarme»**, en la tarjeta de citas). Con la app abierta te sale una ventana con la cita.", "📱 **También por Telegram, aunque no tengas la app abierta.** En Administración → Bot de Telegram, marca **«Citas con clientes»** y elige **«¿Cuánto antes?»**. El bot te manda la cita con el cliente, su teléfono, dónde es y qué hay que hacer. Desde el bot también puedes poner la hora: **/visita 2 12/12 10:30**."]],
  ['1.0.159',["🎄 **Un 3MF con varias piezas: tú dices qué es cada objeto.** Si en Bambu Studio pones, por ejemplo, la **bola roja y la verde en la misma placa** y guardas un solo 3MF, súbelo en cualquier pieza del pedido. La app te enseña los **objetos que hay dentro** y, en **«¿Qué pieza del pedido es cada objeto del 3MF?»**, eliges a qué pieza va cada uno (lo intenta adivinar por el nombre). Si alguno no es del pedido, pon **«No es de este pedido»**.","🧮 Con eso calcula para **cada pieza** sus **gramos, su tiempo y su coste**, y te propone cuántas veces imprimir el 3MF (**«¿Cuántas veces imprimes este 3MF?»**). Al crear la cama, cada pieza va a su sitio y al marcarla impresa **suma stock a cada una**."]],
