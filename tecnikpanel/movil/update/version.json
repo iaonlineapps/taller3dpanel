@@ -1,9 +1,9 @@
 {
- "versionCode": 17,
- "versionName": "0.1.16",
+ "versionCode": 18,
+ "versionName": "0.1.17",
  "apk": "TecnikPanelMovil.apk",
- "sha256": "44cf3de50cf1701d694921554ed072d91c99df41a3cf1d298739edb7969c2e2b",
+ "sha256": "33019e675c7c2901575246b83a495fda9bd36ec3a4bd20c153c297b69b87c606",
  "size": 955703,
- "notes_es": "📂 Copia de seguridad: nuevo explorador. Entras en cualquier carpeta y subcarpeta del móvil y marcas las que quieras copiar.|Las carpetas privadas de otras apps (Android/data) no se pueden abrir: Android no lo permite. Lo que guardan para ti está en Android/media.",
- "notes_en": "📂 Backup: new folder browser. Open any folder and subfolder on the phone and tick the ones you want to copy.|Other apps’ private folders (Android/data) cannot be opened: Android does not allow it. What they keep for you is in Android/media."
+ "notes_es": "💾 Copia de seguridad: la pantalla ya no se apaga mientras se prepara y se hace la copia.|Si aun así bloqueas el móvil, la copia sigue. En Android 13 o anterior sale además un aviso fijo «Haciendo la copia de seguridad…» para que Android no la corte.",
+ "notes_en": "💾 Backup: the screen no longer turns off while the backup is prepared and made.|Even if you lock the phone, the backup keeps going. On Android 13 or older a fixed notice «Backing up…» also appears so Android does not stop it."
 }
