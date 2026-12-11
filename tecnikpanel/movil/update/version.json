@@ -1,9 +1,9 @@
 {
- "versionCode": 18,
- "versionName": "0.1.17",
+ "versionCode": 19,
+ "versionName": "0.1.18",
  "apk": "TecnikPanelMovil.apk",
- "sha256": "33019e675c7c2901575246b83a495fda9bd36ec3a4bd20c153c297b69b87c606",
- "size": 955703,
- "notes_es": "💾 Copia de seguridad: la pantalla ya no se apaga mientras se prepara y se hace la copia.|Si aun así bloqueas el móvil, la copia sigue. En Android 13 o anterior sale además un aviso fijo «Haciendo la copia de seguridad…» para que Android no la corte.",
- "notes_en": "💾 Backup: the screen no longer turns off while the backup is prepared and made.|Even if you lock the phone, the backup keeps going. On Android 13 or older a fixed notice «Backing up…» also appears so Android does not stop it."
+ "sha256": "d5fe59a02fc12bc8eb1bdeeb29d9a5044a6889dce25eab8fd02183a0b0f906ab",
+ "size": 963895,
+ "notes_es": "🧹 Nuevo «Limpiar el móvil»: busca basura (miniaturas, temporales, carpetas vacías, restos de apps desinstaladas, instaladores APK), archivos repetidos, capturas y descargas antiguas, estados de WhatsApp y archivos grandes. Tú marcas y la app lo borra.|💤 Apps que llevas más de 30 días sin abrir, con botón para desinstalarlas.|🧽 Apps con mucha caché y cómo borrarla.",
+ "notes_en": "🧹 New «Clean the phone»: finds junk (thumbnails, temp files, empty folders, leftovers of uninstalled apps, APK installers), duplicate files, old screenshots and downloads, WhatsApp statuses and big files. You tick and the app deletes.|💤 Apps you have not opened for more than 30 days, with a button to uninstall them.|🧽 Apps with lots of cache and how to clear it."
 }
