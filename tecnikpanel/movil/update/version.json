@@ -1,9 +1,9 @@
 {
- "versionCode": 15,
- "versionName": "0.1.14",
+ "versionCode": 16,
+ "versionName": "0.1.15",
  "apk": "TecnikPanelMovil.apk",
- "sha256": "018869bd92ea93f4636ce9d0e0e0a94b120525616a594853ad4127ea1af87ce2",
- "size": 951607,
- "notes_es": "🏢 Mi empresa (en Ajustes): nombre, NIF, dirección, teléfono, email, web, pie y logo en el informe y el PDF.|🤖 Telegram propio: copia el token de tu bot y pulsa «Pegar token», sin escribirlo. Botón «Probar».|✈️ Eliges a dónde va el informe: tu Telegram, 3DPCServicio o ninguno. Y antes de enviarlo, la app pregunta.|👤 Datos del cliente (nombre, teléfono y nº de orden) en el informe y el PDF.|⚖️ Comparar antes y después: en Informes guardados marca dos y pulsa «Comparar».",
- "notes_en": "🏢 My company (in Settings): name, tax ID, address, phone, email, website, footer and logo in the report and PDF.|🤖 Own Telegram: copy your bot token and tap «Paste token», no typing. «Test» button.|✈️ Choose where the report goes: your Telegram, 3DPCServicio or nowhere. And before sending, the app asks.|👤 Customer details (name, phone and order no.) in the report and PDF.|⚖️ Before and after: in Saved reports tick two and tap «Compare»."
+ "sha256": "f103cfd02c1c4e138f6c5239814981d6b05ee11bb0775ac78a9a1bc0c99d810c",
+ "size": 955703,
+ "notes_es": "💾 Copia de seguridad: ahora eliges «Todo el móvil» o «Elegir carpetas». Con «Elegir carpetas» marcas fotos, WhatsApp, descargas… y también cualquier otra carpeta del móvil.|La copia ya no empieza sola al pulsar el aviso del pendrive: antes sale la pantalla para elegir.",
+ "notes_en": "💾 Backup: now you choose «The whole phone» or «Choose folders». With «Choose folders» you tick photos, WhatsApp, downloads… and any other folder on the phone.|The backup no longer starts by itself from the USB stick notice: the choosing screen comes first."
 }
