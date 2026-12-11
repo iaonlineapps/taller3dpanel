@@ -1,9 +1,9 @@
 {
- "versionCode": 16,
- "versionName": "0.1.15",
+ "versionCode": 17,
+ "versionName": "0.1.16",
  "apk": "TecnikPanelMovil.apk",
- "sha256": "f103cfd02c1c4e138f6c5239814981d6b05ee11bb0775ac78a9a1bc0c99d810c",
+ "sha256": "44cf3de50cf1701d694921554ed072d91c99df41a3cf1d298739edb7969c2e2b",
  "size": 955703,
- "notes_es": "💾 Copia de seguridad: ahora eliges «Todo el móvil» o «Elegir carpetas». Con «Elegir carpetas» marcas fotos, WhatsApp, descargas… y también cualquier otra carpeta del móvil.|La copia ya no empieza sola al pulsar el aviso del pendrive: antes sale la pantalla para elegir.",
- "notes_en": "💾 Backup: now you choose «The whole phone» or «Choose folders». With «Choose folders» you tick photos, WhatsApp, downloads… and any other folder on the phone.|The backup no longer starts by itself from the USB stick notice: the choosing screen comes first."
+ "notes_es": "📂 Copia de seguridad: nuevo explorador. Entras en cualquier carpeta y subcarpeta del móvil y marcas las que quieras copiar.|Las carpetas privadas de otras apps (Android/data) no se pueden abrir: Android no lo permite. Lo que guardan para ti está en Android/media.",
+ "notes_en": "📂 Backup: new folder browser. Open any folder and subfolder on the phone and tick the ones you want to copy.|Other apps’ private folders (Android/data) cannot be opened: Android does not allow it. What they keep for you is in Android/media."
 }
