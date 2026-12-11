@@ -1,9 +1,9 @@
 {
- "versionCode": 14,
- "versionName": "0.1.13",
+ "versionCode": 15,
+ "versionName": "0.1.14",
  "apk": "TecnikPanelMovil.apk",
- "sha256": "1b318bcc261d1cd3249ff6a7c5afd7d358b8885d1490f7d4b7bb28a41faeaff8",
- "size": 943415,
- "notes_es": "Telegram sin token: el informe llega a 3DPCServicio a través de su servidor. Ya no hace falta poner el telegram.txt en cada móvil (solo sirve para las copias a Telegram).|Tablet: si no ve dos dedos a la vez ya no sale «mal», sale «a vigilar» con un consejo claro (repetir con dos dedos separados).|Carga: ya no sale una corriente imposible (2.147.484 mA) en aparatos que no la dan.|Batería: no se muestra «0 ciclos» cuando el aparato no los cuenta.",
- "notes_en": "Telegram without a token: the report reaches 3DPCServicio through its server. No need to put telegram.txt on each phone any more (it is only used for backups to Telegram).|Tablet: if two fingers are not seen at once it no longer says «bad», it says «watch» with clear advice (repeat with two fingers apart).|Charging: no more impossible current (2,147,484 mA) on devices that do not report it.|Battery: «0 cycles» is not shown when the device does not count them."
+ "sha256": "018869bd92ea93f4636ce9d0e0e0a94b120525616a594853ad4127ea1af87ce2",
+ "size": 951607,
+ "notes_es": "🏢 Mi empresa (en Ajustes): nombre, NIF, dirección, teléfono, email, web, pie y logo en el informe y el PDF.|🤖 Telegram propio: copia el token de tu bot y pulsa «Pegar token», sin escribirlo. Botón «Probar».|✈️ Eliges a dónde va el informe: tu Telegram, 3DPCServicio o ninguno. Y antes de enviarlo, la app pregunta.|👤 Datos del cliente (nombre, teléfono y nº de orden) en el informe y el PDF.|⚖️ Comparar antes y después: en Informes guardados marca dos y pulsa «Comparar».",
+ "notes_en": "🏢 My company (in Settings): name, tax ID, address, phone, email, website, footer and logo in the report and PDF.|🤖 Own Telegram: copy your bot token and tap «Paste token», no typing. «Test» button.|✈️ Choose where the report goes: your Telegram, 3DPCServicio or nowhere. And before sending, the app asks.|👤 Customer details (name, phone and order no.) in the report and PDF.|⚖️ Before and after: in Saved reports tick two and tap «Compare»."
 }
