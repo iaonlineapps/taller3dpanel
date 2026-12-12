@@ -1,9 +1,9 @@
 {
- "versionCode": 19,
- "versionName": "0.1.18",
+ "versionCode": 20,
+ "versionName": "0.1.19",
  "apk": "TecnikPanelMovil.apk",
- "sha256": "d5fe59a02fc12bc8eb1bdeeb29d9a5044a6889dce25eab8fd02183a0b0f906ab",
+ "sha256": "7987ad2c8bba1e440b5b6993009281e46390c81c45bba35b08f91c60ec311a09",
  "size": 963895,
- "notes_es": "🧹 Nuevo «Limpiar el móvil»: busca basura (miniaturas, temporales, carpetas vacías, restos de apps desinstaladas, instaladores APK), archivos repetidos, capturas y descargas antiguas, estados de WhatsApp y archivos grandes. Tú marcas y la app lo borra.|💤 Apps que llevas más de 30 días sin abrir, con botón para desinstalarlas.|🧽 Apps con mucha caché y cómo borrarla.",
- "notes_en": "🧹 New «Clean the phone»: finds junk (thumbnails, temp files, empty folders, leftovers of uninstalled apps, APK installers), duplicate files, old screenshots and downloads, WhatsApp statuses and big files. You tick and the app deletes.|💤 Apps you have not opened for more than 30 days, with a button to uninstall them.|🧽 Apps with lots of cache and how to clear it."
+ "notes_es": "La app se llama ahora TecnikPanel Mobile (antes TecnikPanel Móvil). Tus informes, ajustes y copias se quedan.|Botón «← Volver» también en las pruebas a pantalla completa (colores de la pantalla y pruebas del táctil), abajo a la izquierda.",
+ "notes_en": "The app is now called TecnikPanel Mobile. Your reports, settings and backups are kept.|«← Back» button also in the full-screen tests (screen colours and touch tests), at the bottom left."
 }
