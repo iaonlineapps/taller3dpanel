@@ -82,17 +82,32 @@ ol.tips{margin:0;padding-left:20px}ol.tips li{margin:4px 0}
 .framed section.band:not(.hero){padding-left:0;padding-right:0}
 .emb:not(.framed) .hero{border-radius:0;border:0;border-bottom:1px solid var(--p-line)}
 .emb .lang button{background:var(--p-card);color:var(--p-ink);border-color:var(--p-line)}.emb .lang button[aria-pressed=true]{background:var(--p-pri);color:#fff;border-color:var(--p-pri)}.emb .empty strong{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif!important}.emb .hero .stage [style*="color:#fff"]{color:#fff!important}
+</style><style>
+@font-face{font-family:'NombreBola';src:url(esferas/papanoel/nombre.ttf) format('truetype')}
+.pn-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.pn-grid button{padding:0;border:3px solid transparent;border-radius:10px;overflow:hidden;background:#fff;cursor:pointer;text-align:center;font-size:12px;color:#333}
+.pn-grid button img{display:block;width:100%;aspect-ratio:2/1}
+.pn-grid button[aria-pressed=true]{border-color:#5b4cf0}
+.pn-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pn-row input{flex:1;min-width:160px;font-size:18px;padding:10px 12px;border-radius:10px;border:1px solid #ccd}
+@media (max-width:560px){.pn-grid{grid-template-columns:repeat(2,1fr)}}
 </style></head><body>
 <section class="band hero"><div class="wrap">
 <div class="top"><div><h1>Esferas litofanía para LED de globo</h1>
 <p class="lead">Sube la foto, elige el LED y descarga la esfera. Sale con el cuello abajo y la imagen boca abajo, lista para tu laminador, con grosores buenos para boquilla de 0,4.</p></div>
-<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="vtag" id="litover" title="Versión de Esferas litofanía">Esferas v1.3.0</span><div class="lang" role="group" aria-label="Idioma"><button type="button" data-l="es">ES</button><button type="button" data-l="en">EN</button></div></div></div>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="vtag" id="litover" title="Versión de Esferas litofanía">Esferas v1.4.1</span><div class="lang" role="group" aria-label="Idioma"><button type="button" data-l="es">ES</button><button type="button" data-l="en">EN</button></div></div></div>
 <div class="grid">
   <div class="stage" id="stage"><canvas id="view"></canvas>
     <div class="empty" id="empty"><div><strong style="font:700 20px Georgia,serif;color:#fff">Aquí verás tu esfera encendida</strong><br>Sube una foto para empezar.</div></div>
     <div class="hint" id="hint" hidden>Vista colgada para verla bien · arrastra para girar</div></div>
   <div class="steps">
-    <div class="step"><b>1 · La foto</b>
+    <div class="step" id="pnStep"><b>Papá Noel con nombre</b>
+  <p class="help" style="margin:4px 0 0">1) Toca un fondo. 2) Escribe el nombre. 3) Baja y pulsa «Generar y descargar la esfera».</p>
+  <div class="pn-grid"><button type="button" data-pn="pueblo" aria-pressed="false"><img src="esferas/papanoel/pueblo-mini.jpg" alt="" loading="lazy">Pueblo nevado</button><button type="button" data-pn="luces" aria-pressed="false"><img src="esferas/papanoel/luces-mini.jpg" alt="" loading="lazy">Bosque con luces</button><button type="button" data-pn="salon" aria-pressed="false"><img src="esferas/papanoel/salon-mini.jpg" alt="" loading="lazy">Salón con chimenea</button><button type="button" data-pn="cielo" aria-pressed="false"><img src="esferas/papanoel/cielo-mini.jpg" alt="" loading="lazy">Cielo con luna</button><button type="button" data-pn="nieve" aria-pressed="false"><img src="esferas/papanoel/nieve-mini.jpg" alt="" loading="lazy">Nieve de día</button><button type="button" data-pn="noche" aria-pressed="false"><img src="esferas/papanoel/noche-mini.jpg" alt="" loading="lazy">Noche estrellada</button><button type="button" data-pn="rojo" aria-pressed="false"><img src="esferas/papanoel/rojo-mini.jpg" alt="" loading="lazy">Rojo</button><button type="button" data-pn="bosque" aria-pressed="false"><img src="esferas/papanoel/bosque-mini.jpg" alt="" loading="lazy">Bosque verde</button></div>
+  <div class="pn-row"><input id="pnNombre" type="text" maxlength="14" placeholder="Escribe el nombre (ej.: Carmen)" autocomplete="off"><button type="button" class="btn sec" id="pnPng">Bajar PNG</button></div>
+  <p class="help" id="pnInfo" style="margin:8px 0 0">Si no escribes nombre, sale solo «Feliz Navidad».</p>
+</div>
+<div class="step"><b>1 · La foto</b>
       <div class="drop"><label class="btn" style="display:inline-flex;align-items:center" for="foto">Elegir foto</label>
       <input id="foto" type="file" accept="image/*" hidden><span id="fotoName" style="font-size:14px;color:#c9d6cd">Ninguna foto todavía</span></div>
       <label class="chk"><input type="checkbox" id="autoC" checked><span>Ajuste automático de contraste para litofanía</span></label>
@@ -152,6 +167,19 @@ ol.tips{margin:0;padding-left:20px}ol.tips li{margin:4px 0}
 {
 const LANG=window.LANG;
 const EN={
+"Papá Noel con nombre":"Santa with a name",
+"1) Toca un fondo. 2) Escribe el nombre. 3) Baja y pulsa «Generar y descargar la esfera».":"1) Tap a background. 2) Type the name. 3) Scroll down and press «Generate and download the sphere».",
+"Bajar PNG":"Download PNG",
+"Si no escribes nombre, sale solo «Feliz Navidad».":"If you type no name, it only says «Feliz Navidad».",
+"Esferas v1.4.1":"Spheres v1.4.1",
+"Pueblo nevado":"Snowy village",
+"Bosque con luces":"Forest with lights",
+"Salón con chimenea":"Living room with fireplace",
+"Cielo con luna":"Sky with moon",
+"Nieve de día":"Daytime snow",
+"Noche estrellada":"Starry night",
+"Rojo":"Red",
+"Bosque verde":"Green forest",
 "Esferas litofanía · Taller3D Panel":"Lithophane spheres · Taller3D Panel",
 "Esferas litofanía para LED de globo":"Lithophane spheres for balloon LEDs",
 "Sube la foto, elige el LED y descarga la esfera. Sale con el cuello abajo y la imagen boca abajo, lista para tu laminador, con grosores buenos para boquilla de 0,4.":"Upload the photo, pick the LED and download the sphere. It comes out neck down with the picture upside down, ready for your slicer, with thicknesses that suit a 0.4 nozzle.",
@@ -288,7 +316,21 @@ function prepGray(){if(!img)return;const p=params(),R=p.diam/2,N=Math.round(2*Ma
 function ajustes(){const n=gray.length;
   if(st.autoC!==false){const h=new Uint32Array(256);for(let i=0;i<n;i++)h[Math.min(255,gray[i]*255|0)]++;let a=0,lo=0,hi=255;for(let i=0;i<256;i++){a+=h[i];if(a>=n*0.01){lo=i;break}}a=0;for(let i=255;i>=0;i--){a+=h[i];if(a>=n*0.01){hi=i;break}}
     const L=lo/255,M=Math.max(L+0.05,hi/255);for(let i=0;i<n;i++){const v=Math.min(1,Math.max(0,(gray[i]-L)/(M-L)));gray[i]=0.08+0.92*v}}
-  if(st.seam!==false&&st.angW>=360){const w=Math.max(2,Math.round(gw*0.015));for(let y=0;y<gh;y++){const o=y*gw;for(let i=0;i<w;i++){const k=0.5*(1-i/w),l=gray[o+i],r=gray[o+gw-1-i];gray[o+i]=l*(1-k)+r*k;gray[o+gw-1-i]=r*(1-k)+l*k}}}}
+  if(st.seam!==false&&st.angW>=360){const w=Math.max(2,Math.round(gw*0.015));for(let y=0;y<gh;y++){const o=y*gw;for(let i=0;i<w;i++){const k=0.5*(1-i/w),l=gray[o+i],r=gray[o+gw-1-i];gray[o+i]=l*(1-k)+r*k;gray[o+gw-1-i]=r*(1-k)+l*k}}}
+  sinSoportes()}
+// Sin soportes: la bola se imprime con el cuello en la cama. Donde el grosor sube de golpe hacia arriba, el borde
+// exterior quedaría colgando. Aquí se engorda un poco por debajo (rampa suave) para que ninguna cara pase de unos 65 grados.
+function sinSoportes(){const p=params(),R=p.diam/2,D=Math.PI/180,Ro=R+p.tmax,dt=p.tmax-p.tmin;if(dt<=0||!gray)return;
+  const top=Math.acos(Math.min(.999,p.cylDiam/2/Ro))-D-(p.ys||0)*D,H=Math.min(p.angH,maxH())*D,lat=y=>top-(y+0.5)/gh*H,L65=65*D;
+  // Ángulo de la cara exterior (desde la vertical) entre una fila y la de encima, al imprimir con el cuello abajo
+  const ang=(ra,la,rb,lb)=>Math.atan2(rb*Math.cos(lb)-ra*Math.cos(la),Math.max(1e-6,ra*Math.sin(la)-rb*Math.sin(lb)));
+  let n=0;for(let x=0;x<gw;x++){let tb=p.tmax,lb=top-H;for(let y=gh-1;y>=0;y--){const i=y*gw+x,la=lat(y),ta=p.tmax-dt*gray[i];
+    const lim=Math.max(L65,ang(Ro,la,Ro,lb)+5*D);let t=ta;
+    if(ang(R+ta,la,R+tb,lb)>lim){let lo=ta,hi=p.tmax;if(ang(R+hi,la,R+tb,lb)>lim)t=hi;else{for(let k=0;k<14;k++){const m=(lo+hi)/2;if(ang(R+m,la,R+tb,lb)>lim)lo=m;else hi=m}t=hi}
+      gray[i]=Math.max(0,(p.tmax-t)/dt);n++}
+    tb=t;lb=la}}
+  window.__sinSoportes=n}
+
 let rot=0,tilt=0.25,hue=0;const cv=$('view');
 function tint(){if(st.led==='calida')return[255,178,92];const h=hue,f=n=>{const k=(n+h/60)%6;return 255*(1-Math.max(0,Math.min(k,4-k,1)))};return[f(5),f(3),f(1)]}
 function draw(){const s=$('stage'),W=s.clientWidth,dpr=Math.min(2,devicePixelRatio||1),S=Math.max(120,Math.round(W*dpr*0.6));cv.width=S;cv.height=S;const x=cv.getContext('2d');
@@ -432,4 +474,46 @@ pintaImpr();
 for(const k of['autoC','seam']){$(k).checked=st[k]!==false;$(k).addEventListener('change',()=>{st[k]=$(k).checked;save();update()})}
 fill();update();
 }
+</script><script>
+(function(){
+// Papá Noel con nombre: fondos listos (aclarados para la luz RGB) y el nombre que escribe el usuario
+const L=window.LANG==='en',tx=(es,en)=>L?en:es;
+const PN={pueblo:"esferas/papanoel/pueblo.jpg",luces:"esferas/papanoel/luces.jpg",salon:"esferas/papanoel/salon.jpg",cielo:"esferas/papanoel/cielo.jpg",nieve:"esferas/papanoel/nieve.jpg",noche:"esferas/papanoel/noche.jpg",rojo:"esferas/papanoel/rojo.jpg",bosque:"esferas/papanoel/bosque.jpg"};
+let pnSel=null,pnImg=null,pnT=null;
+const $=id=>document.getElementById(id);
+if(L)$('pnNombre').placeholder='Type the name (e.g. Carmen)';
+function dibuja(){
+  if(!pnImg)return null;
+  const W=pnImg.naturalWidth,H=pnImg.naturalHeight,c=document.createElement('canvas');c.width=W;c.height=H;
+  const x=c.getContext('2d');x.drawImage(pnImg,0,0);
+  const nom=($('pnNombre').value||'').trim();
+  if(nom){
+    const k=H/1024,cx=W*0.375;let size=112*k;if(nom.length>7)size=size*7/nom.length;
+    x.font=size+'px NombreBola';x.textAlign='center';x.textBaseline='alphabetic';x.lineJoin='round';
+    const y=700*k;
+    x.lineWidth=size*0.13;x.strokeStyle='#3a1a10';x.strokeText(nom,cx,y);
+    x.lineWidth=size*0.07;x.strokeStyle='#ffffff';x.strokeText(nom,cx,y);
+    x.fillStyle='#1f6e35';x.fillText(nom,cx,y);
+  }
+  return c;
+}
+function nombreArchivo(){const nom=($('pnNombre').value||'').trim();return 'Papa Noel '+pnSel+(nom?' - '+nom:'')}
+async function aplica(){
+  if(!pnImg)return;
+  try{await document.fonts.load('100px NombreBola')}catch(e){}
+  const c2=dibuja();
+  c2.toBlob(b=>{const f=new File([b],nombreArchivo()+'.png',{type:'image/png'});const dt=new DataTransfer();dt.items.add(f);
+    const inp=$('foto');inp.files=dt.files;inp.dispatchEvent(new Event('change',{bubbles:true}));
+    const n=$('nombre');if(n){n.value=nombreArchivo();n.dispatchEvent(new Event('input',{bubbles:true}));n.dispatchEvent(new Event('change',{bubbles:true}))}
+    $('pnInfo').textContent=tx('Listo: '+nombreArchivo()+'. Ya puedes generar la esfera.','Ready: '+nombreArchivo()+'. You can now generate the sphere.');},'image/png');
+}
+document.querySelectorAll('[data-pn]').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('[data-pn]').forEach(o=>o.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');
+  pnSel=b.dataset.pn;pnImg=new Image();pnImg.onload=aplica;pnImg.src=PN[pnSel];
+  $('pnInfo').textContent=tx('Preparando…','Getting it ready…')}));
+$('pnNombre').addEventListener('input',()=>{clearTimeout(pnT);pnT=setTimeout(aplica,500)});
+$('pnPng').addEventListener('click',async()=>{if(!pnImg){$('pnInfo').textContent=tx('Primero toca un fondo.','First tap a background.');return}
+  try{await document.fonts.load('100px NombreBola')}catch(e){}
+  dibuja().toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nombreArchivo()+'.png';document.body.appendChild(a);a.click();a.remove()},'image/png')});
+})();
 </script></body></html>
