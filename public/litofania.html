@@ -95,7 +95,7 @@ ol.tips{margin:0;padding-left:20px}ol.tips li{margin:4px 0}
 <section class="band hero"><div class="wrap">
 <div class="top"><div><h1>Esferas litofanía para LED de globo</h1>
 <p class="lead">Sube la foto, elige el LED y descarga la esfera. Sale con el cuello abajo y la imagen boca abajo, lista para tu laminador, con grosores buenos para boquilla de 0,4.</p></div>
-<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="vtag" id="litover" title="Versión de Esferas litofanía">Esferas v1.4.1</span><div class="lang" role="group" aria-label="Idioma"><button type="button" data-l="es">ES</button><button type="button" data-l="en">EN</button></div></div></div>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="vtag" id="litover" title="Versión de Esferas litofanía">Esferas v1.4.2</span><div class="lang" role="group" aria-label="Idioma"><button type="button" data-l="es">ES</button><button type="button" data-l="en">EN</button></div></div></div>
 <div class="grid">
   <div class="stage" id="stage"><canvas id="view"></canvas>
     <div class="empty" id="empty"><div><strong style="font:700 20px Georgia,serif;color:#fff">Aquí verás tu esfera encendida</strong><br>Sube una foto para empezar.</div></div>
@@ -103,7 +103,7 @@ ol.tips{margin:0;padding-left:20px}ol.tips li{margin:4px 0}
   <div class="steps">
     <div class="step" id="pnStep"><b>Papá Noel con nombre</b>
   <p class="help" style="margin:4px 0 0">1) Toca un fondo. 2) Escribe el nombre. 3) Baja y pulsa «Generar y descargar la esfera».</p>
-  <div class="pn-grid"><button type="button" data-pn="pueblo" aria-pressed="false"><img src="esferas/papanoel/pueblo-mini.jpg" alt="" loading="lazy">Pueblo nevado</button><button type="button" data-pn="luces" aria-pressed="false"><img src="esferas/papanoel/luces-mini.jpg" alt="" loading="lazy">Bosque con luces</button><button type="button" data-pn="salon" aria-pressed="false"><img src="esferas/papanoel/salon-mini.jpg" alt="" loading="lazy">Salón con chimenea</button><button type="button" data-pn="cielo" aria-pressed="false"><img src="esferas/papanoel/cielo-mini.jpg" alt="" loading="lazy">Cielo con luna</button><button type="button" data-pn="nieve" aria-pressed="false"><img src="esferas/papanoel/nieve-mini.jpg" alt="" loading="lazy">Nieve de día</button><button type="button" data-pn="noche" aria-pressed="false"><img src="esferas/papanoel/noche-mini.jpg" alt="" loading="lazy">Noche estrellada</button><button type="button" data-pn="rojo" aria-pressed="false"><img src="esferas/papanoel/rojo-mini.jpg" alt="" loading="lazy">Rojo</button><button type="button" data-pn="bosque" aria-pressed="false"><img src="esferas/papanoel/bosque-mini.jpg" alt="" loading="lazy">Bosque verde</button></div>
+  <div class="pn-grid"><button type="button" data-pn="pueblo" aria-pressed="false"><img src="esferas/papanoel/pueblo-mini.jpg" alt="" loading="lazy">Pueblo nevado</button><button type="button" data-pn="luces" aria-pressed="false"><img src="esferas/papanoel/luces-mini.jpg" alt="" loading="lazy">Bosque con luces</button><button type="button" data-pn="salon" aria-pressed="false"><img src="esferas/papanoel/salon-mini.jpg" alt="" loading="lazy">Salón con chimenea</button><button type="button" data-pn="cielo" aria-pressed="false"><img src="esferas/papanoel/cielo-mini.jpg" alt="" loading="lazy">Cielo con luna</button><button type="button" data-pn="nieve" aria-pressed="false"><img src="esferas/papanoel/nieve-mini.jpg" alt="" loading="lazy">Nieve de día</button><button type="button" data-pn="noche" aria-pressed="false"><img src="esferas/papanoel/noche-mini.jpg" alt="" loading="lazy">Noche estrellada</button><button type="button" data-pn="rojo" aria-pressed="false"><img src="esferas/papanoel/rojo-mini.jpg" alt="" loading="lazy">Rojo</button><button type="button" data-pn="bosque" aria-pressed="false"><img src="esferas/papanoel/bosque-mini.jpg" alt="" loading="lazy">Bosque verde</button><button type="button" data-pn="trineo" aria-pressed="false"><img src="esferas/papanoel/trineo-mini.jpg" alt="" loading="lazy">Trineo con renos</button></div>
   <div class="pn-row"><input id="pnNombre" type="text" maxlength="14" placeholder="Escribe el nombre (ej.: Carmen)" autocomplete="off"><button type="button" class="btn sec" id="pnPng">Bajar PNG</button></div>
   <p class="help" id="pnInfo" style="margin:8px 0 0">Si no escribes nombre, sale solo «Feliz Navidad».</p>
 </div>
@@ -180,6 +180,8 @@ const EN={
 "Noche estrellada":"Starry night",
 "Rojo":"Red",
 "Bosque verde":"Green forest",
+"Trineo con renos":"Sleigh with reindeer",
+"Esferas v1.4.2":"Spheres v1.4.2",
 "Esferas litofanía · Taller3D Panel":"Lithophane spheres · Taller3D Panel",
 "Esferas litofanía para LED de globo":"Lithophane spheres for balloon LEDs",
 "Sube la foto, elige el LED y descarga la esfera. Sale con el cuello abajo y la imagen boca abajo, lista para tu laminador, con grosores buenos para boquilla de 0,4.":"Upload the photo, pick the LED and download the sphere. It comes out neck down with the picture upside down, ready for your slicer, with thicknesses that suit a 0.4 nozzle.",
@@ -478,7 +480,7 @@ fill();update();
 (function(){
 // Papá Noel con nombre: fondos listos (aclarados para la luz RGB) y el nombre que escribe el usuario
 const L=window.LANG==='en',tx=(es,en)=>L?en:es;
-const PN={pueblo:"esferas/papanoel/pueblo.jpg",luces:"esferas/papanoel/luces.jpg",salon:"esferas/papanoel/salon.jpg",cielo:"esferas/papanoel/cielo.jpg",nieve:"esferas/papanoel/nieve.jpg",noche:"esferas/papanoel/noche.jpg",rojo:"esferas/papanoel/rojo.jpg",bosque:"esferas/papanoel/bosque.jpg"};
+const PN={pueblo:"esferas/papanoel/pueblo.jpg",luces:"esferas/papanoel/luces.jpg",salon:"esferas/papanoel/salon.jpg",cielo:"esferas/papanoel/cielo.jpg",nieve:"esferas/papanoel/nieve.jpg",noche:"esferas/papanoel/noche.jpg",rojo:"esferas/papanoel/rojo.jpg",bosque:"esferas/papanoel/bosque.jpg",trineo:"esferas/papanoel/trineo.jpg"};
 let pnSel=null,pnImg=null,pnT=null;
 const $=id=>document.getElementById(id);
 if(L)$('pnNombre').placeholder='Type the name (e.g. Carmen)';
