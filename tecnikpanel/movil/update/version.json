@@ -1,9 +1,9 @@
 {
- "versionCode": 21,
- "versionName": "0.1.20",
+ "versionCode": 22,
+ "versionName": "0.1.21",
  "apk": "TecnikPanelMovil.apk",
- "sha256": "2f325c73971b61bd09c72308a773dd62846a28065ace6fc246139ca1608c4b9b",
+ "sha256": "2567a821e094735191924061c551e8ab18bcdb3bb456e58944216af81fbca971",
  "size": 967991,
- "notes_es": "💾 Copia de seguridad: ahora eliges desde dónde copiar: la memoria del móvil o la tarjeta SD.|Así puedes pasar todo lo de la tarjeta SD del móvil a otra tarjeta conectada por USB con un adaptador.|Al terminar, el botón «Liberar» vacía de la tarjeta de origen solo lo que se ha comprobado que está bien copiado.",
- "notes_en": "💾 Backup: you now choose where to copy from: the phone storage or the SD card.|So you can move everything on the phone’s SD card to another card plugged in by USB with an adapter.|When it finishes, the «Free» button empties from the source card only what was checked as correctly copied."
+ "notes_es": "⚡ Nuevo botón «Copiar ya»: cuando están puestas la tarjeta SD del móvil y otra tarjeta o pendrive por USB, sale en el inicio. Con un toque copia toda la tarjeta SD al USB.|Al terminar, el botón «Liberar» vacía la tarjeta SD (solo lo que está bien copiado).",
+ "notes_en": "⚡ New «Copy now» button: when the phone SD card and another card or drive on USB are both in, it shows on the home screen. One tap copies the whole SD card to USB.|When it finishes, the «Free» button empties the SD card (only what was copied correctly)."
 }
