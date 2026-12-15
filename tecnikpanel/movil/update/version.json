@@ -1,9 +1,9 @@
 {
- "versionCode": 20,
- "versionName": "0.1.19",
+ "versionCode": 21,
+ "versionName": "0.1.20",
  "apk": "TecnikPanelMovil.apk",
- "sha256": "7987ad2c8bba1e440b5b6993009281e46390c81c45bba35b08f91c60ec311a09",
- "size": 963895,
- "notes_es": "La app se llama ahora TecnikPanel Mobile (antes TecnikPanel Móvil). Tus informes, ajustes y copias se quedan.|Botón «← Volver» también en las pruebas a pantalla completa (colores de la pantalla y pruebas del táctil), abajo a la izquierda.",
- "notes_en": "The app is now called TecnikPanel Mobile. Your reports, settings and backups are kept.|«← Back» button also in the full-screen tests (screen colours and touch tests), at the bottom left."
+ "sha256": "2f325c73971b61bd09c72308a773dd62846a28065ace6fc246139ca1608c4b9b",
+ "size": 967991,
+ "notes_es": "💾 Copia de seguridad: ahora eliges desde dónde copiar: la memoria del móvil o la tarjeta SD.|Así puedes pasar todo lo de la tarjeta SD del móvil a otra tarjeta conectada por USB con un adaptador.|Al terminar, el botón «Liberar» vacía de la tarjeta de origen solo lo que se ha comprobado que está bien copiado.",
+ "notes_en": "💾 Backup: you now choose where to copy from: the phone storage or the SD card.|So you can move everything on the phone’s SD card to another card plugged in by USB with an adapter.|When it finishes, the «Free» button empties from the source card only what was checked as correctly copied."
 }
