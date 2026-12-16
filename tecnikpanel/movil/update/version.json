@@ -1,9 +1,9 @@
 {
- "versionCode": 22,
- "versionName": "0.1.21",
+ "versionCode": 23,
+ "versionName": "0.1.22",
  "apk": "TecnikPanelMovil.apk",
- "sha256": "2567a821e094735191924061c551e8ab18bcdb3bb456e58944216af81fbca971",
- "size": 967991,
- "notes_es": "⚡ Nuevo botón «Copiar ya»: cuando están puestas la tarjeta SD del móvil y otra tarjeta o pendrive por USB, sale en el inicio. Con un toque copia toda la tarjeta SD al USB.|Al terminar, el botón «Liberar» vacía la tarjeta SD (solo lo que está bien copiado).",
- "notes_en": "⚡ New «Copy now» button: when the phone SD card and another card or drive on USB are both in, it shows on the home screen. One tap copies the whole SD card to USB.|When it finishes, the «Free» button empties the SD card (only what was copied correctly)."
+ "sha256": "2438a37f503f62f146237253897192d91ba22bc8fd7b01c16cc08ed9eeb97ecf",
+ "size": 972087,
+ "notes_es": "⚡ «Copiar ya» funciona también en Samsung y otros móviles que no dejan escribir directo en el USB: la primera vez te pide elegir la tarjeta en la pantalla de Android, y después ya no.|Lo mismo al liberar la micro SD del móvil, si el móvil no deja borrar directo.",
+ "notes_en": "⚡ «Copy now» also works on Samsung and other phones that do not allow writing straight to USB: the first time it asks you to choose the card on the Android screen, and never again.|The same when freeing the phone’s micro SD, if the phone does not allow deleting directly."
 }
