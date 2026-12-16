@@ -1,9 +1,9 @@
 {
- "versionCode": 25,
- "versionName": "0.1.24",
+ "versionCode": 26,
+ "versionName": "0.1.25",
  "apk": "TecnikPanelMovil.apk",
- "sha256": "50b2f084e04d842cd1d3092ee135fa290ce68170b98289a61a8b41fdece50ee8",
- "size": 972087,
- "notes_es": "🖼 La copia de la memoria del móvil lleva un archivo .nomedia: si la tarjeta de la copia acaba dentro del móvil, la galería no enseña esas fotos repetidas. Las fotos siguen ahí, en TecnikPanel-Copia.",
- "notes_en": "🖼 The phone-storage backup now has a .nomedia file: if the backup card ends up inside the phone, the gallery does not show those photos twice. The photos are still there, in TecnikPanel-Copia."
+ "sha256": "2579cb7a9d38ab8b5b9aad0f270707b69548e8ecf11c57adbd9fa94c0b6ad15a",
+ "size": 980279,
+ "notes_es": "☁️ Nuevo «Subir a mi servidor»: un botón sube la micro SD y la memoria interna enteras a tu DrivePanel, cada una en su carpeta (TecnikPanel-Copia). Funciona desde fuera de casa, sin Tailscale.|Se entra una vez con tu usuario de DrivePanel. La contraseña no se guarda en el móvil.|Sube por trozos: si se corta internet, sigue por donde iba. La próxima vez solo sube lo nuevo.|También sale como destino «Mi servidor» en la Copia de seguridad.",
+ "notes_en": "☁️ New «Upload to my server»: one button uploads the whole micro SD and the whole phone storage to your DrivePanel, each in its own folder (TecnikPanel-Copia). Works away from home, no Tailscale needed.|You sign in once with your DrivePanel user. The password is not saved on the phone.|Uploads in chunks: if the internet drops, it carries on where it left off. Next time it only uploads what is new.|It also appears as the «My server» destination in Backup."
 }
