@@ -1,9 +1,9 @@
 {
- "versionCode": 24,
- "versionName": "0.1.23",
+ "versionCode": 25,
+ "versionName": "0.1.24",
  "apk": "TecnikPanelMovil.apk",
- "sha256": "9807866393b466c71b72989e92c6d3ec7dda5c355ade45cbc8a24455496ed7be",
+ "sha256": "50b2f084e04d842cd1d3092ee135fa290ce68170b98289a61a8b41fdece50ee8",
  "size": 972087,
- "notes_es": "🔆 Mientras se hace la copia de seguridad (también «Copiar ya» de micro SD a USB) y mientras se libera la tarjeta, la pantalla no se apaga y el móvil no se bloquea solo. Si aun así lo bloqueas, la copia sigue a la vista.|Incluye el arreglo de la 0.1.22 para Samsung: la primera vez pide elegir la tarjeta del USB en la pantalla de Android.",
- "notes_en": "🔆 While the backup runs (including «Copy now» from micro SD to USB) and while the card is freed, the screen does not turn off and the phone does not lock by itself. If you lock it anyway, the copy stays on screen.|Includes the 0.1.22 fix for Samsung: the first time it asks you to choose the USB card on the Android screen."
+ "notes_es": "🖼 La copia de la memoria del móvil lleva un archivo .nomedia: si la tarjeta de la copia acaba dentro del móvil, la galería no enseña esas fotos repetidas. Las fotos siguen ahí, en TecnikPanel-Copia.",
+ "notes_en": "🖼 The phone-storage backup now has a .nomedia file: if the backup card ends up inside the phone, the gallery does not show those photos twice. The photos are still there, in TecnikPanel-Copia."
 }
