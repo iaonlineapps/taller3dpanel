@@ -1,9 +1,9 @@
 {
- "versionCode": 26,
- "versionName": "0.1.25",
+ "versionCode": 27,
+ "versionName": "0.1.26",
  "apk": "TecnikPanelMovil.apk",
- "sha256": "2579cb7a9d38ab8b5b9aad0f270707b69548e8ecf11c57adbd9fa94c0b6ad15a",
- "size": 980279,
- "notes_es": "☁️ Nuevo «Subir a mi servidor»: un botón sube la micro SD y la memoria interna enteras a tu DrivePanel, cada una en su carpeta (TecnikPanel-Copia). Funciona desde fuera de casa, sin Tailscale.|Se entra una vez con tu usuario de DrivePanel. La contraseña no se guarda en el móvil.|Sube por trozos: si se corta internet, sigue por donde iba. La próxima vez solo sube lo nuevo.|También sale como destino «Mi servidor» en la Copia de seguridad.",
- "notes_en": "☁️ New «Upload to my server»: one button uploads the whole micro SD and the whole phone storage to your DrivePanel, each in its own folder (TecnikPanel-Copia). Works away from home, no Tailscale needed.|You sign in once with your DrivePanel user. The password is not saved on the phone.|Uploads in chunks: if the internet drops, it carries on where it left off. Next time it only uploads what is new.|It also appears as the «My server» destination in Backup."
+ "sha256": "02f917a47e404ee0bf9502fff52cf981cd9a9db2ebab69a53abb16c5bc92d80a",
+ "size": 984375,
+ "notes_es": "⚡ Nuevo «Copiar todo (micro SD + memoria)»: copia la micro SD entera y la memoria interna entera a la tarjeta o pendrive del USB, cada una en su carpeta.|💾 Copiar la micro SD ahora copia TODO lo que se puede leer: también los archivos ocultos y los .nomedia. Al terminar dice cuánto hay en la tarjeta y cuánto se ha copiado.|♻️ Nuevo «Dejar la tarjeta como la antigua»: con la tarjeta nueva dentro del móvil, pone en su sitio lo copiado de la micro SD vieja, al momento.|📤 Nuevo «Pasar fotos y vídeos a la tarjeta»: libera la memoria interna. Copia, comprueba y solo entonces borra de la memoria.",
+ "notes_en": "⚡ New «Copy everything (micro SD + storage)»: copies the whole micro SD and the whole phone storage to the USB card or drive, each in its own folder.|💾 Copying the micro SD now copies EVERYTHING readable: hidden files and .nomedia too. At the end it shows how much is on the card and how much was copied.|♻️ New «Make the card like the old one»: with the new card in the phone, puts the old micro SD copy in place, instantly.|📤 New «Move photos and videos to the card»: frees the phone storage. Copies, checks and only then deletes from the phone storage."
 }
