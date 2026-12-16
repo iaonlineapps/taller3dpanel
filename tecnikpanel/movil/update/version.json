@@ -1,9 +1,9 @@
 {
- "versionCode": 29,
- "versionName": "0.1.28",
+ "versionCode": 30,
+ "versionName": "0.1.29",
  "apk": "TecnikPanelMovil.apk",
- "sha256": "aa7fc1f5214290a40e7b5877c60a6c17b0481681abea0a21c1f62697c4441b99",
+ "sha256": "bcd779868e38f46e1885f8a72892b356621e070533c879e0dfee6144f3e4d74c",
  "size": 976183,
- "notes_es": "🧹 La copia de seguridad se queda más sencilla: solo «Copiar todo (micro SD + memoria)» a la tarjeta o pendrive del USB.|Se han quitado: subir a mi servidor, copiar a la tablet, «Dejar la tarjeta como la antigua» y «Pasar fotos y vídeos».",
- "notes_en": "🧹 Backup is simpler now: only «Copy everything (micro SD + storage)» to the USB card or drive.|Removed: upload to my server, copy to the tablet, «Make the card like the old one» and «Move photos and videos»."
+ "notes_es": "🔧 Arreglado: si el pendrive o la tarjeta se había formateado o cambiado, la copia creía que ya estaba todo copiado y no copiaba nada. Ahora mira en el destino qué hay de verdad y copia lo que falte.",
+ "notes_en": "🔧 Fixed: if the drive or card had been formatted or changed, the backup thought everything was already copied and copied nothing. Now it checks what is really on the destination and copies what is missing."
 }
