@@ -1,9 +1,9 @@
 {
- "versionCode": 27,
- "versionName": "0.1.26",
+ "versionCode": 28,
+ "versionName": "0.1.27",
  "apk": "TecnikPanelMovil.apk",
- "sha256": "02f917a47e404ee0bf9502fff52cf981cd9a9db2ebab69a53abb16c5bc92d80a",
- "size": 984375,
- "notes_es": "⚡ Nuevo «Copiar todo (micro SD + memoria)»: copia la micro SD entera y la memoria interna entera a la tarjeta o pendrive del USB, cada una en su carpeta.|💾 Copiar la micro SD ahora copia TODO lo que se puede leer: también los archivos ocultos y los .nomedia. Al terminar dice cuánto hay en la tarjeta y cuánto se ha copiado.|♻️ Nuevo «Dejar la tarjeta como la antigua»: con la tarjeta nueva dentro del móvil, pone en su sitio lo copiado de la micro SD vieja, al momento.|📤 Nuevo «Pasar fotos y vídeos a la tarjeta»: libera la memoria interna. Copia, comprueba y solo entonces borra de la memoria.",
- "notes_en": "⚡ New «Copy everything (micro SD + storage)»: copies the whole micro SD and the whole phone storage to the USB card or drive, each in its own folder.|💾 Copying the micro SD now copies EVERYTHING readable: hidden files and .nomedia too. At the end it shows how much is on the card and how much was copied.|♻️ New «Make the card like the old one»: with the new card in the phone, puts the old micro SD copy in place, instantly.|📤 New «Move photos and videos to the card»: frees the phone storage. Copies, checks and only then deletes from the phone storage."
+ "sha256": "f39c17ead6afd21cb280e8bc781ebb37d0f9996322ed66feed3ad664aac8cb23",
+ "size": 992567,
+ "notes_es": "📲 Nuevo «Copiar a la tablet por cable»: une el móvil y la tablet con un cable y, desde este móvil, copia la micro SD y la memoria interna enteras a la tablet, cada una en su carpeta.|🔁 Si se corta, al volver a pulsar sigue donde se quedó y no repite lo que ya está en la tablet.",
+ "notes_en": "📲 New «Copy to the tablet by cable»: connect the phone and the tablet with a cable and, from this phone, copy the whole micro SD and phone storage to the tablet, each in its own folder.|🔁 If it stops, tapping again continues where it left off and does not repeat what is already on the tablet."
 }
