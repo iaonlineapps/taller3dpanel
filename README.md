@@ -119,6 +119,17 @@ Los dos incluyen sus trabajos con cliente y estado, **pagos a cuenta**, **fotos*
 
 ## Novedades recientes
 
+### El ticket se mueve aparte (1.0.166)
+
+- En **Tickets**, en el ordenador, el ticket de la derecha con su **«Detalle de la venta»** tiene ahora **su propia barra de desplazamiento**: pon el ratón encima y baja con la rueda para ver los nombres, las notas y **«📦 Ver pedido»**, sin tener que bajar la página entera hasta el final. En el móvil el ticket ya se abría en una ventana que se desplaza sola.
+
+| | |
+|---|---|
+| ![Antes de bajar](docs/capturas/detalle-venta/scroll-pc-es-1-antes.png) | ![Después de bajar con la rueda](docs/capturas/detalle-venta/scroll-pc-es-2-despues.png) |
+| El ticket seleccionado | Con la rueda encima del ticket, baja solo el ticket |
+
+**The receipt scrolls on its own:** the receipt panel in Receipts now has its own scroll bar on a computer.
+
 ### El ticket enseña lo que vendiste de verdad: nombres, notas y «Ver pedido» (1.0.165)
 
 - Al ver un ticket de un **pedido cobrado** sale debajo **«📋 Detalle de la venta»**: cada pieza con su cantidad y su **nombre o detalle** (lo que escribes en «Detalle (opcional)» de cada línea del pedido, por ejemplo los nombres de cada ángel) y las **notas del pedido**.

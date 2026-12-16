@@ -17,6 +17,7 @@ window.setLang=function(l){if(l!=='es'&&l!=='en')return;try{localStorage.setItem
  try{window.T3DApp&&T3DApp.setLang&&T3DApp.setLang(l)}catch(e){}
  if(l!==LANG){var u=location.href.replace(/([?&])lang=(es|en)&?/,'$1').replace(/[?&]$/,'');location.replace(u)}};
 var EN={
+"🖱️ **El ticket se mueve aparte.** En **Tickets**, en el ordenador, el ticket de la derecha con su **«Detalle de la venta»** tiene ahora **su propia barra**: pon el ratón encima y baja con la rueda para ver los nombres, las notas y **«📦 Ver pedido»**, sin tener que bajar la página entera hasta el final.":"🖱️ **The receipt scrolls on its own.** In **Receipts**, on a computer, the receipt on the right with its **«Sale details»** now has **its own scroll bar**: hover over it and scroll to see the names, notes and **«📦 View order»**, without scrolling the whole page to the bottom.",
 "Detalle de la venta":"Sale details",
 "apuntado el {}":"added on {}",
 "Notas del pedido":"Order notes",
