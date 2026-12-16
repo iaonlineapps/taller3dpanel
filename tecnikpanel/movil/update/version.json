@@ -1,9 +1,9 @@
 {
- "versionCode": 28,
- "versionName": "0.1.27",
+ "versionCode": 29,
+ "versionName": "0.1.28",
  "apk": "TecnikPanelMovil.apk",
- "sha256": "f39c17ead6afd21cb280e8bc781ebb37d0f9996322ed66feed3ad664aac8cb23",
- "size": 992567,
- "notes_es": "📲 Nuevo «Copiar a la tablet por cable»: une el móvil y la tablet con un cable y, desde este móvil, copia la micro SD y la memoria interna enteras a la tablet, cada una en su carpeta.|🔁 Si se corta, al volver a pulsar sigue donde se quedó y no repite lo que ya está en la tablet.",
- "notes_en": "📲 New «Copy to the tablet by cable»: connect the phone and the tablet with a cable and, from this phone, copy the whole micro SD and phone storage to the tablet, each in its own folder.|🔁 If it stops, tapping again continues where it left off and does not repeat what is already on the tablet."
+ "sha256": "aa7fc1f5214290a40e7b5877c60a6c17b0481681abea0a21c1f62697c4441b99",
+ "size": 976183,
+ "notes_es": "🧹 La copia de seguridad se queda más sencilla: solo «Copiar todo (micro SD + memoria)» a la tarjeta o pendrive del USB.|Se han quitado: subir a mi servidor, copiar a la tablet, «Dejar la tarjeta como la antigua» y «Pasar fotos y vídeos».",
+ "notes_en": "🧹 Backup is simpler now: only «Copy everything (micro SD + storage)» to the USB card or drive.|Removed: upload to my server, copy to the tablet, «Make the card like the old one» and «Move photos and videos»."
 }
