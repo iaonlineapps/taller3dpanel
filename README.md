@@ -119,6 +119,24 @@ Los dos incluyen sus trabajos con cliente y estado, **pagos a cuenta**, **fotos*
 
 ## Novedades recientes
 
+### El ticket enseña lo que vendiste de verdad: nombres, notas y «Ver pedido» (1.0.165)
+
+- Al ver un ticket de un **pedido cobrado** sale debajo **«📋 Detalle de la venta»**: cada pieza con su cantidad y su **nombre o detalle** (lo que escribes en «Detalle (opcional)» de cada línea del pedido, por ejemplo los nombres de cada ángel) y las **notas del pedido**.
+- El botón **«📦 Ver pedido #12»** abre el pedido entero, tal como lo apuntaste.
+- Al pulsar **«Editar»** en el ticket también sale ese detalle. Además puedes escribir **«Notas del ticket»** (solo para ti, no se imprimen) y, si un ticket antiguo no está enlazado a su pedido, elegirlo en **«Pedido de esta venta»**.
+- **Buscar por nombres y notas:** en **Tickets** y en el buscador de arriba escribe un nombre (por ejemplo «Pablo») y salen los tickets de los pedidos que lo llevan. En la lista, los nombres salen en color debajo de las piezas.
+
+| | |
+|---|---|
+| ![Detalle de la venta en el ticket](docs/capturas/detalle-venta/pc-es-1-ticket.png) | <img src="docs/capturas/detalle-venta/movil-es-1-ticket.png" width="260" alt="Detalle de la venta en el móvil"> |
+| El ticket con su detalle y el botón «Ver pedido» | En el móvil |
+| ![Editar el ticket](docs/capturas/detalle-venta/pc-es-3-editar.png) | <img src="docs/capturas/detalle-venta/movil-es-2-pedido.png" width="260" alt="Ver pedido en el móvil"> |
+| «Editar»: detalle, pedido de esta venta y notas | «Ver pedido» abre el pedido entero |
+| ![Buscar por nombre](docs/capturas/detalle-venta/pc-es-5-buscador.png) | <img src="docs/capturas/detalle-venta/movil-en-1-ticket.png" width="260" alt="Sale details in English"> |
+| Buscar «martina» encuentra el ticket | En inglés |
+
+**The receipt shows what you really sold.** A charged order's receipt now shows «Sale details»: each part with its names or details, the order notes and a «View order» button. You can also add receipt notes, link an old receipt to its order, and search receipts by those names and notes.
+
 ### Arreglado: la cita sale aunque rellenes «Termina» (1.0.162)
 
 - Si en una parte pones la fecha y la hora de la cita y también **«Termina»** (por ejemplo, empieza el 16 a las 14:05 y termina el 17), ya no sale como «Hecha»: sale **pendiente**, aparece en **«Próximas citas con clientes»** y te avisa antes. Una parte solo cuenta como hecha cuando su día y su hora ya han pasado.
