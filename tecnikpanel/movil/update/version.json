@@ -1,9 +1,9 @@
 {
- "versionCode": 30,
- "versionName": "0.1.29",
+ "versionCode": 31,
+ "versionName": "0.1.30",
  "apk": "TecnikPanelMovil.apk",
- "sha256": "bcd779868e38f46e1885f8a72892b356621e070533c879e0dfee6144f3e4d74c",
+ "sha256": "18e0467a2fd74c99d0bd482ff4f59bc3711740bdbd1c2cc8d516446450de841c",
  "size": 976183,
- "notes_es": "🔧 Arreglado: si el pendrive o la tarjeta se había formateado o cambiado, la copia creía que ya estaba todo copiado y no copiaba nada. Ahora mira en el destino qué hay de verdad y copia lo que falte.",
- "notes_en": "🔧 Fixed: if the drive or card had been formatted or changed, the backup thought everything was already copied and copied nothing. Now it checks what is really on the destination and copies what is missing."
+ "notes_es": "🔧 Arreglado: si el pendrive o la tarjeta se había formateado o cambiado, la copia creía que ya estaba todo copiado y no copiaba nada. Ahora mira en el destino qué hay de verdad y copia lo que falte.|📊 Al terminar «Copiar todo» se ve por separado cuánto se ha copiado de la micro SD y de la memoria.|🧹 Y debajo, «Liberar»: borra de la memoria del móvil lo que ya está bien copiado en el USB, para que vuelva a haber sitio.",
+ "notes_en": "🔧 Fixed: if the drive or card had been formatted or changed, the backup thought everything was already copied and copied nothing. Now it checks what is really on the destination and copies what is missing.|📊 At the end of «Copy everything» you see separately how much was copied from the micro SD and from the storage.|🧹 And below, «Free up»: deletes from the phone storage what is already safely copied to the USB, to make room again."
 }
