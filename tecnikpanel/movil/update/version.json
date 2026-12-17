@@ -1,9 +1,9 @@
 {
- "versionCode": 32,
- "versionName": "0.1.31",
+ "versionCode": 33,
+ "versionName": "0.1.32",
  "apk": "TecnikPanelMovil.apk",
- "sha256": "966f966272d5bd36b88b997045a0e5b332402e5765f21790eb5d01f05621326d",
- "size": 976183,
- "notes_es": "💬 «Copiar todo» copia también todas las fotos, vídeos y audios de WhatsApp, y al final dice cuántos son.|📊 Resumen por partes (micro SD y memoria) y «Liberar» para hacer sitio en el móvil.",
- "notes_en": "💬 «Copy everything» also copies all WhatsApp photos, videos and audio, and tells you how many at the end.|📊 Summary per part (micro SD and storage) and «Free up» to make room on the phone."
+ "sha256": "e0a7daa60c7ac365b866be537177edce40518846741602786eee86ec12e55e9b",
+ "size": 980279,
+ "notes_es": "🧽 Nuevo: borrar la caché de todas las apps de una vez (navegadores incluidos), con un botón.|🌐 Lista de caché de todas las apps, con los navegadores primero.|🧺 Más basura encontrada: carpetas de caché, LOST.DIR y la papelera de la galería.|🏭 Apps de fábrica que no usas, para desactivarlas.|🔒 Nada se borra sin que lo confirmes.",
+ "notes_en": "🧽 New: clear the cache of all apps at once (browsers included), with one button.|🌐 Cache list of all apps, browsers first.|🧺 More junk found: cache folders, LOST.DIR and the gallery trash.|🏭 Factory apps you do not use, to disable them.|🔒 Nothing is deleted without your confirmation."
 }
