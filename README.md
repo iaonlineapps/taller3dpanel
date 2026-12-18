@@ -119,6 +119,21 @@ Los dos incluyen sus trabajos con cliente y estado, **pagos a cuenta**, **fotos*
 
 ## Novedades recientes
 
+### Las listas ya no tapan lo que escribes (1.0.167)
+
+- Al escribir el **cliente** de un pedido, en el móvil la lista de clientes del navegador salía **encima del teclado** y no dejaba escribir. Ahora la lista es de la propia app: sale **pegada debajo de la casilla** (o encima, si abajo no cabe) y **siempre en el hueco que deja libre el teclado**.
+- Vale para **todas las casillas que te sugieren cosas**: cliente del pedido y de «Pasar a pedido», categoría de piezas y productos, colores, marcas, caja antihumedad, trabajo actual de la impresora, equipo de los servicios…
+- Según escribes se queda solo con los que coinciden (da igual las tildes) y marca en color lo que has escrito. Toca uno para elegirlo. En el ordenador también puedes moverte con las flechas y elegir con Intro.
+
+| | | |
+|---|---|---|
+| ![Al tocar la casilla](docs/capturas/listas-escribir/movil-es-1-al-tocar.png) | ![Escribiendo «ma»](docs/capturas/listas-escribir/movil-es-2-escribiendo.png) | ![In English](docs/capturas/listas-escribir/movil-en-2-escribiendo.png) |
+| Móvil: al tocar «Cliente» | Móvil: escribiendo «ma» | Móvil, en inglés |
+
+![En el ordenador](docs/capturas/listas-escribir/pc-es-2-escribiendo.png)
+
+**Lists no longer cover what you type:** suggestion lists (customer, category, colour, brand…) now appear right under the box and always above the phone keyboard, filter as you type (accents ignored) and highlight the match.
+
 ### El ticket se mueve aparte (1.0.166)
 
 - En **Tickets**, en el ordenador, el ticket de la derecha con su **«Detalle de la venta»** tiene ahora **su propia barra de desplazamiento**: pon el ratón encima y baja con la rueda para ver los nombres, las notas y **«📦 Ver pedido»**, sin tener que bajar la página entera hasta el final. En el móvil el ticket ya se abría en una ventana que se desplaza sola.

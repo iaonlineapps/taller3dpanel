@@ -9,11 +9,11 @@
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="i18n.js?v=1.0.166"></script>
+<script src="i18n.js?v=1.0.167"></script>
 <script>window.T=window.T||(s=>s);window.TL=window.TL||(s=>s);window.T3D_LANG=window.T3D_LANG||'es';window.T3D_LOCALE=window.T3D_LOCALE||T3D_LOCALE;window.setLang=window.setLang||(()=>{})</script>
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/JsBarcode.all.min.js"></script>
-<script src="filcat.js?v=1.0.166"></script>
+<script src="filcat.js?v=1.0.167"></script>
 <script src="vendor/jsQR.js"></script>
 <style>
 /* VOICE: panel de gestión personal, limpio y tranquilo, cifras grandes y claras
@@ -57,6 +57,10 @@ aside.side{background:var(--side);border-right:1px solid var(--line);position:st
 .res button{display:flex;gap:10px;align-items:center;width:100%;padding:9px 10px;border-radius:10px;text-align:left}
 .res button:hover,.res button.act{background:var(--soft)}
 .res small{color:var(--mute);margin-left:auto;font-size:12px}
+/* Sugerencias al escribir (sustituyen al <datalist> del navegador, que en el móvil tapaba el teclado) */
+.acl{position:fixed;z-index:300;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 44px -14px rgba(10,15,40,.45);padding:4px;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:none}
+.acl button{display:block;width:100%;text-align:left;padding:9px 12px;min-height:40px;border-radius:8px;font-size:15px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acl button:hover,.acl button.act{background:var(--soft)}.acl b{color:var(--pri);font-weight:700}
 .tb{display:flex;gap:8px;margin-left:auto;align-items:center}
 .vchip{height:30px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--mut);font-size:12px;font-weight:600;white-space:nowrap}.vchip:hover{color:var(--pri)}
 @media(max-width:560px){.vchip{display:none}}
@@ -3100,7 +3104,7 @@ depBox('jdep',jdeps,()=>+f.price.value||0,depSync);f.price.addEventListener('inp
  f.addEventListener('click',async e=>{const t=e.target.closest('[data-mant]');if(t){const k=t.dataset.mant,l=$('#manl-'+k);if(l.hidden)manPaint(k);l.hidden=!l.hidden;return}
   const p=e.target.closest('[data-manp]');if(p){const k=p.dataset.manp;manIn(k).value=p.dataset.manv;$('#manl-'+k).hidden=true;(k==='plc'?f.brand:f.desc).focus();return}
   const x=e.target.closest('[data-manx]');if(x){const k=x.dataset.manx,v=x.dataset.manv;if(!manCanSave()){toast('Solo un administrador puede cambiar la lista');return}try{await saveCfg({['man_'+k]:manList(k).filter(z=>z!==v)});manPaint(k);toast('Quitado de la lista: '+v)}catch(_){}}});
- const relab=()=>{const m=jsel.includes('Manitas');$('#jdl1').textContent=T(m?'Dónde':'Equipo');$('#jdl2').textContent=T(m?'Qué es':'Marca y modelo');f.brand.placeholder=m?'':T('HP Pavilion 15…');if(m)f.device.removeAttribute('list');else f.device.setAttribute('list','jdev');$('#jplcb').style.display=m?'':'none';$('#jwhb').style.display=m?'':'none';if(!m){$('#manl-plc').hidden=true;$('#manl-what').hidden=true};if(!id){if(m&&f.device.value==='Portátil')f.device.value='';else if(!m&&!f.device.value)f.device.value='Portátil'}};
+ const relab=()=>{const m=jsel.includes('Manitas');$('#jdl1').textContent=T(m?'Dónde':'Equipo');$('#jdl2').textContent=T(m?'Qué es':'Marca y modelo');f.brand.placeholder=m?'':T('HP Pavilion 15…');if(m){f.device.removeAttribute('list');delete f.device.dataset.acl}else f.device.setAttribute('list','jdev');$('#jplcb').style.display=m?'':'none';$('#jwhb').style.display=m?'':'none';if(!m){$('#manl-plc').hidden=true;$('#manl-what').hidden=true};if(!id){if(m&&f.device.value==='Portátil')f.device.value='';else if(!m&&!f.device.value)f.device.value='Portátil'}};
  const autoP=()=>{const t=jsel.reduce((a,c)=>a+(+((jcats().find(x=>x.n===c)||{}).p)||0),0),m=(+f.hours.value||0)*jhr(),mt=+f.mat.value||0;f.price.value=Math.max(t,m)+mt?+(Math.max(t,m)+mt).toFixed(2):''};
  /* Trabajo ya guardado: el precio sigue a las horas y al material salvo que David lo cambiara a mano (o no coincida con el calculado) */
  $('#jpre').onclick=()=>{delete f.price.dataset.man;autoP();upd()};
@@ -4392,7 +4396,7 @@ function editUser(u){const isNew=!u;u=u||{name:'',username:'',role:'editor',acti
  const d=$('#delu');if(d)d.onclick=()=>confirmBox('¿Borrar el usuario @'+u.username+'?',async()=>{if(IN_ARTIFACT){if(u.role==='admin'&&S.appusers.filter(x=>x.role==='admin').length<=1){toast('Tiene que quedar al menos un administrador');return}await del('appusers',u.id);return}await api('DELETE','api/users/'+encodeURIComponent(u.id))})}
 
 /* ======================= AJUSTES ======================= */
-const WEB_VERSION='1.0.166';
+const WEB_VERSION='1.0.167';
 const appVersion=()=>(navigator.userAgent.match(/Taller3DPanelAndroid\/([\d.]+)/)||[])[1];
 const REPO_URL='https://github.com/iaonlineapps/taller3dpanel',APK_URL='app/Taller3DPanel.apk';
 /* La APK viaja con la web (public/app/): version.json dice cuál es la última. Si abres la web desde una app
@@ -4405,6 +4409,7 @@ async function appUpdateCheck(){const mine=appVersion();if(!mine)return;let v=''
 const webVer=()=>SRV.version||WEB_VERSION;
 /* Novedades de la web (las de la app Android van en android/NOVEDADES.md) */
 const NEWS=[
+ ['1.0.167',["⌨️ **Las listas ya no tapan lo que escribes.** Al escribir el **cliente** de un pedido (y en cualquier casilla que te sugiere cosas: categoría, color, marca, caja antihumedad, trabajo actual…), la lista de sugerencias sale **pegada debajo de la casilla** y **siempre por encima del teclado** del móvil, así puedes seguir escribiendo. Según escribes se queda solo con los que coinciden (con o sin tildes) y marca en color lo que has escrito. Tócalo para elegirlo."]],
  ['1.0.166',["🖱️ **El ticket se mueve aparte.** En **Tickets**, en el ordenador, el ticket de la derecha con su **«Detalle de la venta»** tiene ahora **su propia barra**: pon el ratón encima y baja con la rueda para ver los nombres, las notas y **«📦 Ver pedido»**, sin tener que bajar la página entera hasta el final."]],
  ['1.0.165',["📋 **El ticket enseña lo que vendiste de verdad.** Al ver un ticket de un pedido cobrado sale debajo **«Detalle de la venta»**: cada pieza con su cantidad y su **nombre o detalle** (por ejemplo los nombres de cada ángel), las **notas del pedido** y el botón **«📦 Ver pedido»** que abre el pedido entero. También sale al pulsar **«Editar»**.","🔎 **Busca tickets por nombres y notas.** En **Tickets** y en el buscador de arriba puedes escribir un nombre (por ejemplo «Lucía») y salen los tickets de los pedidos que lo llevan. En la lista, debajo de las piezas, se ven los nombres en color.","📝 **Notas del ticket y pedido de esta venta.** En **«Editar»** puedes escribir **notas** en el ticket (solo para ti, no se imprimen) y, si un ticket antiguo no está enlazado a su pedido, elegirlo en **«Pedido de esta venta»** para ver sus nombres y notas."]],
  ['1.0.164',["🛷 **Esferas litofanía: fondo nuevo «Trineo con renos».** En **«Papá Noel con nombre»** hay un **9.º fondo**: Papá Noel en su trineo con los renos, una guirnalda de bombillas y, abajo, gorros, campanas y estrellas fugaces. También va aclarado para la luz RGB y con el nombre que escribas. Esferas **v1.4.2**."]],
@@ -4967,6 +4972,40 @@ function subscribeAll(){
  subscribeAll();
 })();
 }
+/* Sugerencias al escribir: en vez de la lista del navegador (<datalist>), que en el móvil sale encima del teclado y no deja escribir,
+   enseñamos nuestra propia lista debajo de la casilla (o encima si no cabe), siempre en el hueco que deja libre el teclado. */
+(()=>{const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const box=document.createElement('div');box.className='acl';box.setAttribute('role','listbox');document.body.appendChild(box);
+ let cur=null,items=[],act=-1,keep=false;
+ const fold=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ const conv=root=>{if(!root||!root.querySelectorAll)return;const l=root.matches&&root.matches('input[list]')?[root]:root.querySelectorAll('input[list]');for(const i of l){i.dataset.acl=i.getAttribute('list');i.removeAttribute('list');i.setAttribute('autocomplete','off')}};
+ conv(document.body);new MutationObserver(ms=>{for(const m of ms){if(m.type==='attributes'){if(m.target.hasAttribute('list'))conv(m.target)}else for(const n of m.addedNodes)if(n.nodeType===1)conv(n)}}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['list']});
+ const opts=i=>{const dl=document.getElementById(i.dataset.acl);return dl?[...dl.querySelectorAll('option')].map(o=>o.value).filter(v=>v!==''):[]};
+ const hide=()=>{box.style.display='none';items=[];act=-1};
+ const place=()=>{if(!cur||box.style.display==='none')return;if(!cur.isConnected){hide();cur=null;return}
+  const r=cur.getBoundingClientRect(),vv=window.visualViewport,top0=vv?vv.offsetTop:0,bot=vv?vv.offsetTop+vv.height:innerHeight,vw=vv?vv.offsetLeft+vv.width:innerWidth;
+  if(r.bottom<top0||r.top>bot){box.style.display='none';return}
+  const below=bot-r.bottom-8,above=r.top-top0-8,w=Math.min(Math.max(r.width,220),vw-16);
+  box.style.width=w+'px';box.style.left=Math.max(8,Math.min(r.left,vw-w-8))+'px';
+  if(below>=150||below>=above){box.style.top=(r.bottom+4)+'px';box.style.bottom='auto';box.style.maxHeight=Math.max(90,Math.min(320,below))+'px'}
+  else{box.style.top='auto';box.style.bottom=(innerHeight-r.top+4)+'px';box.style.maxHeight=Math.max(90,Math.min(320,above))+'px'}};
+ const show=i=>{cur=i;const q=fold(i.value.trim()),all=opts(i);
+  let L=q?all.filter(v=>fold(v).includes(q)):all;if(q)L=[...L.filter(v=>fold(v).startsWith(q)),...L.filter(v=>!fold(v).startsWith(q))];
+  L=[...new Set(L)].slice(0,60);if(!L.length||(L.length===1&&fold(L[0])===q)){hide();return}
+  items=L;act=-1;const hl=v=>{if(!q)return esc(v);const k=fold(v).indexOf(q);return k<0?esc(v):esc(v.slice(0,k))+'<b>'+esc(v.slice(k,k+q.length))+'</b>'+esc(v.slice(k+q.length))};
+  box.innerHTML=L.map((v,k)=>`<button type="button" role="option" data-ack="${k}" translate="no">${hl(v)}</button>`).join('');box.scrollTop=0;box.style.display='block';place()};
+ const pick=k=>{const i=cur;if(!i||items[k]==null)return;i.value=items[k];hide();i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}))};
+ document.addEventListener('focusin',e=>{const i=e.target;if(i&&i.tagName==='INPUT'&&i.dataset&&i.dataset.acl)show(i);else if(!box.contains(i))hide()});
+ document.addEventListener('input',e=>{const i=e.target;if(i&&i.dataset&&i.dataset.acl&&i===document.activeElement)show(i)});
+ document.addEventListener('focusout',e=>{if(e.target===cur)setTimeout(()=>{if(!keep&&document.activeElement!==cur)hide()},150)});
+ document.addEventListener('keydown',e=>{if(e.target!==cur||box.style.display==='none')return;const n=items.length;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();act=(act+(e.key==='ArrowDown'?1:-1)+n)%n;box.querySelectorAll('button').forEach((b,k)=>b.classList.toggle('act',k===act));const b=box.children[act];if(b)b.scrollIntoView({block:'nearest'})}
+  else if(e.key==='Enter'&&act>=0){e.preventDefault();pick(act)}else if(e.key==='Escape'){e.stopPropagation();hide()}else if(e.key==='Tab')hide()},true);
+ box.addEventListener('pointerdown',e=>{keep=true;setTimeout(()=>keep=false,400);if(e.pointerType==='mouse')e.preventDefault()});
+ box.addEventListener('mousedown',e=>e.preventDefault());
+ box.addEventListener('click',e=>{const b=e.target.closest('[data-ack]');if(b){pick(+b.dataset.ack);if(cur&&matchMedia('(pointer:fine)').matches)cur.focus()}});
+ if(window.visualViewport){visualViewport.addEventListener('resize',place);visualViewport.addEventListener('scroll',place)}
+ addEventListener('resize',place);document.addEventListener('scroll',e=>{if(!box.contains(e.target))place()},true);
+})();
 </script>
 </body>
 </html>
