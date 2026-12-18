@@ -119,6 +119,23 @@ Los dos incluyen sus trabajos con cliente y estado, **pagos a cuenta**, **fotos*
 
 ## Novedades recientes
 
+### Modo taller bien en el móvil (1.0.168)
+
+- En el **Modo taller**, en el móvil, los botones de arriba (**«↻ Actualizar»**, **«Imprimir archivo»**, **«+ Cola»** y **«Salir»**) salían **cortados y montados unos encima de otros**. Ahora se ponen **de dos en dos**, enteros y fáciles de pulsar con el dedo.
+- En móviles muy estrechos (o con la letra grande) el texto del botón pasa a dos líneas en vez de cortarse, y las **fichas de las impresoras** ya no se salen por la derecha.
+- En el ordenador se ve **igual que antes**: todos los botones en una fila junto a la hora.
+
+| | | |
+|---|---|---|
+| ![Antes](docs/capturas/taller-movil/movil-es-0-antes.png) | ![Ahora](docs/capturas/taller-movil/movil-es-1-ahora.png) | ![Móvil estrecho](docs/capturas/taller-movil/movil-es-2-estrecho.png) |
+| Móvil: antes | Móvil: ahora | Móvil estrecho |
+
+![In English](docs/capturas/taller-movil/movil-en-1-ahora.png)
+
+![En el ordenador](docs/capturas/taller-movil/pc-es-1-ahora.png)
+
+**Workshop mode fits on the phone:** the top buttons (Refresh, Print file, + Queue, Exit) no longer get cut off or overlap on phones; they sit two by two, and printer cards no longer spill off narrow screens. The computer layout is unchanged.
+
 ### Las listas ya no tapan lo que escribes (1.0.167)
 
 - Al escribir el **cliente** de un pedido, en el móvil la lista de clientes del navegador salía **encima del teclado** y no dejaba escribir. Ahora la lista es de la propia app: sale **pegada debajo de la casilla** (o encima, si abajo no cabe) y **siempre en el hueco que deja libre el teclado**.

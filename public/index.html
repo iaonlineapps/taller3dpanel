@@ -9,11 +9,11 @@
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="i18n.js?v=1.0.167"></script>
+<script src="i18n.js?v=1.0.168"></script>
 <script>window.T=window.T||(s=>s);window.TL=window.TL||(s=>s);window.T3D_LANG=window.T3D_LANG||'es';window.T3D_LOCALE=window.T3D_LOCALE||T3D_LOCALE;window.setLang=window.setLang||(()=>{})</script>
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/JsBarcode.all.min.js"></script>
-<script src="filcat.js?v=1.0.167"></script>
+<script src="filcat.js?v=1.0.168"></script>
 <script src="vendor/jsQR.js"></script>
 <style>
 /* VOICE: panel de gestión personal, limpio y tranquilo, cifras grandes y claras
@@ -68,10 +68,10 @@ aside.side{background:var(--side);border-right:1px solid var(--line);position:st
 .kz{display:grid;gap:14px}.kz-top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 16px}
 .kz-brand{display:flex;align-items:center;gap:10px}.kz-brand img{width:42px;height:42px;border-radius:10px;object-fit:cover}.kz-brand b{display:block;font-size:18px}.kz-brand span{font-size:12px;color:var(--mut)}
 .kz-stats{display:flex;gap:14px;flex-wrap:wrap;font-weight:600;font-size:15px;flex:1}.kz-stats span{display:flex;align-items:center;gap:6px}.kz-stats i{width:12px;height:12px;border-radius:50%;display:inline-block}
-.kz-clock{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}.kz-actions{display:flex;gap:8px}
+.kz-clock{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}.kz-actions{display:flex;gap:8px;flex-wrap:wrap}
 .kz-btn{white-space:nowrap;min-height:52px;padding:0 18px;border-radius:14px;border:0;background:var(--pri);color:#fff;font-weight:700;font-size:17px;cursor:pointer;touch-action:manipulation}.kz-btn.gh{background:var(--soft);color:var(--ink);border:1px solid var(--line)}.kz-btn.ok{background:#12a150}.kz-btn.bad{background:#ef4b4b}.kz-btn.ksm{min-height:44px;font-size:15px;padding:0 14px}.kz-btn.big{min-height:64px;font-size:19px;text-align:left}.kz-btn:active{transform:scale(.97)}
 .kz-main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:14px;align-items:start}@media(max-width:1000px){.kz-main{grid-template-columns:minmax(0,1fr)}}
-.kz-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.kz-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:14px}
 .kz-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px}
 .kz-pr{display:grid;grid-template-columns:72px minmax(0,1fr);gap:14px;border-left:8px solid var(--c);background:linear-gradient(90deg,color-mix(in srgb,var(--c) 10%,var(--card)),var(--card) 60%)}
 .kz-ph{width:72px;height:72px;border-radius:16px;overflow:hidden;background:var(--soft);cursor:pointer}.kz-body{display:grid;gap:6px;min-width:0}
@@ -80,7 +80,7 @@ aside.side{background:var(--side);border-right:1px solid var(--line);position:st
 .kz-pct{font-size:40px;font-weight:800;line-height:1;color:var(--c)}.kz-bar{height:12px;border-radius:99px;background:var(--soft);overflow:hidden}.kz-bar i{display:block;height:100%;background:var(--c,var(--pri));border-radius:99px}.kz-bar.ksm{height:6px;margin-top:4px;--c:#12a150}
 #kord .kz-btn.on{outline:3px solid var(--pri);outline-offset:1px;background:var(--pri2)}
 .kz-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin-top:4px}.kz-row .kz-btn{padding:0 10px}
-@media(max-width:560px){.kz-pr{grid-template-columns:64px minmax(0,1fr)}.kz-ph{width:64px;height:64px}.kz-clock{font-size:22px;margin-left:auto}.kz-pct{font-size:32px}.kz-row .kz-btn{font-size:15px;padding:0 8px}.kz-stats{order:3;flex-basis:100%;font-size:13px;gap:10px}.kz-actions{margin-left:auto}.kz-top{gap:10px}}
+@media(max-width:560px){.kz-pr{grid-template-columns:64px minmax(0,1fr)}.kz-ph{width:64px;height:64px}.kz-clock{font-size:22px;margin-left:auto}.kz-pct{font-size:32px}.kz-row .kz-btn{font-size:15px;padding:0 8px}.kz-stats{order:3;flex-basis:100%;font-size:13px;gap:10px}.kz-top{gap:10px}.kz-actions{order:2;flex-basis:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.kz-btn{white-space:normal;line-height:1.15;max-width:100%;padding-top:6px;padding-bottom:6px;overflow-wrap:break-word}.kz-actions .kz-btn{padding-left:10px;padding-right:10px}.kz-q>.kz-head b{white-space:normal}.kz-btn.ksm{white-space:nowrap}}
 .kz-q{display:grid;gap:10px}.kz-qi{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 .kz-qth{width:52px;height:52px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-size:24px;overflow:hidden}.kz-qth img{width:100%;height:100%;object-fit:cover}
 .kz-qtx b{display:block;font-size:16px}.kz-qtx span{font-size:13px;color:var(--mut)}.kz-qb{display:flex;gap:6px}.kz-qtx .kz-cama{display:block}.kz-qi3{grid-template-columns:52px minmax(0,1fr)}.kz-qi3 .kz-qb{grid-column:1/-1;justify-content:flex-end}.kz-side{display:grid;gap:14px;align-content:start;min-width:0}.kz-cama{color:var(--pri);font-weight:700;font-size:14px;margin-top:2px}.kz-cdots{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.kz-cd{min-height:44px;border-radius:12px;padding:0 12px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font-weight:700;font-size:15px;cursor:pointer;touch-action:manipulation}.kz-cd.done{background:#12a150;border-color:#12a150;color:#fff}.kz-cd.print{background:#5750f1;border-color:#5750f1;color:#fff}.ocama{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.ocama img{width:64px;height:64px;background:#fff;border-radius:8px;image-rendering:pixelated;cursor:pointer}.ocama .btns{flex-wrap:nowrap}@media(max-width:560px){.ocama{grid-template-columns:56px minmax(0,1fr)}.ocama img{width:56px;height:56px}.ocama .btns{grid-column:1/-1}}.o3pl{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.o3pl img,.ocimg{width:96px;height:96px;object-fit:contain;background:#fff;border-radius:8px;border:1px solid var(--line)}.ocimg{width:64px;height:64px;cursor:zoom-in}@media(max-width:560px){.ocimg{width:56px;height:56px}.o3pl{grid-template-columns:72px minmax(0,1fr)}.o3pl img{width:72px;height:72px}}.ocm0{width:64px;height:64px;border-radius:8px;background:#12a150;color:#fff;display:grid;place-items:center;font-size:28px;font-weight:700}@media(max-width:560px){.ocm0{width:56px;height:56px}}.cst{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;vertical-align:middle;background:var(--soft);color:var(--mute)}.cst.done{background:#12a150;color:#fff}.cst.print{background:#5750f1;color:#fff}.cst.hold,.kz-cd.hold{background:#fff4d6;border-color:#e0a100;color:#8a5a00}.osub{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px;padding:8px 10px;border-radius:10px;background:var(--soft)}.osub b{font-size:15px}.osub .btns{margin-left:auto}.kz-urg{background:#ef4b4b;color:#fff;font-size:11px;padding:2px 6px;border-radius:6px;vertical-align:middle}
@@ -4396,7 +4396,7 @@ function editUser(u){const isNew=!u;u=u||{name:'',username:'',role:'editor',acti
  const d=$('#delu');if(d)d.onclick=()=>confirmBox('¿Borrar el usuario @'+u.username+'?',async()=>{if(IN_ARTIFACT){if(u.role==='admin'&&S.appusers.filter(x=>x.role==='admin').length<=1){toast('Tiene que quedar al menos un administrador');return}await del('appusers',u.id);return}await api('DELETE','api/users/'+encodeURIComponent(u.id))})}
 
 /* ======================= AJUSTES ======================= */
-const WEB_VERSION='1.0.167';
+const WEB_VERSION='1.0.168';
 const appVersion=()=>(navigator.userAgent.match(/Taller3DPanelAndroid\/([\d.]+)/)||[])[1];
 const REPO_URL='https://github.com/iaonlineapps/taller3dpanel',APK_URL='app/Taller3DPanel.apk';
 /* La APK viaja con la web (public/app/): version.json dice cuál es la última. Si abres la web desde una app
@@ -4409,6 +4409,7 @@ async function appUpdateCheck(){const mine=appVersion();if(!mine)return;let v=''
 const webVer=()=>SRV.version||WEB_VERSION;
 /* Novedades de la web (las de la app Android van en android/NOVEDADES.md) */
 const NEWS=[
+ ['1.0.168',["📱 **Modo taller bien en el móvil.** Arriba, los botones **«↻ Actualizar»**, **«Imprimir archivo»**, **«+ Cola»** y **«Salir»** salían cortados y montados unos encima de otros en el móvil. Ahora se ponen **de dos en dos**, enteros y fáciles de pulsar, y las fichas de las impresoras ya no se salen de la pantalla en móviles estrechos. En el ordenador se ve igual que antes."]],
  ['1.0.167',["⌨️ **Las listas ya no tapan lo que escribes.** Al escribir el **cliente** de un pedido (y en cualquier casilla que te sugiere cosas: categoría, color, marca, caja antihumedad, trabajo actual…), la lista de sugerencias sale **pegada debajo de la casilla** y **siempre por encima del teclado** del móvil, así puedes seguir escribiendo. Según escribes se queda solo con los que coinciden (con o sin tildes) y marca en color lo que has escrito. Tócalo para elegirlo."]],
  ['1.0.166',["🖱️ **El ticket se mueve aparte.** En **Tickets**, en el ordenador, el ticket de la derecha con su **«Detalle de la venta»** tiene ahora **su propia barra**: pon el ratón encima y baja con la rueda para ver los nombres, las notas y **«📦 Ver pedido»**, sin tener que bajar la página entera hasta el final."]],
  ['1.0.165',["📋 **El ticket enseña lo que vendiste de verdad.** Al ver un ticket de un pedido cobrado sale debajo **«Detalle de la venta»**: cada pieza con su cantidad y su **nombre o detalle** (por ejemplo los nombres de cada ángel), las **notas del pedido** y el botón **«📦 Ver pedido»** que abre el pedido entero. También sale al pulsar **«Editar»**.","🔎 **Busca tickets por nombres y notas.** En **Tickets** y en el buscador de arriba puedes escribir un nombre (por ejemplo «Lucía») y salen los tickets de los pedidos que lo llevan. En la lista, debajo de las piezas, se ven los nombres en color.","📝 **Notas del ticket y pedido de esta venta.** En **«Editar»** puedes escribir **notas** en el ticket (solo para ti, no se imprimen) y, si un ticket antiguo no está enlazado a su pedido, elegirlo en **«Pedido de esta venta»** para ver sus nombres y notas."]],
