@@ -1,9 +1,9 @@
 {
- "versionCode": 32,
- "versionName": "0.1.31",
+ "versionCode": 35,
+ "versionName": "0.1.34",
  "apk": "TecnikPanelMovil.apk",
- "sha256": "966f966272d5bd36b88b997045a0e5b332402e5765f21790eb5d01f05621326d",
- "size": 976183,
- "notes_es": "💬 «Copiar todo» copia también todas las fotos, vídeos y audios de WhatsApp, y al final dice cuántos son.|📊 Resumen por partes (micro SD y memoria) y «Liberar» para hacer sitio en el móvil.",
- "notes_en": "💬 «Copy everything» also copies all WhatsApp photos, videos and audio, and tells you how many at the end.|📊 Summary per part (micro SD and storage) and «Free up» to make room on the phone."
+ "sha256": "3197995ff41a09c5b524921ac3a4309bbbcf8c92e1674d8ca4be90fbd444e8b5",
+ "size": 988471,
+ "notes_es": "🧪 Nuevo: «Probar pendrive o tarjeta SD». Velocidad de escritura y lectura (archivos grandes y trocitos de 4K) con su nota (clase 10, U3, A1, A2…).|🔍 Prueba de capacidad real: pilla las micro SD y pendrives falsos (pone 128 GB y tienen 8). No borra lo que tienen.|🧽 Desde la misma pantalla, botón para formatear la tarjeta en los ajustes de Android.|🧽 Nuevo: borrar la caché de todas las apps de una vez (navegadores incluidos), con un botón.|🌐 Lista de caché de todas las apps, con los navegadores primero.|🧺 Más basura encontrada: carpetas de caché, LOST.DIR y la papelera de la galería.|🏭 Apps de fábrica que no usas, para desactivarlas.|🔒 Nada se borra sin que lo confirmes.",
+ "notes_en": "🧪 New: «Test USB stick or SD card». Write and read speed (big files and 4K pieces) with its rating (class 10, U3, A1, A2…).|🔍 Real capacity test: catches fake micro SD cards and sticks (labelled 128 GB, really 8). Does not erase their contents.|🧽 From the same screen, a button to format the card in Android settings.|🧽 New: clear the cache of all apps at once (browsers included), with one button.|🌐 Cache list of all apps, browsers first.|🧺 More junk found: cache folders, LOST.DIR and the gallery trash.|🏭 Factory apps you do not use, to disable them.|🔒 Nothing is deleted without your confirmation."
 }
