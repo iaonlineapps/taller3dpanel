@@ -17,6 +17,16 @@ window.setLang=function(l){if(l!=='es'&&l!=='en')return;try{localStorage.setItem
  try{window.T3DApp&&T3DApp.setLang&&T3DApp.setLang(l)}catch(e){}
  if(l!==LANG){var u=location.href.replace(/([?&])lang=(es|en)&?/,'$1').replace(/[?&]$/,'');location.replace(u)}};
 var EN={
+"🧲 **Di qué es cada pieza: imán, llavero, chapa…** En «Editar pieza», al lado de la categoría, hay una casilla nueva: **«Qué es»**. Elige **Imán**, **Llavero**, **Chapa**… o escribe lo que quieras. La pieza sigue en su categoría (por ejemplo **Navidad**) y debajo pone **Imán**, así distingues dos piezas iguales. Se ve en **Piezas y stock**, en **Vender**, en los pedidos, al elegir pieza en las listas y en el **ticket**. También puedes buscar «imán».":"🧲 **Say what each part is: magnet, keyring, badge…** In «Edit part», next to the category, there is a new box: **«What it is»**. Pick **Magnet**, **Keyring**, **Badge**… or type anything. The part stays in its category (for example **Christmas**) with **Magnet** below, so you can tell two similar parts apart. It shows in **Parts and stock**, in **Sell**, in orders, when picking a part from a list and on the **receipt**. You can also search for it.",
+"Qué es (opcional)":"What it is (optional)",
+"Imán, llavero, chapa…":"Magnet, keyring, badge…",
+"«Qué es» sale debajo de la categoría, para distinguir dos piezas parecidas (por ejemplo, Navidad con imán y Navidad en llavero).":"«What it is» shows below the category, to tell similar parts apart (for example, Christmas magnet and Christmas keyring).",
+"Imán":"Magnet",
+"Chapa":"Badge",
+"Figura":"Figure",
+"Adorno":"Ornament",
+"Servilletero":"Napkin holder",
+"Abridor":"Bottle opener",
 "🔎 **Escribe para buscar en las listas.** Al abrir una lista larga (**clientes**, **pedidos**, **piezas y stock**, **bobinas**, **impresoras**, **categorías**…) sale arriba una casilla para escribir. Pon las primeras letras, el apellido, el piso («P5») o las iniciales («ag» = Ana Gómez) y se queda solo con los que coinciden. En el ordenador, **Intro** elige el primero. Va igual en el móvil. Las listas de pocas opciones siguen como siempre.":"🔎 **Type to search in lists.** When you open a long list (**customers**, **orders**, **parts and stock**, **spools**, **printers**, **categories**…) there is now a box at the top to type in. Enter the first letters, the surname, the flat («P5») or the initials («ag» = Ana Gómez) and only the matches stay. On a computer, **Enter** picks the first one. It works the same on phones. Short lists stay as they were.",
 "Escribe para buscar…":"Type to search…",
 "No hay ninguno que coincida":"No matches",
