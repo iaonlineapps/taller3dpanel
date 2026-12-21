@@ -119,6 +119,25 @@ Los dos incluyen sus trabajos con cliente y estado, **pagos a cuenta**, **fotos*
 
 ## Novedades recientes
 
+### Un archivo y una foto para cada color (1.0.171)
+
+- Si una pieza se vende en **varios colores** y cada uno tiene **su propio archivo** (por ejemplo una chapa), ya se suben todos en **la misma ficha**: en «Editar pieza» marca **«La vendo en varios colores»** y, debajo de cada color, pulsa **«Subir archivo de este color»**.
+- En **«Se imprime»** eliges si va **todo de ese color**, con una de tus bobinas o con los colores que trae el archivo.
+- Cada color lleva sus **gramos, horas y coste**. Se usan al **vender** y al **registrar la impresión** (se descuenta la bobina de ese color). En los pedidos puedes elegir el 3MF de cada color; si la nota de la pieza dice el color, se pone solo.
+- Cada color puede tener **su foto** y la **portada sale partida**, mitad y mitad (hasta 4 colores). En la ficha puedes ver cada foto por separado, y al vender sale la foto de cada color. Si prefieres la foto de siempre, cámbialo en «Portada de la pieza».
+- Si subiste el archivo de un color en «Archivo de la pieza», no hace falta subirlo otra vez: pulsa **«Usar el archivo que ya tiene la pieza»**.
+
+![Editar la pieza en el ordenador](docs/capturas/archivo-por-color/pc-es-1-editar.png)
+
+![La ficha, con la portada partida](docs/capturas/archivo-por-color/pc-es-2-ficha.png)
+
+| | | |
+|---|---|---|
+| ![Editar en el móvil](docs/capturas/archivo-por-color/movil-es-1-editar.png) | ![Ficha en el móvil](docs/capturas/archivo-por-color/movil-es-2-ficha.png) | ![In English](docs/capturas/archivo-por-color/movil-en-1-editar.png) |
+| Móvil: un archivo por color | Móvil: portada mitad y mitad | In English |
+
+**One file and one photo for each colour:** parts sold in several colours can now have a separate file for each colour, printed all in that colour, with one of your spools or with the colours in the file. Each colour has its own grams, hours and cost, used when selling and logging prints. Each colour can also have its own photo, and the cover is split between them.
+
 ### Escribe para buscar en las listas (1.0.170)
 
 - Al abrir una lista larga sale **arriba una casilla para escribir**, y según escribes se queda solo con los que coinciden. Ya no hay que bajar por toda la lista para encontrar a un cliente.
