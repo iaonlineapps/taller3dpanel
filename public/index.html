@@ -9,11 +9,11 @@
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="i18n.js?v=1.0.168"></script>
+<script src="i18n.js?v=1.0.169"></script>
 <script>window.T=window.T||(s=>s);window.TL=window.TL||(s=>s);window.T3D_LANG=window.T3D_LANG||'es';window.T3D_LOCALE=window.T3D_LOCALE||T3D_LOCALE;window.setLang=window.setLang||(()=>{})</script>
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/JsBarcode.all.min.js"></script>
-<script src="filcat.js?v=1.0.168"></script>
+<script src="filcat.js?v=1.0.169"></script>
 <script src="vendor/jsQR.js"></script>
 <style>
 /* VOICE: panel de gestión personal, limpio y tranquilo, cifras grandes y claras
@@ -177,6 +177,8 @@ tr.ck{cursor:pointer}tr.ck:hover td{background:var(--soft)}
 .ph2 .offb{position:absolute;bottom:8px;right:8px;height:30px;padding:0 10px;border-radius:999px;display:flex;align-items:center;background:var(--card);box-shadow:0 2px 8px rgba(0,0,0,.15);font-size:12px;font-weight:600;color:var(--mute);cursor:pointer;z-index:2}.ph2 .offb:hover{color:var(--ink)}.it.isoff .ph2>img,.it.isoff .ph2>svg{opacity:.45;filter:grayscale(1)}
 .ph2 .tag{position:absolute;top:10px;left:10px;box-shadow:0 2px 8px rgba(0,0,0,.12);background:var(--card)}
 .ph2 .ctag{position:absolute;top:10px;right:10px;left:auto;max-width:48%;overflow:hidden;text-overflow:ellipsis;background:var(--pri);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+/* En Vender va abajo: arriba, en tarjetas estrechas, se montaba con el stock y se cortaba */
+.pos .ph2 .ctag{top:auto;bottom:10px;max-width:calc(100% - 20px);white-space:normal;text-align:right;line-height:1.25;border-radius:12px}
 .ctag2{background:var(--pri);color:#fff;font-size:13px;padding:4px 11px}
 .it .bd{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
 .it b{font-weight:600;line-height:1.3}.it .mt{font-size:13px;color:var(--mute)}
@@ -197,7 +199,7 @@ tr.ck{cursor:pointer}tr.ck:hover td{background:var(--soft)}
 .last{background:color-mix(in srgb,var(--inc) 12%,var(--card));border:1px solid color-mix(in srgb,var(--inc) 30%,transparent);border-radius:12px;padding:10px 14px;font-size:14px;display:flex;justify-content:space-between;gap:10px}
 .filebtn{position:relative;overflow:hidden}.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .ticket{position:sticky;top:84px;display:flex;flex-direction:column;gap:14px}
-.lines{display:flex;flex-direction:column;max-height:36vh;overflow:auto}
+.lines{display:flex;flex-direction:column;max-height:36vh;overflow:auto;flex:none}
 .ln{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px dashed var(--line)}
 .ln .n{font-weight:600;font-size:14.5px}.ln .u{font-size:12.5px;color:var(--mute)}
 .qty{display:flex;align-items:center;background:var(--soft);border-radius:10px}
@@ -847,7 +849,7 @@ function vVender(){const list=filtered().filter(p=>!p.own);
  return `<div class="ph"><div><h1>Nueva venta</h1><div class="sub">Escanea o toca una pieza para añadirla al ticket</div></div><div class="btns"><button class="btn sf" id="quickp">+ Pieza rápida</button><button class="btn gh" id="quickc">+ Cliente nuevo</button></div></div>
  <div class="pos"><section style="display:flex;flex-direction:column;gap:14px">${scanBox()}
   <input id="q" placeholder="Buscar por nombre, categoría o código…" value="${esc(S.q)}" autocomplete="off">${catChips(catalog().filter(p=>!p.own))}
-  <div class="grid">${list.length?list.map(p=>{const off=(+p.stock||0)<=0&&!pastFree();return `<button class="it ${off?'off':''}" data-add="${esc(p.id)}" ${off?'disabled':''}><div class="ph2">${photo(p)}${stockTag(p)}</div><div class="bd"><b>${esc(p.name)}${dots(p)}</b><span class="mt">${esc(p.code||'')}</span><div class="pr"><span>${money(p.price)}</span><i class="plus" aria-hidden="true">+</i></div></div></button>`}).join(''):`<div class="card empty" style="grid-column:1/-1">No hay piezas para vender. Créalas en «Piezas y stock».</div>`}</div>
+  <div class="grid">${list.length?list.map(p=>{const off=(+p.stock||0)<=0&&!pastFree();return `<button class="it ${off?'off':''}" data-add="${esc(p.id)}" ${off?'disabled':''}><div class="ph2">${photo(p)}${stockTag(p)}<span class="tag ctag">${esc(p.cat||'Otros')}</span></div><div class="bd"><b>${esc(p.name)}${dots(p)}</b><span class="mt">${esc(p.code||'')}</span><div class="pr"><span>${money(p.price)}</span><i class="plus" aria-hidden="true">+</i></div></div></button>`}).join(''):`<div class="card empty" style="grid-column:1/-1">No hay piezas para vender. Créalas en «Piezas y stock».</div>`}</div>
  </section><aside class="card ticket" id="ticket">${ticket()}</aside></div>`}
 function saleDateBox(){const w=saleWhen();
  return `<div style="display:grid;gap:6px${w?';background:color-mix(in srgb,var(--warn) 12%,var(--card));border-radius:12px;padding:10px 12px':''}"><label>Fecha de la venta<div style="display:flex;gap:6px"><input type="datetime-local" id="sdate" value="${esc(w?S.sdate:dtLocal(Date.now()))}" max="${dtLocal(Date.now()+6e4)}" style="flex:1">${w?'<button type="button" class="btn gh" data-sdnow style="flex:none;padding:0 12px">Hoy</button>':''}</div></label>
@@ -859,7 +861,7 @@ function lineExtras(l,k){if(l.custom)return '';const ex=Array.isArray(l.comps)&&
 function ticket(){
  const tip=Math.max(0,+S.tip||0),tot=S.cart.reduce((s,l)=>s+l.qty*linePrice(l),0)+tip,units=S.cart.reduce((s,l)=>s+l.qty,0),cash=+S.cash||0,sc=sellC(),cut=cartCut();
  return `<div class="ch" style="margin:0"><div><h2>Ticket actual</h2><div class="note">${units} ${units===1?'unidad':'unidades'} · ${tnum(nextNum())}</div></div>${S.cart.length?'<button class="btn rd" id="clr" style="min-height:36px;padding:6px 12px">Vaciar</button>':''}</div>
- <div class="lines">${S.cart.length?S.cart.map((l,k)=>`<div class="ln"><div><div class="n">${esc(l.name)}${l.color?` ${vd(pidOf(l.id),l.color)} <small class="note">${esc(l.color)}</small>`:''}</div><div class="u">${money(linePrice(l))} c/u</div></div><div class="qty"><button data-dec="${esc(l.id)}"${l.color?` data-vc="${esc(l.color)}"`:''} aria-label="Quitar uno">−</button><span>${l.qty}</span><button data-inc="${esc(l.id)}"${l.color?` data-vc="${esc(l.color)}"`:''} aria-label="Añadir uno">+</button></div><div class="t">${money(l.qty*linePrice(l))}</div>${lineExtras(l,k)}</div>`).join(''):'<div class="empty">Escanea o toca una pieza</div>'}</div>
+ <div class="lines">${S.cart.length?S.cart.map((l,k)=>`<div class="ln"><div><div class="n">${esc(l.name)}${l.color?` ${vd(pidOf(l.id),l.color)} <small class="note">${esc(l.color)}</small>`:''}</div><div class="u">${l.cat?`<span>${esc(l.cat)}</span> · `:''}<span>${money(linePrice(l))} c/u</span></div></div><div class="qty"><button data-dec="${esc(l.id)}"${l.color?` data-vc="${esc(l.color)}"`:''} aria-label="Quitar uno">−</button><span>${l.qty}</span><button data-inc="${esc(l.id)}"${l.color?` data-vc="${esc(l.color)}"`:''} aria-label="Añadir uno">+</button></div><div class="t">${money(l.qty*linePrice(l))}</div>${lineExtras(l,k)}</div>`).join(''):'<div class="empty">Escanea o toca una pieza</div>'}</div>
  <div class="f2"><div style="display:grid;gap:5px"><span class="note" style="font-weight:500">Cliente</span><div style="display:flex;gap:6px"><select id="cust">${custOpts(S.cust)}</select><button type="button" class="btn sf" id="quickc2" style="padding:0 14px" aria-label="Nuevo cliente">+</button></div><div id="billbox">${billBox(S.customers.find(x=>x.id===S.cust))}</div></div>
  <label>Vendido por<select id="seller">${sel(S.seller,[['',S.cfg.owner||'Yo'],...S.collabs.map(c=>[c.id,c.name])])}</select></label></div>
  ${saleDateBox()}
@@ -4396,7 +4398,7 @@ function editUser(u){const isNew=!u;u=u||{name:'',username:'',role:'editor',acti
  const d=$('#delu');if(d)d.onclick=()=>confirmBox('¿Borrar el usuario @'+u.username+'?',async()=>{if(IN_ARTIFACT){if(u.role==='admin'&&S.appusers.filter(x=>x.role==='admin').length<=1){toast('Tiene que quedar al menos un administrador');return}await del('appusers',u.id);return}await api('DELETE','api/users/'+encodeURIComponent(u.id))})}
 
 /* ======================= AJUSTES ======================= */
-const WEB_VERSION='1.0.168';
+const WEB_VERSION='1.0.169';
 const appVersion=()=>(navigator.userAgent.match(/Taller3DPanelAndroid\/([\d.]+)/)||[])[1];
 const REPO_URL='https://github.com/iaonlineapps/taller3dpanel',APK_URL='app/Taller3DPanel.apk';
 /* La APK viaja con la web (public/app/): version.json dice cuál es la última. Si abres la web desde una app
@@ -4409,6 +4411,7 @@ async function appUpdateCheck(){const mine=appVersion();if(!mine)return;let v=''
 const webVer=()=>SRV.version||WEB_VERSION;
 /* Novedades de la web (las de la app Android van en android/NOVEDADES.md) */
 const NEWS=[
+ ['1.0.169',["🏷️ **En Vender ves qué es cada pieza.** Cada pieza lleva ahora su **categoría** (imán, llavero, chapa…) sobre la foto, como en **Piezas y stock**. Así distingues dos piezas con el mismo nombre sin cambiarles el título. También sale en cada línea del **ticket actual**, antes de cobrar. Y en el móvil, al abrir el ticket con varias cosas, las piezas ya no se quedan escondidas."]],
  ['1.0.168',["📱 **Modo taller bien en el móvil.** Arriba, los botones **«↻ Actualizar»**, **«Imprimir archivo»**, **«+ Cola»** y **«Salir»** salían cortados y montados unos encima de otros en el móvil. Ahora se ponen **de dos en dos**, enteros y fáciles de pulsar, y las fichas de las impresoras ya no se salen de la pantalla en móviles estrechos. En el ordenador se ve igual que antes."]],
  ['1.0.167',["⌨️ **Las listas ya no tapan lo que escribes.** Al escribir el **cliente** de un pedido (y en cualquier casilla que te sugiere cosas: categoría, color, marca, caja antihumedad, trabajo actual…), la lista de sugerencias sale **pegada debajo de la casilla** y **siempre por encima del teclado** del móvil, así puedes seguir escribiendo. Según escribes se queda solo con los que coinciden (con o sin tildes) y marca en color lo que has escrito. Tócalo para elegirlo."]],
  ['1.0.166',["🖱️ **El ticket se mueve aparte.** En **Tickets**, en el ordenador, el ticket de la derecha con su **«Detalle de la venta»** tiene ahora **su propia barra**: pon el ratón encima y baja con la rueda para ver los nombres, las notas y **«📦 Ver pedido»**, sin tener que bajar la página entera hasta el final."]],
