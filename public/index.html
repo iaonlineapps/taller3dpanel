@@ -9,11 +9,11 @@
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="i18n.js?v=1.0.169"></script>
+<script src="i18n.js?v=1.0.170"></script>
 <script>window.T=window.T||(s=>s);window.TL=window.TL||(s=>s);window.T3D_LANG=window.T3D_LANG||'es';window.T3D_LOCALE=window.T3D_LOCALE||T3D_LOCALE;window.setLang=window.setLang||(()=>{})</script>
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/JsBarcode.all.min.js"></script>
-<script src="filcat.js?v=1.0.169"></script>
+<script src="filcat.js?v=1.0.170"></script>
 <script src="vendor/jsQR.js"></script>
 <style>
 /* VOICE: panel de gestión personal, limpio y tranquilo, cifras grandes y claras
@@ -57,6 +57,16 @@ aside.side{background:var(--side);border-right:1px solid var(--line);position:st
 .res button{display:flex;gap:10px;align-items:center;width:100%;padding:9px 10px;border-radius:10px;text-align:left}
 .res button:hover,.res button.act{background:var(--soft)}
 .res small{color:var(--mute);margin-left:auto;font-size:12px}
+/* Listas desplegables largas con buscador */
+.sbk{position:fixed;inset:0;z-index:301;display:none}.sbk.on{display:block}
+.sbx{position:fixed;z-index:302;display:none;flex-direction:column;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 44px -14px rgba(10,15,40,.55);overflow:hidden}.sbx.on{display:flex}
+.sbx .sbq{flex:none;width:auto;margin:8px;min-height:44px;font-size:16px}
+.sbl{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 6px 6px}
+.sbl button{display:block;width:100%;text-align:left;padding:8px 12px;min-height:40px;border-radius:8px;font-size:15px;line-height:1.3;overflow-wrap:anywhere}
+.sbl button.sel{font-weight:600}.sbl button.sel::after{content:'✓';float:right;color:var(--pri);margin-left:8px}
+.sbl button:hover,.sbl button.act{background:var(--soft)}.sbl button.act{box-shadow:inset 3px 0 0 var(--pri)}.sbl button:disabled{opacity:.5}.sbl b{color:var(--pri);font-weight:700}
+.sbl small{display:block;color:var(--mute);font-size:12px}.sbg{padding:10px 12px 4px;font-size:12px;font-weight:700;color:var(--mute)}.sbn{padding:14px 12px;color:var(--mute)}
+@media(max-width:640px){.sbk.on{background:rgba(8,10,25,.45)}.sbl button{min-height:46px;font-size:16px}}
 /* Sugerencias al escribir (sustituyen al <datalist> del navegador, que en el móvil tapaba el teclado) */
 .acl{position:fixed;z-index:300;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 44px -14px rgba(10,15,40,.45);padding:4px;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:none}
 .acl button{display:block;width:100%;text-align:left;padding:9px 12px;min-height:40px;border-radius:8px;font-size:15px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -4398,7 +4408,7 @@ function editUser(u){const isNew=!u;u=u||{name:'',username:'',role:'editor',acti
  const d=$('#delu');if(d)d.onclick=()=>confirmBox('¿Borrar el usuario @'+u.username+'?',async()=>{if(IN_ARTIFACT){if(u.role==='admin'&&S.appusers.filter(x=>x.role==='admin').length<=1){toast('Tiene que quedar al menos un administrador');return}await del('appusers',u.id);return}await api('DELETE','api/users/'+encodeURIComponent(u.id))})}
 
 /* ======================= AJUSTES ======================= */
-const WEB_VERSION='1.0.169';
+const WEB_VERSION='1.0.170';
 const appVersion=()=>(navigator.userAgent.match(/Taller3DPanelAndroid\/([\d.]+)/)||[])[1];
 const REPO_URL='https://github.com/iaonlineapps/taller3dpanel',APK_URL='app/Taller3DPanel.apk';
 /* La APK viaja con la web (public/app/): version.json dice cuál es la última. Si abres la web desde una app
@@ -4411,6 +4421,7 @@ async function appUpdateCheck(){const mine=appVersion();if(!mine)return;let v=''
 const webVer=()=>SRV.version||WEB_VERSION;
 /* Novedades de la web (las de la app Android van en android/NOVEDADES.md) */
 const NEWS=[
+ ['1.0.170',["🔎 **Escribe para buscar en las listas.** Al abrir una lista larga (**clientes**, **pedidos**, **piezas y stock**, **bobinas**, **impresoras**, **categorías**…) sale arriba una casilla para escribir. Pon las primeras letras, el apellido, el piso («P5») o las iniciales («ag» = Ana Gómez) y se queda solo con los que coinciden. En el ordenador, **Intro** elige el primero. Va igual en el móvil. Las listas de pocas opciones siguen como siempre."]],
  ['1.0.169',["🏷️ **En Vender ves qué es cada pieza.** Cada pieza lleva ahora su **categoría** (imán, llavero, chapa…) sobre la foto, como en **Piezas y stock**. Así distingues dos piezas con el mismo nombre sin cambiarles el título. También sale en cada línea del **ticket actual**, antes de cobrar. Y en el móvil, al abrir el ticket con varias cosas, las piezas ya no se quedan escondidas."]],
  ['1.0.168',["📱 **Modo taller bien en el móvil.** Arriba, los botones **«↻ Actualizar»**, **«Imprimir archivo»**, **«+ Cola»** y **«Salir»** salían cortados y montados unos encima de otros en el móvil. Ahora se ponen **de dos en dos**, enteros y fáciles de pulsar, y las fichas de las impresoras ya no se salen de la pantalla en móviles estrechos. En el ordenador se ve igual que antes."]],
  ['1.0.167',["⌨️ **Las listas ya no tapan lo que escribes.** Al escribir el **cliente** de un pedido (y en cualquier casilla que te sugiere cosas: categoría, color, marca, caja antihumedad, trabajo actual…), la lista de sugerencias sale **pegada debajo de la casilla** y **siempre por encima del teclado** del móvil, así puedes seguir escribiendo. Según escribes se queda solo con los que coinciden (con o sin tildes) y marca en color lo que has escrito. Tócalo para elegirlo."]],
@@ -5009,6 +5020,61 @@ function subscribeAll(){
  box.addEventListener('click',e=>{const b=e.target.closest('[data-ack]');if(b){pick(+b.dataset.ack);if(cur&&matchMedia('(pointer:fine)').matches)cur.focus()}});
  if(window.visualViewport){visualViewport.addEventListener('resize',place);visualViewport.addEventListener('scroll',place)}
  addEventListener('resize',place);document.addEventListener('scroll',e=>{if(!box.contains(e.target))place()},true);
+})();
+/* Listas desplegables con buscador: las que tienen muchas opciones (clientes, pedidos, piezas, bobinas…) abren nuestra lista,
+   con una casilla para escribir arriba. El <select> sigue debajo y guarda el valor, así que el resto de la app no cambia.
+   Las listas cortas (menos de SB_MIN opciones) siguen siendo las del navegador. */
+(()=>{const SB_MIN=7,esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const fold=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ const back=document.createElement('div'),box=document.createElement('div');back.className='sbk';box.className='sbx';
+ box.innerHTML='<input type="text" class="sbq" role="combobox" aria-expanded="true" aria-controls="sbl" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"><div class="sbl" id="sbl" role="listbox"></div>';
+ document.body.append(back,box);const inp=box.firstChild,list=box.lastChild;
+ let cur=null,ops=[],shown=[],act=-1,byKey=false,timer=0,key='';
+ const is=s=>s&&s.tagName==='SELECT'&&!s.multiple&&!(s.size>1)&&!s.matches(':disabled')&&s.options.length>=SB_MIN;
+ const at=e=>e.target&&e.target.closest?e.target.closest('select'):null;
+ /* la pantalla se puede repintar con la lista abierta (llega un cambio de otro dispositivo): se busca el mismo desplegable en la nueva */
+ const keyOf=s=>s.id?'#'+CSS.escape(s.id):'select'+[...s.attributes].filter(a=>a.name==='name'||a.name.startsWith('data-')).map(a=>`[${a.name}="${CSS.escape(a.value)}"]`).join('');
+ const alive=()=>{if(cur&&!cur.isConnected){const n=key!=='select'?document.querySelectorAll(key):[];cur=n.length===1&&is(n[0])?n[0]:null}return !!cur&&cur.getClientRects().length>0};
+ const close=foc=>{if(!box.classList.contains('on'))return;clearInterval(timer);box.classList.remove('on');back.classList.remove('on');const s=cur;cur=null;list.innerHTML='';inp.blur();if(foc&&s&&s.isConnected)s.focus({preventScroll:true})};
+ const place=()=>{if(!box.classList.contains('on'))return;if(!alive()){close();return}
+  const vv=window.visualViewport,t0=vv?vv.offsetTop:0,l0=vv?vv.offsetLeft:0,vh=vv?vv.height:innerHeight,vw=vv?vv.width:innerWidth,st=box.style;
+  if(vw<=640){st.left=(l0+8)+'px';st.width=(vw-16)+'px';st.top=(t0+8)+'px';st.height=Math.min(vh-16,560)+'px';return}
+  const r=cur.getBoundingClientRect(),below=t0+vh-r.bottom-12,above=r.top-t0-12,w=Math.min(Math.max(r.width,320),vw-16),h=Math.min(420,64+ops.length*40,Math.max(below,above,200)),dn=below>=h||below>=above;
+  st.width=w+'px';st.left=Math.max(l0+8,Math.min(r.left,l0+vw-w-8))+'px';st.height=h+'px';st.top=Math.max(t0+8,Math.min(dn?r.bottom+4:r.top-4-h,t0+vh-h-8))+'px'};
+ /* 0: empieza así · 1: alguna palabra empieza así · 2: iniciales (ag = Ana Gómez) · 3: lo lleva dentro */
+ const rank=(o,q,ws)=>{if(o.f.startsWith(q))return 0;if(ws.every(w=>o.w.some(x=>x.startsWith(w))))return 1;if(q.length>1&&o.w.map(x=>x[0]).join('').startsWith(q.replace(/\s/g,'')))return 2;return ws.every(w=>o.f.includes(w))?3:-1};
+ const hl=(t,ws)=>{const cs=[...t],f=cs.map(fold),on=cs.map(()=>false),full=f.join('');const pos=[];f.forEach((c,i)=>{for(let k=0;k<c.length;k++)pos.push(i)});
+  for(const w of ws){let k=full.indexOf(w);while(k>0&&/[a-z0-9]/.test(full[k-1]))k=full.indexOf(w,k+1);if(k<0)k=full.indexOf(w);if(k>=0)for(let j=k;j<k+w.length;j++)on[pos[j]]=true}
+  return cs.map((c,i)=>on[i]?'<b>'+esc(c)+'</b>':esc(c)).join('').replace(/<\/b><b>/g,'')};
+ const mark=k=>{act=k;[...list.querySelectorAll('button')].forEach((b,i)=>{b.classList.toggle('act',i===k);if(i===k){b.scrollIntoView({block:'nearest'});inp.setAttribute('aria-activedescendant',b.id)}});if(k<0)inp.removeAttribute('aria-activedescendant')};
+ const paint=()=>{const q=fold(inp.value.trim()),ws=q.split(/\s+/).filter(Boolean);
+  if(!q)shown=ops.slice();else{const news=ops.filter(o=>o.v.startsWith('__'));shown=ops.filter(o=>!news.includes(o)).map(o=>({o,r:rank(o,q,ws)})).filter(x=>x.r>=0).sort((a,b)=>a.r-b.r).map(x=>x.o);shown.none=!shown.length;shown=Object.assign(shown.concat(news),{none:shown.none})}
+  let g='';list.innerHTML=(shown.none?`<div class="sbn">${esc(T('No hay ninguno que coincida'))}</div>`:'')+shown.map((o,k)=>{let h='';if(!q&&o.g!==g){g=o.g;if(g)h=`<div class="sbg">${esc(g)}</div>`}
+   return h+`<button type="button" tabindex="-1" role="option" id="sbo${k}" data-sbo="${k}" translate="no" aria-selected="${o.s}" class="${o.s?'sel':''}"${o.d?' disabled':''}>${q?hl(o.t,ws):esc(o.t)}${q&&o.g?`<small>${esc(o.g)}</small>`:''}</button>`}).join('');
+  list.scrollTop=0;if(q)mark(shown.none?-1:shown.findIndex(o=>!o.d));else{act=shown.findIndex(o=>o.s);const b=list.querySelector('.sel');if(b){b.classList.add('act');list.scrollTop=b.offsetTop-list.offsetTop-list.clientHeight/2+20}}};
+ const open=(s,q,k)=>{close();cur=s;key=keyOf(s);byKey=!!k;
+  ops=[...s.options].filter(o=>!o.hidden).map(o=>{const t=o.textContent.replace(/\s+/g,' ').trim(),f=fold(t);return{v:o.value,t,f,w:f.split(/[^a-z0-9]+/).filter(Boolean),g:o.parentNode.tagName==='OPTGROUP'?o.parentNode.label:'',s:o.selected,d:o.disabled||!!o.parentNode.disabled}});
+  inp.placeholder=T('Escribe para buscar…');inp.setAttribute('aria-label',inp.placeholder);inp.value=q||'';
+  back.classList.add('on');box.classList.add('on');place();paint();inp.focus({preventScroll:true});timer=setInterval(place,300)};
+ const pick=k=>{const o=shown[k];if(!o||o.d)return;if(!alive()){close();return}const s=cur,i=[...s.options].findIndex(x=>x.value===o.v&&x.textContent.replace(/\s+/g,' ').trim()===o.t),n=i>=0?i:[...s.options].findIndex(x=>x.value===o.v);
+  close(byKey);if(n<0||s.selectedIndex===n)return;s.selectedIndex=n;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))};
+ /* abrir: ratón, dedo o teclado */
+ let ts=null;
+ document.addEventListener('mousedown',e=>{const s=at(e);if(e.button===0&&is(s)){e.preventDefault();open(s)}},true);
+ document.addEventListener('touchstart',e=>{const s=at(e),t=e.touches[0];ts=e.touches.length===1&&is(s)?{s,x:t.clientX,y:t.clientY}:null},{capture:true,passive:true});
+ document.addEventListener('touchmove',e=>{const t=e.touches[0];if(ts&&Math.hypot(t.clientX-ts.x,t.clientY-ts.y)>10)ts=null},{capture:true,passive:true});
+ document.addEventListener('touchend',e=>{const t=ts;ts=null;if(t&&e.cancelable&&t.s.isConnected){e.preventDefault();open(t.s)}},{capture:true,passive:false});
+ document.addEventListener('keydown',e=>{if(e.target===inp){const n=shown.length;
+   if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const d=e.key==='ArrowDown'?1:-1;let k=act;for(let i=0;i<n;i++){k=k<0?(d>0?0:n-1):(k+d+n)%n;if(!shown[k].d)break}if(n)mark(k)}
+   else if(e.key==='Enter'){e.preventDefault();if(act>=0)pick(act)}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close(true)}else if(e.key==='Tab'){e.preventDefault();close(true)}return}
+  const s=e.target;if(!is(s)||e.ctrlKey||e.metaKey)return;
+  if(e.key===' '||e.key==='Enter'||e.key==='F4'||e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();open(s,'',true)}else if(e.key.length===1&&!e.altKey){e.preventDefault();open(s,e.key,true)}},true);
+ inp.addEventListener('input',e=>{e.stopPropagation();paint()});inp.addEventListener('change',e=>e.stopPropagation());
+ list.addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()});
+ list.addEventListener('click',e=>{const b=e.target.closest('[data-sbo]');if(b)pick(+b.dataset.sbo)});
+ back.addEventListener('click',()=>close());
+ addEventListener('popstate',()=>close());addEventListener('resize',place);document.addEventListener('scroll',e=>{if(!box.contains(e.target))place()},true);
+ if(window.visualViewport){visualViewport.addEventListener('resize',place);visualViewport.addEventListener('scroll',place)}
 })();
 </script>
 </body>

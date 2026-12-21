@@ -119,6 +119,23 @@ Los dos incluyen sus trabajos con cliente y estado, **pagos a cuenta**, **fotos*
 
 ## Novedades recientes
 
+### Escribe para buscar en las listas (1.0.170)
+
+- Al abrir una lista larga sale **arriba una casilla para escribir**, y según escribes se queda solo con los que coinciden. Ya no hay que bajar por toda la lista para encontrar a un cliente.
+- Vale en **toda la app**: clientes (Vender, tickets, presupuestos, servicios…), pedidos, piezas y stock, bobinas, impresoras, categorías, marcas… y también en las listas nuevas que se añadan.
+- Puedes poner las **primeras letras**, el **apellido**, el **piso** («P5») o las **iniciales** («ag» encuentra a Ana Gómez), con o sin tildes. Salen primero los que empiezan por lo que has escrito.
+- En el **ordenador**, las flechas mueven e **Intro** elige; si llegas a la lista con el tabulador, basta con empezar a escribir. En el **móvil**, la lista sale por encima del teclado.
+- Las listas de menos de 7 opciones siguen siendo las del navegador.
+
+![En el ordenador](docs/capturas/listas-buscar/pc-es-1-cliente.png)
+
+| | | |
+|---|---|---|
+| ![Lista de clientes](docs/capturas/listas-buscar/movil-es-1-lista.png) | ![Escribiendo](docs/capturas/listas-buscar/movil-es-2-escribiendo.png) | ![In English](docs/capturas/listas-buscar/movil-en-2-escribiendo.png) |
+| Móvil: al abrir «Cliente» | Móvil: escribiendo «ma» | In English |
+
+**Type to search in lists:** long dropdowns (customers, orders, parts and stock, spools, printers, categories…) now open with a search box at the top. Type the first letters, a surname or the initials, with or without accents; on a computer, Enter picks the first match. Lists with fewer than 7 options are unchanged.
+
 ### En Vender ves qué es cada pieza (1.0.169)
 
 - En **Vender**, cada pieza lleva su **categoría** (imán, llavero, chapa…) sobre la foto, como en **Piezas y stock**. Así distingues dos piezas con el mismo nombre sin cambiarles el título.
