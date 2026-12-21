@@ -1465,7 +1465,9 @@ function editProduct(id,pre={}){
  const vput=async(v,fl,has)=>{v.busy=true;v.st='Leyendo el archivo…';vdraw();let up=has||null;
   const tmp={color:v.color},rd=vread(tmp,fl).then(()=>true).catch(()=>false);
   try{if(!up)up=IN_ARTIFACT?{id:'',name:fl.name,size:fl.size}:await uploadFile(fl,pc=>vst(v,pc<100?'Subiendo… '+pc+' %':'Guardando…'));
-   const ok=await rd;for(const k of VARX0)delete v[k];Object.assign(v,{fileId:up.id||'',fileName:up.name,fileSize:up.size||0});if(ok){v.rd=tmp.rd;v.by=tmp.by}v.st=ok?'':'Archivo guardado';
+   /* ya está subido: se puede guardar aunque un archivo muy grande siga leyéndose */
+   for(const k of VARX0)delete v[k];Object.assign(v,{fileId:up.id||'',fileName:up.name,fileSize:up.size||0});v.busy=false;v.st='Leyendo el archivo…';if($('#fp')===f)vdraw();
+   const ok=await rd;if(v.fileId!==(up.id||'')||v.fileName!==up.name)return;if(ok){v.rd=tmp.rd;v.by=tmp.by}v.st=ok?'':'Archivo guardado';
    /* el 3MF de Bambu Studio trae un dibujo de la cama: vale de foto si aún no hay */if(!v.photo&&/\.3mf$/i.test(up.name)){const pl=await read3mfPlates(fl).catch(()=>[]);if(pl.length&&isPh(pl[0].img))vphSet(v,pl[0].img,false)}}
   catch(err){v.st='';toast(err.message||'No se pudo subir el archivo')}
   v.busy=false;if(!$('#vlist')||$('#fp')!==f)return;vmain(v);vdraw()};
