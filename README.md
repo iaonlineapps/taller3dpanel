@@ -119,6 +119,22 @@ Los dos incluyen sus trabajos con cliente y estado, **pagos a cuenta**, **fotos*
 
 ## Novedades recientes
 
+### En Vender ves qué es cada pieza (1.0.169)
+
+- En **Vender**, cada pieza lleva su **categoría** (imán, llavero, chapa…) sobre la foto, como en **Piezas y stock**. Así distingues dos piezas con el mismo nombre sin cambiarles el título.
+- Va abajo a la derecha de la foto para que se lea entera, también en el móvil, sin montarse con el stock.
+- La categoría sale también en cada línea del **ticket actual**, antes de cobrar.
+- **Arreglado:** en el móvil, al abrir el ticket, la lista de piezas se quedaba escondida si no cabía todo en la pantalla.
+
+![En el ordenador](docs/capturas/vender-categoria/pc-es-1-vender.png)
+
+| | | |
+|---|---|---|
+| ![Vender en el móvil](docs/capturas/vender-categoria/movil-es-1-vender.png) | ![Ticket en el móvil](docs/capturas/vender-categoria/movil-es-2-ticket.png) | ![In English](docs/capturas/vender-categoria/movil-en-1-vender.png) |
+| Móvil: Vender | Móvil: el ticket | In English |
+
+**Sell shows what each part is:** every part shows its category (magnet, keychain, badge…) on the photo and on each line of the current ticket, so two parts with the same name are easy to tell apart. Also fixed: on phones, the list of parts could stay hidden when opening the ticket.
+
 ### Modo taller bien en el móvil (1.0.168)
 
 - En el **Modo taller**, en el móvil, los botones de arriba (**«↻ Actualizar»**, **«Imprimir archivo»**, **«+ Cola»** y **«Salir»**) salían **cortados y montados unos encima de otros**. Ahora se ponen **de dos en dos**, enteros y fáciles de pulsar con el dedo.
