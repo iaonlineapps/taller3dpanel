@@ -9,11 +9,11 @@
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="i18n.js?v=1.0.172"></script>
+<script src="i18n.js?v=1.0.173"></script>
 <script>window.T=window.T||(s=>s);window.TL=window.TL||(s=>s);window.T3D_LANG=window.T3D_LANG||'es';window.T3D_LOCALE=window.T3D_LOCALE||T3D_LOCALE;window.setLang=window.setLang||(()=>{})</script>
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/JsBarcode.all.min.js"></script>
-<script src="filcat.js?v=1.0.172"></script>
+<script src="filcat.js?v=1.0.173"></script>
 <script src="vendor/jsQR.js"></script>
 <style>
 /* VOICE: panel de gestión personal, limpio y tranquilo, cifras grandes y claras
@@ -1374,12 +1374,16 @@ function editProduct(id,pre={}){
   <div class="btns" style="align-items:center"><span class="btn sf filebtn" id="p3dbtn">${ico('box')}<span id="p3dlbl">Subir archivo</span><input type="file" id="p3d" accept=".stl,.3mf,.step,.stp"></span><span class="note" id="p3dst" aria-live="polite"></span></div>
   <label>O un enlace (MakerWorld, Printables…) o una nota<input name="file" value="${esc(p.file)}" placeholder="https://…"></label></div>
  <div class="f2"><label>Horas / pieza<input name="hours" type="number" step="any" min="0" value="${esc(p.hours)}"></label><div></div></div>
- <div class="costbox" id="costbox"></div>
+ <div class="matbox" id="pcalc"><div class="mathd"><b>Calculadora de la pieza</b><span class="note">Coste y precio de la pieza entera, con sus gramos, horas e impresora.</span></div>
+  <div class="costbox" id="costbox"></div>
+  <div class="btns" style="align-items:center"><button type="button" class="btn sf" id="recalc">${ico('calc')} Calcular otra vez</button><button type="button" class="btn gh" id="reread" hidden>Volver a leer el archivo</button></div><div class="note" id="recst" aria-live="polite"></div></div>
  <div class="matbox"><div class="mathd"><b>Lleva también (anilla, chip NFC…)</b><span class="note">Lo que le pones a cada pieza y compras en packs. Se suma a su coste y, al venderla, se resta de su stock.</span></div>
   <div id="cmpl" style="display:grid;gap:6px"></div>
   <button type="button" class="btn sf" id="cmpadd" style="justify-self:start">+ Añadir extra</button><div class="note" id="cmpsum"></div></div>
  <label>Notas<textarea name="notes" rows="2">${esc(p.notes)}</textarea></label>
  <div class="acts">${id?'<button type="button" class="btn rd" id="delp">Borrar</button><button type="button" class="btn gh" data-dup="'+esc(id)+'" style="margin-right:auto">⧉ Duplicar</button>':''}<button type="button" class="btn gh" data-close>Cancelar</button><button class="btn" id="savep">Guardar</button></div></form>`,'big');
+ /* Una copia (o una pieza que viene de la Calculadora) trae el coste como «puesto a mano»: en cuanto cambias gramos, horas, filamento o impresora se calcula solo, salvo que lo escribas tú aquí */
+ let typed=false,inh=!!pre.dupOf;const autoC=()=>{inh=false;if(!id&&!typed)manual=false};
  const f=$('#fp');if(pre.dupOf)setTimeout(()=>{f.name.focus();f.name.select()},60);
  f.sol.onchange=()=>{$('#solbox').hidden=!f.sol.checked};f.cat.addEventListener('change',()=>{if(SOLRX.test(cslN(f.cat.value))&&!f.sol.checked){f.sol.checked=true;$('#solbox').hidden=false}});
  const spOpts=v=>`<option value="">Otro (lo escribo yo)</option>${S.spools.map(s=>`<option value="${esc(s.id)}" ${s.id===v?'selected':''}>${esc(spoolName(s))}${+s.priceKg?' · '+money(s.priceKg)+'/kg':''}</option>`).join('')}`;
@@ -1387,17 +1391,17 @@ function editProduct(id,pre={}){
  const paintMats=()=>{$('#matl').innerHTML=mats.map((m,i)=>`<div class="mrow">${sw(m)}<label class="mfil">${mats.length>1?'Color '+(i+1):'Filamento'}<select data-mi="${i}" data-mk="spool">${spOpts(m.spool)}</select></label><label class="mg">Gramos<input data-mi="${i}" data-mk="grams" type="number" step="any" min="0" inputmode="decimal" value="${esc(m.grams)}" placeholder="0"></label>${mats.length>1?`<button type="button" class="btn rd mdel" data-mdel="${i}" aria-label="Quitar este color">✕</button>`:''}
    ${m.spool?'':`<div class="mother"><label>Material${m._custom?`<input data-mi="${i}" data-mk="material" value="${esc(m.material)}" placeholder="Escribe el material">`:`<select data-mi="${i}" data-mk="material">${matOpts(m.material)}</select>`}</label><label>Color<input data-mi="${i}" data-mk="color" value="${esc(m.color)}"></label><label>Precio /kg<input data-mi="${i}" data-mk="priceKg" type="number" step="0.01" min="0" inputmode="decimal" value="${esc(m.priceKg)}" placeholder="${esc(num(spoolPk(m.material),2))}"></label></div>`}</div>`).join('');
   $('#matl').querySelectorAll('[data-mi]').forEach(el=>{const ev=el.tagName==='SELECT'?'onchange':'oninput';el[ev]=()=>{const m=mats[+el.dataset.mi];m[el.dataset.mk]=el.value;
-   if(el.dataset.mk==='material'&&el.value==='__otro'){m.material='';m._custom=true;paintMats();const n=$('#matl').querySelector(`input[data-mi="${el.dataset.mi}"][data-mk="material"]`);if(n)n.focus();return}if(el.dataset.mk==='color'){const d=el.closest('.mrow').querySelector('.msw');if(d)d.style.background=colorHex(m)||'transparent'}if(el.dataset.mk==='spool'){const sp=S.spools.find(s=>s.id===el.value);if(sp){m.material=sp.material||'';m.color=sp.color||'';m.priceKg=''}paintMats()}paintCost()}});
-  $('#matl').querySelectorAll('[data-mdel]').forEach(b=>b.onclick=()=>{mats.splice(+b.dataset.mdel,1);paintMats();paintCost()})};
+   if(el.dataset.mk==='material'&&el.value==='__otro'){m.material='';m._custom=true;paintMats();const n=$('#matl').querySelector(`input[data-mi="${el.dataset.mi}"][data-mk="material"]`);if(n)n.focus();return}if(el.dataset.mk==='color'){const d=el.closest('.mrow').querySelector('.msw');if(d)d.style.background=colorHex(m)||'transparent'}if(el.dataset.mk==='spool'){const sp=S.spools.find(s=>s.id===el.value);if(sp){m.material=sp.material||'';m.color=sp.color||'';m.priceKg=''}paintMats()}if(el.dataset.mk!=='color')autoC();paintCost()}});
+  $('#matl').querySelectorAll('[data-mdel]').forEach(b=>b.onclick=()=>{mats.splice(+b.dataset.mdel,1);autoC();paintMats();paintCost()})};
  let paintCost=()=>{const r=pieceCost(mats,f.hours.value,f.printer.value),g=mats.reduce((t,m)=>t+(+m.grams||0),0);
   const pd=$('#pdots');if(pd)pd.innerHTML=dots({mats})||'';
   if(!manual)f.cost.value=g||+f.hours.value?r.total.toFixed(2):'';
     $('#costbox').innerHTML=!g&&!+f.hours.value?`<span class="note">Pon los gramos (y las horas) y te calculo el coste solo.</span>`
    :`<div class="note"><b>Coste ${money(r.total)}</b> ${manual?'(has escrito otro a mano)':'(calculado solo)'}${g?' · '+num(g,1)+' g en total':''}${+f.hours.value?' · '+num(+f.hours.value,2)+' h':''}: filamento ${money(r.mat)} · luz ${money(r.energy)} · máquina ${money(r.wear)} · fallos ${money(r.fail)}</div>${mats.length>1?`<div class="note">${mats.map(m=>`<span style="white-space:nowrap"><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${esc(colorHex(m)||'transparent')};border:1px solid var(--line)"></i> ${esc(m.color||m.material||'')} ${num(+m.grams||0,1)} g · ${money((+m.grams||0)*matPk(m)/1000)}</span>`).join(' · ')}</div>`:''}
-   <div class="btns">${manual?'<button type="button" class="btn sf" id="costauto">Calcular el coste solo</button>':''}${r.price>0&&Math.abs(r.price-(+f.price.value||0))>0.004?`<button type="button" class="btn gh" id="useprice">Usar precio sugerido: ${money(r.price)}</button>`:''}</div>`;
-  const ca=$('#costauto');if(ca)ca.onclick=()=>{manual=false;paintCost()};const up=$('#useprice');if(up)up.onclick=()=>{f.price.value=r.price.toFixed(2);paintCost()}};
+   <div class="btns">${r.price>0&&Math.abs(r.price-(+f.price.value||0))>0.004?`<button type="button" class="btn gh" id="useprice">Usar precio sugerido: ${money(r.price)}</button>`:r.price>0?`<span class="note">Precio sugerido: ${money(r.price)} (es el que tiene)</span>`:''}</div>`;
+  const up=$('#useprice');if(up)up.onclick=()=>{f.price.value=r.price.toFixed(2);paintCost()}};
  $('#matadd').onclick=()=>{const last=mats[mats.length-1]||{};mats.push({spool:'',material:last.material||'PLA',color:'',grams:'',priceKg:''});paintMats();paintCost();const s=$('#matl').lastElementChild.querySelector('select');if(s)s.focus()};
- f.cost.oninput=()=>{manual=f.cost.value!=='';paintCost()};f.hours.oninput=()=>paintCost();f.printer.onchange=()=>paintCost();f.price.oninput=()=>paintCost();
+ f.cost.oninput=()=>{typed=manual=f.cost.value!=='';paintCost()};f.hours.oninput=()=>{autoC();paintCost()};f.printer.onchange=()=>{const i=inh;autoC();inh=i;paintCost()};f.price.oninput=()=>paintCost();
  let comps=compsOf(p).map(c=>({pid:c.pid,qty:+c.qty||1}));
  const resOpts=v=>`<option value="">${T('Elige…')}</option>${S.products.filter(x=>isRes(x)&&(!x.off||x.id===v)).sort((a,b)=>a.name.localeCompare(b.name)).map(x=>`<option value="${esc(x.id)}" ${x.id===v?'selected':''}>${esc(x.name)} · ${money3(x.cost)}/ud · ${num(x.stock)} ud</option>`).join('')}`;
  const paintComps=()=>{const box=$('#cmpl');if(!box)return;const has=S.products.some(isRes);
@@ -1424,25 +1428,27 @@ function editProduct(id,pre={}){
  const readPL=fl=>/\.3mf$/i.test(fl.name||'')?read3mfPlates(fl).then(pl=>{plFile=fl;plates=pl.length?pl:null;paintPL()}).catch(()=>{}):(plates=null,paintPL(),Promise.resolve());
  const paintPF=()=>{$('#p3dbox').innerHTML=pf?fileChip(pf,true):'';$('#p3dlbl').textContent=pf?'Cambiar archivo':'Subir archivo';const q=$('#p3dq');if(q)q.onclick=()=>{pf=null;plates=null;if(f.vars.checked){vfrom=vrows.find(v=>v.rd)||null;if(vfrom)vmain(vfrom)}paintPF()};paintPL();if(vdraw&&f.vars.checked)vdraw()};let vdraw=null;paintPF();
  if(pf&&pf.id&&!plates&&/\.3mf$/i.test(pf.name||''))fetch('api/files/'+encodeURIComponent(pf.id)).then(r=>r.ok?r.blob():Promise.reject()).then(bl=>readPL(new File([bl],pf.name))).catch(()=>{});
+ /* archivo de un solo color en una pieza con varios filamentos: el total nuevo se reparte como estaba */
+ const setG=g=>{const t=mats.reduce((a,m)=>a+(+m.grams||0),0);mats.forEach((m,i)=>{m.grams=+(t>0?g*(+m.grams||0)/t:i?0:g).toFixed(1)})};
  const runAn=(fl,sel)=>analyzeModel(fl,sel).then(m=>{const pr=fleet().find(x=>x.alias===f.printer.value)||fleet()[0]||PDEF;let how;
    if(m.sliced){const fil=(m.fil||[]).filter(x=>x.g>0),lc=v=>String(v||'').toLowerCase().slice(0,7);
     if(fil.length>1)mats=fil.map(x=>{const sp=S.spools.find(s=>lc(s.hex)===lc(x.color)&&(!x.type||String(s.material).toLowerCase()===x.type.toLowerCase()));return {spool:sp?sp.id:'',material:sp?sp.material:x.type,color:sp?sp.color:'',grams:+x.g.toFixed(1),priceKg:''}});
-    else if(mats.length===1)mats[0].grams=+m.grams.toFixed(1);
+    else setG(m.grams);
     f.hours.value=+m.hours.toFixed(2);how='exactos de Bambu Studio'}
    else if(m.filU&&m.filU.length>1){const t0=m.filU[0].type,e=estimate(m,pr,DENS[t0]||1.24,false),k=mcFrom(m,pr),ch=k.changes,pg=ch*(k.pg+k.tw);
     /* varios colores del 3MF: cada color con su bobina (si tienes una de ese color), sus gramos y su parte de la purga de los cambios de color */
     const cl=colsFromFil(m.filU.map(x=>({type:x.type,color:x.color,g:e.grams*x.share+pg*x.share})));
     mats=cl.map(x=>{const sp=x.spool&&S.spools.find(s=>s.id===x.spool);return {spool:sp?sp.id:'',material:sp?sp.material:(x.type||'PLA'),color:sp?sp.color:T(colName(x.color)||'')||x.color,grams:+(+x.g).toFixed(1),priceKg:''}});
     f.hours.value=+((e.hours||0)+ch*k.ps/3600).toFixed(2);how=T('{} colores del 3MF, con {} cambios de color').replace('{}',cl.length).replace('{}',ch)}
-   else{const e=estimate(m,pr,DENS[(mats[0]||{}).material]||1.24,false);if(mats.length===1)mats[0].grams=+e.grams.toFixed(1);if(e.hours)f.hours.value=+e.hours.toFixed(2);how='estimados con tu impresora'}
-   manual=false;paintMats();paintCost();return how}).catch(()=>null);
+   else{const e=estimate(m,pr,DENS[(mats[0]||{}).material]||1.24,false);setG(e.grams);if(e.hours)f.hours.value=+e.hours.toFixed(2);how='estimados con tu impresora'}
+   manual=typed=inh=false;paintMats();paintCost();return how}).catch(()=>null);
  $('#p3d').onchange=async e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;const st=$('#p3dst'),bt=$('#p3dbtn');
   if(!/\.(stl|3mf|step|stp)$/i.test(fl.name)){toast('Sube un archivo .stl, .3mf o .step');return}
   bt.classList.add('busy');st.textContent='Leyendo el archivo…';
   const an=runAn(fl);readPL(fl);
   let up=null;if(!IN_ARTIFACT){try{up=await uploadFile(fl,pc=>{st.textContent=pc<100?'Subiendo… '+pc+' %':'Guardando…'})}catch(err){bt.classList.remove('busy');st.textContent='';toast(err.message||'No se pudo subir el archivo');return}}
-  pf={...(up||{id:'',name:fl.name,size:fl.size}),_f:fl};paintPF();const how=await an;bt.classList.remove('busy');
-  st.textContent=how?'Gramos y horas rellenados ('+how+')':'Archivo guardado';if(!f.name.value.trim())f.name.value=fl.name.replace(/(\.gcode)?\.(stl|3mf|step|stp)$/i,'').replace(/[_-]+/g,' ')};
+  pf={...(up||{id:'',name:fl.name,size:fl.size}),_f:fl};paintPF();const how=await an;bt.classList.remove('busy');rdBtn();
+  st.textContent=how?'Gramos y horas rellenados ('+how+')':'Archivo guardado, pero no he podido leer sus gramos. Escríbelos a mano.';if(!f.name.value.trim())f.name.value=fl.name.replace(/(\.gcode)?\.(stl|3mf|step|stp)$/i,'').replace(/[_-]+/g,' ')};
  if(!id&&pf&&pf.id&&/\.(3mf|stl|step|stp)$/i.test(pf.name||'')&&!mats.some(m=>+m.grams>0)){const st=$('#p3dst');if(st)st.textContent='Leyendo el archivo…';
   fetch('api/files/'+encodeURIComponent(pf.id)).then(r=>r.ok?r.blob():Promise.reject()).then(bl=>runAn(new File([bl],pf.name))).then(how=>{const st=$('#p3dst');if(st)st.textContent=how?'Gramos y horas rellenados ('+how+')':''}).catch(()=>{const st=$('#p3dst');if(st)st.textContent=''})}
  $('#pfile').onchange=async e=>{const fl=e.target.files[0];if(!fl)return;try{ph=await shrink(fl);paintCover()}catch(_){toast('No se pudo leer la foto')}};
@@ -1465,7 +1471,8 @@ function editProduct(id,pre={}){
  f.vars.onchange=()=>{const on=f.vars.checked;$('#vbox').hidden=!on;$('#p3dvh').hidden=!on;f.stock.disabled=on;if(on&&!vrows.length){vrows=[{color:'',stock:Math.max(0,Math.round(+f.stock.value||0))},{color:'',stock:0}]}if(on)vdraw();else paintCover()};
  if(hasVars(p))vdraw();
  /* la ficha necesita un coste general: si la pieza no tiene archivo ni gramos propios, se queda con los del primer color que tenga archivo */
- const vmain=v=>{if(pf||!v.rd||(vfrom?vfrom!==v:mats.some(m=>+m.grams>0)||+f.hours.value>0))return;vfrom=v;const x=vcalc(v);mats=x.ms.map(m=>({...m}));f.hours.value=x.h||'';paintMats();paintCost()};
+ const vmain=v=>{if(pf||!v.rd||(vfrom?vfrom!==v:!inh&&(mats.some(m=>+m.grams>0)||+f.hours.value>0)))return;vuse(v)};
+ const vuse=v=>{vfrom=v;const x=vcalc(v);mats=x.ms.map(m=>({...m}));f.hours.value=x.h||'';autoC();paintMats();paintCost()};
  if(!pf){const v=vrows.find(v=>v.rd);if(v&&Math.abs(vcalc(v).g-(+p.grams||0))<.06)vfrom=v}
  const vst=(v,t)=>{v.st=t;const e=$('#vlist')&&$('#vlist').querySelector(`[data-vst="${vrows.indexOf(v)}"]`);if(e)e.textContent=t};
  /* leer el archivo de un color: varios colores dentro = se respetan; uno solo = todo del color de la fila (con su bobina si solo hay una así) */
@@ -1480,7 +1487,7 @@ function editProduct(id,pre={}){
    const ok=await rd;if(v.fileId!==(up.id||'')||v.fileName!==up.name)return;if(ok){v.rd=tmp.rd;v.by=tmp.by}v.st=ok?'':'Archivo guardado';
    /* el 3MF de Bambu Studio trae un dibujo de la cama: vale de foto si aún no hay */if(!v.photo&&/\.3mf$/i.test(up.name)){const pl=await read3mfPlates(fl).catch(()=>[]);if(pl.length&&isPh(pl[0].img))vphSet(v,pl[0].img,false)}}
   catch(err){v.st='';toast(err.message||'No se pudo subir el archivo')}
-  v.busy=false;if(!$('#vlist')||$('#fp')!==f)return;vmain(v);vdraw()};
+  v.busy=false;if(!$('#vlist')||$('#fp')!==f)return;vmain(v);vdraw();rdBtn()};
  $('#vadd').onclick=()=>{vrows.push({color:'',stock:0});vdraw();const l=$('#vlist').querySelectorAll('[data-vcn]');l[l.length-1].focus()};
  $('#vlist').addEventListener('input',e=>{const t=e.target;if(t.dataset.vcn){const k=+t.dataset.vcn,v=vrows[k];v.color=t.value;const b=$('#vlist').querySelector(`[data-vby="${k}"]`);if(b){b.options[0].textContent=T('Todo en {}').replace('{}',v.color.trim()||T('este color'));$('#vlist').querySelector(`[data-vinf="${k}"]`).innerHTML=vinfo(v)}}if(t.dataset.vcs){vrows[+t.dataset.vcs].stock=Math.max(0,Math.round(+t.value||0));f.stock.value=vrows.reduce((a,v)=>a+(+v.stock||0),0)}});
  $('#vlist').addEventListener('change',e=>{const t=e.target,d=t.dataset;
@@ -1492,6 +1499,20 @@ function editProduct(id,pre={}){
   if(d.vphx!=null){delete vrows[+d.vphx].photo;vdraw();return}
   if(d.vfx!=null){const v=vrows[+d.vfx];for(const k of VARX0)delete v[k];v.st='';vdraw();return}
   const v=vrows[+d.vfp],pf0=pf;b.disabled=true;try{const fl=pf0._f||await fetch('api/files/'+encodeURIComponent(pf0.id)).then(r=>r.ok?r.blob():Promise.reject()).then(bl=>new File([bl],pf0.name));await vput(v,fl,pf0)}catch(_){b.disabled=false;toast('No se pudo leer el archivo')}});
+ /* Calculadora de la pieza: «Calcular otra vez» usa los gramos y horas que hay puestos (si no hay, los lee del archivo); «Volver a leer el archivo» los saca otra vez de él */
+ const has3=()=>pf&&(pf.id||pf._f)&&/\.(stl|3mf|step|stp)$/i.test(pf.name||''),vrd=()=>f.vars.checked&&vrows.find(v=>v.rd)||null,hasG=()=>mats.some(m=>+m.grams>0)||+f.hours.value>0;
+ const rst=t=>{const e=$('#recst');if(e)e.textContent=t},rdBtn=()=>{const b=$('#reread');if(b)b.hidden=!((has3()||vrd())&&hasG())};
+ const reread=async()=>{const v=vrd();if(!has3()&&v){vuse(v);manual=typed=false;paintCost();return true}
+  const bs=[$('#recalc'),$('#reread')];bs.forEach(b=>{b.disabled=true});rst('Leyendo el archivo…');let how=null;
+  try{const fl=pf._f||await fetch('api/files/'+encodeURIComponent(pf.id)).then(r=>r.ok?r.blob():Promise.reject()).then(bl=>new File([bl],pf.name)),on=plates?plates.filter(x=>!x.off):[];
+   how=await runAn(fl,plates&&on.length<plates.length?on.map(x=>String(x.index)):null)}catch(_){}
+  bs.forEach(b=>{b.disabled=false});return !!how};
+ const recDone=ok=>rst(ok?T('Calculado: coste {}').replace('{}',money(+f.cost.value||0)):T('No he podido leer los gramos del archivo. Escríbelos en «Filamentos de la pieza».'));
+ $('#recalc').onclick=async()=>{if(hasG()){manual=typed=false;paintCost();recDone(true);return}
+  if(has3()||vrd()){recDone(await reread());return}
+  rst('Pon los gramos y las horas, o sube el archivo de la pieza, y te lo calculo.');const g=$('#matl [data-mk="grams"]');if(g)g.focus()};
+ $('#reread').onclick=async()=>recDone(await reread());
+ {const pc1=paintCost;paintCost=()=>{pc1();rst('');rdBtn()}}rdBtn();
  f.onsubmit=async e=>{e.preventDefault();if(f.vars.checked&&vrows.some(v=>v.busy)){toast('Espera a que termine de subir el archivo');return}$('#savep').disabled=true;
   const vOn=f.vars.checked,vl=[];if(vOn){for(const v of vrows){const c=String(v.color||'').trim();if(c&&!vl.some(x=>x.color.toLowerCase()===c.toLowerCase())){const x={color:c,stock:Math.max(0,Math.round(+v.stock||0))};if(isPh(v.photo))x.photo=v.photo;if(v.fileName){Object.assign(x,{fileId:v.fileId||'',fileName:v.fileName,fileSize:v.fileSize||0});if(v.rd){const y=vcalc({...v,color:c}),ms=matsSave(y.ms);Object.assign(x,{rd:v.rd,by:v.by||'',mats:ms.mats,grams:ms.grams,hours:y.h,...(manual?{}:{cost:y.c})})}}vl.push(x)}}
    if(!vl.length){toast('Escribe al menos un color');$('#savep').disabled=false;return}}
@@ -4477,7 +4498,7 @@ function editUser(u){const isNew=!u;u=u||{name:'',username:'',role:'editor',acti
  const d=$('#delu');if(d)d.onclick=()=>confirmBox('¿Borrar el usuario @'+u.username+'?',async()=>{if(IN_ARTIFACT){if(u.role==='admin'&&S.appusers.filter(x=>x.role==='admin').length<=1){toast('Tiene que quedar al menos un administrador');return}await del('appusers',u.id);return}await api('DELETE','api/users/'+encodeURIComponent(u.id))})}
 
 /* ======================= AJUSTES ======================= */
-const WEB_VERSION='1.0.172';
+const WEB_VERSION='1.0.173';
 const appVersion=()=>(navigator.userAgent.match(/Taller3DPanelAndroid\/([\d.]+)/)||[])[1];
 const REPO_URL='https://github.com/iaonlineapps/taller3dpanel',APK_URL='app/Taller3DPanel.apk';
 /* La APK viaja con la web (public/app/): version.json dice cuál es la última. Si abres la web desde una app
@@ -4490,6 +4511,7 @@ async function appUpdateCheck(){const mine=appVersion();if(!mine)return;let v=''
 const webVer=()=>SRV.version||WEB_VERSION;
 /* Novedades de la web (las de la app Android van en android/NOVEDADES.md) */
 const NEWS=[
+ ['1.0.173',["🧮 **La calculadora vuelve a funcionar al duplicar una pieza.** Al duplicar, el coste se quedaba fijo aunque cambiaras los gramos, las horas o el archivo. Ahora **se calcula solo** con lo que cambies. En la ficha hay un apartado nuevo, **«Calculadora de la pieza»**, con el coste y el precio sugerido de la pieza entera y dos botones: **«Calcular otra vez»** y **«Volver a leer el archivo»**. También funciona al subir el archivo de un color o un archivo nuevo en una pieza de dos colores."]],
  ['1.0.172',["🧲 **Di qué es cada pieza: imán, llavero, chapa…** En «Editar pieza», al lado de la categoría, hay una casilla nueva: **«Qué es»**. Elige **Imán**, **Llavero**, **Chapa**… o escribe lo que quieras. La pieza sigue en su categoría (por ejemplo **Navidad**) y debajo pone **Imán**, así distingues dos piezas iguales. Se ve en **Piezas y stock**, en **Vender**, en los pedidos, al elegir pieza en las listas y en el **ticket**. También puedes buscar «imán»."]],
  ['1.0.171',["📁 **Un archivo para cada color.** Si una pieza la vendes en varios colores y cada uno tiene su archivo (por ejemplo una chapa), ahora subes **los dos en la misma ficha**: en «Editar pieza» marca **«La vendo en varios colores»** y debajo de cada color pulsa **«Subir archivo de este color»**. Luego eliges si se imprime **todo de ese color**, con una bobina tuya o con los colores que trae el archivo. Cada color lleva sus **gramos, horas y coste**, y se usan al vender y al registrar la impresión. Además, cada color puede tener **su foto**: la **portada** sale partida, mitad y mitad, y en la ficha puedes ver cada foto por separado."]],
  ['1.0.170',["🔎 **Escribe para buscar en las listas.** Al abrir una lista larga (**clientes**, **pedidos**, **piezas y stock**, **bobinas**, **impresoras**, **categorías**…) sale arriba una casilla para escribir. Pon las primeras letras, el apellido, el piso («P5») o las iniciales («ag» = Ana Gómez) y se queda solo con los que coinciden. En el ordenador, **Intro** elige el primero. Va igual en el móvil. Las listas de pocas opciones siguen como siempre."]],

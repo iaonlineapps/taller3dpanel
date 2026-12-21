@@ -119,6 +119,23 @@ Los dos incluyen sus trabajos con cliente y estado, **pagos a cuenta**, **fotos*
 
 ## Novedades recientes
 
+### La calculadora, también al duplicar una pieza (1.0.173)
+
+- Al **duplicar** una pieza, el coste se quedaba fijo aunque cambiaras los gramos, las horas o el archivo. Ahora **se calcula solo** con lo que cambies. Si escribes tú el coste, se respeta.
+- La ficha tiene un apartado nuevo, **«Calculadora de la pieza»**, con el **coste** y el **precio sugerido** de la pieza entera.
+- **«Calcular otra vez»** usa los gramos y las horas que hay puestos (si no hay, los lee del archivo). **«Volver a leer el archivo»** los saca otra vez del STL, 3MF o STEP guardado.
+- En una copia, subir el **archivo de un color** actualiza también el cálculo de la pieza entera. Y si subes un archivo de un solo color a una pieza de **dos colores**, los gramos nuevos se reparten en la misma proporción.
+- Las piezas que ya tienes no cambian hasta que las edites.
+
+![La calculadora al duplicar, en el ordenador](docs/capturas/calculadora-duplicar/pc-es-1-duplicar.png)
+
+| | |
+|---|---|
+| ![Móvil](docs/capturas/calculadora-duplicar/movil-es-1-duplicar.png) | ![In English](docs/capturas/calculadora-duplicar/movil-en-1-duplicar.png) |
+| Móvil: calculadora de la pieza | In English |
+
+**The calculator, also when duplicating a part:** a duplicated part now works out its cost from any change to grams, hours, filament, printer or file. The new **«Part calculator»** section shows the cost and suggested price, with **«Calculate again»** and **«Read the file again»**. A cost you type yourself is kept.
+
 ### Di qué es cada pieza: imán, llavero, chapa… (1.0.172)
 
 - En **«Editar pieza»**, al lado de la categoría, hay una casilla nueva: **«Qué es»**. Elige **Imán**, **Llavero**, **Chapa**… o escribe lo que quieras.

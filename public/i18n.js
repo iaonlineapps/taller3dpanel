@@ -17,6 +17,16 @@ window.setLang=function(l){if(l!=='es'&&l!=='en')return;try{localStorage.setItem
  try{window.T3DApp&&T3DApp.setLang&&T3DApp.setLang(l)}catch(e){}
  if(l!==LANG){var u=location.href.replace(/([?&])lang=(es|en)&?/,'$1').replace(/[?&]$/,'');location.replace(u)}};
 var EN={
+"🧮 **La calculadora vuelve a funcionar al duplicar una pieza.** Al duplicar, el coste se quedaba fijo aunque cambiaras los gramos, las horas o el archivo. Ahora **se calcula solo** con lo que cambies. En la ficha hay un apartado nuevo, **«Calculadora de la pieza»**, con el coste y el precio sugerido de la pieza entera y dos botones: **«Calcular otra vez»** y **«Volver a leer el archivo»**. También funciona al subir el archivo de un color o un archivo nuevo en una pieza de dos colores.":"🧮 **The calculator works again when you duplicate a part.** After duplicating, the cost stayed fixed even if you changed the grams, the hours or the file. Now it **works itself out** from whatever you change. The part form has a new section, **«Part calculator»**, with the cost and suggested price of the whole part and two buttons: **«Calculate again»** and **«Read the file again»**. It also works when you upload the file for one colour, or a new file on a two-colour part.",
+"Calculadora de la pieza":"Part calculator",
+"Coste y precio de la pieza entera, con sus gramos, horas e impresora.":"Cost and price of the whole part, from its grams, hours and printer.",
+"Calcular otra vez":"Calculate again",
+"Volver a leer el archivo":"Read the file again",
+"Precio sugerido: {} (es el que tiene)":"Suggested price: {} (already set)",
+"Archivo guardado, pero no he podido leer sus gramos. Escríbelos a mano.":"File saved, but I couldn't read its grams. Type them in.",
+"Calculado: coste {}":"Calculated: cost {}",
+"No he podido leer los gramos del archivo. Escríbelos en «Filamentos de la pieza».":"I couldn't read the grams from the file. Type them in «Filaments of the part».",
+"Pon los gramos y las horas, o sube el archivo de la pieza, y te lo calculo.":"Enter the grams and hours, or upload the part's file, and I'll work it out.",
 "🧲 **Di qué es cada pieza: imán, llavero, chapa…** En «Editar pieza», al lado de la categoría, hay una casilla nueva: **«Qué es»**. Elige **Imán**, **Llavero**, **Chapa**… o escribe lo que quieras. La pieza sigue en su categoría (por ejemplo **Navidad**) y debajo pone **Imán**, así distingues dos piezas iguales. Se ve en **Piezas y stock**, en **Vender**, en los pedidos, al elegir pieza en las listas y en el **ticket**. También puedes buscar «imán».":"🧲 **Say what each part is: magnet, keyring, badge…** In «Edit part», next to the category, there is a new box: **«What it is»**. Pick **Magnet**, **Keyring**, **Badge**… or type anything. The part stays in its category (for example **Christmas**) with **Magnet** below, so you can tell two similar parts apart. It shows in **Parts and stock**, in **Sell**, in orders, when picking a part from a list and on the **receipt**. You can also search for it.",
 "Qué es (opcional)":"What it is (optional)",
 "Imán, llavero, chapa…":"Magnet, keyring, badge…",
