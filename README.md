@@ -119,6 +119,25 @@ Los dos incluyen sus trabajos con cliente y estado, **pagos a cuenta**, **fotos*
 
 ## Novedades recientes
 
+### Di qué es cada pieza: imán, llavero, chapa… (1.0.172)
+
+- En **«Editar pieza»**, al lado de la categoría, hay una casilla nueva: **«Qué es»**. Elige **Imán**, **Llavero**, **Chapa**… o escribe lo que quieras.
+- La pieza **sigue en su categoría** (por ejemplo, Navidad) y debajo pone lo que es. Así distingues dos piezas parecidas sin cambiarles el nombre.
+- Se ve en **Piezas y stock** (galería, lista y ficha), en **Vender**, en el **ticket**, en los **pedidos** y en las listas para elegir pieza.
+- También puedes **buscar** por ello: escribe «imán» y salen todos los imanes.
+- Es opcional: las piezas sin rellenar se ven como siempre, y los tickets ya hechos no cambian.
+
+![Piezas y stock en el ordenador](docs/capturas/que-es/pc-es-1-piezas.png)
+
+![Vender en el ordenador](docs/capturas/que-es/pc-es-2-vender.png)
+
+| | | |
+|---|---|---|
+| ![Editar la pieza](docs/capturas/que-es/movil-es-1-editar.png) | ![Piezas y stock](docs/capturas/que-es/movil-es-2-piezas.png) | ![In English](docs/capturas/que-es/movil-en-2-piezas.png) |
+| Móvil: la casilla «Qué es» | Móvil: Navidad · Imán | In English |
+
+**Say what each part is:** the new optional **«What it is»** box in «Edit part» (magnet, keyring, badge or your own text) shows below the category in Parts and stock, Sell, orders, part lists and the receipt, and you can search by it. Parts keep their category; existing receipts don't change.
+
 ### Un archivo y una foto para cada color (1.0.171)
 
 - Si una pieza se vende en **varios colores** y cada uno tiene **su propio archivo** (por ejemplo una chapa), ya se suben todos en **la misma ficha**: en «Editar pieza» marca **«La vendo en varios colores»** y, debajo de cada color, pulsa **«Subir archivo de este color»**.
