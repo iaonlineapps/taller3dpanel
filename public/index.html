@@ -9,11 +9,11 @@
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="i18n.js?v=1.0.174"></script>
+<script src="i18n.js?v=1.0.175"></script>
 <script>window.T=window.T||(s=>s);window.TL=window.TL||(s=>s);window.T3D_LANG=window.T3D_LANG||'es';window.T3D_LOCALE=window.T3D_LOCALE||T3D_LOCALE;window.setLang=window.setLang||(()=>{})</script>
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/JsBarcode.all.min.js"></script>
-<script src="filcat.js?v=1.0.174"></script>
+<script src="filcat.js?v=1.0.175"></script>
 <script src="vendor/jsQR.js"></script>
 <style>
 /* VOICE: panel de gestión personal, limpio y tranquilo, cifras grandes y claras
@@ -1424,10 +1424,11 @@ function editProduct(id,pre={}){
   return `<div class="mtip note"><span>${esc(T(o.length?'¿Cuál es? {}':'No tienes ninguna bobina que encaje con: {}').replace('{}',w))}</span>${o.map(s=>`<button type="button" class="btn sf" data-mpick="${i}:${esc(s.id)}" style="min-height:32px;padding:4px 10px;font-size:12.5px">${esc(spoolName(s))}${+s.priceKg>0?' · '+money(s.priceKg)+'/kg':''}</button>`).join('')}</div>`};
  const setSp=(m,sp,auto)=>{Object.assign(m,{spool:sp.id,material:sp.material||'',color:sp.color||'',priceKg:'',_auto:auto,_need:null})};
  const matX=(x,g)=>({spool:'',material:x.type||'PLA',color:T(colName(x.color)||'')||x.color||'',grams:+(+g).toFixed(1),priceKg:'',k:filKey(x),_fil:x});
- const tryPick=(m,x,used)=>{const q=pickSpool(x,used);if(q.sp){setSp(m,q.sp,true);used.push(q.sp.id)}else if(x&&(x.color||x.name)){m._need=q.opts.map(s=>s.id);m._fil=x}return !!q.sp};
+ const tryPick=(m,x,used)=>{const q=pickSpool(x,used);if(q.sp){setSp(m,q.sp,true);used.push(q.sp.id)}else if(x&&(x.color||x.name)){m._need=q.opts.map(s=>s.id);m._fil=x}return !!q.sp};let exM=null;
  /* varios filamentos del archivo: se respetan las bobinas (o precios) que ya habías puesto; el resto se intenta emparejar */
  const toMats=(fil,re)=>{const old=mats,used=[],own=m=>m.spool||+m.priceKg>0,same=old.length===fil.length;
-  const l=fil.map((x,i)=>{const m=matX(x,x.g),o=old.find(q=>q.k&&q.k===m.k&&own(q))||(same&&own(old[i])&&!old[i].k&&(re||(old[i].spool&&S.spools.some(s=>s.id===old[i].spool&&spFit(x,s))))?old[i]:null);if(o){Object.assign(m,{spool:o.spool||'',material:o.material,color:o.color,priceKg:o.priceKg,_auto:o._auto});if(o.spool)used.push(o.spool);m._ok=1}return m});
+  const fits=x=>same?null:old.filter(q=>q.spool&&!used.includes(q.spool)).map(q=>({q,f:spFit(x,S.spools.find(s=>s.id===q.spool)||{})})).filter(y=>y.f).sort((a,b)=>b.f.score-a.f.score).map(y=>y.q)[0];
+  const l=fil.map((x,i)=>{const m=matX(x,x.g),o=old.find(q=>q.k&&q.k===m.k&&own(q))||fits(x)||(same&&own(old[i])&&!old[i].k&&(re||(old[i].spool&&S.spools.some(s=>s.id===old[i].spool&&spFit(x,s))))?old[i]:null);if(o){Object.assign(m,{spool:o.spool||'',material:o.material,color:o.color,priceKg:o.priceKg,_auto:o._auto});if(o.spool)used.push(o.spool);m._ok=1}return m});
   l.forEach(m=>{if(!m._ok)tryPick(m,m._fil,used);delete m._ok});mats=l};
  const own1=(x)=>{const m=mats[0];if(mats.length!==1||!x||m.spool||+m.priceKg>0)return;m.k=filKey(x);const hand=m.color&&!m._fil;if(!hand&&x.type)Object.assign(m,{material:x.type,color:T(colName(x.color)||'')||''});tryPick(m,hand?{type:m.material,color:colorHex(m)}:x,[])};
  /* «Calcular otra vez»: a los filamentos sin bobina ni precio se les busca la suya, por el archivo o por el material y color escritos */
@@ -1436,7 +1437,7 @@ function editProduct(id,pre={}){
   const used=mats.map(m=>m.spool).filter(Boolean);mats.forEach((m,i)=>{if(!need.includes(m))return;const h=colorHex(m),x=fil&&fil.length===mats.length&&(m.k||!m.color)?fil[i]:h&&h!=='transparent'?{type:m.material,color:h}:null;if(x)tryPick(m,x,used)});paintMats()};
  const filOf=m=>m.sliced?groupFil(m.fil):m.filU&&m.filU.length>1?m.filU.map(x=>({...x})):m.one?[m.one]:null;
  const paintMats=()=>{$('#matl').innerHTML=mats.map((m,i)=>`<div class="mrow">${sw(m)}<label class="mfil">${mats.length>1?'Color '+(i+1):'Filamento'}<select data-mi="${i}" data-mk="spool">${spOpts(m.spool)}</select></label><label class="mg">Gramos<input data-mi="${i}" data-mk="grams" type="number" step="any" min="0" inputmode="decimal" value="${esc(m.grams)}" placeholder="0"></label>${mats.length>1?`<button type="button" class="btn rd mdel" data-mdel="${i}" aria-label="Quitar este color">✕</button>`:''}
-   ${m.spool?'':`<div class="mother"><label>Material${m._custom?`<input data-mi="${i}" data-mk="material" value="${esc(m.material)}" placeholder="Escribe el material">`:`<select data-mi="${i}" data-mk="material">${matOpts(m.material)}</select>`}</label><label>Color<input data-mi="${i}" data-mk="color" value="${esc(m.color)}"></label><label>Precio /kg<input data-mi="${i}" data-mk="priceKg" type="number" step="0.01" min="0" inputmode="decimal" value="${esc(m.priceKg)}" placeholder="${esc(num(spoolPk(m.material),2))}"></label></div>`}${mtip(m,i)}</div>`).join('');paintPu();
+   ${m.spool?'':`<div class="mother"><label>Material${m._custom?`<input data-mi="${i}" data-mk="material" value="${esc(m.material)}" placeholder="Escribe el material">`:`<select data-mi="${i}" data-mk="material">${matOpts(m.material)}</select>`}</label><label>Color<input data-mi="${i}" data-mk="color" value="${esc(m.color)}"></label><label>Precio /kg<input data-mi="${i}" data-mk="priceKg" type="number" step="0.01" min="0" inputmode="decimal" value="${esc(m.priceKg)}" placeholder="${esc(num(spoolPk(m.material),2))}"></label></div>`}${mtip(m,i)}</div>`).join('')+exNote(exM);paintPu();
   $('#matl').querySelectorAll('[data-mi]').forEach(el=>{const ev=el.tagName==='SELECT'?'onchange':'oninput';el[ev]=()=>{const m=mats[+el.dataset.mi];m[el.dataset.mk]=el.value;
    if(el.dataset.mk==='material'&&el.value==='__otro'){m.material='';m._custom=true;paintMats();const n=$('#matl').querySelector(`input[data-mi="${el.dataset.mi}"][data-mk="material"]`);if(n)n.focus();return}if(el.dataset.mk==='color'){const d=el.closest('.mrow').querySelector('.msw');if(d)d.style.background=colorHex(m)||'transparent'}if(el.dataset.mk==='spool'){m._auto=false;m._need=null;const sp=S.spools.find(s=>s.id===el.value);if(sp){m.material=sp.material||'';m.color=sp.color||'';m.priceKg=''}paintMats()}if(el.dataset.mk!=='color')autoC();paintCost()}});
   $('#matl').querySelectorAll('[data-mpick]').forEach(b=>b.onclick=()=>{const [i,k]=b.dataset.mpick.split(':'),sp=S.spools.find(s=>s.id===k);if(!sp)return;setSp(mats[+i],sp,false);autoC();if(!typed)manual=false;paintMats();paintCost()});
@@ -1488,18 +1489,20 @@ function editProduct(id,pre={}){
   try{let fl=plFile;if(!fl&&pf&&pf.id){const r=await fetch('api/files/'+encodeURIComponent(pf.id));if(!r.ok)throw 0;fl=plFile=new File([await r.blob()],pf.name)}if(!fl)throw 0;
    const on=plates.filter(y=>!y.off);const how=await runAn(fl,on.length<plates.length?on.map(y=>String(y.index)):null,true);if(st)st.textContent=how?(on.length===1?T('Gramos y horas de 1 cama ({})').replace('{}',how):T('Gramos y horas de {} camas ({})').replace('{}',on.length).replace('{}',how)):''}catch(_){if(st)st.textContent=T('No he podido volver a leer el 3MF')}});
  const readPL=fl=>/\.3mf$/i.test(fl.name||'')?read3mfPlates(fl).then(pl=>{plFile=fl;plates=pl.length?pl:null;paintPL()}).catch(()=>{}):(plates=null,paintPL(),Promise.resolve());
- const paintPF=()=>{$('#p3dbox').innerHTML=pf?fileChip(pf,true):'';$('#p3dlbl').textContent=pf?'Cambiar archivo':'Subir archivo';const q=$('#p3dq');if(q)q.onclick=()=>{pf=null;plates=null;if(f.vars.checked){vfrom=vrows.find(v=>v.rd)||null;if(vfrom)vmain(vfrom)}paintPF()};paintPL();if(vdraw&&f.vars.checked)vdraw()};let vdraw=null;paintPF();
+ const paintPF=()=>{$('#p3dbox').innerHTML=pf?fileChip(pf,true):'';$('#p3dlbl').textContent=pf?'Cambiar archivo':'Subir archivo';const q=$('#p3dq');if(q)q.onclick=()=>{pf=null;plates=null;exM=null;paintMats();if(f.vars.checked){vfrom=vrows.find(v=>v.rd)||null;if(vfrom)vmain(vfrom)}paintPF()};paintPL();if(vdraw&&f.vars.checked)vdraw()};let vdraw=null;paintPF();
  if(pf&&pf.id&&!plates&&/\.3mf$/i.test(pf.name||''))fetch('api/files/'+encodeURIComponent(pf.id)).then(r=>r.ok?r.blob():Promise.reject()).then(bl=>readPL(new File([bl],pf.name))).catch(()=>{});
  /* archivo de un solo color en una pieza con varios filamentos: el total nuevo se reparte como estaba */
  const setG=g=>{const t=mats.reduce((a,m)=>a+(+m.grams||0),0);mats.forEach((m,i)=>{m.grams=+(t>0?g*(+m.grams||0)/t:i?0:g).toFixed(1)})};
- const runAn=(fl,sel,re)=>analyzeModel(fl,sel).then(m=>{const pr=fleet().find(x=>x.alias===f.printer.value)||fleet()[0]||PDEF;let how;const man=pu&&pu.man?+pu.ch||0:0;lastFil=filOf(m);
-   if(m.sliced){const fil=groupFil(m.fil);if(fil.length>1)toMats(fil,re);else{setG(m.grams);own1(fil[0])}
+ const runAn=(fl,sel,re)=>analyzeModel(fl,sel).then(m=>{const pr=fleet().find(x=>x.alias===f.printer.value)||fleet()[0]||PDEF;let how;const man=pu&&pu.man?+pu.ch||0:0;lastFil=filOf(m);exM=m;
+   /* el archivo dice que la pieza lleva un solo filamento: los demás sobran (salvo que tenga una pausa o un cambio de color a mano) */
+   const solo=mats.length>1&&!m.manCh;
+   if(m.sliced){const fil=groupFil(m.fil);if(fil.length>1||(solo&&fil.length))toMats(fil,re);else{setG(m.grams);own1(fil[0])}
     pu={src:'sliced'};f.hours.value=+m.hours.toFixed(2);how='exactos de Bambu Studio'}
    else if(m.filU&&m.filU.length>1){const t0=m.filU[0].type,e=estimate(m,pr,DENS[t0]||1.24,false),k=mcFrom(m,pr),ch=re&&man?man:k.changes,gc=+(k.pg+k.tw).toFixed(3),pg=ch*gc;
     /* varios colores del 3MF: cada color con su bobina (si tienes una de ese color), sus gramos y su parte de la purga de los cambios de color */
     toMats(m.filU.map(x=>({...x,g:(e.grams+pg)*x.share})),re);pu={ch,gc,sc:k.ps,src:'est',...(re&&man?{man:true}:{})};
     f.hours.value=+((e.hours||0)+ch*k.ps/3600).toFixed(2);how=T('{} colores del 3MF, con {} cambios de color').replace('{}',mats.length).replace('{}',ch)}
-   else{if(m.one)own1(m.one);const e=estimate(m,pr,DENS[(mats[0]||{}).material]||1.24,false);setG(e.grams);if(e.hours)f.hours.value=+e.hours.toFixed(2);
+   else{if(m.one&&solo)toMats([{...m.one,g:0}],re);else if(m.one)own1(m.one);const e=estimate(m,pr,DENS[(mats[0]||{}).material]||1.24,false);setG(e.grams);if(e.hours)f.hours.value=+e.hours.toFixed(2);
     pu={...puDef(),src:'est',...(man?{man:true}:{})};if(mats.length>1)setCh(Math.max(man,mats.length-1));how='estimados con tu impresora'}
    manual=typed=inh=false;paintMats();paintCost();return how}).catch(()=>null);
  $('#p3d').onchange=async e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;const st=$('#p3dst'),bt=$('#p3dbtn');
@@ -1636,6 +1639,9 @@ document.addEventListener('contextmenu',e=>{const pid=ctxPid(e.target);if(!pid||
  document.addEventListener('touchmove',e=>{const t=e.touches[0];if(lp&&Math.hypot(t.clientX-lp.x,t.clientY-lp.y)>10)clearTimeout(lt)},{passive:true});['touchend','touchcancel'].forEach(n=>document.addEventListener(n,()=>clearTimeout(lt),{passive:true}))}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ctxm')){e.stopPropagation();closeCtx()}},true);
 addEventListener('scroll',closeCtx,true);addEventListener('resize',closeCtx);
+/* «El archivo tiene 6 filamentos en su lista, pero la pieza solo usa 2» */
+const exNote=m=>{if(!m||m.manCh||!m.exf||!m.exf.length)return '';const l=[...new Set(m.exf.map(x=>[x.type,T(colName(x.color)||'')].filter(Boolean).join(' ')))];
+ return `<div class="note">${esc(T(m.exU===1?'El archivo tiene {} filamentos en su lista, pero la pieza solo usa 1.':'El archivo tiene {} filamentos en su lista, pero la pieza solo usa {}.').replace('{}',m.exN).replace('{}',m.exU))} ${esc(T('No cuento: {}').replace('{}',l.join(', ')))}</div>`};
 function matsSave(mats){const l=mats.map(m=>{const sp=m.spool&&S.spools.find(s=>s.id===m.spool);return {spool:sp?sp.id:'',material:String(sp?sp.material:m.material||'').trim(),color:String(sp?sp.color:m.color||'').trim(),grams:+m.grams||0,priceKg:sp?0:(+m.priceKg||0),...(m.k?{k:m.k}:{})}}).filter(m=>m.grams||m.material||m.color||m.spool);
  const u=a=>[...new Set(a.filter(Boolean))].join(' + ');return {mats:l,material:u(l.map(m=>m.material)),color:u(l.map(m=>m.color)),grams:+l.reduce((t,m)=>t+m.grams,0).toFixed(1)}}
 const matsText=p=>Array.isArray(p.mats)&&p.mats.length>1?p.mats.map(m=>[m.material,m.color].filter(Boolean).join(' ')+(m.grams?` (${num(m.grams)} g)`:'')).join(' + '):[p.material,p.color].filter(Boolean).join(' · ');
@@ -1810,7 +1816,7 @@ function vFilamentos(){
  ${em.length?`<h3 style="margin:6px 0 0">Agotadas (${em.length})</h3><div style="${G}">${em.map(s=>spCard(s,'empty')).join('')}</div>`:''}
  ${spBalance()}
  ${spLog()}`
- :'<div class="card empty">Añade tus bobinas desde el catálogo (Bambu Lab, Prusament, Smart Materials 3D, Winkle, Elegoo, eSun, SainSmart…) o leyendo su código de barras.</div>'}`}
+ :'<div class="card empty">Añade tus bobinas desde el catálogo (Bambu Lab, Prusament, Smart Materials 3D, Sakata 3D, Winkle, Elegoo, eSun, SainSmart…) o leyendo su código de barras.</div>'}`}
 const spBrands=cur=>{const l=[...new Set([...FBRANDS,...TARAS.map(t=>t[1]),...S.spools.map(s=>s.brand)].filter(b=>b&&b!=='Genérico'))].sort((a,b)=>a.localeCompare(b,'es'));if(cur&&cur!=='Genérico'&&!l.includes(cur))l.unshift(cur);return l};
 const spLines=brand=>{const l=FCAT.filter(x=>x.brand===brand);return l.length?l:FCAT.filter(x=>x.brand==='Genérico')};
 /* Fotos oficiales de la web de cada marca: la del color si la hay, si no la de la línea. Shopify da miniaturas con ?width=.
@@ -1824,10 +1830,10 @@ let _catPics=null;const catPics=()=>_catPics||(_catPics=new Set(FCAT.flatMap(f=>
    tipo parecido (o el material) y color por nombre (también en español) o por el tono más cercano */
 const bNorm=t=>String(t||'').toLowerCase().replace(/[^a-z0-9]+/g,'');
 const lNorm=t=>String(t||'').toLowerCase().replace(/™|®/g,'').replace(/\bmate\b/g,'matte').replace(/\bseda\b/g,'silk').replace(/[^a-z0-9+]+/g,' ').trim();
-const ES_COL={negro:'black',blanco:'white',rojo:'red',azul:'blue',verde:'green',amarillo:'yellow',gris:'grey',naranja:'orange',rosa:'pink',morado:'purple',lila:'lilac',violeta:'violet',marron:'brown',marrón:'brown',dorado:'gold',oro:'gold',plata:'silver',plateado:'silver',transparente:'clear',natural:'natural',beige:'beige',cian:'cyan',turquesa:'turquoise',granate:'burgundy',bronce:'bronze',cobre:'copper',piel:'skin',crema:'cream',oliva:'olive',celeste:'sky blue',fucsia:'fuchsia',magenta:'magenta',menta:'mint',marfil:'ivory',caqui:'khaki'};
+const ES_COL={rubi:'ruby',rubí:'ruby',esmeralda:'emerald',zafiro:'sapphire',cobalto:'cobalt',antracita:'antracite',berenjena:'aubergine',negro:'black',blanco:'white',rojo:'red',azul:'blue',verde:'green',amarillo:'yellow',gris:'grey',naranja:'orange',rosa:'pink',morado:'purple',lila:'lilac',violeta:'violet',marron:'brown',marrón:'brown',dorado:'gold',oro:'gold',plata:'silver',plateado:'silver',transparente:'clear',natural:'natural',beige:'beige',cian:'cyan',turquesa:'turquoise',granate:'burgundy',bronce:'bronze',cobre:'copper',piel:'skin',crema:'cream',oliva:'olive',celeste:'sky blue',fucsia:'fuchsia',magenta:'magenta',menta:'mint',marfil:'ivory',caqui:'khaki'};
 const cWords=t=>{let k=cNorm(t).replace(/\bgray\b/g,'grey');Object.entries(ES_COL).forEach(([e,n])=>{k=k.replace(new RegExp('(^| )'+e+'( |$)','g'),'$1'+n+'$2')});return k.replace(/\b(oscuro)\b/,'dark').replace(/\b(claro)\b/,'light').trim()};
 /* Marcas escritas de otra forma (o abreviadas) → la del catálogo */
-const BR_ALIAS={bambu:'Bambu Lab',bambulab:'Bambu Lab',bbl:'Bambu Lab',prusa:'Prusament',prusament:'Prusament',smartmaterials:'Smart Materials 3D',smartmaterials3d:'Smart Materials 3D',sm3d:'Smart Materials 3D',smartfil:'Smart Materials 3D',esun:'eSun',esun3d:'eSun',jake:'3DJake','3djake':'3DJake',jake3d:'3DJake',polymaker:'Polymaker',polyterra:'Polymaker',polylite:'Polymaker',creality:'Creality',elegoo:'Elegoo',eryone:'Eryone',sunlu:'Sunlu',overture:'Overture',anycubic:'Anycubic',geeetech:'Geeetech',kingroon:'Kingroon',tinmorry:'Tinmorry',flashforge:'FlashForge',sainsmart:'SainSmart',kexcelled:'Kexcelled',winkle:'Winkle',extrudr:'Extrudr',formfutura:'Formfutura',easyfil:'Formfutura'};
+const BR_ALIAS={bambu:'Bambu Lab',bambulab:'Bambu Lab',bbl:'Bambu Lab',prusa:'Prusament',prusament:'Prusament',smartmaterials:'Smart Materials 3D',smartmaterials3d:'Smart Materials 3D',sm3d:'Smart Materials 3D',smartfil:'Smart Materials 3D',smartfit:'Smart Materials 3D',smartfill:'Smart Materials 3D',sakata:'Sakata 3D',sakata3d:'Sakata 3D',esun:'eSun',esun3d:'eSun',jake:'3DJake','3djake':'3DJake',jake3d:'3DJake',polymaker:'Polymaker',polyterra:'Polymaker',polylite:'Polymaker',creality:'Creality',elegoo:'Elegoo',eryone:'Eryone',sunlu:'Sunlu',overture:'Overture',anycubic:'Anycubic',geeetech:'Geeetech',kingroon:'Kingroon',tinmorry:'Tinmorry',flashforge:'FlashForge',sainsmart:'SainSmart',kexcelled:'Kexcelled',winkle:'Winkle',extrudr:'Extrudr',formfutura:'Formfutura',easyfil:'Formfutura'};
 const catBrands=()=>[...new Set(FCAT.map(x=>x.brand))].filter(b=>b!=='Genérico');
 /* Marca de la bobina: la escrita (aunque vaya distinta) o, si no hay, la que salga en el tipo, las notas o el enlace */
 function spBrandOf(s){const all=catBrands(),bb=bNorm(s.brand);
@@ -1838,8 +1844,8 @@ function spBrandOf(s){const all=catBrands(),bb=bNorm(s.brand);
  return {brand:''}}
 /* Color de la bobina en una línea del catálogo: por nombre (también en español) o por el tono más cercano */
 function catCol(f,name,hex){const cl=f.colors||[],k=cWords(name);let c=k?cl.find(x=>cWords(x[0])===k):null;
- /* Nombre parecido: todas las palabras de uno están en el otro («Galaxy Black» ↔ «Prusa Galaxy Black»); gana el que menos sobra */
- if(!c&&k){const kw=k.split(' ');let bd=1e9;cl.forEach(x=>{const aw=cWords(x[0]).split(' ').filter(Boolean);if(!aw.length)return;const ina=kw.every(w=>aw.includes(w)),ink=aw.every(w=>kw.includes(w));if(ina||ink){const d=Math.abs(aw.length-kw.length);if(d<bd){bd=d;c=x}}})}
+ /* Nombre parecido: todas las palabras de uno están en el otro («Galaxy Black» ↔ «Prusa Galaxy Black»); gana el que menos sobra y, si empatan («Azul» ↔ «Signal blue» y «Light blue»), el de tono más parecido */
+ if(!c&&k){const kw=k.split(' ');const hs=hexRGB(hex);let bd=1e9;cl.forEach(x=>{const aw=cWords(x[0]).split(' ').filter(Boolean);if(!aw.length)return;const ina=kw.every(w=>aw.includes(w)),ink=aw.every(w=>kw.includes(w));if(ina||ink){const r=hs&&hexRGB(String(x[1]).split('/')[0]),d=Math.abs(aw.length-kw.length)+(r?Math.hypot(r[0]-hs[0],r[1]-hs[1],r[2]-hs[2])/1000:0);if(d<bd){bd=d;c=x}}})}
  if(!c){const h=hexRGB(hex);if(h&&String(hex).toLowerCase()!=='#5750f1'){let bd=1e9;cl.forEach(x=>{const r=hexRGB(String(x[1]).split('/')[0]);if(r){const d=Math.hypot(r[0]-h[0],r[1]-h[1],r[2]-h[2]);if(d<bd){bd=d;c=x}}});if(bd>60)c=null}}return c}
 /* Foto de la bobina: solo la de SU color. La de la línea solo si la línea tiene un único color (si no, sería de otro color) */
 const catPic=(f,c)=>(c&&c[2])||((f.colors||[]).length<=1?f.img||'':'');
@@ -1922,7 +1928,7 @@ function editSpool(id,pre={}){const s=Object.assign({brand:'',line:'',material:'
  const f=$('#fs');
  const brandV=()=>f.brand.value==='__otra'?f.brandx.value.trim():f.brand.value,lineV=()=>f.line.value==='__otra'?f.linex.value.trim():f.line.value;
  const bxv=()=>f.wIn.value==='box'?(+f.boxW.value||0):f.wIn.value==='dry'?(+f.dryW.value||0):0;
- let weighed=0;const dens=()=>{const fl=fcatFind(brandV(),lineV());return fl?fl.density:(DENS[f.material.value]||+s.density||1.24)};
+ let weighed=0;const dens=()=>{const fl=fcatFind(brandV(),lineV());return fl&&fl.density?fl.density:(DENS[f.material.value]||+s.density||1.24)};
  const stk=()=>{const o={left:+f.left.value||0,size:+f.size.value||1000,closed:+f.closed.value||0,started:f.started.checked};$('#stk').innerHTML=`En total: ${spStockHTML(o)} · <b>${num(spTotal(o)/1000,2)} kg</b>`};
  const tinfo=()=>{const bt=brandTaras(brandV());$('#sptb').innerHTML=new Set(bt.map(t=>t[4])).size>1?`<span class="note" style="width:100%">${esc(brandV())} vende carrete de plástico y de cartón. ¿Cuál es el tuyo?</span>`+bt.map(t=>`<button type="button" class="btn ${t[0]===f.tareKey.value?'sf':'gh'}" data-tk="${t[0]}">${t[4]==='c'?'Cartón':'Plástico'} · ${t[5]?'':'≈'}${t[3]} g</button>`).join(''):'';$('#sptb').querySelectorAll('[data-tk]').forEach(b=>b.onclick=()=>{f.tareKey.value=b.dataset.tk;f.tareKey.onchange()});const t=taraBy(f.tareKey.value);if(t&&t[0]==='smart-master'){$('#tinfo').innerHTML='Las Refill vienen sin carrete: el rollo va montado en el Smart MasterSpool. Pesa tu MasterSpool vacío una vez y escribe su peso en «Carrete vacío». Si pesas el rollo suelto, elige «Sin carrete».';return}$('#tinfo').innerHTML=t&&t[3]!=null&&t[0]!=='cero'?`${t[4]?esc(SPT[t[4]][0].toUpperCase()+SPT[t[4]].slice(1))+' · ':''}vacío pesa ${t[3]} g · ${t[5]?'dato de la marca (SpoolmanDB)':'aproximado: si puedes, pesa un carrete vacío y escríbelo'}`:''};
  const wpaint=()=>{const g=+f.left.value||0,size=+f.size.value||1000,d=dens(),dia=+f.diameter.value||1.75,gross=f.gross.value,bx=bxv();
@@ -1940,7 +1946,7 @@ function editSpool(id,pre={}){const s=Object.assign({brand:'',line:'',material:'
  f.dryName.oninput=()=>{const w=dryFor(f.dryName.value);if(w&&!(+f.dryW.value>0)){f.dryW.value=w;wcalc()}};lshow();wshow();
  f.brand.onchange=()=>{f.brandx.style.display=f.brand.value==='__otra'?'':'none';if(f.brand.value==='__otra')f.brandx.focus();const cur=lineV();f.line.innerHTML=lnOpts(brandV(),cur);f.linex.style.display='none';if(!brandSet)setTara();else tinfo()};
  f.brandx.oninput=()=>{if(!brandSet)setTara();else tinfo()};
- f.line.onchange=()=>{f.linex.style.display=f.line.value==='__otra'?'':'none';if(f.line.value==='__otra'){f.linex.focus();return}const fl=fcatFind(brandV(),f.line.value);if(fl){if(DENS[fl.material]||[...f.material.options].some(o=>o.value===fl.material))f.material.value=fl.material;f.tNozzle.value=fl.tn;f.tBed.value=fl.tb}if(!brandSet)setTara();else tinfo();wpaint()};
+ f.line.onchange=()=>{f.linex.style.display=f.line.value==='__otra'?'':'none';if(f.line.value==='__otra'){f.linex.focus();return}const fl=fcatFind(brandV(),f.line.value);if(fl){if(![...f.material.options].some(o=>o.value===fl.material))f.material.prepend(new Option(fl.material,fl.material));f.material.value=fl.material;f.tNozzle.value=fl.tn;f.tBed.value=fl.tb}if(!brandSet)setTara();else tinfo();wpaint()};
  /* Colores: los oficiales de la marca y la línea (o los básicos). Multicolor: 1.er toque = color 1, 2.º toque = color 2 */
  let stage=0,n1='';const mshow=()=>{$('#mcol').style.display=f.multi.checked?'':'none';f.hex3.disabled=!f.tri.checked};
  const chipDot=h=>`<i style="width:14px;height:14px;border-radius:50%;background:${dotBg(h)};border:1px solid var(--line);flex:none"></i>`;
@@ -3422,7 +3428,7 @@ function parseSpoolQR(raw){
   const hx=String(g('color_hex','colorHex','hex')||'');if(/^#?[0-9a-f]{6}$/i.test(hx))o.hex=hx[0]==='#'?hx:'#'+hx;
   const w=+(g('weight','net_weight','peso','spool_weight')||0);if(w)o.size=w>20?w:w*1000;const pr=+g('price','precio');if(pr)o.priceKg=pr;o.diameter=+g('diameter','diametro')||1.75;return o}
  const low=t.toLowerCase();
- if(/^https?:\/\//i.test(t)){o.url=t;const BR=[['bambulab','Bambu Lab'],['sainsmart','SainSmart'],['prusa','Prusament'],['smartmaterials','Smart Materials 3D'],['winkle','Winkle'],['polymaker','Polymaker'],['esun','eSun'],['sunlu','Sunlu'],['elegoo','Elegoo'],['creality','Creality'],['fiberlogy','Fiberlogy']];
+ if(/^https?:\/\//i.test(t)){o.url=t;const BR=[['bambulab','Bambu Lab'],['sainsmart','SainSmart'],['prusa','Prusament'],['smartmaterials','Smart Materials 3D'],['winkle','Winkle'],['sakata3d','Sakata 3D'],['polymaker','Polymaker'],['esun','eSun'],['sunlu','Sunlu'],['elegoo','Elegoo'],['creality','Creality'],['fiberlogy','Fiberlogy']];
   const b=BR.find(([k])=>low.includes(k));if(b)o.brand=b[1]}
  else if(/^web\+spoolman:s-\d+/i.test(t)){o.notes='Bobina de Spoolman '+t.split(':').pop()}
  const M=['PETG-CF','PLA-CF','PA6-CF','PAHT-CF','PETG','PLA','ABS','ASA','TPU','PC','PVA','HIPS','PA','PVB'];const mm=M.find(m=>new RegExp('(^|[^a-z])'+m.toLowerCase().replace('-','[-_ ]?')+'([^a-z]|$)').test(low));if(mm)o.material=mm.replace(/-CF$/,'').replace('PA6','PA').replace('PAHT','PA');
@@ -3440,7 +3446,7 @@ function pickFilament(prefill={},onPick){
  $('#fcbs').innerHTML=FBRANDS.map(b=>`<option value="${esc(b)}" ${b===brand?'selected':''}>${esc(b)}${b==='Genérico'?'':' ('+FCAT.filter(x=>x.brand===b).length+')'}</option>`).join('');$('#fcbs').onchange=e=>{brand=e.target.value;q='';$('#fcq').value='';paint()};
  const paint=()=>{
   const l=FCAT.map((f,i)=>({f,i})).filter(({f})=>(q?true:f.brand===brand)&&(!q||(f.brand+' '+f.line+' '+f.material).toLowerCase().includes(q)));
-  $('#fcl').innerHTML=l.map(({f,i})=>`<button class="li" data-fci="${i}">${f.img?`<div class="th" style="background:#fff;padding:0;overflow:hidden"><img src="${esc(picUrl(f.img,120))}" alt="${esc(f.material)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createTextNode(this.alt))" style="width:100%;height:100%;object-fit:cover"></div>`:`<div class="th" style="background:var(--pri2);color:var(--pri);font-size:12px">${esc(f.material)}</div>`}<div><b>${esc(f.line)}</b><small>${esc(f.brand)}${(t=>t&&t[0]==='smart-master'?' · sin carrete (Refill, va en el Smart MasterSpool)':t&&t[3]!=null&&t[0]!=='generico'?' · '+(t[4]?SPT[t[4]]:'carrete')+' '+t[3]+' g':'')(taraBy(taraFor(f.brand,f.line)))}${f.tn?' · '+f.tn+' °C':''}${f.tb?' · cama '+f.tb+' °C':''} · ${f.density} g/cm³${f.colors&&f.colors.length?' · '+f.colors.length+' colores':''}</small></div><div class="rt"><span class="tag">Elegir</span></div></button>`).join('')||'<div class="empty">Sin resultados</div>'};
+  $('#fcl').innerHTML=l.map(({f,i})=>`<button class="li" data-fci="${i}">${f.img?`<div class="th" style="background:#fff;padding:0;overflow:hidden"><img src="${esc(picUrl(f.img,120))}" alt="${esc(f.material)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createTextNode(this.alt))" style="width:100%;height:100%;object-fit:cover"></div>`:`<div class="th" style="background:var(--pri2);color:var(--pri);font-size:12px">${esc(f.material)}</div>`}<div><b>${esc(f.line)}</b><small>${esc(f.brand)}${(t=>t&&t[0]==='smart-master'?' · sin carrete (Refill, va en el Smart MasterSpool)':t&&t[3]!=null&&t[0]!=='generico'?' · '+(t[4]?SPT[t[4]]:'carrete')+' '+t[3]+' g':'')(taraBy(taraFor(f.brand,f.line)))}${f.tn?' · '+f.tn+' °C':''}${f.tb?' · cama '+f.tb+' °C':''}${f.density?' · '+f.density+' g/cm³':''}${f.colors&&f.colors.length?' · '+f.colors.length+' colores':''}</small></div><div class="rt"><span class="tag">Elegir</span></div></button>`).join('')||'<div class="empty">Sin resultados</div>'};
  paint();$('#fcq').oninput=e=>{q=e.target.value.toLowerCase().trim();paint()};
  $('#dlg').onclick=e=>{const m=e.target.closest('[data-fci]');if(!m)return;$('#dlg').onclick=null;
   const f=FCAT[+m.dataset.fci],k=taraFor(f.brand,f.line);back({brand:f.brand,line:f.line,material:f.material,density:f.density,tNozzle:f.tn,tBed:f.tb,tareKey:k,tare:taraBy(k)[3]})};
@@ -3521,7 +3527,7 @@ function parseModelXML(txt){const doc=new DOMParser().parseFromString(txt,'appli
  doc.querySelectorAll('mesh').forEach(me=>{const V=[],T=[];me.querySelectorAll('vertex').forEach(v=>V.push(+v.getAttribute('x')*k,+v.getAttribute('y')*k,+v.getAttribute('z')*k));me.querySelectorAll('triangle').forEach(t=>T.push(+t.getAttribute('v1'),+t.getAttribute('v2'),+t.getAttribute('v3')));
   if(T.length){const s=meshStats(V,T);tot.vol+=s.vol;tot.area+=s.area;tot.ha+=s.ha;tot.tris+=s.tris;tot.box=tot.box.map((b,i)=>Math.max(b,s.box[i]));const o=me.closest('object');if(o)(tot.objs=tot.objs||{})[o.getAttribute('id')]=s}});
  const comp={},items=[];doc.querySelectorAll('object').forEach(o=>{const c=[...o.querySelectorAll('component')];if(c.length)comp[o.getAttribute('id')]=c.map(x=>({path:x.getAttribute('p:path')||x.getAttribute('path')||'',id:x.getAttribute('objectid'),tr:x.getAttribute('transform')||''}))});
- doc.querySelectorAll('build > item').forEach(it=>items.push({id:it.getAttribute('objectid'),tr:it.getAttribute('transform')||''}));tot.comp=comp;tot.items=items;return tot}
+ doc.querySelectorAll('build > item').forEach(it=>items.push({id:it.getAttribute('objectid'),tr:it.getAttribute('transform')||'',np:it.getAttribute('printable')==='0'}));tot.comp=comp;tot.items=items;return tot}
 /* 3MF: las piezas se guardan sin escalar y la escala va aparte (en cada objeto y en cada cuerpo). Aquí se aplica,
    y no se cuentan los cuerpos negativos ni los modificadores. Sin esto, una pieza importada a otra escala
    (por ejemplo un STL en micras reducido a 0,137) contaba miles de veces su volumen real. */
@@ -3532,7 +3538,7 @@ function mf3Scaled(files,skip,only){const mainP=Object.keys(files).find(n=>/^\/?
  const r={vol:0,area:0,ha:0,tris:0},mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];let n=0;
  const one=(s,M)=>{if(!s)return;const d=mxDet(M);r.vol+=s.vol*d;r.area+=s.area*Math.pow(d,2/3);r.ha+=(s.ha||0)*Math.pow(d,2/3);r.tris+=s.tris;n++;
   for(let k=0;k<8;k++){const v=[k&1?s.mx[0]:s.mn[0],k&2?s.mx[1]:s.mn[1],k&4?s.mx[2]:s.mn[2]];for(let j=0;j<3;j++){const w=v[0]*M[j]+v[1]*M[3+j]+v[2]*M[6+j]+M[9+j];if(w<mn[j])mn[j]=w;if(w>mx[j])mx[j]=w}}};
- for(const it of main.items){if(only&&!only.has(String(it.id)))continue;const I=mxP(it.tr),cs=main.comp[it.id];
+ for(const it of main.items){if(only&&(it.np||!only.has(String(it.id))))continue;const I=mxP(it.tr),cs=main.comp[it.id];
   if(cs)cs.forEach(c=>{if(skip&&skip[it.id+'|'+c.id])return;const f=files[Object.keys(files).find(k=>k.replace(/^\//,'')===String(c.path||mainP).replace(/^\//,''))||mainP];one(f&&f.objs&&f.objs[c.id],mxMul(mxP(c.tr),I))});
   else one(main.objs&&main.objs[it.id],I)}
  if(!n)return null;r.box=mx.map((v,i)=>Math.max(0,v-mn[i]));return r}
@@ -3566,6 +3572,16 @@ const farmKey=f=>{if(!f)return '';const pr=fleet().find(x=>x.id===f.fleetId);ret
 /* Filamentos del proyecto de Bambu Studio: tipo, color, nombre del perfil («Winkle PLA HD») y marca */
 async function mf3Fils(z){const n=z.names.find(n=>/project_settings\.config$/i.test(n));if(!n)return [];const j=JSON.parse(new TextDecoder().decode(await z.get(n))),L=k=>[].concat(j[k]||[]),c=L('filament_colour'),t=L('filament_type'),i=L('filament_settings_id'),v=L('filament_vendor');
  return (c.length>=t.length?c:t).map((_,k)=>({type:t[k]||t[0]||'',color:c[k]||'',name:String(i[k]||'').split('@')[0].trim(),vendor:v[k]||''}))}
+/* Lo que no se imprime (objetos marcados como «no imprimible» o dejados fuera de las camas) no cuenta: ni sus gramos ni sus filamentos */
+function mf3Live(files,pls,only){const mn=Object.keys(files).find(n=>/^\/?3D\/3dmodel\.model$/i.test(n)),it=mn&&files[mn].items||[],on=new Set(pls.flatMap(p=>p.ids).map(String));
+ const ok=it.filter(x=>!x.np&&(!on.size||on.has(String(x.id)))&&(!only||only.has(String(x.id))));return ok.length&&ok.length<it.length?new Set(ok.map(x=>String(x.id))):only}
+/* Cambios de filamento puestos por altura en cada cama (custom_gcode_per_layer.xml): tools = a qué filamento cambia y desde qué altura;
+   man = hay una pausa o un cambio de color a mano, así que la pieza puede llevar colores que el archivo no dice */
+async function mf3Custom(z){const n=z.names.find(n=>/custom_gcode_per_layer\.xml$/i.test(n)),out={};if(!n)return out;
+ const d=new DOMParser().parseFromString(new TextDecoder().decode(await z.get(n)),'application/xml');
+ [...d.querySelectorAll('plate')].forEach(p=>{const pi=p.querySelector('plate_info'),md=p.querySelector('mode'),ls=[...p.querySelectorAll('layer')],ty=l=>l.getAttribute('type');
+  const tools=md&&md.getAttribute('value')!=='MultiAsSingle'?[]:ls.filter(l=>ty(l)==='2'&&+l.getAttribute('extruder')>0).map(l=>({z:+l.getAttribute('top_z')||0,e:+l.getAttribute('extruder')})).sort((a,b)=>a.z-b.z);
+  out[String(pi&&pi.getAttribute('id')||'1')]={tools,man:ls.some(l=>ty(l)==='0'||ty(l)==='1')}});return out}
 async function analyzeModel(file,sel){
  const name=file.name,ext=name.toLowerCase().split('.').pop();
  if(ext==='gcode'||ext==='gco'||ext==='g')return {name,ext:'gcode',...await parseGcode(file)};
@@ -3576,12 +3592,12 @@ async function analyzeModel(file,sel){
  const z=await unzip(buf),td=new TextDecoder();
  /* camas (plates): con sel solo cuentan las elegidas */
  const pls=await mf3PlateObjs(z).catch(()=>[]);if(pls.length>1)r.pls=pls.map(p=>({index:p.index,name:p.name,objs:p.objs}));
- const selS=sel&&sel.length?sel.map(String):null,only=selS&&pls.length>1?new Set(pls.filter(p=>selS.includes(String(p.index))).flatMap(p=>p.ids)):null;
+ const selS=sel&&sel.length?sel.map(String):null,only0=selS&&pls.length>1?new Set(pls.filter(p=>selS.includes(String(p.index))).flatMap(p=>p.ids)):null;let only=only0;
  const psf=await mf3Fils(z).catch(()=>[]);
  const si=z.names.find(n=>/slice_info\.config$/i.test(n));
  if(si){const doc=new DOMParser().parseFromString(td.decode(await z.get(si)),'application/xml');{const pm=[...doc.querySelectorAll('metadata')].find(x=>x.getAttribute('key')==='printer_model_id');if(pm)r.prKey=BBL_CODES[pm.getAttribute('value')]||prKey(pm.getAttribute('value'))}
   const plates=[...doc.querySelectorAll('plate')].map(p=>{const md=k=>{const e=[...p.querySelectorAll('metadata')].find(x=>x.getAttribute('key')===k);return e?e.getAttribute('value'):''};
-   return {index:md('index'),secs:+md('prediction')||0,grams:+md('weight')||0,objs:[...p.querySelectorAll('object')].filter(o=>o.getAttribute('skipped')!=='true').length,fil:[...p.querySelectorAll('filament')].map(f=>({...(psf[+f.getAttribute('id')-1]||{}),type:f.getAttribute('type')||'',color:f.getAttribute('color')||'',g:+f.getAttribute('used_g')||0}))}}).filter(p=>p.secs||p.grams);
+   return {index:md('index'),secs:+md('prediction')||0,grams:+md('weight')||0,objs:[...p.querySelectorAll('object')].filter(o=>o.getAttribute('skipped')!=='true').length,fil:[...p.querySelectorAll('filament')].map(f=>({...(psf[+f.getAttribute('id')-1]||{}),e:+f.getAttribute('id')||0,type:f.getAttribute('type')||'',color:f.getAttribute('color')||'',g:+f.getAttribute('used_g')||0}))}}).filter(p=>p.secs||p.grams);
   if(!r.pls&&plates.length>1)r.pls=plates.map(p=>({index:p.index,name:'',objs:[]}));
   if(selS&&r.pls){const k=plates.filter(p=>selS.includes(String(p.index)));if(k.length)plates.splice(0,plates.length,...k)}
   if(plates.length){r.sliced=true;r.plates=plates;r.grams=plates.reduce((t,p)=>t+p.grams,0);r.hours=plates.reduce((t,p)=>t+p.secs,0)/3600;r.fil=plates.flatMap(p=>p.fil);r.objs=plates.reduce((t,p)=>t+(p.objs||0),0)}}
@@ -3589,11 +3605,17 @@ async function analyzeModel(file,sel){
  const th=z.names.find(n=>/Metadata\/plate_1\.png$/i.test(n))||z.names.find(n=>/thumbnail.*\.png$/i.test(n));
  if(th){try{r.thumb=URL.createObjectURL(new Blob([await z.get(th)],{type:'image/png'}))}catch(e){}}
  let tot=null;const files={};for(const n of z.names.filter(n=>/\.model$/i.test(n))){const s=parseModelXML(td.decode(await z.get(n)));files[n]=s;if(s.tris){tot=tot||{vol:0,area:0,ha:0,box:[0,0,0],tris:0};tot.vol+=s.vol;tot.area+=s.area;tot.ha+=s.ha||0;tot.tris+=s.tris;tot.box=tot.box.map((b,i)=>Math.max(b,s.box[i]))}}
+ only=mf3Live(files,pls,only0);
  try{const sc=mf3Scaled(files,await mf3Skip(z),only);if(sc&&sc.vol>0)tot=sc}catch(_){}
  if(tot)Object.assign(r,tot);
  if(!r.sliced&&!tot)throw new Error('El 3MF no tiene ninguna pieza ni datos de laminado');
- if(!r.sliced)try{Object.assign(r,await mf3Colors(z,only))}catch(_){}
+ const cus=await mf3Custom(z).catch(()=>({}));if(Object.entries(cus).some(([k,x])=>x.man&&(!selS||selS.includes(k))))r.manCh=true;
+ if(!r.sliced)try{Object.assign(r,await mf3Colors(z,only,pls,cus))}catch(_){}
  if(r.filU)r.filU.forEach(x=>{const q=psf[x.e-1];if(q){x.name=q.name;x.vendor=q.vendor}});else if(!r.sliced)r.one=psf[(r.oneE||0)-1]||(psf.length===1?psf[0]:null);
+ /* los filamentos de la lista del proyecto que la pieza no usa: se dicen, pero no cuentan */
+ {const us=r.sliced?(r.fil||[]).filter(x=>x.g>0).map(x=>x.e):r.filU?r.filU.map(x=>x.e):r.oneE?[r.oneE]:[];if(us.length&&us.every(e=>e>0)){r.exN=psf.length;r.exU=new Set(us).size;r.exf=psf.filter((_,i)=>!us.includes(i+1))}}
+ /* el mismo filamento puesto en dos huecos del AMS es uno solo */
+ if(r.filU){const g=Object.values(r.filU.reduce((a,x)=>{const k=filKey(x);a[k]=a[k]?{...a[k],share:a[k].share+x.share}:{...x};return a},{}));if(g.length>1)r.filU=g;else{r.one={...g[0]};delete r.filU}}
  if(!r.sliced)try{const sl=await mf3Slicing(z,only);if(sl)r.slic=sl}catch(_){}
  if(r.pls&&selS){const k=selS.filter(x=>r.pls.some(p=>String(p.index)===x));if(k.length&&k.length<r.pls.length)r.sel=k}
  return r}
@@ -3630,15 +3652,22 @@ async function read3mfPlates(file){const z=await unzip(await file.arrayBuffer())
 function shrinkThumb(buf){return new Promise((ok,ko)=>{const u=URL.createObjectURL(new Blob([buf],{type:'image/png'})),img=new Image();img.onerror=()=>{URL.revokeObjectURL(u);ko()};
  img.onload=()=>{const k=Math.min(1,240/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.82))};img.src=u})}
 /* Colores de un 3MF sin laminar (Bambu Studio / Orca): los filamentos del proyecto (project_settings.config),
-   el filamento de cada objeto o cuerpo (model_settings.config, «extruder») y lo pintado a mano (paint_color de los triángulos).
+   el filamento de cada objeto o cuerpo (model_settings.config, «extruder»), lo pintado a mano (paint_color de los triángulos), los modificadores,
+   los tramos por altura, los cambios de filamento por capa y el filamento propio de los soportes. Lo que está en la lista pero no usa nada de eso, no sale.
    Devuelve qué parte del volumen va con cada filamento para repartir los gramos estimados. */
-async function mf3Colors(z,only){const td=new TextDecoder(),X=t=>new DOMParser().parseFromString(t,'application/xml');
+async function mf3Colors(z,only,pls=[],cus={}){const td=new TextDecoder(),X=t=>new DOMParser().parseFromString(t,'application/xml');
  const ps=z.names.find(n=>/project_settings\.config$/i.test(n));if(!ps)return {};
  const j=JSON.parse(td.decode(await z.get(ps))),cols=[].concat(j.filament_colour||[]),types=[].concat(j.filament_type||[]);if(cols.length<2)return {};
  const lh=Math.max(.04,+([].concat(j.layer_height||[])[0])||.2);
  const md=(el,k)=>{const e=[...el.children].find(x=>x.tagName==='metadata'&&x.getAttribute('key')===k);return e?e.getAttribute('value'):''};
- const ext={},pext={},skip={},ms=z.names.find(n=>/model_settings\.config$/i.test(n));
- if(ms){const d=X(td.decode(await z.get(ms)));[...d.documentElement.children].filter(e=>e.tagName==='object').forEach(o=>{const id=o.getAttribute('id');ext[id]=+md(o,'extruder')||1;[...o.children].filter(e=>e.tagName==='part').forEach(p=>{const e=+md(p,'extruder');if(e)pext[id+'|'+p.getAttribute('id')]=e;if((p.getAttribute('subtype')||'normal_part')!=='normal_part')skip[id+'|'+p.getAttribute('id')]=1})})}
+ const ext={},pext={},skip={},mods={},cfg={},order=[],FK=['wall_filament','sparse_infill_filament','solid_infill_filament'],ms=z.names.find(n=>/model_settings\.config$/i.test(n));
+ const fk=el=>{const o={};FK.forEach(k=>{const v=+md(el,k);if(v>0)o[k]=v});return o};
+ if(ms){const d=X(td.decode(await z.get(ms)));[...d.documentElement.children].filter(e=>e.tagName==='object').forEach(o=>{const id=o.getAttribute('id');order.push(id);ext[id]=+md(o,'extruder')||1;
+  const c=cfg[id]={fk:fk(o),pk:{}};['enable_support','support_type','support_filament','support_interface_filament'].forEach(k=>{const v=md(o,k);if(v!=='')c[k]=v});
+  [...o.children].filter(e=>e.tagName==='part').forEach(p=>{const e=+md(p,'extruder'),k=id+'|'+p.getAttribute('id'),st=p.getAttribute('subtype')||'normal_part';if(e)pext[k]=e;c.pk[k]=fk(p);if(st!=='normal_part')skip[k]=1;if(st==='modifier_part'&&e)mods[k]=e;if(st==='support_enforcer')c.enf=true})})}
+ /* tramos por altura (layer_config_ranges.xml): van por el orden del objeto */
+ const rng={},rn=z.names.find(n=>/layer_config_ranges\.xml$/i.test(n));
+ if(rn)X(td.decode(await z.get(rn))).querySelectorAll('object').forEach(o=>{const id=order[+o.getAttribute('id')-1];if(id)rng[id]=[...o.querySelectorAll('range')].map(q=>{const x=[...q.querySelectorAll('option')].find(y=>y.getAttribute('opt_key')==='extruder');return {a:+q.getAttribute('min_z')||0,b:+q.getAttribute('max_z')||0,e:x?+x.textContent||0:0}}).filter(q=>q.e>0&&q.b>q.a)});
  /* lo pintado a mano: cada triángulo guarda un árbol de subdivisiones (paint_color / mmu_segmentation) con el filamento de cada trozo */
  const paint=s=>{s=String(s||'').trim();if(!s)return null;const bits=[];for(let i=s.length-1;i>=0;i--){const n=parseInt(s[i],16);if(isNaN(n))return null;for(let b=0;b<4;b++)bits.push((n>>b)&1)}
   let p=0,g=0;const out={},rd=k=>{let v=0;for(let i=0;i<k;i++)v|=(bits[p++]||0)<<i;return v};
@@ -3648,24 +3677,58 @@ async function mf3Colors(z,only){const td=new TextDecoder(),X=t=>new DOMParser()
  for(const n of z.names.filter(n=>/\.model$/i.test(n))){const d=X(td.decode(await z.get(n))),path='/'+n.replace(/^\//,'');
   d.querySelectorAll('object').forEach(o=>{const key=path+'#'+o.getAttribute('id'),me=o.querySelector('mesh'),comps=[...o.querySelectorAll('component')].map(c=>({path:c.getAttribute('p:path')||c.getAttribute('path')||path,id:c.getAttribute('objectid'),tr:(c.getAttribute('transform')||'').trim().split(/\s+/).map(Number)}));
    if(!me){objs[key]={comps};return}
-   const V=[];me.querySelectorAll('vertex').forEach(v=>V.push(+v.getAttribute('x'),+v.getAttribute('y'),+v.getAttribute('z')));const TR=[],TP=[],pa={};let paTot=0;
-   me.querySelectorAll('triangle').forEach(t=>{const a=+t.getAttribute('v1'),b=+t.getAttribute('v2'),c=+t.getAttribute('v3');TR.push(a,b,c);const pc=t.getAttribute('paint_color')||t.getAttribute('slic3rpe:mmu_segmentation');let pt=null;
-    if(pc&&(pt=paint(pc))){const ax=V[b*3]-V[a*3],ay=V[b*3+1]-V[a*3+1],az=V[b*3+2]-V[a*3+2],bx=V[c*3]-V[a*3],by=V[c*3+1]-V[a*3+1],bz=V[c*3+2]-V[a*3+2],ar=Math.hypot(ay*bz-az*by,az*bx-ax*bz,ax*by-ay*bx)/2;
-     Object.entries(pt).forEach(([e,f])=>{e=+e;if(e>0){pa[e]=(pa[e]||0)+ar*f;paTot+=ar*f}});const ks=Object.keys(pt).map(Number);TP.push(ks.some(e=>e>0)?ks:null)}else TP.push(null)});
-   const st=TR.length?meshStats(V,TR):{vol:0,area:0};objs[key]={vol:Math.abs(st.vol),area:st.area,pa,paTot,V,TR,TP}})}
+   const V=[];me.querySelectorAll('vertex').forEach(v=>V.push(+v.getAttribute('x'),+v.getAttribute('y'),+v.getAttribute('z')));const TR=[],TP=[],pa={};let paTot=0,un=0,ps=false;
+   me.querySelectorAll('triangle').forEach(t=>{const a=+t.getAttribute('v1'),b=+t.getAttribute('v2'),c=+t.getAttribute('v3');TR.push(a,b,c);if(!ps&&/[^8]/.test(t.getAttribute('paint_supports')||''))ps=true;const pc=t.getAttribute('paint_color')||t.getAttribute('slic3rpe:mmu_segmentation');let pt=null;
+    const ax=V[b*3]-V[a*3],ay=V[b*3+1]-V[a*3+1],az=V[b*3+2]-V[a*3+2],bx=V[c*3]-V[a*3],by=V[c*3+1]-V[a*3+1],bz=V[c*3+2]-V[a*3+2],ar=Math.hypot(ay*bz-az*by,az*bx-ax*bz,ax*by-ay*bx)/2;
+    if(pc&&(pt=paint(pc))){Object.entries(pt).forEach(([e,f])=>{e=+e;if(e>0&&cols[e-1]){pa[e]=(pa[e]||0)+ar*f;paTot+=ar*f}else un+=ar*f});const ks=Object.keys(pt).map(Number);TP.push(ks.some(e=>e>0)?ks:null)}else{un+=ar;TP.push(null)}});
+   const st=TR.length?meshStats(V,TR):{vol:0,area:0};objs[key]={vol:Math.abs(st.vol),area:st.area,pa,paTot,un,ps,V,TR,TP}})}
  const main=z.names.find(n=>/^3D\/3dmodel\.model$/i.test(n));if(!main)return {};const mp='/'+main,d=X(td.decode(await z.get(main)));
  const share={};let painted=false;const add=(e,v)=>{if(v>0)share[e]=(share[e]||0)+v};
- const put1=(o,e,s=1)=>{if(!o||!o.vol)return;const vol=o.vol*s;if(o.paTot>0&&o.area>0){painted=true;const f=Math.min(1,o.paTot/o.area);Object.entries(o.pa).forEach(([k,a])=>add(+k,vol*f*a/o.paTot));add(e,vol*(1-f))}else add(e,vol)};
+ /* un color con menos superficie que un punto de la boquilla no llega a imprimirse (restos sueltos de pintar) */
+ const DOT=.15,mw=+([].concat(j.mmu_segmented_region_max_width||[])[0])||0;
+ const colsOf=(o,s)=>{const k=Math.pow(s,2/3),l=[[0,o.un||0],...Object.entries(o.pa||{}).map(([e,a])=>[+e,a])].filter(x=>x[1]*k>=DOT);return l.some(x=>x[0]>0)?l:[[0,1]]};
+ /* volumen del cuerpo por debajo de una altura (teorema de la divergencia sobre la malla cerrada) */
+ const vBelow=(o,M,h)=>{let v=0;const V=o.V,P=i=>[0,1,2].map(c=>M[c]*V[i*3]+M[3+c]*V[i*3+1]+M[6+c]*V[i*3+2]+M[9+c]-(c===2?h:0));
+  for(let t=0;t<o.TR.length;t+=3){const p=P(o.TR[t]),q=P(o.TR[t+1]),r=P(o.TR[t+2]),A=((q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]))/2;if(!A)continue;const [a,b,c]=[p[2],q[2],r[2]].sort((x,y)=>x-y),m=(a+b+c)/3;
+   v+=A*(c<=0?m:a>=0?0:b<=0?m-c*c*c/(3*(c-a)*(c-b)):a*a*a/(3*(b-a)*(c-a)))}return Math.abs(v)};
+ /* Tramos de altura con otro filamento de base: [desde, hasta, filamento]. Un cambio de filamento por capa manda sobre todo; un tramo, solo sobre los cuerpos sin filamento propio */
+ const bandsOf=(id,own,e)=>{const pl=pls.find(p=>p.ids.map(String).includes(String(id))),tl=(cus[String(pl?pl.index:'1')]||{}).tools||[],rg=own?[]:rng[id]||[];if(!tl.length&&!rg.length)return null;
+  const cut=[...new Set([0,...tl.map(x=>x.z),...rg.flatMap(x=>[x.a,x.b]),1e6])].sort((a,b)=>a-b),out=[];
+  for(let i=0;i<cut.length-1;i++){const m=(cut[i]+Math.min(cut[i+1],cut[i]+1e3))/2,t=tl.filter(x=>x.z<=m).pop(),g=rg.find(x=>m>=x.a&&m<x.b);out.push({a:cut[i],b:cut[i+1],e:t?t.e:g?g.e:e,all:!!t})}return out};
+ const boxOf=(o,M)=>{const mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9],V=o.V;for(let i=0;i<V.length;i+=3)for(let c=0;c<3;c++){const w=M[c]*V[i]+M[3+c]*V[i+1]+M[6+c]*V[i+2]+M[9+c];if(w<mn[c])mn[c]=w;if(w>mx[c])mx[c]=w}return {mn,mx,v:mx.reduce((t,x,c)=>t*Math.max(1e-6,x-mn[c]),1)}};
+ /* base de un cuerpo: todo con su filamento, salvo que las paredes o el relleno tengan el suyo */
+ const base=(e,v,k)=>{const w=[['wall_filament',.4],['sparse_infill_filament',.35],['solid_infill_filament',.25]];w.forEach(([n,f])=>add(k&&k[n]||e,v*f))};
  /* alturas de cada color, para contar cuántas capas llevan varios colores (cada una son cambios de filamento) */
- const zr=(o,e,M,acc)=>{if(!o||!o.TR)return;const V=o.V,TR=o.TR,zz=new Float32Array(V.length/3),ok=M&&M.length===12&&M.every(x=>!isNaN(x));
-  for(let i=0;i<zz.length;i++){const x=V[i*3],y=V[i*3+1],w=V[i*3+2];zz[i]=ok?M[2]*x+M[5]*y+M[8]*w+M[11]:w}
-  for(let t=0;t<TR.length/3;t++){const a=zz[TR[t*3]],b=zz[TR[t*3+1]],c=zz[TR[t*3+2]];const l=[...new Set((o.TP[t]||[0]).map(k=>k||e))].slice(0,4);acc.push(Math.min(a,b,c),Math.max(a,b,c),l.length,...l)}};
- const layers={};
- d.querySelectorAll('build > item').forEach(it=>{const id=it.getAttribute('objectid'),o=objs[mp+'#'+id],e0=ext[id]||1,I=mxP(it.getAttribute('transform'));if(!o||(only&&!only.has(String(id))))return;const acc=[];
-  if(o.comps&&o.comps.length)o.comps.forEach(c=>{if(skip[id+'|'+c.id])return;const p='/'+String(c.path).replace(/^\//,''),e=pext[id+'|'+c.id]||e0,ob=objs[p+'#'+c.id],M=mxMul(c.tr&&c.tr.length===12&&c.tr.every(x=>!isNaN(x))?c.tr:mxP(''),I);put1(ob,e,mxDet(M));zr(ob,e,M,acc)});else{put1(o,e0,mxDet(I));zr(o,e0,I,acc)}
-  let z0=1e9;for(let i=0;i<acc.length;){z0=Math.min(z0,acc[i]);i+=3+acc[i+2]}
-  for(let i=0;i<acc.length;){const a=Math.floor((acc[i]-z0)/lh),b=Math.floor((acc[i+1]-z0)/lh),n=acc[i+2];for(let k=0;k<n;k++){const e=acc[i+3+k];for(let L=Math.max(0,a);L<=Math.min(b,5000);L++)(layers[L]=layers[L]||new Set()).add(e)}i+=3+n}});
- const tot=Object.values(share).reduce((a,b)=>a+b,0);const used=Object.keys(share).map(Number).filter(e=>share[e]>0&&cols[e-1]).sort((a,b)=>a-b);if(!tot||used.length<2)return {oneE:used[0]||0};
+ const layers={},put=(L,e)=>(layers[L]=layers[L]||new Set()).add(e);
+ const sup={};
+ d.querySelectorAll('build > item').forEach(it=>{const id=it.getAttribute('objectid'),o=objs[mp+'#'+id],e0=ext[id]||1,I=mxP(it.getAttribute('transform')),C=cfg[id]||{fk:{},pk:{}};if(!o||(only&&(!only.has(String(id))||it.getAttribute('printable')==='0')))return;
+  const P=[],MD=[];
+  if(o.comps&&o.comps.length)o.comps.forEach(c=>{const k=id+'|'+c.id,ob=objs['/'+String(c.path).replace(/^\//,'')+'#'+c.id],M=mxMul(c.tr&&c.tr.length===12&&c.tr.every(x=>!isNaN(x))?c.tr:mxP(''),I);if(!ob||!ob.vol)return;
+   if(skip[k]){if(mods[k])MD.push({ob,M,e:mods[k]});return}P.push({ob,M,e:pext[k]||e0,own:!!pext[k],fk:{...C.fk,...C.pk[k]}})});
+  else if(o.vol)P.push({ob:o,M:I,e:e0,own:false,fk:C.fk});
+  if(!P.length)return;let z0=1e9;P.forEach(p=>{const V=p.ob.V,M=p.M,zz=p.zz=new Float32Array(V.length/3);for(let i=0;i<zz.length;i++){zz[i]=M[2]*V[i*3]+M[5]*V[i*3+1]+M[8]*V[i*3+2]+M[11];if(zz[i]<z0)z0=zz[i]}});
+  const ly=h=>Math.min(5000,Math.max(0,Math.floor((h-z0)/lh)));
+  P.forEach(p=>{const ob=p.ob,s=mxDet(p.M),vol=ob.vol*s,cl=colsOf(ob,s),A=cl.reduce((t,x)=>t+x[1],0),bd=bandsOf(id,p.own,p.e);
+   /* con profundidad de pintado limitada, por dentro sigue el filamento de base */
+   const pf=mw>0?Math.min(1,ob.area*Math.pow(s,2/3)*mw/vol):1,fr=cl.map(([e,a])=>[e,a/A*(e?pf:1)]).filter(x=>x[0]),b0=Math.max(0,1-fr.reduce((t,x)=>t+x[1],0)),hasB=mw>0||cl.some(x=>!x[0]),bs=hasB?b0:0;if(fr.length)painted=true;
+   /* modificadores con otro filamento: la parte del cuerpo que cogen, a ojo por sus cajas */
+   let mf=0;if(MD.length&&bs>0){const B=boxOf(ob,p.M);MD.forEach(m=>{if(m.e===p.e)return;const Q=m.box=m.box||boxOf(m.ob,m.M),lo=B.mn.map((x,c)=>Math.max(x,Q.mn[c])),hi=B.mx.map((x,c)=>Math.min(x,Q.mx[c]));if(hi.some((x,c)=>x<=lo[c]))return;
+     const v=hi.reduce((t,x,c)=>t*(x-lo[c]),1)*Math.min(1,m.ob.vol*mxDet(m.M)/Q.v)*Math.min(1,vol/B.v),f=Math.min(1-mf,v/vol);if(v<.5||f<=0)return;mf+=f;add(m.e,vol*bs*f);for(let L=ly(lo[2]),Z=ly(hi[2]);L<=Z;L++)put(L,m.e)})}
+   const rest=bs*(mf>.999?0:1-mf);
+   if(!bd){fr.forEach(([e,f])=>add(e,vol*f));if(rest>0)base(p.e,vol*rest,p.fk)}
+   else{let v0=0;bd.forEach(b=>{const v1=b.b>=1e6?vol:Math.min(vol,vBelow(ob,p.M,z0+b.b)),v=Math.max(0,v1-v0);v0=Math.max(v0,v1);if(v<.5)return;if(b.all)add(b.e,v);else{fr.forEach(([e,f])=>add(e,v*f));if(rest>0)base(b.e,v*rest,p.fk)}})}
+   const TR=ob.TR,zz=p.zz,ok=new Set(cl.map(x=>x[0]));
+   for(let t=0;t<TR.length/3;t++){const a=zz[TR[t*3]],b=zz[TR[t*3+1]],c=zz[TR[t*3+2]],l=[...new Set((ob.TP[t]||[0]).map(k=>ok.has(k)?k:0))].slice(0,4),L1=ly(Math.max(a,b,c));
+    for(let L=ly(Math.min(a,b,c));L<=L1;L++){const g=bd&&bd.find(x=>(L+.5)*lh<x.b);if(g&&g.all)put(L,g.e);else for(const k of l)put(L,k||(g?g.e:p.e))}}});
+  /* soportes con filamento propio: solo si están puestos y la pieza tiene voladizos (o soportes pintados) */
+  const G=k=>C[k]!=null?C[k]:[].concat(j[k]??[])[0],sf=+G('support_filament')||0,si=+G('support_interface_filament')||0;
+  if(String(G('enable_support'))==='1'&&(sf||si)){let need=C.enf||P.some(p=>p.ob.ps);
+   if(!need&&!/manual/i.test(String(G('support_type')||''))){const th=(+[].concat(j.support_threshold_angle??[])[0]||30)*Math.PI/180;let ov=0;
+    P.forEach(p=>{const M=p.M,V=p.ob.V,TR=p.ob.TR,sg=M[0]*(M[4]*M[8]-M[5]*M[7])-M[1]*(M[3]*M[8]-M[5]*M[6])+M[2]*(M[3]*M[7]-M[4]*M[6])<0?-1:1,q=i=>[0,1,2].map(c=>M[c]*V[i*3]+M[3+c]*V[i*3+1]+M[6+c]*V[i*3+2]);
+     for(let t=0;t<TR.length;t+=3){if(Math.max(p.zz[TR[t]],p.zz[TR[t+1]],p.zz[TR[t+2]])<z0+lh*1.5)continue;const a=q(TR[t]),b=q(TR[t+1]),c=q(TR[t+2]),u=b.map((x,i)=>x-a[i]),w=c.map((x,i)=>x-a[i]),nx=u[1]*w[2]-u[2]*w[1],ny=u[2]*w[0]-u[0]*w[2],nz=(u[0]*w[1]-u[1]*w[0])*sg,n=Math.hypot(nx,ny,nz);if(n>0&&-nz/n>Math.cos(th))ov+=n/2}});need=ov>3}
+   if(need){if(sf)sup[sf]=.08;if(si)sup[si]=Math.max(sup[si]||0,.02)}}});
+ {const t=Object.values(share).reduce((a,b)=>a+b,0);Object.entries(sup).forEach(([e,f])=>add(e,t*f))}
+ const used=Object.keys(share).map(Number).filter(e=>share[e]>0&&cols[e-1]).sort((a,b)=>a-b),tot=used.reduce((t,e)=>t+share[e],0);if(!tot||used.length<2)return {oneE:used[0]||0};
  let changes=0,prev=null,lastL=0;Object.keys(layers).map(Number).sort((a,b)=>a-b).forEach(L=>{const s=layers[L],k=[...s].filter(e=>used.includes(e)).length;if(!k)return;const c0=changes;changes+=Math.max(0,k-1);if(prev&&k===1&&!prev.has([...s][0]))changes++;if(changes>c0)lastL=L;prev=s});
  changes=Math.max(used.length-1,changes);
  /* purga por cambio, como Bambu Studio: la tabla de purga (mm³) solo entre los colores que de verdad lleva la pieza, × multiplicador, pasada a gramos */
@@ -3677,7 +3740,7 @@ async function mf3Colors(z,only){const td=new TextDecoder(),X=t=>new DOMParser()
  /* torre de purga: en cada cambio se ceba un poco (prime volume) y la torre sube capa a capa hasta el último cambio */
  const tower=String([].concat(j.enable_prime_tower??1)[0])!=='0',pv=used.reduce((t,e)=>t+(+([].concat(j.filament_prime_volume||j.prime_volume||[])[e-1]||[].concat(j.prime_volume||[45])[0])||45),0)/used.length,tl=tower?lastL+1:0;
  const tw=tower&&changes?(changes*pv*dA/1000+tl*TOWER_G)/changes:0;
- return {filU:used.map(e=>({e,type:types[e-1]||types[0]||'PLA',color:String(cols[e-1]).slice(0,7),share:share[e]/tot})),painted,changes,tl,...(pg>0?{pg:+pg.toFixed(2),fv:Math.round(fv)}:{}),...(tw>0?{tw:+tw.toFixed(3)}:{})}}
+ return {filU:used.map(e=>({e,type:types[e-1]||types[0]||'PLA',color:String(cols[e-1]).slice(0,7),share:share[e]/tot})),oneE:0,painted,changes,tl,...(pg>0?{pg:+pg.toFixed(2),fv:Math.round(fv)}:{}),...(tw>0?{tw:+tw.toFixed(3)}:{})}}
 function estimate(m,pr,dens,supp){ // gramos y horas aproximados a partir del volumen y el perfil de la impresora
  const sl=m.slic||{},walls=sl.walls!=null?+sl.walls:(+pr.walls||2),infill=sl.infill!=null?+sl.infill:(+pr.infill||15),lh=+sl.lh||+pr.layer||.2;
  /* paredes en los lados; capas macizas arriba y abajo en las caras planas; el resto, relleno */
@@ -3807,7 +3870,7 @@ function modelInfo(m){if(!m)return '';const pr=fleet().find(x=>x.id===(S.calc||{
  <div class="note">${m.box?`${m.box.map(v=>num(v,1)).join(' × ')} mm · `:''}${m.vol?num(m.vol/1000,2)+' cm³':''}${m.tris?' · '+num(m.tris)+' triángulos':''}${m.parts>1?' · '+m.parts+' cuerpos':''}</div>
  ${m.pls&&m.pls.length>1?`<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0"><span class="note"><b>${esc(T('Camas que cuentan:'))}</b></span>${m.pls.map((p,i)=>{const on=!m.sel||m.sel.includes(String(p.index));return `<button type="button" class="btn ${on?'':'gh'}" data-cpl="${esc(p.index)}" title="${esc((p.objs||[]).map(o=>(o.c>1?o.c+' × ':'')+o.n).join(', '))}" style="min-height:34px;padding:4px 12px;font-size:14px">${on?'✓ ':''}${esc(T('Cama {}').replace('{}',i+1))}</button>`}).join('')}<span class="note">${esc(T('Toca una cama para quitarla o volver a contarla.'))}</span></div>`:''}${m.sliced?`<div class="note"><b class="up">Laminado en Bambu Studio:</b> ${num(m.grams,1)} g · ${hhmm(m.hours)}${m.plates.length>1?' · '+esc(T('{} camas').replace('{}',m.plates.length)):''}${m.fil&&m.fil.length?' · '+esc([...new Set(m.fil.map(f=>f.type))].join(', ')):''}</div>`:(()=>{const sl=m.slic||{},v=(k,d)=>sl[k]!=null?sl[k]:d,box=(k,lb,val,st)=>`<label style="font-size:13px">${esc(T(lb))}<input data-msl="${k}" type="number" min="0" step="${st}" value="${esc(val)}" style="min-height:34px;padding:4px 8px"></label>`;
  return `<div class="note">${esc(T(sl.src==='3mf'?'Estimación con los ajustes de tu 3MF y el perfil de {}.':'Estimación con el perfil de {}.').replace('{}',pr?pr.alias:T('tu impresora')))} ${esc(T('Cambia el relleno o las paredes y recalculo los gramos y las horas. Para el dato exacto, súbelo laminado (.3mf de Bambu Studio).'))}</div>
- <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px">${box('infill','Relleno (%)',v('infill',+(pr&&pr.infill)||15),1)}${box('walls','Paredes',v('walls',+(pr&&pr.walls)||2),1)}${box('top','Capas arriba',v('top',5),1)}${box('bottom','Capas abajo',v('bottom',3),1)}</div>`})()}${m.filU&&m.filU.length>1?`<div class="note"><b class="up">${esc(T('Colores del 3MF:'))}</b> ${m.filU.map(x=>`<span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:${esc(x.color)};border:1px solid var(--line);vertical-align:-1px"></span> ${esc(x.type)} ${num(x.share*100)}%`).join(' · ')}${m.painted?' · '+esc(T('lo pintado a mano es aproximado')):''}</div>`:''}
+ <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px">${box('infill','Relleno (%)',v('infill',+(pr&&pr.infill)||15),1)}${box('walls','Paredes',v('walls',+(pr&&pr.walls)||2),1)}${box('top','Capas arriba',v('top',5),1)}${box('bottom','Capas abajo',v('bottom',3),1)}</div>`})()}${m.filU&&m.filU.length>1?`<div class="note"><b class="up">${esc(T('Colores del 3MF:'))}</b> ${m.filU.map(x=>`<span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:${esc(x.color)};border:1px solid var(--line);vertical-align:-1px"></span> ${esc(x.type)} ${num(x.share*100)}%`).join(' · ')}${m.painted?' · '+esc(T('lo pintado a mano es aproximado')):''}</div>`:''}${exNote(m)}
  ${fits===false?`<div class="note dn">Ojo: no cabe en ${esc(pr.alias)} (${esc(pr.v)} mm)</div>`:''}</div></div>`}
 const hhmm=h=>{const m=Math.round((+h||0)*60);return Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')+' min'};
 function calcOut(){const c=S.calc||calcDefaults(),r=calcCompute(c),mx=Math.max(...r.parts.map(p=>p[1]),0.0001),pal=['#5750f1','#9b97ff','#0ea5a5','#e0a100','#fb6b2b','#ef4b4b','#12a150','#06b6d4'];
@@ -4584,7 +4647,7 @@ function editUser(u){const isNew=!u;u=u||{name:'',username:'',role:'editor',acti
  const d=$('#delu');if(d)d.onclick=()=>confirmBox('¿Borrar el usuario @'+u.username+'?',async()=>{if(IN_ARTIFACT){if(u.role==='admin'&&S.appusers.filter(x=>x.role==='admin').length<=1){toast('Tiene que quedar al menos un administrador');return}await del('appusers',u.id);return}await api('DELETE','api/users/'+encodeURIComponent(u.id))})}
 
 /* ======================= AJUSTES ======================= */
-const WEB_VERSION='1.0.174';
+const WEB_VERSION='1.0.175';
 const appVersion=()=>(navigator.userAgent.match(/Taller3DPanelAndroid\/([\d.]+)/)||[])[1];
 const REPO_URL='https://github.com/iaonlineapps/taller3dpanel',APK_URL='app/Taller3DPanel.apk';
 /* La APK viaja con la web (public/app/): version.json dice cuál es la última. Si abres la web desde una app
@@ -4597,6 +4660,7 @@ async function appUpdateCheck(){const mine=appVersion();if(!mine)return;let v=''
 const webVer=()=>SRV.version||WEB_VERSION;
 /* Novedades de la web (las de la app Android van en android/NOVEDADES.md) */
 const NEWS=[
+ ['1.0.175',["🧵 **Solo los filamentos que la pieza usa.** Un 3MF de Bambu Studio puede tener en su lista filamentos que la pieza no lleva. Ahora, al subirlo o al pulsar **«Volver a leer el archivo»**, la app **quita los que sobran** y calcula los gramos, los cambios de color y el coste solo con los de verdad. Debajo te dice cuáles no ha contado. Tu archivo no se toca.","🔎 **No se deja ninguno que sí se usa.** También mira lo pintado a mano, los modificadores, los cambios de filamento por altura o por capa y los soportes con su propio filamento. Lo que está fuera de la cama o marcado como no imprimible ya no cuenta.","🎨 **Sakata 3D, en el catálogo.** Toda su gama: 28 líneas y 171 colores con su foto oficial. Los tonos salen de las fotos de la marca, porque no publica los códigos.","📷 **Fotos de Smartfil, color por color.** Casi toda la gama de Smart Materials 3D tiene ya la foto y el tono de cada color. Pulsa **«Poner fotos oficiales»** en Filamentos y salen en tus bobinas. También se reconoce si escribiste «Smartfit»."]],
  ['1.0.174',["🧮 **El «Coste» de cada pieza ya es el de hacer una entera.** Suma **imprimirla + lo que lleva** (imanes, anilla, abridor…) y debajo ves la cuenta: cada filamento con sus **gramos y su precio por kilo**, la luz, el desgaste y cada accesorio. Al final, a cuánto la vendes y lo que ganas. Si a algo le falta el coste, sale en rojo. El **precio sugerido** también cuenta lo que lleva.","🎨 **Los cambios de color cuentan.** No cuesta lo mismo una pieza con 20 cambios que con 200: la **purga**, el **tiempo**, la **luz** y el **desgaste** de esos cambios salen en su propia línea, en la ficha y en la Calculadora. Si Bambu Studio te dice otro número, lo cambias y se recalcula.","🧵 **Pone sola tus bobinas.** Al subir un 3MF, o con «Calcular otra vez», la app busca entre tus filamentos el que encaja con el del archivo (material, color y marca) y lo pone. Si hay varios parecidos con distinto precio, te los enseña para que toques el bueno. Los que ya habías elegido no se tocan.","📷 **Las dos fotos de una vez.** Al elegir la foto de una pieza o un producto puedes marcar **dos a la vez**: la primera va delante y la segunda detrás. Si salen al revés, pulsa **«⇄ Cambiar delante y detrás»**."]],
  ['1.0.173',["🧮 **La calculadora vuelve a funcionar al duplicar una pieza.** Al duplicar, el coste se quedaba fijo aunque cambiaras los gramos, las horas o el archivo. Ahora **se calcula solo** con lo que cambies. En la ficha hay un apartado nuevo, **«Calculadora de la pieza»**, con el coste y el precio sugerido de la pieza entera y dos botones: **«Calcular otra vez»** y **«Volver a leer el archivo»**. También funciona al subir el archivo de un color o un archivo nuevo en una pieza de dos colores."]],
  ['1.0.172',["🧲 **Di qué es cada pieza: imán, llavero, chapa…** En «Editar pieza», al lado de la categoría, hay una casilla nueva: **«Qué es»**. Elige **Imán**, **Llavero**, **Chapa**… o escribe lo que quieras. La pieza sigue en su categoría (por ejemplo **Navidad**) y debajo pone **Imán**, así distingues dos piezas iguales. Se ve en **Piezas y stock**, en **Vender**, en los pedidos, al elegir pieza en las listas y en el **ticket**. También puedes buscar «imán»."]],
