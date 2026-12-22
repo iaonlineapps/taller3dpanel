@@ -9,11 +9,11 @@
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="i18n.js?v=1.0.173"></script>
+<script src="i18n.js?v=1.0.174"></script>
 <script>window.T=window.T||(s=>s);window.TL=window.TL||(s=>s);window.T3D_LANG=window.T3D_LANG||'es';window.T3D_LOCALE=window.T3D_LOCALE||T3D_LOCALE;window.setLang=window.setLang||(()=>{})</script>
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/JsBarcode.all.min.js"></script>
-<script src="filcat.js?v=1.0.173"></script>
+<script src="filcat.js?v=1.0.174"></script>
 <script src="vendor/jsQR.js"></script>
 <style>
 /* VOICE: panel de gestión personal, limpio y tranquilo, cifras grandes y claras
@@ -225,6 +225,7 @@ tr.ck{cursor:pointer}tr.ck:hover td{background:var(--soft)}
 .mcart{display:none}
 .matbox{display:grid;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}.mathd{display:grid;gap:2px}
 .mrow{display:grid;grid-template-columns:auto minmax(0,1fr) 110px auto;gap:10px;align-items:end}.msw{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);margin-bottom:12px}.mdel{min-height:46px;padding:0 14px}
+.ctab{font-size:14px;line-height:1.35}.ctw{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:4px 0}.ctw>span:first-child{overflow-wrap:anywhere}.ctw>span:last-child{white-space:nowrap;text-align:right}.ctw.cl{border-top:1px solid var(--line);margin-top:2px}.ctw.sub{padding:1px 0 1px 12px;font-size:12.5px;color:var(--mute);font-weight:400}.cwarn{color:var(--exp);background:color-mix(in srgb,var(--exp) 10%,transparent);padding:8px 10px;border-radius:10px}.mtip{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .mother{grid-column:2/-1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}.costbox{display:grid;gap:8px}
 @media(max-width:600px){.mrow{grid-template-columns:auto minmax(0,1fr) auto;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--line)}.mrow:last-child{border-bottom:0}.mfil{grid-column:2/-1}.mg{grid-column:2}.mdel{grid-column:3}.mother{grid-column:1/-1;grid-template-columns:1fr 1fr}}
 .olrow{display:grid;grid-template-columns:minmax(0,1fr) 70px 90px 40px;gap:6px;align-items:center;padding-bottom:8px;border-bottom:1px solid var(--line)}.olrow .oln{grid-column:1/-1}@media(max-width:640px){.olrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px}.olrow>select{grid-column:1/-1}}
@@ -494,6 +495,27 @@ const compCost=cs=>cs.reduce((t,c)=>t+compUnit(c)*(+c.qty||0),0);
 const compName=c=>{const q=S.products.find(x=>x.id===c.pid);return q?q.name:(c.name||'?')};
 const fullCost=p=>(+p.cost||0)+(isRes(p)?0:compCost(compsOf(p)));
 const costLine=(base,cs)=>cs.length?`${T('Impresión')} ${money(base)} + ${cs.map(c=>esc(compName(c))+(+c.qty>1?' ×'+num(c.qty):'')+' '+money3(compUnit(c)*(+c.qty||0))).join(' + ')} = <b>${money(base+compCost(cs))}</b>`:'';
+/* La cuenta de UNA pieza: imprimirla (con su detalle) + cada cosa que lleva = coste real, lo que cobras y lo que ganas.
+   p.cost guarda solo la impresión; lo que lleva se suma siempre aparte (fullCost, ventas, pedidos), así no se cuenta dos veces.
+   Un extra sin coste sumaría 0 sin que se note: se avisa. */
+const noCostWarn=cs=>{const l=cs.filter(c=>!(compUnit(c)>0));return l.length?`<div class="note cwarn">⚠ ${esc(T('Sin coste puesto (cuenta como 0 €): {}. Ábrelo en «Productos» y pon lo que te costó el pack.').replace('{}',l.map(compName).join(', ')))}</div>`:''};
+const ctRow=(a,b,cl='')=>`<div class="ctw ${cl}"><span>${a}</span><span>${b}</span></div>`;
+function costTable(base,cs,price,detail=''){const tot=base+compCost(cs),g=price-tot,col=g>=0?'var(--inc)':'var(--exp)',no=`<b style="color:var(--exp)">${esc(T('sin coste'))}</b>`;
+ return `<div class="ctab">${ctRow(`<b>${esc(T('Imprimirla'))}</b>`,base>0?`<b>${money(base)}</b>`:no)}${detail}${cs.map(c=>{const u=compUnit(c),n=+c.qty||0;return ctRow(`<b>${n!==1?num(n)+' × ':''}${esc(compName(c))}</b>${n!==1&&u>0?` <span class="note">(${money3(u)} ${esc(T('cada uno'))})</span>`:''}`,u>0?`<b>+ ${money3(u*n)}</b>`:no)}).join('')}${ctRow(`<b>${esc(T('Coste de hacer una'))}</b>`,`<b>${money(tot)}</b>`,'cl')}${price>0?ctRow(esc(T('La vendes a')),money(price))+ctRow(`<b>${esc(T(g>=0?'Ganas':'Pierdes'))}</b>`,`<b style="color:${col}">${money(Math.abs(g))}</b> <span class="note">(${num(Math.abs(g/price*100),0)} %)</span>`,'cl'):''}</div>${noCostWarn(cs)}`}
+/* Detalle de la impresión: cada filamento con sus gramos y su precio por kilo, los cambios de color aparte, la luz, el desgaste y los fallos */
+function printDetail(mats,hours,printer,pu){const x=pieceCost(mats,hours,printer,0,pu),L=[],few=v=>v>0&&v<.01?money3(v):money(v),pc=S.cfg.fail;let warn='';
+ for(const m of mats){const g=(+m.grams||0)*(1-x.pf);if(!(g>0))continue;const sp=m.spool&&S.spools.find(q=>q.id===m.spool),pk=matPk(m),own=sp?+sp.priceKg>0:+m.priceKg>0,nm=sp?spoolName(sp):[m.color,m.material].filter(Boolean).join(' · ')||'PLA';
+  L.push(ctRow(`${esc(nm)}: ${num(g,1)} g × ${money(pk)}/kg${own?'':` <b style="color:var(--exp)">(${esc(T('precio aproximado'))})</b>`}`,few(g/1000*pk),'sub'));if(!own)warn=1}
+ if(x.ch)L.push(ctRow(`${esc(T(x.ch===1?'1 cambio de color':'{} cambios de color').replace('{}',num(x.ch)))}: ${esc(T('{} g de purga y {} más').replace('{}',num(x.pg,1)).replace('{}',fmtMin(Math.round(x.ph*60))))}${pu.src==='est'?' ('+esc(T('estimado'))+')':''}`,few(x.chCost),'sub'));
+ else if(pu&&pu.src==='sliced'&&mats.length>1)L.push(ctRow(esc(T('Cambios de color: su purga y su tiempo ya van en los gramos y horas del archivo')),'✓','sub'));
+ if(x.waste>0)L.push(ctRow(esc(T('Desperdicio (brim, inicio…)')),few(x.waste),'sub'));
+ L.push(ctRow(`${esc(T('Luz'))}${+hours?' · '+esc(hhmm(Math.max(0,+hours-x.ph))):''}`,few(x.energy-x.chEn),'sub'),ctRow(esc(T('Desgaste de la impresora')),few(x.wear-x.chWe),'sub'));
+ if(x.fail>0)L.push(ctRow(`${esc(T('Impresiones fallidas'))} (${num(pc)} %)`,few(x.fail),'sub'));
+ return {html:L.join(''),total:x.total,warn}}
+/* En la ficha: el detalle solo si cuadra con el coste guardado; si los precios han cambiado desde entonces, se dice */
+function pieceTable(p){const cs=compsOf(p),base=+p.cost||0,ms=matsOf(p);let d='',nt='';if(ms.some(m=>+m.grams>0)||+p.hours>0){const x=printDetail(ms,p.hours,p.printer,p.pu);if(Math.abs(x.total-base)<.011){d=x.html;if(x.warn)nt=T('Un filamento no tiene su precio puesto: he usado uno aproximado. Pulsa «Editar» y elige tu bobina.')}
+  else if(p.costManual)nt=T('Coste de imprimirla escrito a mano. Calculado saldría {}.').replace('{}',money(x.total));else nt=T('Con los precios y datos de ahora, imprimirla cuesta {}. Pulsa «Editar» y «Guardar» para actualizarlo.').replace('{}',money(x.total))}
+ return costTable(base,cs,+p.price||0,d)+(nt?`<div class="note" style="margin-top:4px">${esc(nt)}</div>`:'')}
 const resales=()=>catalog().filter(isRes);
 const unitCost=(pp,pu)=>+pu>0?+((+pp||0)/(+pu)).toFixed(4):0;
 const itemRes=i=>i&&(i.kind==='reventa'||isRes(S.products.find(p=>p.id===i.pid)));
@@ -515,7 +537,10 @@ const varFiles=p=>hasVars(p)?p.variants.filter(v=>v.fileName):[];
 const prodFids=p=>[...new Set([p&&p.fileId,...varFiles(p).map(v=>v.fileId)].filter(Boolean))];
 const prod3mf=p=>{const l=[];if(p&&p.fileId&&/\.3mf$/i.test(p.fileName||''))l.push({id:p.fileId,name:p.fileName,size:p.fileSize||0});varFiles(p).forEach(v=>{const o=l.find(x=>x.id===v.fileId);if(o)o.color=o.color||v.color;else if(v.fileId&&/\.3mf$/i.test(v.fileName))l.push({id:v.fileId,name:v.fileName,size:v.fileSize||0,color:v.color})});return l};
 const varMats=v=>{const rd=v.rd;if(!rd)return [];if(v.by==='file')return rd.mats.map(m=>({...m}));const sp=v.by&&S.spools.find(s=>s.id===v.by);
- return [{spool:sp?sp.id:'',material:sp?sp.material:(rd.mats[0]||{}).material||'PLA',color:sp?sp.color:String(v.color||'').trim(),grams:rd.g1,priceKg:''}]};
+ return [{spool:sp?sp.id:'',material:sp?sp.material:(rd.mats[0]||{}).material||'PLA',color:sp?sp.color:String(v.color||'').trim(),grams:rdNet(rd).g,priceKg:''}]};
+/* todo del mismo color: sin la purga ni el tiempo de los cambios que se estimaron para el archivo de varios colores */
+const rdNet=rd=>{const q=rd.pu&&rd.pu.src==='est'?rd.pu:null,n=q?+q.ch||0:0;return {g:+Math.max((+rd.g1||0)*.05,(+rd.g1||0)-n*(q?q.gc:0)).toFixed(1),h:+Math.max((+rd.h||0)*.05,(+rd.h||0)-n*(q?q.sc:0)/3600).toFixed(2)}};
+const varPu=v=>!v.rd||!v.rd.pu?null:v.by==='file'?v.rd.pu:v.rd.pu.src==='sliced'?{src:'sliced'}:null;
 const VARX0=['fileId','fileName','fileSize','rd','by','mats','grams','hours','cost'],VARX=[...VARX0,'photo'];
 /* Portada partida: un trozo de la foto de cada color (hasta 4), para que se vean todos en Piezas y en Vender */
 async function splitCover(l){l=l.slice(0,4);const W=640,c=document.createElement('canvas');c.width=c.height=W;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,W);const w=W/l.length;
@@ -557,9 +582,12 @@ const photoB=p=>hasPh2(p)?`<img src="${p.photo2}" alt="" loading="lazy">`:photo(
 const phAll=p=>{const cv=hasVars(p)&&p.cover==='split',l=[{t:cv?'Portada':'Delante',h:photo(p)}];if(cv&&isPh(p.photo0))l.push({t:'Delante',h:photo({...p,photo:p.photo0})});if(!isRes(p)&&hasVars(p))p.variants.forEach(v=>{if(isPh(v.photo))l.push({t:v.color,h:photo({...p,photo:v.photo})})});if(hasPh2(p))l.push({t:'Detrás',h:photoB(p)});return l};
 const ph2Tabs=p=>{const l=phAll(p);return l.length>1?`<div class="tabs ph2tabs" style="align-self:center;max-width:100%;overflow-x:auto">${l.map((x,k)=>`<button type="button" class="${k?'':'on'}" data-phs="${k}">${esc(x.t)}</button>`).join('')}</div>`:''};
 function bindPh2(p){const b=$('#dlg .ph2tabs'),box=$('#detph');if(!b||!box)return;b.onclick=e=>{const t=e.target.closest('[data-phs]');if(!t)return;b.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===t));const o=box.querySelector('img,svg'),n=document.createElement('div');n.innerHTML=(phAll(p)[+t.dataset.phs]||{h:photo(p)}).h;if(o&&n.firstElementChild)o.replaceWith(n.firstElementChild)}}
-const ph2Box=(p,k)=>`<div style="display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center"><div class="ph2" id="${k}ph2" style="border-radius:14px">${hasPh2(p)?photoB(p):photo(p)}</div><div style="display:grid;gap:6px"><b style="font-size:13px">Foto de detrás</b><div class="btns"><span class="btn sf filebtn">${hasPh2(p)?'Cambiar foto':'Añadir foto'}<input type="file" accept="image/*" id="${k}file2"></span><button type="button" class="btn rd" id="${k}noph2" ${hasPh2(p)?'':'hidden'}>Quitar</button></div></div></div>`;
-function bindPh2Box(k,set,cat){$('#'+k+'file2').onchange=async e=>{const fl=e.target.files[0];if(!fl)return;try{const v=await shrink(fl);set(v);$('#'+k+'ph2').innerHTML=`<img src="${v}" alt="">`;$('#'+k+'noph2').hidden=false}catch(_){toast('No se pudo leer la foto')}};
- $('#'+k+'noph2').onclick=()=>{set('');$('#'+k+'ph2').innerHTML=photo({cat:cat()});$('#'+k+'noph2').hidden=true}}
+const ph2Box=(p,k)=>`<div style="display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center"><div class="ph2" id="${k}ph2" style="border-radius:14px">${hasPh2(p)?photoB(p):photo(p)}</div><div style="display:grid;gap:6px"><b style="font-size:13px">Foto de detrás</b><div class="btns"><span class="btn sf filebtn">${hasPh2(p)?'Cambiar foto':'Añadir foto'}<input type="file" accept="image/*" id="${k}file2"></span><button type="button" class="btn rd" id="${k}noph2" ${hasPh2(p)?'':'hidden'}>Quitar</button><button type="button" class="btn gh" id="${k}swap" hidden>⇄ Cambiar delante y detrás</button></div><div class="note">Puedes elegir las dos fotos a la vez.</div></div></div>`;
+/* Foto de delante y de detrás: si eliges dos a la vez en cualquiera de los dos botones, la primera va delante y la segunda detrás; «Cambiar» las intercambia */
+function bindPhs(k,front,get,set,cat,paintF){const paint=()=>{const [a,b]=get();paintF();$('#'+k+'ph2').innerHTML=b?`<img src="${b}" alt="">`:photo({cat:cat()});$('#'+k+'noph2').hidden=!b;$('#'+k+'swap').hidden=!(a&&b)};
+ const pick=back=>async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;try{if(fs.length>1){const a=await shrink(fs[0]),b=await shrink(fs[1]);set(a,b);toast(T(fs.length>2?'He puesto las dos primeras: delante y detrás':'Puestas las dos: delante y detrás'))}else{const v=await shrink(fs[0]),[a,b]=get();back?set(a,v):set(v,b)}paint()}catch(_){toast('No se pudo leer la foto')}};
+ $(front).multiple=$('#'+k+'file2').multiple=true;$(front).onchange=pick(false);$('#'+k+'file2').onchange=pick(true);
+ $('#'+k+'noph2').onclick=()=>{set(get()[0],'');paint()};$('#'+k+'swap').onclick=()=>{const [a,b]=get();set(b,a);paint()};$('#'+k+'swap').hidden=!get().every(Boolean)}
 function autoPre(cat){const n=ntxt(cat);for(const [r,p] of CAT_PRE)if(r.test(n))return p;const w=(n.match(/[a-z0-9]{2,}/)||['pza'])[0];return (w+'xx').slice(0,3).toUpperCase()}
 const cleanPre=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
 function catPre(cat,m=S.cfg.catPre||{}){const k=Object.keys(m).find(x=>ntxt(x)===ntxt(cat));return cleanPre(k?m[k]:'')||autoPre(cat||'Otros')}
@@ -1021,7 +1049,7 @@ function editTicket(id){const s=S.sales.find(x=>x.id===id);if(!s||s.status==='an
  box.addEventListener('change',e=>{const t=e.target;if(t.dataset.eca==null||!t.value)return;const l=L[+t.dataset.eca],q=S.products.find(x=>x.id===t.value);if(!l||!q)return;l.comps=(l.comps||[]).map(c=>({...c}));const c=l.comps.find(x=>x.pid===q.id);if(c)c.qty=(+c.qty||1)+1;else l.comps.push({pid:q.id,qty:1,name:q.name});l.cost=+((+l.cost||0)+(+q.cost||0)).toFixed(4);redraw()});
  box.addEventListener('click',e=>{const b=e.target.closest('[data-ecx]');if(!b)return;const [k,j]=b.dataset.ecx.split(':').map(Number),l=L[k];if(!l||!l.comps)return;l.comps=l.comps.slice();const rm=l.comps.splice(j,1)[0];if(rm)l.cost=Math.max(0,+((+l.cost||0)-compUnit(rm)*(+rm.qty||1)).toFixed(4));redraw()});
  box.addEventListener('click',e=>{const b=e.target.closest('[data-ed]');if(!b)return;L.splice(+b.dataset.ed,1);redraw()});
- $('#eadd').onchange=e=>{const [pid,vc='']=e.target.value.split('\t'),p=S.products.find(x=>x.id===pid);e.target.value='';if(!p)return;const l=L.find(x=>x.pid===p.id&&(x.color||'')===vc);if(l)l.qty++;else L.push({pid:p.id,name:p.name,cat:p.cat||'',...(p.tipo?{tipo:p.tipo}:{}),qty:1,price:+p.price||0,cost:vc?brandCost(p,vc):(+p.cost||0),...(vc?{color:vc}:{})});redraw()};
+ $('#eadd').onchange=e=>{const [pid,vc='']=e.target.value.split('\t'),p=S.products.find(x=>x.id===pid);e.target.value='';if(!p)return;const l=L.find(x=>x.pid===p.id&&(x.color||'')===vc),cs=isRes(p)?[]:compsOf(p).map(c=>({pid:c.pid,qty:+c.qty||1,name:compName(c)}));if(l)l.qty++;else L.push({...(cs.length?{comps:cs}:{}),pid:p.id,name:p.name,cat:p.cat||'',...(p.tipo?{tipo:p.tipo}:{}),qty:1,price:+p.price||0,cost:+((vc?brandCost(p,vc):(+p.cost||0))+compCost(cs)).toFixed(4),...(vc?{color:vc}:{})});redraw()};
  f.onsubmit=async e=>{e.preventDefault();if(!L.length){toast('El ticket tiene que tener al menos una pieza. Si no vale, anúlalo.');return}
   const K=i=>i.pid+'\t'+(i.color||''),was={},now={};(s.items||[]).forEach(i=>{if(i.pid)was[K(i)]=(was[K(i)]||0)+i.qty});L.forEach(i=>{if(i.pid)now[K(i)]=(now[K(i)]||0)+i.qty});
   for(const k of Object.keys(now)){const [pid,vc]=k.split('\t'),p=S.products.find(x=>x.id===pid),more=now[k]-(was[k]||0),av=p&&vc&&hasVars(p)?varStock(p,vc):p?(+p.stock||0):0;if(p&&more>av){toast('Solo quedan '+num(av)+' de '+p.name+(vc?' · '+vc:''));return}}
@@ -1102,10 +1130,10 @@ function showProduct(id){
   <div class="codes"><img src="${qrURL(p.code||p.id)}" alt="Código QR"><div style="flex:1"><b>${esc(p.code||'Sin código')}</b><svg class="bc" data-code="${esc(p.code||p.id)}" style="height:44px;width:100%"></svg></div></div></div>
   <div style="display:flex;flex-direction:column;gap:12px"><div><span class="tag ctag2">${esc(p.cat||'Otros')}</span>${p.tipo?` <span class="tag g" style="font-size:13px;padding:4px 11px">${esc(p.tipo)}</span>`:''}<h2 style="font-size:24px;margin-top:8px">${esc(p.name)}${dots(p,1)}</h2></div>
   <div class="big">${money(p.price)}</div>
-  <dl class="specs"><dt>Stock</dt><dd>${num(p.stock)} ud · aviso en ${num(p.min)}${hasVars(p)?`<div style="margin-top:4px">${varsLine(p)}</div>`:''}</dd><dt>Coste</dt><dd>${compsOf(p).length?`<div>${costLine(+p.cost||0,compsOf(p))}</div><div>margen ${money((+p.price||0)-fullCost(p))}</div>${priceSplit(p)}`:`${money(p.cost)} · margen ${money((+p.price||0)-(+p.cost||0))}`}${solP(p)?`<div style="color:var(--sol)">${T('Al ser solidaria, ese margen se dona: tú no ganas nada.')}</div>`:''}</dd>
+  <dl class="specs"><dt>Stock</dt><dd>${num(p.stock)} ud · aviso en ${num(p.min)}${hasVars(p)?`<div style="margin-top:4px">${varsLine(p)}</div>`:''}</dd><dt>Coste</dt><dd>${pieceTable(p)}${priceSplit(p)?`<details style="margin-top:6px"><summary class="note" style="cursor:pointer">${esc(T('Ver qué parte del precio es cada cosa'))}</summary>${priceSplit(p)}</details>`:''}${solP(p)?`<div style="color:var(--sol)">${T('Al ser solidaria, ese margen se dona: tú no ganas nada.')}</div>`:''}</dd>
   ${p.material||p.color?`<dt>Material</dt><dd>${esc(matsText(p))}</dd>`:''}${p.grams?`<dt>Filamento</dt><dd>${num(p.grams)} g / pieza</dd>`:''}${p.hours?`<dt>Impresión</dt><dd>${num(p.hours,1)} h / pieza</dd>`:''}
   ${p.printer?`<dt>Impresora</dt><dd>${esc(p.printer)}</dd>`:''}${(p.plates||[]).length?(n=>`<dt>${esc(T('Camas'))}</dt><dd>${esc(T(n===1?'Se imprime en 1 cama':'Se imprime en {} camas').replace('{}',n))}</dd>`)(p.plates.filter(x=>!x.off).length||p.plates.length):''}<dt>Histórico</dt><dd>${num(sold)} vendidas · ${num(printed)} impresas</dd>${p.file?`<dt>${p.fileName?'Enlace':'Archivo'}</dt><dd>${linkOrText(p.file)}</dd>`:''}</dl>${p.fileName?fileChip({id:p.fileId,name:p.fileName,size:p.fileSize}):''}
-  ${varFiles(p).length?`<div style="display:grid;gap:8px"><h3 style="margin:0">Archivo de cada color</h3>${varFiles(p).map(v=>`<div><div style="margin-bottom:4px">${vdot(v.color)} <b>${esc(v.color)}</b>${v.grams?` <span class="note">· ${esc((v.mats||[]).length>1?v.mats.map(m=>m.color||m.material).join(' + '):((v.mats||[])[0]||{}).material||'')} · ${num(v.grams,1)} g · ${esc(hhmm(v.hours||0))}${v.cost!=null?' · '+esc(T('coste {}').replace('{}',money(v.cost))):''}</span>`:''}</div>${fileChip({id:v.fileId,name:v.fileName,size:v.fileSize})}</div>`).join('')}</div>`:''}
+  ${varFiles(p).length?`<div style="display:grid;gap:8px"><h3 style="margin:0">Archivo de cada color</h3>${varFiles(p).map(v=>`<div><div style="margin-bottom:4px">${vdot(v.color)} <b>${esc(v.color)}</b>${v.grams?` <span class="note">· ${esc((v.mats||[]).length>1?v.mats.map(m=>m.color||m.material).join(' + '):((v.mats||[])[0]||{}).material||'')} · ${num(v.grams,1)} g · ${esc(hhmm(v.hours||0))}${v.cost!=null?' · '+esc(T('coste {}').replace('{}',money((+v.cost||0)+compCost(compsOf(p))))):''}</span>`:''}</div>${fileChip({id:v.fileId,name:v.fileName,size:v.fileSize})}</div>`).join('')}</div>`:''}
   ${p.notes?`<div class="note">${esc(p.notes)}</div>`:''}
   ${soldByColor(p)}
   ${mv.length?`<div><h3 style="margin-bottom:4px">Últimos movimientos</h3>${mv.map(m=>`<div class="note" style="display:flex;justify-content:space-between;gap:8px"><span>${fdate(m.date)} · ${esc(MVT[m.type]||m.type)}${m.color?' · '+esc(m.color):''}</span><b class="${m.qty>=0?'up':'dn'}">${m.qty>0?'+':''}${m.qty}</b></div>`).join('')}</div>`:''}
@@ -1263,9 +1291,8 @@ function editResale(id,pre={}){
  f.npk.oninput=()=>{const u=+f.pu.value;if(u>0){f.stock.value=Math.round((+f.npk.value||0)*u);stTouched=true;cBase=null}};
  $('#spk1').onclick=()=>{const u=Math.round(+f.pu.value||0);if(!u){toast('Pon primero las unidades por pack');f.pu.focus();return}f.stock.value=(Math.round(+f.stock.value)||0)+u;stTouched=true;cBase=null;add1++;syncPk();showExp();toast('+'+u)};
  if(hasVars(p))bdraw();bsync();
- $('#rfile').onchange=async e=>{const fl=e.target.files[0];if(!fl)return;try{ph=await shrink(fl);$('#rph').innerHTML=`<img src="${ph}" alt="">`}catch(_){toast('No se pudo leer la foto')}};
  {const np=$('#rnoph');if(np)np.onclick=()=>{ph='';$('#rph').innerHTML=photo({cat:f.cat.value})}}
- let ph2=p.photo2||'';bindPh2Box('r',v=>{ph2=v},()=>f.cat.value);
+ let ph2=p.photo2||'';bindPhs('r','#rfile',()=>[ph,ph2],(a,b)=>{ph=a;ph2=b},()=>f.cat.value,()=>{$('#rph').innerHTML=ph?`<img src="${ph}" alt="">`:photo({cat:f.cat.value})});
  const isNfcF=()=>/nfc|ntag/i.test(f.cat.value+' '+f.name.value+' '+f.lname.value),isMagF=()=>/neodim|neodym/i.test(f.cat.value+' '+f.name.value+' '+f.lname.value);
  {const mb=$('#magb'),fillM=t=>{const x=magFrom(t);if(x.grade&&!f.mgrade.value)f.mgrade.value=x.grade;if(x.shape&&!f.mshape.value)f.mshape.value=x.shape;if(x.size&&!f.msize.value)f.msize.value=x.size},
   upd=()=>{mb.hidden=!isMagF();if(!mb.hidden)fillM(f.name.value+' '+f.lname.value)};['input','change'].forEach(ev=>{f.cat.addEventListener(ev,upd);f.lname.addEventListener(ev,upd)});f.name.addEventListener('change',upd);upd()}
@@ -1335,21 +1362,25 @@ function matsOf(p){if(Array.isArray(p.mats)&&p.mats.length)return p.mats.map(m=>
  return [{spool:sp?sp.id:'',material:p.material||'',color:p.color||'',grams:p.grams||'',priceKg:''}]}
 function matPk(m){const sp=m.spool&&S.spools.find(s=>s.id===m.spool);return sp&&+sp.priceKg>0?+sp.priceKg:(+m.priceKg>0?+m.priceKg:spoolPk(m.material))}
 async function autoCost3D(file){return modelCost(await analyzeModel(file),fleet()[0]||PDEF)}
-function modelCost(m,pr){let mats,hours=0;
- if(m.sliced){const fil=(m.fil||[]).filter(x=>x.g>0),cl=colsFromFil(fil);mats=(cl.length?cl:[{type:(fil[0]||{}).type||'PLA',g:m.grams}]).map(x=>{const sp=x.spool&&S.spools.find(s=>s.id===x.spool);return {spool:sp?sp.id:'',material:sp?sp.material:(x.type||'PLA'),color:sp?sp.color:T(colName(x.color)||'')||x.color||'',grams:+(+x.g).toFixed(1),priceKg:''}});hours=m.hours}
- else{const t0=(m.filU&&m.filU[0]||{}).type||'PLA',e=estimate(m,pr,DENS[t0]||1.24,false),d0=mcDef(pr);hours=e.hours||0;
-  if(m.filU&&m.filU.length>1){const k=mcFrom(m,pr),ch=k.changes,pg=ch*(k.pg+k.tw);hours+=ch*k.ps/3600;
-   mats=colsFromFil(m.filU.map(x=>({type:x.type,color:x.color,g:e.grams*x.share+pg*x.share}))).map(x=>{const sp=x.spool&&S.spools.find(s=>s.id===x.spool);return {spool:sp?sp.id:'',material:sp?sp.material:(x.type||'PLA'),color:sp?sp.color:T(colName(x.color)||'')||x.color,grams:+(+x.g).toFixed(1),priceKg:''}})}
-  else mats=[{spool:'',material:t0,color:'',grams:+e.grams.toFixed(1),priceKg:''}]}
- const r=pieceCost(mats,hours,pr.alias);return {...matsSave(mats),hours:+(+hours).toFixed(2),cost:+r.total.toFixed(2),costManual:false,printer:pr.alias||'',_price:r.price}}
-function pieceCost(mats,hours,printer){const pr=fleet().find(f=>f.alias===printer)||fleet()[0]||PDEF,h=+hours||0,kwh=+S.cfg.kwh||0.18,wp=S.calc&&S.calc.waste!=null?+S.calc.waste:5;
- const mat=mats.reduce((t,m)=>t+(+m.grams||0)/1000*matPk(m),0),waste=mat*wp/100,energy=(+pr.w||0)/1000*h*kwh,wear=h*(((+pr.buy||0)/(+pr.life||5000))+(+pr.maint||0)),base=mat+waste+energy+wear,fail=base*(+S.cfg.fail||0)/100,total=base+fail;
- let price=total*(1+(+S.cfg.margin||0)/100);price=price>0?Math.ceil(price-0.9)+0.9:0;if(price<total*(1+(+S.cfg.margin||0)/100)-1e-9)price+=1;
- return {mat:mat+waste,energy,wear,fail,total,price,pr}}
+function modelCost(m,pr){let mats,hours=0,pu=null;const mk=x=>{const sp=x.spool&&S.spools.find(s=>s.id===x.spool);return {spool:sp?sp.id:'',material:sp?sp.material:(x.type||'PLA'),color:sp?sp.color:T(colName(x.color)||'')||x.color||'',grams:+(+x.g).toFixed(1),priceKg:'',k:filKey(x)}};
+ if(m.sliced){const fil=(m.fil||[]).filter(x=>x.g>0),cl=colsFromFil(fil);mats=(cl.length?cl:[{type:(fil[0]||{}).type||'PLA',g:m.grams}]).map(mk);hours=m.hours;pu={src:'sliced'}}
+ else{const t0=(m.filU&&m.filU[0]||m.one||{}).type||'PLA',e=estimate(m,pr,DENS[t0]||1.24,false),d0=mcDef(pr);hours=e.hours||0;
+  if(m.filU&&m.filU.length>1){const k=mcFrom(m,pr),ch=k.changes,pg=ch*(k.pg+k.tw);hours+=ch*k.ps/3600;pu={ch,gc:+(k.pg+k.tw).toFixed(3),sc:k.ps,src:'est'};
+   mats=colsFromFil(m.filU.map(x=>({...x,g:e.grams*x.share+pg*x.share}))).map(mk)}
+  else mats=m.one?colsFromFil([{...m.one,g:e.grams}]).map(mk):[{spool:'',material:t0,color:'',grams:+e.grams.toFixed(1),priceKg:''}]}
+ const r=pieceCost(mats,hours,pr.alias,0,pu);return {...matsSave(mats),pu,hours:+(+hours).toFixed(2),cost:+r.total.toFixed(2),costManual:false,printer:pr.alias||'',_price:r.price}}
+/* Coste de imprimir una pieza. ex: lo que cuestan la anilla, los imanes… (solo entra en el precio sugerido).
+   pu: cambios de color {ch: cuántos, gc: g de purga y torre por cambio, sc: segundos por cambio, src}. Sus gramos y su tiempo YA están dentro de los gramos
+   y las horas de la pieza: aquí solo se separan para enseñarlos. src 'sliced' = laminado (gramos exactos: sin el 5 % de desperdicio). */
+function pieceCost(mats,hours,printer,ex=0,pu=null){const pr=fleet().find(f=>f.alias===printer)||fleet()[0]||PDEF,h=+hours||0,kwh=+S.cfg.kwh||0.18,wp=pu&&pu.src==='sliced'?0:5;
+ const G=mats.reduce((t,m)=>t+(+m.grams||0),0),ch=pu&&pu.src!=='sliced'&&mats.length>1?Math.max(0,+pu.ch||0):0,pg=Math.min(ch*(+(pu&&pu.gc)||0),G*.95),pf=G?pg/G:0,ph=Math.min(ch*(+(pu&&pu.sc)||0)/3600,h*.95);
+ const mat=mats.reduce((t,m)=>t+(+m.grams||0)/1000*matPk(m),0),waste=mat*(1-pf)*wp/100,eh=(+pr.w||0)/1000*kwh,wh=((+pr.buy||0)/(+pr.life||5000))+(+pr.maint||0),energy=eh*h,wear=wh*h,base=mat+waste+energy+wear,fail=base*(+S.cfg.fail||0)/100,total=base+fail;
+ const pm=(total+ex)*(1+(+S.cfg.margin||0)/100);let price=pm>0?Math.ceil(pm-0.9)+0.9:0;if(price<pm-1e-9)price+=1;
+ return {mat:mat+waste,energy,wear,fail,total,price,pr,waste,ch,pg,pf,ph,chEn:eh*ph,chWe:wh*ph,chCost:mat*pf+(eh+wh)*ph}}
 function editProduct(id,pre={}){
  if(isRes(S.products.find(x=>x.id===id))||isRes(pre))return editResale(id,pre);
  const p=Object.assign({name:'',cat:'',price:'',cost:'',stock:0,min:2,code:'',material:'PLA',color:'',grams:'',hours:'',printer:fleet().length===1?fleet()[0].alias:'',notes:'',estado:'listo',file:'',photo:''},S.products.find(x=>x.id===id)||{},pre);let ph=(p.cover==='split'?p.photo0:p.photo)||'';
- let mats=matsOf(p),manual=p.costManual!=null?!!p.costManual:!!(id&&+p.cost>0&&!Array.isArray(p.mats));
+ let pcost=+p.cost||0,pu=p.pu?{...p.pu}:null,lastFil=null;let mats=matsOf(p),manual=p.costManual!=null?!!p.costManual:!!(id&&+p.cost>0&&!Array.isArray(p.mats));
  modal(`<h2>${id?'Editar pieza':pre.dupOf?'Duplicar pieza':p.estado==='listo'?'Nueva pieza':'Nueva idea de diseño'}</h2>${pre.dupOf?'<p class="note" style="margin:-6px 0 0">Está todo copiado. Cambia lo que quieras (nombre, color…) y guarda.</p>':''}<form id="fp" style="display:grid;gap:12px">
  <div style="display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center"><div class="ph2" id="fph" style="border-radius:14px">${photo(p)}</div>
   <div style="display:grid;gap:6px"><b style="font-size:13px">Foto de delante</b><div class="btns"><span class="btn sf filebtn">${p.photo?'Cambiar foto':'Añadir foto'}<input type="file" accept="image/*" id="pfile"></span>${p.photo?'<button type="button" class="btn rd" id="nophoto">Quitar</button>':''}</div></div></div>
@@ -1358,7 +1389,7 @@ function editProduct(id,pre={}){
  <div class="f2"><label>Categoría<input name="cat" list="cats" value="${esc(p.cat)}" placeholder="Llaveros 3D, Navidad…"><datalist id="cats">${allCats().map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label><label>Qué es (opcional)<input name="tipo" list="tipos" maxlength="40" value="${esc(p.tipo||'')}" placeholder="Imán, llavero, chapa…" autocomplete="off"><datalist id="tipos">${allTipos().map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label></div>
  <div class="note" style="margin-top:-6px">«Qué es» sale debajo de la categoría, para distinguir dos piezas parecidas (por ejemplo, Navidad con imán y Navidad en llavero).</div>
  <label>Estado<select name="estado">${sel(p.estado||'listo',Object.entries(ESTADOS))}</select></label>
- <div class="f3"><label>Precio (${esc(S.cfg.currency)})<input name="price" type="number" step="0.01" min="0" inputmode="decimal" value="${esc(p.price)}"></label><label>Coste<input name="cost" type="number" step="0.01" min="0" inputmode="decimal" value="${esc(p.cost)}"></label><label>Código QR / barras<input name="code" value="${esc(p.code)}" placeholder="Automático"></label></div><div class="note" style="margin-top:-6px">Si dejas el código vacío o pones 0, se pone solo según la categoría (por ejemplo LLV-001 para Llaveros).</div><div id="pben" aria-live="polite"></div>
+ <div class="f3"><label>Precio (${esc(S.cfg.currency)})<input name="price" type="number" step="0.01" min="0" inputmode="decimal" value="${esc(p.price)}"></label><label>Coste de hacer una<input name="cost" type="number" step="0.01" min="0" inputmode="decimal" value="${+p.cost>0||compsOf(p).length?fullCost(p).toFixed(2):''}"></label><label>Código QR / barras<input name="code" value="${esc(p.code)}" placeholder="Automático"></label></div><div class="note" style="margin-top:-6px">Si dejas el código vacío o pones 0, se pone solo según la categoría (por ejemplo LLV-001 para Llaveros).</div><div id="pben" aria-live="polite"></div>
  <div class="f3"><label>Stock<input name="stock" type="number" step="1" min="0" inputmode="numeric" value="${esc(p.stock)}" ${hasVars(p)?'disabled':''}></label><label>Aviso si baja de<input name="min" type="number" step="1" min="0" value="${esc(p.min)}"></label><label>Impresora<select name="printer"><option value="">—</option>${sel(p.printer,fleet().map(f=>[f.alias,f.alias]))}</select></label></div>
  <label style="display:flex;gap:10px;align-items:flex-start;font-weight:500"><input type="checkbox" name="norestock" ${p.noRestock?'checked':''} style="width:auto;margin-top:3px"><span>No la voy a reponer<small class="note" style="display:block;font-weight:400">No cuenta en «Por reponer» ni te avisa (tampoco el bot de Telegram) cuando baja o se agota.</small></span></label>
  <div class="matbox" style="border-color:color-mix(in srgb,var(--sol) 35%,var(--line))"><label style="display:flex;gap:10px;align-items:flex-start;font-weight:600"><input type="checkbox" name="sol" ${solP(p)?'checked':''} style="width:auto;margin-top:3px"><span>💜 ${T('Pieza solidaria: todo lo que se cobra se dona')}<small class="note" style="display:block;font-weight:400">${T('No cuenta como ganancia tuya y los colaboradores no se llevan margen. El material, la luz y la impresora los pones tú: sale como tu aportación.')}</small></span></label>
@@ -1366,7 +1397,7 @@ function editProduct(id,pre={}){
  <div class="matbox"><label style="display:flex;gap:10px;align-items:flex-start;font-weight:600"><input type="checkbox" name="vars" ${hasVars(p)?'checked':''} style="width:auto;margin-top:3px"><span>La vendo en varios colores<small class="note" style="display:block;font-weight:400">Cada color lleva su propio stock. Al vender eliges el color y en la ficha ves cuántas has vendido de cada uno.</small></span></label>
   <div id="vbox" style="display:grid;gap:8px" ${hasVars(p)?'':'hidden'}><div class="note">Si cada color tiene su propio archivo, súbelo debajo de su nombre.</div><div id="vlist" style="display:grid;gap:10px"></div><button type="button" class="btn sf" id="vadd" style="justify-self:start">+ Añadir color</button><label id="vcov" hidden>Portada de la pieza<select id="vcovs"><option value="split">Partida, con la foto de cada color</option><option value="">La foto de delante</option></select></label></div></div>
  <div class="matbox"><div class="mathd"><b>Filamentos de la pieza</b><span class="note">Un color por fila. Si es a dos colores (AMS), añade otro.</span></div>
-  <div id="matl"></div>
+  <div id="matl"></div><div id="pubox"></div>
   <button type="button" class="btn sf" id="matadd" style="justify-self:start">+ Añadir otro color o material</button></div>
  <div class="matbox"><div class="mathd"><b>Archivo de la pieza</b><span class="note">Sube el STL, 3MF o STEP desde el ordenador o el móvil. Se guarda con la pieza y te relleno los gramos y las horas.</span></div>
   <div class="note" id="p3dvh" ${hasVars(p)?'':'hidden'}>¿Un archivo distinto para cada color? Súbelos arriba, en «La vendo en varios colores».</div>
@@ -1374,8 +1405,8 @@ function editProduct(id,pre={}){
   <div class="btns" style="align-items:center"><span class="btn sf filebtn" id="p3dbtn">${ico('box')}<span id="p3dlbl">Subir archivo</span><input type="file" id="p3d" accept=".stl,.3mf,.step,.stp"></span><span class="note" id="p3dst" aria-live="polite"></span></div>
   <label>O un enlace (MakerWorld, Printables…) o una nota<input name="file" value="${esc(p.file)}" placeholder="https://…"></label></div>
  <div class="f2"><label>Horas / pieza<input name="hours" type="number" step="any" min="0" value="${esc(p.hours)}"></label><div></div></div>
- <div class="matbox" id="pcalc"><div class="mathd"><b>Calculadora de la pieza</b><span class="note">Coste y precio de la pieza entera, con sus gramos, horas e impresora.</span></div>
-  <div class="costbox" id="costbox"></div>
+ <div class="matbox" id="pcalc"><div class="mathd"><b>Calculadora de la pieza</b><span class="note">Lo que te cuesta hacer una: imprimirla y lo que lleva (anilla, imanes…).</span></div>
+  <div class="costbox" id="pctot"></div><div class="costbox" id="costbox"></div>
   <div class="btns" style="align-items:center"><button type="button" class="btn sf" id="recalc">${ico('calc')} Calcular otra vez</button><button type="button" class="btn gh" id="reread" hidden>Volver a leer el archivo</button></div><div class="note" id="recst" aria-live="polite"></div></div>
  <div class="matbox"><div class="mathd"><b>Lleva también (anilla, chip NFC…)</b><span class="note">Lo que le pones a cada pieza y compras en packs. Se suma a su coste y, al venderla, se resta de su stock.</span></div>
   <div id="cmpl" style="display:grid;gap:6px"></div>
@@ -1388,30 +1419,61 @@ function editProduct(id,pre={}){
  f.sol.onchange=()=>{$('#solbox').hidden=!f.sol.checked};f.cat.addEventListener('change',()=>{if(SOLRX.test(cslN(f.cat.value))&&!f.sol.checked){f.sol.checked=true;$('#solbox').hidden=false}});
  const spOpts=v=>`<option value="">Otro (lo escribo yo)</option>${S.spools.map(s=>`<option value="${esc(s.id)}" ${s.id===v?'selected':''}>${esc(spoolName(s))}${+s.priceKg?' · '+money(s.priceKg)+'/kg':''}</option>`).join('')}`;
  const sw=m=>`<span class="msw" style="background:${esc(colorHex(m)||'transparent')}"></span>`;
+ /* La app pone sola la bobina que encaja con el archivo; si duda, no la pone y te deja las que se parecen para tocarlas */
+ const mtip=(m,i)=>{if(m.spool)return m._auto?`<div class="mtip note"><span style="color:var(--inc)">✓ ${esc(T('La he puesto yo según el archivo. Cámbiala si no es.'))}</span></div>`:'';if(!m._need)return '';const o=m._need.map(k=>S.spools.find(s=>s.id===k)).filter(Boolean),w=[m._fil&&m._fil.name||m.material,T(m.color||'')].filter(Boolean).join(' · ');
+  return `<div class="mtip note"><span>${esc(T(o.length?'¿Cuál es? {}':'No tienes ninguna bobina que encaje con: {}').replace('{}',w))}</span>${o.map(s=>`<button type="button" class="btn sf" data-mpick="${i}:${esc(s.id)}" style="min-height:32px;padding:4px 10px;font-size:12.5px">${esc(spoolName(s))}${+s.priceKg>0?' · '+money(s.priceKg)+'/kg':''}</button>`).join('')}</div>`};
+ const setSp=(m,sp,auto)=>{Object.assign(m,{spool:sp.id,material:sp.material||'',color:sp.color||'',priceKg:'',_auto:auto,_need:null})};
+ const matX=(x,g)=>({spool:'',material:x.type||'PLA',color:T(colName(x.color)||'')||x.color||'',grams:+(+g).toFixed(1),priceKg:'',k:filKey(x),_fil:x});
+ const tryPick=(m,x,used)=>{const q=pickSpool(x,used);if(q.sp){setSp(m,q.sp,true);used.push(q.sp.id)}else if(x&&(x.color||x.name)){m._need=q.opts.map(s=>s.id);m._fil=x}return !!q.sp};
+ /* varios filamentos del archivo: se respetan las bobinas (o precios) que ya habías puesto; el resto se intenta emparejar */
+ const toMats=(fil,re)=>{const old=mats,used=[],own=m=>m.spool||+m.priceKg>0,same=old.length===fil.length;
+  const l=fil.map((x,i)=>{const m=matX(x,x.g),o=old.find(q=>q.k&&q.k===m.k&&own(q))||(same&&own(old[i])&&!old[i].k&&(re||(old[i].spool&&S.spools.some(s=>s.id===old[i].spool&&spFit(x,s))))?old[i]:null);if(o){Object.assign(m,{spool:o.spool||'',material:o.material,color:o.color,priceKg:o.priceKg,_auto:o._auto});if(o.spool)used.push(o.spool);m._ok=1}return m});
+  l.forEach(m=>{if(!m._ok)tryPick(m,m._fil,used);delete m._ok});mats=l};
+ const own1=(x)=>{const m=mats[0];if(mats.length!==1||!x||m.spool||+m.priceKg>0)return;m.k=filKey(x);const hand=m.color&&!m._fil;if(!hand&&x.type)Object.assign(m,{material:x.type,color:T(colName(x.color)||'')||''});tryPick(m,hand?{type:m.material,color:colorHex(m)}:x,[])};
+ /* «Calcular otra vez»: a los filamentos sin bobina ni precio se les busca la suya, por el archivo o por el material y color escritos */
+ const fillSp=async()=>{const need=mats.filter(m=>!m.spool&&!(+m.priceKg>0)&&+m.grams>0);if(!need.length)return;let fil=lastFil;
+  if(!fil&&pf&&(pf.id||pf._f)&&/\.3mf$/i.test(pf.name||'')){rst('Leyendo el archivo…');try{const fl=pf._f||new File([await (await fetch('api/files/'+encodeURIComponent(pf.id))).blob()],pf.name);fil=filOf(await analyzeModel(fl))}catch(_){}}
+  const used=mats.map(m=>m.spool).filter(Boolean);mats.forEach((m,i)=>{if(!need.includes(m))return;const h=colorHex(m),x=fil&&fil.length===mats.length&&(m.k||!m.color)?fil[i]:h&&h!=='transparent'?{type:m.material,color:h}:null;if(x)tryPick(m,x,used)});paintMats()};
+ const filOf=m=>m.sliced?groupFil(m.fil):m.filU&&m.filU.length>1?m.filU.map(x=>({...x})):m.one?[m.one]:null;
  const paintMats=()=>{$('#matl').innerHTML=mats.map((m,i)=>`<div class="mrow">${sw(m)}<label class="mfil">${mats.length>1?'Color '+(i+1):'Filamento'}<select data-mi="${i}" data-mk="spool">${spOpts(m.spool)}</select></label><label class="mg">Gramos<input data-mi="${i}" data-mk="grams" type="number" step="any" min="0" inputmode="decimal" value="${esc(m.grams)}" placeholder="0"></label>${mats.length>1?`<button type="button" class="btn rd mdel" data-mdel="${i}" aria-label="Quitar este color">✕</button>`:''}
-   ${m.spool?'':`<div class="mother"><label>Material${m._custom?`<input data-mi="${i}" data-mk="material" value="${esc(m.material)}" placeholder="Escribe el material">`:`<select data-mi="${i}" data-mk="material">${matOpts(m.material)}</select>`}</label><label>Color<input data-mi="${i}" data-mk="color" value="${esc(m.color)}"></label><label>Precio /kg<input data-mi="${i}" data-mk="priceKg" type="number" step="0.01" min="0" inputmode="decimal" value="${esc(m.priceKg)}" placeholder="${esc(num(spoolPk(m.material),2))}"></label></div>`}</div>`).join('');
+   ${m.spool?'':`<div class="mother"><label>Material${m._custom?`<input data-mi="${i}" data-mk="material" value="${esc(m.material)}" placeholder="Escribe el material">`:`<select data-mi="${i}" data-mk="material">${matOpts(m.material)}</select>`}</label><label>Color<input data-mi="${i}" data-mk="color" value="${esc(m.color)}"></label><label>Precio /kg<input data-mi="${i}" data-mk="priceKg" type="number" step="0.01" min="0" inputmode="decimal" value="${esc(m.priceKg)}" placeholder="${esc(num(spoolPk(m.material),2))}"></label></div>`}${mtip(m,i)}</div>`).join('');paintPu();
   $('#matl').querySelectorAll('[data-mi]').forEach(el=>{const ev=el.tagName==='SELECT'?'onchange':'oninput';el[ev]=()=>{const m=mats[+el.dataset.mi];m[el.dataset.mk]=el.value;
-   if(el.dataset.mk==='material'&&el.value==='__otro'){m.material='';m._custom=true;paintMats();const n=$('#matl').querySelector(`input[data-mi="${el.dataset.mi}"][data-mk="material"]`);if(n)n.focus();return}if(el.dataset.mk==='color'){const d=el.closest('.mrow').querySelector('.msw');if(d)d.style.background=colorHex(m)||'transparent'}if(el.dataset.mk==='spool'){const sp=S.spools.find(s=>s.id===el.value);if(sp){m.material=sp.material||'';m.color=sp.color||'';m.priceKg=''}paintMats()}if(el.dataset.mk!=='color')autoC();paintCost()}});
-  $('#matl').querySelectorAll('[data-mdel]').forEach(b=>b.onclick=()=>{mats.splice(+b.dataset.mdel,1);autoC();paintMats();paintCost()})};
- let paintCost=()=>{const r=pieceCost(mats,f.hours.value,f.printer.value),g=mats.reduce((t,m)=>t+(+m.grams||0),0);
+   if(el.dataset.mk==='material'&&el.value==='__otro'){m.material='';m._custom=true;paintMats();const n=$('#matl').querySelector(`input[data-mi="${el.dataset.mi}"][data-mk="material"]`);if(n)n.focus();return}if(el.dataset.mk==='color'){const d=el.closest('.mrow').querySelector('.msw');if(d)d.style.background=colorHex(m)||'transparent'}if(el.dataset.mk==='spool'){m._auto=false;m._need=null;const sp=S.spools.find(s=>s.id===el.value);if(sp){m.material=sp.material||'';m.color=sp.color||'';m.priceKg=''}paintMats()}if(el.dataset.mk!=='color')autoC();paintCost()}});
+  $('#matl').querySelectorAll('[data-mpick]').forEach(b=>b.onclick=()=>{const [i,k]=b.dataset.mpick.split(':'),sp=S.spools.find(s=>s.id===k);if(!sp)return;setSp(mats[+i],sp,false);autoC();if(!typed)manual=false;paintMats();paintCost()});
+  $('#matl').querySelectorAll('[data-mdel]').forEach(b=>b.onclick=()=>{mats.splice(+b.dataset.mdel,1);chMin();autoC();paintMats();paintCost()})};
+ /* pcost = solo imprimirla; la casilla «Coste» enseña el total de hacer una (con lo que lleva) */
+ const cOk=()=>comps.filter(c=>c.pid),exC=()=>compCost(cOk()),showC=()=>{if(typed&&document.activeElement===f.cost)return;const t=pcost+exC();f.cost.value=t>0?t.toFixed(2):''};
+ let paintCost=()=>{const r=pieceCost(mats,f.hours.value,f.printer.value,0,pu),g=mats.reduce((t,m)=>t+(+m.grams||0),0);
   const pd=$('#pdots');if(pd)pd.innerHTML=dots({mats})||'';
-  if(!manual)f.cost.value=g||+f.hours.value?r.total.toFixed(2):'';
-    $('#costbox').innerHTML=!g&&!+f.hours.value?`<span class="note">Pon los gramos (y las horas) y te calculo el coste solo.</span>`
-   :`<div class="note"><b>Coste ${money(r.total)}</b> ${manual?'(has escrito otro a mano)':'(calculado solo)'}${g?' · '+num(g,1)+' g en total':''}${+f.hours.value?' · '+num(+f.hours.value,2)+' h':''}: filamento ${money(r.mat)} · luz ${money(r.energy)} · máquina ${money(r.wear)} · fallos ${money(r.fail)}</div>${mats.length>1?`<div class="note">${mats.map(m=>`<span style="white-space:nowrap"><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${esc(colorHex(m)||'transparent')};border:1px solid var(--line)"></i> ${esc(m.color||m.material||'')} ${num(+m.grams||0,1)} g · ${money((+m.grams||0)*matPk(m)/1000)}</span>`).join(' · ')}</div>`:''}
-   <div class="btns">${r.price>0&&Math.abs(r.price-(+f.price.value||0))>0.004?`<button type="button" class="btn gh" id="useprice">Usar precio sugerido: ${money(r.price)}</button>`:r.price>0?`<span class="note">Precio sugerido: ${money(r.price)} (es el que tiene)</span>`:''}</div>`;
+  if(!manual)pcost=g||+f.hours.value?+r.total.toFixed(2):0};
+ const paintBox=()=>{showC();const cs=cOk(),ex=exC(),r=pieceCost(mats,f.hours.value,f.printer.value,ex,pu),g=mats.reduce((t,m)=>t+(+m.grams||0),0),has=g||+f.hours.value,d=has&&!manual?printDetail(mats,f.hours.value,f.printer.value,pu):null;
+  $('#pctot').innerHTML=pcost+ex>0||cs.length?costTable(pcost,cs,+f.price.value||0,d?d.html:''):'';
+  document.querySelectorAll('#vlist [data-vinf]').forEach(e=>{const v=vrows[+e.dataset.vinf];if(v)e.innerHTML=vinfo(v)});
+  $('#costbox').innerHTML=!has?`<span class="note">Pon los gramos (y las horas) y te calculo el coste solo.</span>`
+   :`${manual?`<div class="note">${esc(T('Has escrito el coste a mano. Calculado saldría {}: pulsa «Calcular otra vez» para usarlo.').replace('{}',money(r.total+ex)))}</div>`:d&&d.warn?`<div class="note cwarn">⚠ ${esc(T('Un filamento no tiene su precio puesto, así que he usado uno aproximado. Elige tu bobina arriba, o pon su precio en «Filamentos».'))}</div>`:''}
+   <div class="btns">${r.price>0&&Math.abs(r.price-(+f.price.value||0))>0.004?`<button type="button" class="btn gh" id="useprice">Usar precio sugerido: ${money(r.price)}</button>`:r.price>0?`<span class="note">Precio sugerido: ${money(r.price)} (es el que tiene)</span>`:''}${ex>0&&r.price>0?`<span class="note">${esc(T('contando lo que lleva'))}</span>`:''}</div>`;
   const up=$('#useprice');if(up)up.onclick=()=>{f.price.value=r.price.toFixed(2);paintCost()}};
- $('#matadd').onclick=()=>{const last=mats[mats.length-1]||{};mats.push({spool:'',material:last.material||'PLA',color:'',grams:'',priceKg:''});paintMats();paintCost();const s=$('#matl').lastElementChild.querySelector('select');if(s)s.focus()};
- f.cost.oninput=()=>{typed=manual=f.cost.value!=='';paintCost()};f.hours.oninput=()=>{autoC();paintCost()};f.printer.onchange=()=>{const i=inh;autoC();inh=i;paintCost()};f.price.oninput=()=>paintCost();
- let comps=compsOf(p).map(c=>({pid:c.pid,qty:+c.qty||1}));
+ /* Cambios de color: cada uno purga filamento y gasta tiempo. Al cambiar cuántos son, se suman o restan sus gramos y sus minutos */
+ const puDef=()=>{const k=mcDef(fleet().find(x=>x.alias===f.printer.value)||fleet()[0]||PDEF);return {ch:0,gc:+(k.pg+k.tw).toFixed(3),sc:k.ps,src:'hand'}};
+ const setCh=n=>{pu=pu||puDef();const dn=Math.max(0,Math.round(n||0))-(+pu.ch||0);if(!dn)return;const g=mats.reduce((t,m)=>t+(+m.grams||0),0),h=+f.hours.value||0;pu.ch=(+pu.ch||0)+dn;setG(Math.max(0,g+dn*pu.gc));f.hours.value=+Math.max(0,h+dn*pu.sc/3600).toFixed(2)};
+ const paintPu=()=>{const b=$('#pubox');if(!b)return;if(mats.length<2){b.innerHTML='';return}
+  if(pu&&pu.src==='sliced'){b.innerHTML=`<div class="note">${esc(T('Archivo laminado: la purga y el tiempo de los cambios de color ya van en los gramos y las horas.'))}</div>`;return}
+  const q=pu||puDef();b.innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:6px 14px;align-items:end"><label style="width:150px">${esc(T('Cambios de color'))}<input id="puch" type="number" min="0" step="1" inputmode="numeric" value="${pu?esc(pu.ch):''}" placeholder="?"></label><div class="note" style="flex:1 1 220px">${esc(T('Cada cambio gasta unos {} g de purga y {} segundos.').replace('{}',num(q.gc,2)).replace('{}',num(q.sc)))} ${esc(T(!pu||pu.src==='hand'?'Ponlos solo si los gramos y horas no los llevan ya (los de Bambu Studio sí los llevan).':'Es una estimación: si Bambu Studio te dice otro número al laminar, ponlo aquí.'))}</div></div>`;
+  $('#puch').onchange=e=>{setCh(+e.target.value);pu.man=true;autoC();paintMats();paintCost()}};
+ const chMin=()=>{if(pu&&pu.src==='est'&&!pu.man&&mats.length>1&&pu.ch<mats.length-1)setCh(mats.length-1);else if(pu&&mats.length<2&&pu.src!=='sliced'){setCh(0)}};
+ $('#matadd').onclick=()=>{const last=mats[mats.length-1]||{};mats.push({spool:'',material:last.material||'PLA',color:'',grams:'',priceKg:''});if(pu&&pu.src==='sliced')pu=null;chMin();paintMats();paintCost();const s=$('#matl').lastElementChild.querySelector('select');if(s)s.focus()};
+ f.cost.oninput=()=>{typed=manual=f.cost.value!=='';if(manual)pcost=Math.max(0,+((+f.cost.value||0)-exC()).toFixed(4));paintCost()};f.cost.addEventListener('blur',()=>showC());f.hours.oninput=()=>{autoC();paintCost()};f.printer.onchange=()=>{const i=inh;autoC();inh=i;paintCost()};f.price.oninput=()=>paintCost();
+ let comps=compsOf(p).map(c=>({pid:c.pid,qty:+c.qty||1,name:c.name||''}));
  const resOpts=v=>`<option value="">${T('Elige…')}</option>${S.products.filter(x=>isRes(x)&&(!x.off||x.id===v)).sort((a,b)=>a.name.localeCompare(b.name)).map(x=>`<option value="${esc(x.id)}" ${x.id===v?'selected':''}>${esc(x.name)} · ${money3(x.cost)}/ud · ${num(x.stock)} ud</option>`).join('')}`;
  const paintComps=()=>{const box=$('#cmpl');if(!box)return;const has=S.products.some(isRes);
   box.innerHTML=!has?`<div class="note">${T('Primero crea la anilla, el chip NFC… en «Productos» (con su pack) y luego los eliges aquí.')}</div>`:comps.map((c,k)=>`<div style="display:grid;grid-template-columns:minmax(0,1fr) 80px 40px;gap:6px;align-items:center"><select data-ck="${k}" data-cf="pid">${resOpts(c.pid)}</select><input data-ck="${k}" data-cf="qty" type="number" min="1" step="1" value="${esc(c.qty)}" aria-label="Cantidad"><button type="button" class="btn gh" data-cdel="${k}" aria-label="Quitar" style="padding:0;min-height:38px">×</button></div>`).join('');
-  $('#cmpadd').hidden=!has;const ok=comps.filter(c=>c.pid);$('#cmpsum').innerHTML=ok.length?costLine(+f.cost.value||0,ok)+(+f.price.value>0?` · ${T('ganas')} <b>${money((+f.price.value||0)-(+f.cost.value||0)-compCost(ok))}</b>`:''):''};
+  $('#cmpadd').hidden=!has;paintSum()};
+ const paintSum=()=>{const ok=cOk();$('#cmpsum').innerHTML=ok.length?esc(T('Suman {} al coste de cada pieza.').replace('{}',money3(compCost(ok))))+noCostWarn(ok):''};
  $('#cmpl').onchange=e=>{const t=e.target;if(t.dataset.ck==null)return;const c=comps[+t.dataset.ck];c[t.dataset.cf]=t.dataset.cf==='qty'?Math.max(1,Math.round(+t.value||1)):t.value;paintComps()};
- $('#cmpl').oninput=e=>{const t=e.target;if(t.dataset.cf!=='qty')return;comps[+t.dataset.ck].qty=Math.max(1,Math.round(+t.value||1));const ok=comps.filter(c=>c.pid);$('#cmpsum').innerHTML=ok.length?costLine(+f.cost.value||0,ok):''};
+ $('#cmpl').oninput=e=>{const t=e.target;if(t.dataset.cf!=='qty')return;comps[+t.dataset.ck].qty=Math.max(1,Math.round(+t.value||1));paintSum()};
  $('#cmpl').onclick=e=>{const b=e.target.closest('[data-cdel]');if(!b)return;comps.splice(+b.dataset.cdel,1);paintComps()};
  $('#cmpadd').onclick=()=>{comps.push({pid:'',qty:1});paintComps()};
- const paintBen=()=>{const el=$('#pben');if(!el)return;const pv=+f.price.value||0,ok=comps.filter(c=>c.pid),ex=ok.length?compCost(ok):0,cs=(+f.cost.value||0)+ex;
+ const paintBen=()=>{const el=$('#pben');if(!el)return;paintBox();const pv=+f.price.value||0,ex=exC(),cs=pcost+ex;
   if(!(pv>0)||!(cs>0)){el.innerHTML='';return}const b=pv-cs,pc=b/pv*100,col=b>=0?'var(--inc)':'var(--exp)';
   el.innerHTML=`<div class="note" style="margin-top:-4px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,${col} 10%,transparent);border:1px solid color-mix(in srgb,${col} 35%,var(--line))">${b>=0?T('Beneficio'):T('Pierdes')}: <b style="color:${col}">${money(Math.abs(b))}</b> ${T('por pieza')} (<b style="color:${col}">${num(pc,0)} %</b> ${T('del precio de venta')})${ex?' · '+T('contando los extras'):''}${f.sol.checked?' · '+T('se dona'):''}</div>`};
  {const pc0=paintCost;paintCost=()=>{pc0();paintComps();paintBen()}}f.sol.addEventListener('change',()=>paintBen());$('#cmpl').addEventListener('input',()=>paintBen());$('#cmpl').addEventListener('change',()=>paintBen());$('#cmpl').addEventListener('click',()=>setTimeout(paintBen));
@@ -1424,23 +1486,21 @@ function editProduct(id,pre={}){
   if(!x.off&&plates.filter(y=>!y.off).length===1){toast(T('Tiene que contar al menos una cama'));return}x.off=!x.off;paintPL();
   const st=$('#p3dst');if(st)st.textContent=T('Recalculando con las camas que cuentan…');
   try{let fl=plFile;if(!fl&&pf&&pf.id){const r=await fetch('api/files/'+encodeURIComponent(pf.id));if(!r.ok)throw 0;fl=plFile=new File([await r.blob()],pf.name)}if(!fl)throw 0;
-   const on=plates.filter(y=>!y.off);const how=await runAn(fl,on.length<plates.length?on.map(y=>String(y.index)):null);if(st)st.textContent=how?(on.length===1?T('Gramos y horas de 1 cama ({})').replace('{}',how):T('Gramos y horas de {} camas ({})').replace('{}',on.length).replace('{}',how)):''}catch(_){if(st)st.textContent=T('No he podido volver a leer el 3MF')}});
+   const on=plates.filter(y=>!y.off);const how=await runAn(fl,on.length<plates.length?on.map(y=>String(y.index)):null,true);if(st)st.textContent=how?(on.length===1?T('Gramos y horas de 1 cama ({})').replace('{}',how):T('Gramos y horas de {} camas ({})').replace('{}',on.length).replace('{}',how)):''}catch(_){if(st)st.textContent=T('No he podido volver a leer el 3MF')}});
  const readPL=fl=>/\.3mf$/i.test(fl.name||'')?read3mfPlates(fl).then(pl=>{plFile=fl;plates=pl.length?pl:null;paintPL()}).catch(()=>{}):(plates=null,paintPL(),Promise.resolve());
  const paintPF=()=>{$('#p3dbox').innerHTML=pf?fileChip(pf,true):'';$('#p3dlbl').textContent=pf?'Cambiar archivo':'Subir archivo';const q=$('#p3dq');if(q)q.onclick=()=>{pf=null;plates=null;if(f.vars.checked){vfrom=vrows.find(v=>v.rd)||null;if(vfrom)vmain(vfrom)}paintPF()};paintPL();if(vdraw&&f.vars.checked)vdraw()};let vdraw=null;paintPF();
  if(pf&&pf.id&&!plates&&/\.3mf$/i.test(pf.name||''))fetch('api/files/'+encodeURIComponent(pf.id)).then(r=>r.ok?r.blob():Promise.reject()).then(bl=>readPL(new File([bl],pf.name))).catch(()=>{});
  /* archivo de un solo color en una pieza con varios filamentos: el total nuevo se reparte como estaba */
  const setG=g=>{const t=mats.reduce((a,m)=>a+(+m.grams||0),0);mats.forEach((m,i)=>{m.grams=+(t>0?g*(+m.grams||0)/t:i?0:g).toFixed(1)})};
- const runAn=(fl,sel)=>analyzeModel(fl,sel).then(m=>{const pr=fleet().find(x=>x.alias===f.printer.value)||fleet()[0]||PDEF;let how;
-   if(m.sliced){const fil=(m.fil||[]).filter(x=>x.g>0),lc=v=>String(v||'').toLowerCase().slice(0,7);
-    if(fil.length>1)mats=fil.map(x=>{const sp=S.spools.find(s=>lc(s.hex)===lc(x.color)&&(!x.type||String(s.material).toLowerCase()===x.type.toLowerCase()));return {spool:sp?sp.id:'',material:sp?sp.material:x.type,color:sp?sp.color:'',grams:+x.g.toFixed(1),priceKg:''}});
-    else setG(m.grams);
-    f.hours.value=+m.hours.toFixed(2);how='exactos de Bambu Studio'}
-   else if(m.filU&&m.filU.length>1){const t0=m.filU[0].type,e=estimate(m,pr,DENS[t0]||1.24,false),k=mcFrom(m,pr),ch=k.changes,pg=ch*(k.pg+k.tw);
+ const runAn=(fl,sel,re)=>analyzeModel(fl,sel).then(m=>{const pr=fleet().find(x=>x.alias===f.printer.value)||fleet()[0]||PDEF;let how;const man=pu&&pu.man?+pu.ch||0:0;lastFil=filOf(m);
+   if(m.sliced){const fil=groupFil(m.fil);if(fil.length>1)toMats(fil,re);else{setG(m.grams);own1(fil[0])}
+    pu={src:'sliced'};f.hours.value=+m.hours.toFixed(2);how='exactos de Bambu Studio'}
+   else if(m.filU&&m.filU.length>1){const t0=m.filU[0].type,e=estimate(m,pr,DENS[t0]||1.24,false),k=mcFrom(m,pr),ch=re&&man?man:k.changes,gc=+(k.pg+k.tw).toFixed(3),pg=ch*gc;
     /* varios colores del 3MF: cada color con su bobina (si tienes una de ese color), sus gramos y su parte de la purga de los cambios de color */
-    const cl=colsFromFil(m.filU.map(x=>({type:x.type,color:x.color,g:e.grams*x.share+pg*x.share})));
-    mats=cl.map(x=>{const sp=x.spool&&S.spools.find(s=>s.id===x.spool);return {spool:sp?sp.id:'',material:sp?sp.material:(x.type||'PLA'),color:sp?sp.color:T(colName(x.color)||'')||x.color,grams:+(+x.g).toFixed(1),priceKg:''}});
-    f.hours.value=+((e.hours||0)+ch*k.ps/3600).toFixed(2);how=T('{} colores del 3MF, con {} cambios de color').replace('{}',cl.length).replace('{}',ch)}
-   else{const e=estimate(m,pr,DENS[(mats[0]||{}).material]||1.24,false);setG(e.grams);if(e.hours)f.hours.value=+e.hours.toFixed(2);how='estimados con tu impresora'}
+    toMats(m.filU.map(x=>({...x,g:(e.grams+pg)*x.share})),re);pu={ch,gc,sc:k.ps,src:'est',...(re&&man?{man:true}:{})};
+    f.hours.value=+((e.hours||0)+ch*k.ps/3600).toFixed(2);how=T('{} colores del 3MF, con {} cambios de color').replace('{}',mats.length).replace('{}',ch)}
+   else{if(m.one)own1(m.one);const e=estimate(m,pr,DENS[(mats[0]||{}).material]||1.24,false);setG(e.grams);if(e.hours)f.hours.value=+e.hours.toFixed(2);
+    pu={...puDef(),src:'est',...(man?{man:true}:{})};if(mats.length>1)setCh(Math.max(man,mats.length-1));how='estimados con tu impresora'}
    manual=typed=inh=false;paintMats();paintCost();return how}).catch(()=>null);
  $('#p3d').onchange=async e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;const st=$('#p3dst'),bt=$('#p3dbtn');
   if(!/\.(stl|3mf|step|stp)$/i.test(fl.name)){toast('Sube un archivo .stl, .3mf o .step');return}
@@ -1451,20 +1511,20 @@ function editProduct(id,pre={}){
   st.textContent=how?'Gramos y horas rellenados ('+how+')':'Archivo guardado, pero no he podido leer sus gramos. Escríbelos a mano.';if(!f.name.value.trim())f.name.value=fl.name.replace(/(\.gcode)?\.(stl|3mf|step|stp)$/i,'').replace(/[_-]+/g,' ')};
  if(!id&&pf&&pf.id&&/\.(3mf|stl|step|stp)$/i.test(pf.name||'')&&!mats.some(m=>+m.grams>0)){const st=$('#p3dst');if(st)st.textContent='Leyendo el archivo…';
   fetch('api/files/'+encodeURIComponent(pf.id)).then(r=>r.ok?r.blob():Promise.reject()).then(bl=>runAn(new File([bl],pf.name))).then(how=>{const st=$('#p3dst');if(st)st.textContent=how?'Gramos y horas rellenados ('+how+')':''}).catch(()=>{const st=$('#p3dst');if(st)st.textContent=''})}
- $('#pfile').onchange=async e=>{const fl=e.target.files[0];if(!fl)return;try{ph=await shrink(fl);paintCover()}catch(_){toast('No se pudo leer la foto')}};
  const np=$('#nophoto');if(np)np.onclick=()=>{ph='';paintCover()};
- let ph2=p.photo2||'';bindPh2Box('p',v=>{ph2=v},()=>f.cat.value);
+ let ph2=p.photo2||'';
  let vrows=hasVars(p)?p.variants.map(v=>({...v,stock:+v.stock||0})):[],vfrom=null;
  /* portada: la foto de delante, o partida con la foto de cada color */
  let cover=p.cover||'',cvn=0;const vphs=()=>f.vars.checked?vrows.map(v=>v.photo).filter(isPh):[],isSplit=()=>cover==='split'&&vphs().length>1;
  const paintCover=async()=>{const l=vphs(),n=++cvn;$('#vcov').hidden=l.length<2;$('#vcovs').value=isSplit()?'split':'';let v=ph;if(isSplit())try{v=await splitCover(l)}catch(_){}
   if(n!==cvn||$('#fp')!==f)return;$('#fph').innerHTML=v?`<img src="${v}" alt="">`:photo({cat:f.cat.value})};
+ bindPhs('p','#pfile',()=>[ph,ph2],(a,b)=>{ph=a;ph2=b},()=>f.cat.value,()=>paintCover());
  $('#vcovs').onchange=e=>{cover=e.target.value||'front';paintCover()};
  const vphSet=(v,d,own)=>{v.photo=d;if(!cover&&vphs().length>1&&(own||!ph))cover='split'};
  /* gramos, horas y coste de un color que tiene su propio archivo */
- const vcalc=v=>{const ms=varMats(v),g=+ms.reduce((t,m)=>t+(+m.grams||0),0).toFixed(1),h=v.rd?+v.rd.h||0:0;return {ms,g,h,c:g||h?+pieceCost(ms,h,f.printer.value).total.toFixed(2):0}};
+ const vcalc=v=>{const ms=varMats(v),g=+ms.reduce((t,m)=>t+(+m.grams||0),0).toFixed(1),h=v.rd?(v.by==='file'?+v.rd.h||0:rdNet(v.rd).h):0;return {ms,g,h,c:g||h?+pieceCost(ms,h,f.printer.value,0,varPu(v)).total.toFixed(2):0}};
  const vbyOpts=v=>`<option value="" ${v.by?'':'selected'}>${esc(T('Todo en {}').replace('{}',String(v.color||'').trim()||T('este color')))}</option>${v.rd.mats.length>1?`<option value="file" ${v.by==='file'?'selected':''}>${esc(T('Los {} colores del archivo').replace('{}',v.rd.mats.length))}</option>`:''}${S.spools.map(s=>`<option value="${esc(s.id)}" ${s.id===v.by?'selected':''}>${esc(T('Todo con {}').replace('{}',spoolName(s)))}</option>`).join('')}`;
- const vinfo=v=>{if(!v.rd)return '';const x=vcalc(v);return `${dots({mats:x.ms})} ${num(x.g,1)} g · ${esc(hhmm(x.h))} · ${esc(T('coste {}').replace('{}',money(x.c)))}`};
+ const vinfo=v=>{if(!v.rd)return '';const x=vcalc(v);return `${dots({mats:x.ms})} ${num(x.g,1)} g · ${esc(hhmm(x.h))} · ${esc(T('coste {}').replace('{}',money(x.c+exC())))}`};
  const vfile=(v,k)=>`<div class="vfile">${v.fileName?`<div class="fchip">${ico('box')}<div class="fcn"><b>${esc(v.fileName)}</b><div class="note">${v.fileSize?fsize(v.fileSize):''}</div></div>${v.fileId?`<a class="btn gh" href="api/files/${esc(v.fileId)}" download="${esc(v.fileName)}">Descargar</a>`:''}<button type="button" class="btn rd" data-vfx="${k}" aria-label="Quitar el archivo">✕</button></div>${v.rd?`<label>Se imprime<select data-vby="${k}">${vbyOpts(v)}</select></label><div class="note" data-vinf="${k}">${vinfo(v)}</div>`:''}`:''}
    <div class="btns" style="align-items:center"><span class="btn ${v.fileName?'gh':'sf'} filebtn${v.busy?' busy':''}">${ico('box')}<span>${v.fileName?'Cambiar archivo':'Subir archivo de este color'}</span><input type="file" data-vf="${k}" accept=".stl,.3mf,.step,.stp" ${v.busy?'disabled':''}></span>${!v.fileName&&!v.busy&&pf&&!vrows.some(x=>x.fileName&&x.fileId===pf.id)?`<button type="button" class="btn gh" data-vfp="${k}">Usar el archivo que ya tiene la pieza</button>`:''}<span class="note" data-vst="${k}" aria-live="polite">${esc(v.st||'')}</span></div></div>`;
  vdraw=()=>{$('#vlist').innerHTML=vrows.map((v,k)=>`<div class="vcard"><div class="vrow"><label>Color<input data-vcn="${k}" value="${esc(v.color)}" placeholder="Rojo, Azul, Blanco…" list="vcols"></label><label>Stock<input data-vcs="${k}" type="number" min="0" step="1" inputmode="numeric" value="${esc(v.stock)}"></label><button type="button" class="btn rd" data-vcx="${k}" style="min-height:40px;padding:0" aria-label="Quitar">×</button></div><div class="vph"><div class="ph2">${isPh(v.photo)?`<img src="${v.photo}" alt="">`:photo({cat:f.cat.value})}</div><div class="btns"><span class="btn ${v.photo?'gh':'sf'} filebtn">${v.photo?'Cambiar foto':'Foto de este color'}<input type="file" accept="image/*" data-vph="${k}"></span>${v.photo?`<button type="button" class="btn rd" data-vphx="${k}">Quitar</button>`:''}</div></div>${vfile(v,k)}</div>`).join('')+`<datalist id="vcols">${[...new Set(S.spools.map(x=>x.color).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('')}</datalist>`;f.stock.value=vrows.reduce((t,v)=>t+(+v.stock||0),0);paintCover()};
@@ -1472,13 +1532,13 @@ function editProduct(id,pre={}){
  if(hasVars(p))vdraw();
  /* la ficha necesita un coste general: si la pieza no tiene archivo ni gramos propios, se queda con los del primer color que tenga archivo */
  const vmain=v=>{if(pf||!v.rd||(vfrom?vfrom!==v:!inh&&(mats.some(m=>+m.grams>0)||+f.hours.value>0)))return;vuse(v)};
- const vuse=v=>{vfrom=v;const x=vcalc(v);mats=x.ms.map(m=>({...m}));f.hours.value=x.h||'';autoC();paintMats();paintCost()};
+ const vuse=v=>{vfrom=v;const x=vcalc(v);pu=varPu(v)?{...varPu(v)}:null;mats=x.ms.map(m=>({...m}));f.hours.value=x.h||'';autoC();paintMats();paintCost()};
  if(!pf){const v=vrows.find(v=>v.rd);if(v&&Math.abs(vcalc(v).g-(+p.grams||0))<.06)vfrom=v}
  const vst=(v,t)=>{v.st=t;const e=$('#vlist')&&$('#vlist').querySelector(`[data-vst="${vrows.indexOf(v)}"]`);if(e)e.textContent=t};
  /* leer el archivo de un color: varios colores dentro = se respetan; uno solo = todo del color de la fila (con su bobina si solo hay una así) */
  const vread=async(v,fl)=>{const pr=fleet().find(x=>x.alias===f.printer.value)||fleet()[0]||PDEF,x=modelCost(await analyzeModel(fl),pr);
-  v.rd={mats:x.mats,h:x.hours,g1:+x.mats.reduce((t,m)=>t+(+m.grams||0),0).toFixed(1)};
-  const sp=S.spools.filter(s=>ntxt(s.color)&&ntxt(s.color)===ntxt(v.color));v.by=x.mats.length>1?'file':sp.length===1?sp[0].id:''};
+  v.rd={mats:x.mats,h:x.hours,...(x.pu?{pu:x.pu}:{}),g1:+x.mats.reduce((t,m)=>t+(+m.grams||0),0).toFixed(1)};
+  const sp=S.spools.filter(s=>ntxt(s.color)&&ntxt(s.color)===ntxt(v.color));v.by=x.mats.length>1?'file':sp.length===1?sp[0].id:(pickSpool({type:(x.mats[0]||{}).material,color:colorHex({color:v.color})}).sp||{}).id||''};
  const vput=async(v,fl,has)=>{v.busy=true;v.st='Leyendo el archivo…';vdraw();let up=has||null;
   const tmp={color:v.color},rd=vread(tmp,fl).then(()=>true).catch(()=>false);
   try{if(!up)up=IN_ARTIFACT?{id:'',name:fl.name,size:fl.size}:await uploadFile(fl,pc=>vst(v,pc<100?'Subiendo… '+pc+' %':'Guardando…'));
@@ -1505,10 +1565,10 @@ function editProduct(id,pre={}){
  const reread=async()=>{const v=vrd();if(!has3()&&v){vuse(v);manual=typed=false;paintCost();return true}
   const bs=[$('#recalc'),$('#reread')];bs.forEach(b=>{b.disabled=true});rst('Leyendo el archivo…');let how=null;
   try{const fl=pf._f||await fetch('api/files/'+encodeURIComponent(pf.id)).then(r=>r.ok?r.blob():Promise.reject()).then(bl=>new File([bl],pf.name)),on=plates?plates.filter(x=>!x.off):[];
-   how=await runAn(fl,plates&&on.length<plates.length?on.map(x=>String(x.index)):null)}catch(_){}
+   how=await runAn(fl,plates&&on.length<plates.length?on.map(x=>String(x.index)):null,true)}catch(_){}
   bs.forEach(b=>{b.disabled=false});return !!how};
  const recDone=ok=>rst(ok?T('Calculado: coste {}').replace('{}',money(+f.cost.value||0)):T('No he podido leer los gramos del archivo. Escríbelos en «Filamentos de la pieza».'));
- $('#recalc').onclick=async()=>{if(hasG()){manual=typed=false;paintCost();recDone(true);return}
+ $('#recalc').onclick=async()=>{if(hasG()){manual=typed=false;await fillSp();paintCost();recDone(true);return}
   if(has3()||vrd()){recDone(await reread());return}
   rst('Pon los gramos y las horas, o sube el archivo de la pieza, y te lo calculo.');const g=$('#matl [data-mk="grams"]');if(g)g.focus()};
  $('#reread').onclick=async()=>recDone(await reread());
@@ -1518,7 +1578,7 @@ function editProduct(id,pre={}){
    if(!vl.length){toast('Escribe al menos un color');$('#savep').disabled=false;return}}
   let code=f.code.value.trim();if(!code||code==='0')code=codeFor(f.cat.value.trim()||'Otros');if(S.products.some(x=>x.id!==id&&String(x.code).toLowerCase()===code.toLowerCase())){toast('Ese código ya lo usa otra pieza');$('#savep').disabled=false;return}
   const cph=isSplit()?await splitCover(vphs()).catch(()=>''):'';
-  const d={...(p.off?{off:true}:{}),name:f.name.value.trim(),cat:f.cat.value.trim()||'Otros',tipo:f.tipo.value.trim(),estado:f.estado.value,price:+f.price.value||0,cost:+f.cost.value||0,code,stock:id?(+p.stock||0):Math.max(0,Math.round(+f.stock.value||0)),min:Math.round(+f.min.value||0),printer:f.printer.value,...matsSave(mats),noRestock:!!(f.norestock&&f.norestock.checked),sol:!!(f.sol&&f.sol.checked),...(f.sol&&f.sol.checked?{solTo:f.solto.value.trim().slice(0,80)||'Donación DANA',solOrg:f.solorg.value.trim().slice(0,120)}:{}),comps:comps.filter(c=>c.pid).map(c=>({pid:c.pid,qty:Math.max(1,Math.round(+c.qty||1)),name:compName(c)})),costManual:manual,hours:+f.hours.value||0,file:f.file.value.trim(),fileId:pf&&pf.id||'',fileName:pf?pf.name:'',fileSize:pf?pf.size:0,plates:pf&&plates?plates.map(x=>({index:x.index,name:x.name||'',objs:x.objs||[],grams:+x.grams||0,secs:+x.secs||0,...(x.off?{off:true}:{}),...(x.img&&x.img.length<60000?{img:x.img}:{})})):[],camas:pf&&plates?plates.filter(x=>!x.off).length:0,notes:f.notes.value.trim(),photo:cph||ph,photo2:ph2,...(cph?{cover:'split',photo0:ph}:cover?{cover:'front'}:{}),created:p.created||Date.now(),fav:!!p.fav};
+  const d={...(p.off?{off:true}:{}),name:f.name.value.trim(),cat:f.cat.value.trim()||'Otros',tipo:f.tipo.value.trim(),estado:f.estado.value,price:+f.price.value||0,cost:+(+pcost||0).toFixed(4),pu:pu?{...pu}:null,code,stock:id?(+p.stock||0):Math.max(0,Math.round(+f.stock.value||0)),min:Math.round(+f.min.value||0),printer:f.printer.value,...matsSave(mats),noRestock:!!(f.norestock&&f.norestock.checked),sol:!!(f.sol&&f.sol.checked),...(f.sol&&f.sol.checked?{solTo:f.solto.value.trim().slice(0,80)||'Donación DANA',solOrg:f.solorg.value.trim().slice(0,120)}:{}),comps:comps.filter(c=>c.pid).map(c=>({pid:c.pid,qty:Math.max(1,Math.round(+c.qty||1)),name:compName(c)})),costManual:manual,hours:+f.hours.value||0,file:f.file.value.trim(),fileId:pf&&pf.id||'',fileName:pf?pf.name:'',fileSize:pf?pf.size:0,plates:pf&&plates?plates.map(x=>({index:x.index,name:x.name||'',objs:x.objs||[],grams:+x.grams||0,secs:+x.secs||0,...(x.off?{off:true}:{}),...(x.img&&x.img.length<60000?{img:x.img}:{})})):[],camas:pf&&plates?plates.filter(x=>!x.off).length:0,notes:f.notes.value.trim(),photo:cph||ph,photo2:ph2,...(cph?{cover:'split',photo0:ph}:cover?{cover:'front'}:{}),created:p.created||Date.now(),fav:!!p.fav};
   let vbase=null;if(vOn){const old=id&&hasVars(p)?p.variants:[];
    if(id)for(const o of old)if((+o.stock||0)>0&&!vl.some(v=>v.color===o.color))await stockMove({...p,variants:old.map(x=>({...x}))},-(+o.stock||0),'ajuste','Color quitado',{color:o.color});
    vbase=vl.map((v,k)=>{const o=old.find(x=>x.color===v.color);return {...v,stock:!id?0:o?(+o.stock||0):(!old.length&&k===0?(+p.stock||0):0)}});d.variants=vbase;d.stock=vbase.reduce((t,v)=>t+v.stock,0)}
@@ -1576,7 +1636,7 @@ document.addEventListener('contextmenu',e=>{const pid=ctxPid(e.target);if(!pid||
  document.addEventListener('touchmove',e=>{const t=e.touches[0];if(lp&&Math.hypot(t.clientX-lp.x,t.clientY-lp.y)>10)clearTimeout(lt)},{passive:true});['touchend','touchcancel'].forEach(n=>document.addEventListener(n,()=>clearTimeout(lt),{passive:true}))}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ctxm')){e.stopPropagation();closeCtx()}},true);
 addEventListener('scroll',closeCtx,true);addEventListener('resize',closeCtx);
-function matsSave(mats){const l=mats.map(m=>{const sp=m.spool&&S.spools.find(s=>s.id===m.spool);return {spool:sp?sp.id:'',material:String(sp?sp.material:m.material||'').trim(),color:String(sp?sp.color:m.color||'').trim(),grams:+m.grams||0,priceKg:sp?0:(+m.priceKg||0)}}).filter(m=>m.grams||m.material||m.color||m.spool);
+function matsSave(mats){const l=mats.map(m=>{const sp=m.spool&&S.spools.find(s=>s.id===m.spool);return {spool:sp?sp.id:'',material:String(sp?sp.material:m.material||'').trim(),color:String(sp?sp.color:m.color||'').trim(),grams:+m.grams||0,priceKg:sp?0:(+m.priceKg||0),...(m.k?{k:m.k}:{})}}).filter(m=>m.grams||m.material||m.color||m.spool);
  const u=a=>[...new Set(a.filter(Boolean))].join(' + ');return {mats:l,material:u(l.map(m=>m.material)),color:u(l.map(m=>m.color)),grams:+l.reduce((t,m)=>t+m.grams,0).toFixed(1)}}
 const matsText=p=>Array.isArray(p.mats)&&p.mats.length>1?p.mats.map(m=>[m.material,m.color].filter(Boolean).join(' ')+(m.grams?` (${num(m.grams)} g)`:'')).join(' + '):[p.material,p.color].filter(Boolean).join(' · ');
 /* Fotos del pedido («cómo ha quedado»): van dentro del pedido, un poco más grandes que las de las piezas */
@@ -3487,11 +3547,11 @@ async function parseGcode(file){const L=1.5e6,head=await file.slice(0,L).text(),
  const secs=(f(/;\s*total estimated time:\s*([^;\n]+)/i)?gcodeTime(f(/;\s*total estimated time:\s*([^;\n]+)/i)):0)||gcodeTime(f(/;\s*estimated printing time[^=\n]*=\s*([^\n]+)/i))||gcodeTime(f(/;\s*model printing time:\s*([^;\n]+)/i))||(+f(/;\s*TIME:\s*(\d+)/)||0)||(+f(/;\s*PRINT\.TIME:\s*(\d+)/)||0);
  const gl=f(/;\s*total filament (?:weight|used) \[g\]\s*[:=]\s*([\d.,\s]+)/i)||f(/;\s*filament used \[g\]\s*[:=]\s*([\d.,\s]+)/i);
  const each=gl?gl.split(/[,\s]+/).map(Number).filter(x=>x>=0&&!isNaN(x)):[];let grams=each.reduce((a,b)=>a+b,0);
- const types=(f(/;\s*filament_type\s*=\s*([^\n]+)/i)||f(/;\s*filament_type:\s*([^\n]+)/i)).split(/[;,]/).map(x=>x.trim()).filter(Boolean),cols=(f(/;\s*filament_colou?r\s*=\s*([^\n]+)/i)).split(/[;,]/).map(x=>x.trim());
+ const types=(f(/;\s*filament_type\s*=\s*([^\n]+)/i)||f(/;\s*filament_type:\s*([^\n]+)/i)).split(/[;,]/).map(x=>x.trim()).filter(Boolean),cols=(f(/;\s*filament_colou?r\s*=\s*([^\n]+)/i)).split(/[;,]/).map(x=>x.trim()),nms=f(/;\s*filament_settings_id\s*=\s*([^\n]+)/i).split(/[;,]/).map(x=>x.replace(/"/g,'').split('@')[0].trim());
  if(!grams){const m=f(/;\s*Filament used:\s*([\d.]+)m/i)||f(/;\s*filament used \[mm\]\s*=\s*([\d.]+)/i);if(m){const mm=/Filament used:/i.test(t)?+m*1000:+m;grams=mm*Math.PI*0.875*0.875/1000*(DENS[types[0]]||1.24)}}
  if(!secs&&!grams)throw new Error('Este G-code no trae el peso ni el tiempo. Lamínalo en Bambu Studio y vuelve a probar.');
  r.sliced=true;r.secsOnly=!grams;r.grams=grams;r.hours=secs/3600;
- r.fil=(each.length?each:[grams]).map((g,i)=>({type:types[i]||types[0]||'',color:cols[i]||'',g})).filter(x=>x.g>0||each.length<2);
+ r.fil=(each.length?each:[grams]).map((g,i)=>({type:types[i]||types[0]||'',color:cols[i]||'',name:nms[i]||'',g})).filter(x=>x.g>0||each.length<2);
  r.plates=[{index:'1',secs,grams,fil:r.fil}];
  const th=[...t.matchAll(/; thumbnail(?:_PNG)? begin (\d+)x(\d+) \d+\r?\n([\s\S]*?); thumbnail(?:_PNG)? end/g)].sort((a,b)=>b[1]*b[2]-a[1]*a[2])[0];
  if(th)r.thumb='data:image/png;base64,'+th[3].replace(/^;\s?/gm,'').replace(/\s+/g,'');
@@ -3503,6 +3563,9 @@ const prKey=v=>{const t=String(v||'').toLowerCase().replace(/bambu\s*lab/g,'').r
  if(/p1\s*s|p1s/.test(t))return 'P1S';if(/p1\s*p|p1p/.test(t))return 'P1P';if(/h2\s*d|h2d/.test(t))return 'H2D';if(/p2\s*s|p2s/.test(t))return 'P2S';return t.toUpperCase()};
 const PRK_NAME={X1C:'X1 Carbon',X1:'X1',X1E:'X1E',P1P:'P1P',P1S:'P1S',A1:'A1',A1M:'A1 mini',H2D:'H2D',P2S:'P2S'};
 const farmKey=f=>{if(!f)return '';const pr=fleet().find(x=>x.id===f.fleetId);return prKey(f.model)||prKey(pr&&pr.model)||prKey(f.name)};
+/* Filamentos del proyecto de Bambu Studio: tipo, color, nombre del perfil («Winkle PLA HD») y marca */
+async function mf3Fils(z){const n=z.names.find(n=>/project_settings\.config$/i.test(n));if(!n)return [];const j=JSON.parse(new TextDecoder().decode(await z.get(n))),L=k=>[].concat(j[k]||[]),c=L('filament_colour'),t=L('filament_type'),i=L('filament_settings_id'),v=L('filament_vendor');
+ return (c.length>=t.length?c:t).map((_,k)=>({type:t[k]||t[0]||'',color:c[k]||'',name:String(i[k]||'').split('@')[0].trim(),vendor:v[k]||''}))}
 async function analyzeModel(file,sel){
  const name=file.name,ext=name.toLowerCase().split('.').pop();
  if(ext==='gcode'||ext==='gco'||ext==='g')return {name,ext:'gcode',...await parseGcode(file)};
@@ -3514,10 +3577,11 @@ async function analyzeModel(file,sel){
  /* camas (plates): con sel solo cuentan las elegidas */
  const pls=await mf3PlateObjs(z).catch(()=>[]);if(pls.length>1)r.pls=pls.map(p=>({index:p.index,name:p.name,objs:p.objs}));
  const selS=sel&&sel.length?sel.map(String):null,only=selS&&pls.length>1?new Set(pls.filter(p=>selS.includes(String(p.index))).flatMap(p=>p.ids)):null;
+ const psf=await mf3Fils(z).catch(()=>[]);
  const si=z.names.find(n=>/slice_info\.config$/i.test(n));
  if(si){const doc=new DOMParser().parseFromString(td.decode(await z.get(si)),'application/xml');{const pm=[...doc.querySelectorAll('metadata')].find(x=>x.getAttribute('key')==='printer_model_id');if(pm)r.prKey=BBL_CODES[pm.getAttribute('value')]||prKey(pm.getAttribute('value'))}
   const plates=[...doc.querySelectorAll('plate')].map(p=>{const md=k=>{const e=[...p.querySelectorAll('metadata')].find(x=>x.getAttribute('key')===k);return e?e.getAttribute('value'):''};
-   return {index:md('index'),secs:+md('prediction')||0,grams:+md('weight')||0,objs:[...p.querySelectorAll('object')].filter(o=>o.getAttribute('skipped')!=='true').length,fil:[...p.querySelectorAll('filament')].map(f=>({type:f.getAttribute('type')||'',color:f.getAttribute('color')||'',g:+f.getAttribute('used_g')||0}))}}).filter(p=>p.secs||p.grams);
+   return {index:md('index'),secs:+md('prediction')||0,grams:+md('weight')||0,objs:[...p.querySelectorAll('object')].filter(o=>o.getAttribute('skipped')!=='true').length,fil:[...p.querySelectorAll('filament')].map(f=>({...(psf[+f.getAttribute('id')-1]||{}),type:f.getAttribute('type')||'',color:f.getAttribute('color')||'',g:+f.getAttribute('used_g')||0}))}}).filter(p=>p.secs||p.grams);
   if(!r.pls&&plates.length>1)r.pls=plates.map(p=>({index:p.index,name:'',objs:[]}));
   if(selS&&r.pls){const k=plates.filter(p=>selS.includes(String(p.index)));if(k.length)plates.splice(0,plates.length,...k)}
   if(plates.length){r.sliced=true;r.plates=plates;r.grams=plates.reduce((t,p)=>t+p.grams,0);r.hours=plates.reduce((t,p)=>t+p.secs,0)/3600;r.fil=plates.flatMap(p=>p.fil);r.objs=plates.reduce((t,p)=>t+(p.objs||0),0)}}
@@ -3529,6 +3593,7 @@ async function analyzeModel(file,sel){
  if(tot)Object.assign(r,tot);
  if(!r.sliced&&!tot)throw new Error('El 3MF no tiene ninguna pieza ni datos de laminado');
  if(!r.sliced)try{Object.assign(r,await mf3Colors(z,only))}catch(_){}
+ if(r.filU)r.filU.forEach(x=>{const q=psf[x.e-1];if(q){x.name=q.name;x.vendor=q.vendor}});else if(!r.sliced)r.one=psf[(r.oneE||0)-1]||(psf.length===1?psf[0]:null);
  if(!r.sliced)try{const sl=await mf3Slicing(z,only);if(sl)r.slic=sl}catch(_){}
  if(r.pls&&selS){const k=selS.filter(x=>r.pls.some(p=>String(p.index)===x));if(k.length&&k.length<r.pls.length)r.sel=k}
  return r}
@@ -3600,7 +3665,7 @@ async function mf3Colors(z,only){const td=new TextDecoder(),X=t=>new DOMParser()
   if(o.comps&&o.comps.length)o.comps.forEach(c=>{if(skip[id+'|'+c.id])return;const p='/'+String(c.path).replace(/^\//,''),e=pext[id+'|'+c.id]||e0,ob=objs[p+'#'+c.id],M=mxMul(c.tr&&c.tr.length===12&&c.tr.every(x=>!isNaN(x))?c.tr:mxP(''),I);put1(ob,e,mxDet(M));zr(ob,e,M,acc)});else{put1(o,e0,mxDet(I));zr(o,e0,I,acc)}
   let z0=1e9;for(let i=0;i<acc.length;){z0=Math.min(z0,acc[i]);i+=3+acc[i+2]}
   for(let i=0;i<acc.length;){const a=Math.floor((acc[i]-z0)/lh),b=Math.floor((acc[i+1]-z0)/lh),n=acc[i+2];for(let k=0;k<n;k++){const e=acc[i+3+k];for(let L=Math.max(0,a);L<=Math.min(b,5000);L++)(layers[L]=layers[L]||new Set()).add(e)}i+=3+n}});
- const tot=Object.values(share).reduce((a,b)=>a+b,0);const used=Object.keys(share).map(Number).filter(e=>share[e]>0&&cols[e-1]).sort((a,b)=>a-b);if(!tot||used.length<2)return {};
+ const tot=Object.values(share).reduce((a,b)=>a+b,0);const used=Object.keys(share).map(Number).filter(e=>share[e]>0&&cols[e-1]).sort((a,b)=>a-b);if(!tot||used.length<2)return {oneE:used[0]||0};
  let changes=0,prev=null,lastL=0;Object.keys(layers).map(Number).sort((a,b)=>a-b).forEach(L=>{const s=layers[L],k=[...s].filter(e=>used.includes(e)).length;if(!k)return;const c0=changes;changes+=Math.max(0,k-1);if(prev&&k===1&&!prev.has([...s][0]))changes++;if(changes>c0)lastL=L;prev=s});
  changes=Math.max(used.length-1,changes);
  /* purga por cambio, como Bambu Studio: la tabla de purga (mm³) solo entre los colores que de verdad lleva la pieza, × multiplicador, pasada a gramos */
@@ -3612,7 +3677,7 @@ async function mf3Colors(z,only){const td=new TextDecoder(),X=t=>new DOMParser()
  /* torre de purga: en cada cambio se ceba un poco (prime volume) y la torre sube capa a capa hasta el último cambio */
  const tower=String([].concat(j.enable_prime_tower??1)[0])!=='0',pv=used.reduce((t,e)=>t+(+([].concat(j.filament_prime_volume||j.prime_volume||[])[e-1]||[].concat(j.prime_volume||[45])[0])||45),0)/used.length,tl=tower?lastL+1:0;
  const tw=tower&&changes?(changes*pv*dA/1000+tl*TOWER_G)/changes:0;
- return {filU:used.map(e=>({type:types[e-1]||types[0]||'PLA',color:String(cols[e-1]).slice(0,7),share:share[e]/tot})),painted,changes,tl,...(pg>0?{pg:+pg.toFixed(2),fv:Math.round(fv)}:{}),...(tw>0?{tw:+tw.toFixed(3)}:{})}}
+ return {filU:used.map(e=>({e,type:types[e-1]||types[0]||'PLA',color:String(cols[e-1]).slice(0,7),share:share[e]/tot})),painted,changes,tl,...(pg>0?{pg:+pg.toFixed(2),fv:Math.round(fv)}:{}),...(tw>0?{tw:+tw.toFixed(3)}:{})}}
 function estimate(m,pr,dens,supp){ // gramos y horas aproximados a partir del volumen y el perfil de la impresora
  const sl=m.slic||{},walls=sl.walls!=null?+sl.walls:(+pr.walls||2),infill=sl.infill!=null?+sl.infill:(+pr.infill||15),lh=+sl.lh||+pr.layer||.2;
  /* paredes en los lados; capas macizas arriba y abajo en las caras planas; el resto, relleno */
@@ -3636,9 +3701,25 @@ function catNear(x,n){const c=hexRGB(x.color);if(!c||typeof FCAT==='undefined')r
  for(const f of FCAT){if(!f.colors||!f.colors.length)continue;const same=!mt||String(f.material).toLowerCase()===mt;for(const [nm,t] of f.colors){const h=hexRGB(String(t).split('/')[0]);if(!h)continue;out.push({brand:f.brand,line:f.line,name:nm,hex:'#'+String(t).split('/')[0],d:cDist(c,h)+(same?0:80)})}}
  out.sort((a,b)=>a.d-b.d);const seen=new Set(),r=[];for(const o of out){if(seen.has(o.brand))continue;seen.add(o.brand);r.push(o);if(r.length>=(n||3))break}return r}
 function colPk(x,def){const sp=x.spool&&S.spools.find(s=>s.id===x.spool);return sp&&+sp.priceKg>0?+sp.priceKg:+x.pk>0?+x.pk:x.type?spoolPk(x.type):(+def>0?+def:spoolPk('PLA'))}
-function colsFromFil(fil){fil=Object.values((fil||[]).reduce((a,x)=>{const k=(x.type||'')+'|'+String(x.color||'').toLowerCase();a[k]=a[k]?{...a[k],g:a[k].g+(+x.g||0)}:{...x,g:+x.g||0};return a},{}));const lc=v=>String(v||'').toLowerCase().slice(0,7),used=new Set(),ok=s=>!used.has(s.id);
- return (fil||[]).filter(x=>+x.g>0).slice(0,MCMAX).map(x=>{const sp=S.spools.find(s=>ok(s)&&x.color&&lc(s.hex)===lc(x.color)&&(!x.type||String(s.material).toLowerCase()===String(x.type).toLowerCase()))||S.spools.find(s=>ok(s)&&x.color&&lc(s.hex)===lc(x.color));
-  if(sp)used.add(sp.id);return {spool:sp?sp.id:'',type:x.type||(sp&&sp.material)||'',color:x.color||'',g:+(+x.g).toFixed(1)}})}
+/* La bobina tuya que encaja con un filamento del archivo: mismo material, mismo color (o muy parecido) y, si el archivo dice la marca o el perfil, esa marca.
+   Si hay varias iguales con distinto precio, o la marca no es la tuya, no se elige ninguna (cambiaría el coste): se devuelven en opts para tocarlas. */
+const matFam=t=>{t=String(t||'').toUpperCase();const b=(t.match(/[A-Z]+/)||[''])[0];return b+(/\b(CF|GF)\b/.test(t)?'CF':'')};
+const filKey=x=>[x.type||'',String(x.color||'').toLowerCase(),x.name||''].join('|');
+function groupFil(fil){return Object.values((fil||[]).filter(x=>+x.g>0).reduce((a,x)=>{const k=filKey(x);a[k]=a[k]?{...a[k],g:a[k].g+(+x.g||0)}:{...x,g:+x.g||0};return a},{}))}
+const SPKIND=[/silk|seda/,/matt?e\b/,/wood|madera/,/marble|marmol/,/glow|fosfor|luminisc/,/recicl|recycl/,/transpar|clear|translu|krystal|cristal/];
+const clearHex=c=>/^#?[0-9a-f]{6}00$/i.test(String(c||''));
+function spFit(x,sp){const c=hexRGB(x.color),h=hexRGB(String(sp.hex||'').toLowerCase()==='#5750f1'?colorHex({color:sp.color}):sp.hex||colorHex({color:sp.color}));
+ if(x.type&&matFam(sp.material)!==matFam(x.type))return null;const st=lNorm([sp.material,sp.line,sp.color].join(' ')).normalize('NFD').replace(/[\u0300-\u036f]/g,''),fn=lNorm(x.name).normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ const fb=spBrandOf({brand:/^generic|^gen[eé]ric/i.test(x.vendor||'')?'':x.vendor,line:x.name}),sb=spBrandOf(sp),bn=b=>bNorm(b.brand||b.typed),brand=!!bn(fb)&&bn(fb)===bn(sb);
+ const cw=cWords(sp.color).split(' ').filter(w=>w.length>2),fw=cWords(x.name).split(' '),byName=cw.length>0&&cw.every(w=>fw.includes(w));
+ const cl=clearHex(x.color);let d=c&&h&&!cl?cDist(c,h):null;const clS=/transpar|clear|natural/.test(st);if(cl!==clS&&(cl||(clS&&!byName)))return null;if(cl)d=0;
+ if(d==null&&!byName)return null;const near=d!=null&&(d<=75||(d<=140&&colName(x.color)===colName('#'+h.map(v=>v.toString(16).padStart(2,'0')).join(''))));if(!near&&!(byName&&brand))return null;
+ const ft=fn.split(' ').filter(w=>w.length>1&&!cw.includes(w)&&w!==bn(sb)),lt=lNorm(sp.line).split(' '),kind=fn?SPKIND.filter(k=>k.test(st)!==k.test(fn)).length:0;
+ return {sp,brand,strong:!!bn(fb)&&fb.brand!=='Bambu Lab',score:(brand?200:0)+Math.min(75,ft.filter(w=>lt.includes(w)).length*25)+(byName?60:0)-(byName&&brand?0:d||0)+(spUnits(sp)>0?40:0)-kind*60}}
+function pickSpool(x,used=[]){if(!x||(!x.color&&!x.name))return {sp:null,opts:[]};const l=S.spools.filter(s=>!used.includes(s.id)).map(s=>spFit(x,s)).filter(Boolean).sort((a,b)=>b.score-a.score);if(!l.length)return {sp:null,opts:[]};
+ const t=l[0],pk=q=>+q.sp.priceKg||0,tie=l.filter(q=>q.score>t.score-30),same=tie.every(q=>Math.abs(pk(q)-pk(t))<=pk(t)*.03);
+ return (t.strong&&!t.brand)||!same?{sp:null,opts:((t.strong&&!t.brand)?l:tie).slice(0,4).map(q=>q.sp)}:{sp:t.sp,opts:[]}}
+function colsFromFil(fil){const used=[];return groupFil(fil).slice(0,MCMAX).map(x=>{const sp=pickSpool(x,used).sp;if(sp)used.push(sp.id);return {spool:sp?sp.id:'',type:x.type||(sp&&sp.material)||'',color:x.color||'',g:+(+x.g).toFixed(1),...(x.name?{name:x.name}:{}),...(x.vendor?{vendor:x.vendor}:{})}})}
 function colsFromMats(mats){return (mats||[]).filter(m=>+m.grams>0).slice(0,MCMAX).map(m=>({spool:m.spool||'',type:m.material||'',color:m.color||'',g:+(+m.grams).toFixed(1)}))}
 /* Cambios de color sin laminar, ajustado con lo que da Bambu Studio en una X1 Carbon (194 cambios: 89,98 g expulsados,
    16,86 g de torre y 8 h 4 min). Cada cambio: cortar y cargar el filamento (unos 45 s; 70 s en la A1), expulsar la purga
@@ -3651,7 +3732,7 @@ function mcFrom(m,pr){const d0=mcDef(pr),ch=Math.max((m.filU||[]).length-1,Math.
  return {changes:ch,pg:+m.pg>0?+m.pg:d0.pg,tw:+m.tw>0?+m.tw:d0.tw,ps:Math.round(mcBase(pr)+(+m.fv>0?+m.fv:370)/FLUSH_MM3S+(ch&&m.tl?m.tl*TOWER_S/ch:2))}}
 function multiCol(c){const cl=c.cols;if(!Array.isArray(cl)||cl.length<2)return null;const dv=Math.max(1,+c.div||1),base=cl.reduce((t,x)=>t+(+x.g||0),0)/dv,ch=c.sliced?0:Math.max(0,+c.changes||0),pg=ch*(+c.pg||0)/dv,tw=ch*(+c.tw||0)/dv,eh=ch*(+c.ps||0)/3600/dv,pt=pg+tw;
  const cost=cl.reduce((t,x)=>t+(+x.g||0)*colPk(x,c.priceKg)/1000,0)/dv,avg=base?cost/base*1000:colPk({},c.priceKg),g=base+pt;
- return {n:cl.length,base,purge:pg,tower:tw,g,h:eh,ch,pk:g?(cost+pt*avg/1000)/g*1000:avg,spend:cl.map(x=>({spool:x.spool,g:((+x.g||0)+(base?pt*dv*(+x.g||0)/(base*dv):0))}))}}
+ return {avg,n:cl.length,base,purge:pg,tower:tw,g,h:eh,ch,pk:g?(cost+pt*avg/1000)/g*1000:avg,spend:cl.map(x=>({spool:x.spool,g:((+x.g||0)+(base?pt*dv*(+x.g||0)/(base*dv):0))}))}}
 function colsUI(c,k){const cl=Array.isArray(c.cols)&&c.cols.length>1?c.cols:null,sp=S.spools;
  const opts=v=>sp.map(s=>`<option value="${esc(s.id)}" ${s.id===v?'selected':''}>${esc(spoolName(s))}${+s.priceKg?' · '+esc(money(s.priceKg))+'/kg':''}</option>`).join('');
  return `<div data-mc="${k}" style="display:grid;gap:8px;padding:12px;border:1px solid var(--line);border-radius:14px">
@@ -3682,10 +3763,12 @@ function mcPrinter(k){if(k==='calc')return fleet().find(x=>x.id===(S.calc||{}).p
 function calcDefaults(){const f=fleet()[0]||{},sp=S.spools[0];return {printer:f.id||'',spool:sp?sp.id:'',material:'PLA',priceKg:sp?(+sp.priceKg||20):20,grams:'',hours:'',qty:1,waste:5,fail:+S.cfg.fail||5,laborMin:10,laborRate:+S.cfg.labor||15,extras:0,margin:+S.cfg.margin||60,kwh:+S.cfg.kwh||0.18,round:'90',supp:false,name:''}}
 function calcRead(){const f=$('#calcf');if(!f)return S.calc;const v=n=>f[n]?f[n].value:'';const c={...S.calc,printer:v('printer'),spool:v('spool'),material:v('material'),priceKg:+v('priceKg')||0,grams:v('grams'),hours:v('hours'),qty:Math.max(1,+v('qty')||1),waste:+v('waste')||0,fail:+v('fail')||0,laborMin:+v('laborMin')||0,laborRate:+v('laborRate')||0,extras:+v('extras')||0,margin:+v('margin')||0,kwh:+v('kwh')||0,round:v('round'),supp:f.supp.checked,name:v('name')};S.calc=c;return c}
 function calcCompute(c){const pr=fleet().find(x=>x.id===c.printer)||fleet()[0]||PDEF,mc=multiCol(c),g=mc?mc.g:+c.grams||0,h=(+c.hours||0)+(mc?mc.h:0);
- const mat=g/1000*(mc?mc.pk:c.priceKg),waste=mat*c.waste/100,energy=(+pr.w||0)/1000*h*c.kwh,wear=h*(((+pr.buy||0)/(+pr.life||5000))+(+pr.maint||0)),base=mat+waste+energy+wear,fail=base*c.fail/100,labor=c.laborMin/60*c.laborRate,cx=calcComps(c),extras=(+c.extras||0)+compCost(cx),unit=base+fail+labor+extras;
+ const mat=g/1000*(mc?mc.pk:c.priceKg),waste=(mat-(mc?(mc.purge+mc.tower)/1000*mc.avg:0))*c.waste/100,energy=(+pr.w||0)/1000*h*c.kwh,wear=h*(((+pr.buy||0)/(+pr.life||5000))+(+pr.maint||0)),base=mat+waste+energy+wear,fail=base*c.fail/100,labor=c.laborMin/60*c.laborRate,cx=calcComps(c),extras=(+c.extras||0)+compCost(cx),unit=base+fail+labor+extras;
+ /* cambios de color aparte: su purga y torre, y la luz y el desgaste de su tiempo */
+ const cg=mc?mc.purge+mc.tower:0,ch=mc?mc.h:0,cM=cg/1000*(mc?mc.avg:0),cE=h?energy*ch/h:0,cW=h?wear*ch/h:0;
  let price=unit*(1+c.margin/100);if(c.round==='90')price=Math.ceil(price-0.9)+0.9;else if(c.round==='50')price=Math.ceil(price*2)/2;else if(c.round==='1')price=Math.ceil(price);
  if(price<unit*(1+c.margin/100)-1e-9)price+=c.round==='90'?1:0;
- return {pr,parts:[['Filamento',mat],['Desperdicio (purga, brim)',waste],['Electricidad',energy],['Desgaste de la impresora',wear],['Impresiones fallidas',fail],['Tu trabajo',labor],...cx.map(x=>[compName(x)+(+x.qty>1?' ×'+num(x.qty):''),compUnit(x)*(+x.qty||0)]),[cx.length?'Otros extras':'Extras',+c.extras||0]],unit,price:Math.max(price,0),profit:price-unit,qty:c.qty,mc,g,h}}
+ return {pr,parts:[['Filamento',mat-cM],...(mc&&mc.ch?[[T(mc.ch===1?'1 cambio de color (purga, luz y desgaste)':'{} cambios de color (purga, luz y desgaste)').replace('{}',num(mc.ch)),cM+cE+cW]]:[]),['Desperdicio (purga, brim)',waste],['Electricidad',energy-cE],['Desgaste de la impresora',wear-cW],['Impresiones fallidas',fail],['Tu trabajo',labor],...cx.map(x=>[compName(x)+(+x.qty>1?' ×'+num(x.qty):''),compUnit(x)*(+x.qty||0)]),[cx.length?'Otros extras':'Extras',+c.extras||0]],unit,price:Math.max(price,0),profit:price-unit,qty:c.qty,mc,g,h}}
 /* Extras del presupuesto (anilla, imán…): productos de «Productos» con su cantidad por pieza */
 const calcComps=c=>Array.isArray(c&&c.comps)?c.comps.filter(x=>x&&x.pid&&+x.qty>0&&S.products.some(q=>q.id===x.pid)):[];
 function calcExtrasUI(c){const has=S.products.some(isRes),cs=Array.isArray(c.comps)?c.comps:[];
@@ -3727,11 +3810,11 @@ function modelInfo(m){if(!m)return '';const pr=fleet().find(x=>x.id===(S.calc||{
  <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px">${box('infill','Relleno (%)',v('infill',+(pr&&pr.infill)||15),1)}${box('walls','Paredes',v('walls',+(pr&&pr.walls)||2),1)}${box('top','Capas arriba',v('top',5),1)}${box('bottom','Capas abajo',v('bottom',3),1)}</div>`})()}${m.filU&&m.filU.length>1?`<div class="note"><b class="up">${esc(T('Colores del 3MF:'))}</b> ${m.filU.map(x=>`<span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:${esc(x.color)};border:1px solid var(--line);vertical-align:-1px"></span> ${esc(x.type)} ${num(x.share*100)}%`).join(' · ')}${m.painted?' · '+esc(T('lo pintado a mano es aproximado')):''}</div>`:''}
  ${fits===false?`<div class="note dn">Ojo: no cabe en ${esc(pr.alias)} (${esc(pr.v)} mm)</div>`:''}</div></div>`}
 const hhmm=h=>{const m=Math.round((+h||0)*60);return Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')+' min'};
-function calcOut(){const c=S.calc||calcDefaults(),r=calcCompute(c),mx=Math.max(...r.parts.map(p=>p[1]),0.0001),pal=['#5750f1','#9b97ff','#e0a100','#fb6b2b','#ef4b4b','#12a150','#06b6d4'];
+function calcOut(){const c=S.calc||calcDefaults(),r=calcCompute(c),mx=Math.max(...r.parts.map(p=>p[1]),0.0001),pal=['#5750f1','#9b97ff','#0ea5a5','#e0a100','#fb6b2b','#ef4b4b','#12a150','#06b6d4'];
  if(!(+c.grams)&&!(+c.hours))return `<h2>Resultado</h2><div class="empty">Sube un STL, 3MF o STEP o escribe los gramos y las horas de la pieza.</div>`;
  return `<div><div class="note">Precio recomendado por pieza</div><div class="big">${money(r.price)}</div><div class="note">Coste real ${money(r.unit)} · ganas <b class="${r.profit>=0?'up':'dn'}">${money(r.profit)}</b> por pieza</div></div>
  ${r.qty>1?`<div class="sum" style="grid-template-columns:1fr 1fr"><div class="sm"><div class="l">Total ${r.qty} piezas</div><div class="v">${money(r.price*r.qty)}</div></div><div class="sm" style="border-left-color:var(--inc)"><div class="l">Beneficio total</div><div class="v">${money(r.profit*r.qty)}</div></div></div>`:''}
- <div class="bars">${r.parts.filter(p=>p[1]>0.0005).map(([k,v],i)=>`<div class="bar"><div class="h"><span>${k}</span><span>${money(v)}</span></div><div class="trk"><i style="width:${(v/mx*100).toFixed(1)}%;background:${pal[i]}"></i></div></div>`).join('')}</div>
+ ${noCostWarn(calcComps(c))}<div class="bars">${r.parts.filter(p=>p[1]>0.0005).map(([k,v],i)=>`<div class="bar"><div class="h"><span>${k}</span><span>${money(v)}</span></div><div class="trk"><i style="width:${(v/mx*100).toFixed(1)}%;background:${pal[i]}"></i></div></div>`).join('')}</div>
  ${(()=>{const sp=S.spools.find(x=>x.id===c.spool),w=nozzleWarn(r.pr,[c.material,sp&&sp.material,sp&&sp.line].filter(Boolean).join(' '));return w?`<div class="note" style="color:var(--exp);background:color-mix(in srgb,var(--exp) 10%,transparent);padding:8px 10px;border-radius:10px">⚠ ${esc(w)}</div>`:''})()}
  ${r.mc?`<div class="note">${esc(T('{} colores').replace('{}',r.mc.n))} · ${num(r.mc.base,1)} g${r.mc.purge?' + '+esc(T('{} g de purga').replace('{}',num(r.mc.purge,1))):''}${r.mc.tower?' + '+esc(T('{} g de torre').replace('{}',num(r.mc.tower,1))):''}${r.mc.ch?' · '+esc(T('{} cambios de color').replace('{}',num(r.mc.ch))):''}${r.mc.h?' · '+esc(T('+{} de cambios de color').replace('{}',fmtMin(Math.round(r.mc.h*60)))):''}</div>`:''}
  ${r.h>0?`<div class="note"><b>${esc(T('Tiempo total en la impresora: {}').replace('{}',hhmm(r.h)))}</b> · ${esc(T('{} g de filamento en total').replace('{}',num(r.g,1)))} · ${esc(T('la luz, el desgaste y los fallos se calculan con estas horas'))}</div>`:''}
@@ -3744,23 +3827,26 @@ function calcPlate(ix){const m=lastModel;if(!m||!m.pls||!lastFile)return;const a
 function paintCalc(){const o=$('#calcout');if(o)o.innerHTML=calcOut();const mi=$('#minfo');if(mi)mi.innerHTML=modelInfo(lastModel)}
 /* Estimación sin laminar: gramos y horas de la pieza (paredes, capas macizas y relleno) y, si lleva varios colores, sus cambios */
 function calcFromModel(c,m,pr){c.sliced=false;c.chAuto=false;if(Array.isArray(c.cols)&&c.cols.length>1)c.cols=null;if(m.filU&&m.filU.length>1){const t=m.filU[0].type;if(t&&DENS[t])c.material=t}const e=estimate(m,pr,DENS[c.material],c.supp);c.grams=+e.grams.toFixed(1);c.hours=+e.hours.toFixed(2);
- if(m.filU&&m.filU.length>1){const cl=colsFromFil(m.filU.map(x=>({type:x.type,color:x.color,g:e.grams*x.share})));if(cl.length>1){c.cols=cl;Object.assign(c,mcFrom(m,pr));c.changes=Math.max(cl.length-1,c.changes);c.chAuto=true}}}
+ if(m.filU&&m.filU.length>1){const cl=colsFromFil(m.filU.map(x=>({...x,g:e.grams*x.share})));if(cl.length>1){c.cols=cl;Object.assign(c,mcFrom(m,pr));c.changes=Math.max(cl.length-1,c.changes);c.chAuto=true}}}
 /* cambiar paredes, relleno o capas macizas en la calculadora y recalcular sin volver a subir el archivo */
 document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.msl;if(!k||!lastModel||lastModel.sliced)return;const c=calcRead(),pr=fleet().find(x=>x.id===c.printer)||fleet()[0]||PDEF;
  lastModel.slic={...(lastModel.slic||{}),[k]:Math.max(0,+e.target.value||0),src:(lastModel.slic&&lastModel.slic.src)||'manual'};const keep=Array.isArray(c.cols)&&c.cols.length>1?c.cols.map(x=>({spool:x.spool,pk:x.pk})):null;
  calcFromModel(c,lastModel,pr);if(keep&&Array.isArray(c.cols))c.cols.forEach((x,i)=>{if(keep[i]){if(keep[i].spool)x.spool=keep[i].spool;if(keep[i].pk)x.pk=keep[i].pk}});S.calc=c;render()});
+/* el único filamento de un archivo de un color, si el archivo lo dice */
+const filOf1=m=>{const l=m.sliced?groupFil(m.fil):m.one?[m.one]:[];return l.length===1&&(l[0].color||l[0].name)?l[0]:null};
 async function loadModel(file,sel){
  if(!file)return;const mi=$('#minfo');if(mi)mi.innerHTML=`<div class="note">${/\.(step|stp)$/i.test(file.name)?'Leyendo el STEP… la primera vez descarga el lector (unos 8 MB)':'Leyendo el archivo…'}</div>`;
  try{const m=await analyzeModel(file,sel);lastModel=m;lastFile=file;const c=calcRead();const pr=fleet().find(x=>x.id===c.printer)||fleet()[0]||PDEF;
+  /* laminado: la purga y el brim ya van en sus gramos */if(m.sliced)c.waste=0;else if(c.sliced&&!c.waste)c.waste=5;
   if(m.sliced){c.grams=+m.grams.toFixed(1);c.hours=+m.hours.toFixed(2);const t=(m.fil[0]||{}).type;if(t&&DENS[t])c.material=t;const cl=colsFromFil(m.fil);c.cols=cl.length>1?cl:null;c.sliced=true}
   else calcFromModel(c,m,pr);
-  c.name=m.name.replace(/(\.gcode)?\.(stl|3mf|step|stp)$/i,'');S.calc=c;render();toast(m.sliced?'Datos de Bambu Studio cargados':m.filU&&m.filU.length>1?T('Estimación calculada con {} colores del 3MF').replace('{}',m.filU.length)+(c.changes?' · '+T('{} cambios de color').replace('{}',c.changes):''):'Estimación calculada')}
+  c.name=m.name.replace(/(\.gcode)?\.(stl|3mf|step|stp)$/i,'');{const x1=filOf1(m);if(x1){const cur=S.spools.find(q=>q.id===c.spool);if(!(cur&&spFit(x1,cur))&&(!cur||cur.id===(S.spools[0]||{}).id)){const q=pickSpool(x1).sp;c.spool=q?q.id:'';c.priceKg=q&&+q.priceKg>0?+q.priceKg:spoolPk(x1.type)}}}S.calc=c;render();toast(m.sliced?'Datos de Bambu Studio cargados':m.filU&&m.filU.length>1?T('Estimación calculada con {} colores del 3MF').replace('{}',m.filU.length)+(c.changes?' · '+T('{} cambios de color').replace('{}',c.changes):''):'Estimación calculada')}
  catch(e){lastModel=null;if(mi)mi.innerHTML=`<div class="note dn">${esc(e.message||'No se pudo leer el archivo')}</div>`}}
-function calcPieceData(){const c=S.calc,r=calcCompute(c);
+function calcPieceData(){const c=S.calc,r=calcCompute(c),mc=r.mc,pk=mc&&mc.base?mc.g/mc.base/Math.max(1,+c.div||1):1;
  const pr=fleet().find(x=>x.id===c.printer);const fil=lastModel&&lastModel.sliced&&lastModel.fil&&lastModel.fil.filter(x=>x.g>0),lc=v=>String(v||'').toLowerCase().slice(0,7);
- const mats=Array.isArray(c.cols)&&c.cols.length>1?c.cols.map(x=>{const sp=S.spools.find(s=>s.id===x.spool);return {spool:x.spool,material:sp?sp.material:x.type,color:sp?sp.color:'',grams:+(+x.g||0).toFixed(1),priceKg:sp?0:colPk(x,c.priceKg)}}):fil&&fil.length>1?fil.map(x=>{const sp=S.spools.find(s=>lc(s.hex)===lc(x.color)&&(!x.type||String(s.material).toLowerCase()===x.type.toLowerCase()));return {spool:sp?sp.id:'',material:sp?sp.material:x.type,color:sp?sp.color:'',grams:+x.g.toFixed(1),priceKg:sp?0:c.priceKg}})
+ const mats=Array.isArray(c.cols)&&c.cols.length>1?c.cols.map(x=>{const sp=S.spools.find(s=>s.id===x.spool);return {spool:x.spool,material:sp?sp.material:x.type,color:sp?sp.color:'',grams:+((+x.g||0)*pk).toFixed(1),priceKg:sp?0:colPk(x,c.priceKg)}}):fil&&fil.length>1?fil.map(x=>{const sp=S.spools.find(s=>lc(s.hex)===lc(x.color)&&(!x.type||String(s.material).toLowerCase()===x.type.toLowerCase()));return {spool:sp?sp.id:'',material:sp?sp.material:x.type,color:sp?sp.color:'',grams:+x.g.toFixed(1),priceKg:sp?0:c.priceKg}})
   :[(sp=>({spool:sp?sp.id:'',material:c.material,color:sp?sp.color||'':'',grams:+(+c.grams||0).toFixed(1),priceKg:sp?0:c.priceKg}))(S.spools.find(s=>s.id===c.spool))];
- const cx=calcComps(c);return {cost:+(r.unit-compCost(cx)).toFixed(2),costManual:true,price:+r.price.toFixed(2),...matsSave(mats),hours:+(+c.hours||0).toFixed(2),printer:pr?pr.alias:'',...(cx.length?{comps:cx.map(x=>({pid:x.pid,qty:+x.qty,name:compName(x)}))}:{})}}
+ const cx=calcComps(c);return {cost:+(r.unit-compCost(cx)).toFixed(2),costManual:true,price:+r.price.toFixed(2),...matsSave(mats),pu:c.sliced?{src:'sliced'}:mc?{ch:mc.ch,gc:+((+c.pg||0)+(+c.tw||0)).toFixed(3),sc:+c.ps||0,src:'est',man:true}:null,hours:+(r.h||0).toFixed(2),printer:pr?pr.alias:'',...(cx.length?{comps:cx.map(x=>({pid:x.pid,qty:+x.qty,name:compName(x)}))}:{})}}
 function applyToPiece(){const c=S.calc,r=calcCompute(c);
  modal(`<h2>Aplicar a una pieza</h2><p class="note" style="margin:0">Se guardarán el coste (${money(r.unit)}), el precio (${money(r.price)}), los gramos y las horas${calcComps(c).length?' y sus extras en «Lleva también» ('+esc(calcComps(c).map(x=>(+x.qty>1?num(x.qty)+' × ':'')+compName(x)).join(', '))+')':''}.</p><label>Pieza<select id="apid">${S.products.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<option value="${esc(p.id)}">${esc(pnm(p))}</option>`).join('')}</select></label>
  <div class="acts"><button class="btn gh" id="apnew">Crear pieza nueva</button><button class="btn gh" data-close>Cancelar</button><button class="btn" id="apok" ${S.products.length?'':'disabled'}>Aplicar</button></div>`);
@@ -4498,7 +4584,7 @@ function editUser(u){const isNew=!u;u=u||{name:'',username:'',role:'editor',acti
  const d=$('#delu');if(d)d.onclick=()=>confirmBox('¿Borrar el usuario @'+u.username+'?',async()=>{if(IN_ARTIFACT){if(u.role==='admin'&&S.appusers.filter(x=>x.role==='admin').length<=1){toast('Tiene que quedar al menos un administrador');return}await del('appusers',u.id);return}await api('DELETE','api/users/'+encodeURIComponent(u.id))})}
 
 /* ======================= AJUSTES ======================= */
-const WEB_VERSION='1.0.173';
+const WEB_VERSION='1.0.174';
 const appVersion=()=>(navigator.userAgent.match(/Taller3DPanelAndroid\/([\d.]+)/)||[])[1];
 const REPO_URL='https://github.com/iaonlineapps/taller3dpanel',APK_URL='app/Taller3DPanel.apk';
 /* La APK viaja con la web (public/app/): version.json dice cuál es la última. Si abres la web desde una app
@@ -4511,6 +4597,7 @@ async function appUpdateCheck(){const mine=appVersion();if(!mine)return;let v=''
 const webVer=()=>SRV.version||WEB_VERSION;
 /* Novedades de la web (las de la app Android van en android/NOVEDADES.md) */
 const NEWS=[
+ ['1.0.174',["🧮 **El «Coste» de cada pieza ya es el de hacer una entera.** Suma **imprimirla + lo que lleva** (imanes, anilla, abridor…) y debajo ves la cuenta: cada filamento con sus **gramos y su precio por kilo**, la luz, el desgaste y cada accesorio. Al final, a cuánto la vendes y lo que ganas. Si a algo le falta el coste, sale en rojo. El **precio sugerido** también cuenta lo que lleva.","🎨 **Los cambios de color cuentan.** No cuesta lo mismo una pieza con 20 cambios que con 200: la **purga**, el **tiempo**, la **luz** y el **desgaste** de esos cambios salen en su propia línea, en la ficha y en la Calculadora. Si Bambu Studio te dice otro número, lo cambias y se recalcula.","🧵 **Pone sola tus bobinas.** Al subir un 3MF, o con «Calcular otra vez», la app busca entre tus filamentos el que encaja con el del archivo (material, color y marca) y lo pone. Si hay varios parecidos con distinto precio, te los enseña para que toques el bueno. Los que ya habías elegido no se tocan.","📷 **Las dos fotos de una vez.** Al elegir la foto de una pieza o un producto puedes marcar **dos a la vez**: la primera va delante y la segunda detrás. Si salen al revés, pulsa **«⇄ Cambiar delante y detrás»**."]],
  ['1.0.173',["🧮 **La calculadora vuelve a funcionar al duplicar una pieza.** Al duplicar, el coste se quedaba fijo aunque cambiaras los gramos, las horas o el archivo. Ahora **se calcula solo** con lo que cambies. En la ficha hay un apartado nuevo, **«Calculadora de la pieza»**, con el coste y el precio sugerido de la pieza entera y dos botones: **«Calcular otra vez»** y **«Volver a leer el archivo»**. También funciona al subir el archivo de un color o un archivo nuevo en una pieza de dos colores."]],
  ['1.0.172',["🧲 **Di qué es cada pieza: imán, llavero, chapa…** En «Editar pieza», al lado de la categoría, hay una casilla nueva: **«Qué es»**. Elige **Imán**, **Llavero**, **Chapa**… o escribe lo que quieras. La pieza sigue en su categoría (por ejemplo **Navidad**) y debajo pone **Imán**, así distingues dos piezas iguales. Se ve en **Piezas y stock**, en **Vender**, en los pedidos, al elegir pieza en las listas y en el **ticket**. También puedes buscar «imán»."]],
  ['1.0.171',["📁 **Un archivo para cada color.** Si una pieza la vendes en varios colores y cada uno tiene su archivo (por ejemplo una chapa), ahora subes **los dos en la misma ficha**: en «Editar pieza» marca **«La vendo en varios colores»** y debajo de cada color pulsa **«Subir archivo de este color»**. Luego eliges si se imprime **todo de ese color**, con una bobina tuya o con los colores que trae el archivo. Cada color lleva sus **gramos, horas y coste**, y se usan al vender y al registrar la impresión. Además, cada color puede tener **su foto**: la **portada** sale partida, mitad y mitad, y en la ficha puedes ver cada foto por separado."]],
@@ -4816,7 +4903,7 @@ const CSV={
  csvq:()=>['presupuestos.csv',csv([['nº','fecha','cliente','título','estado','total'],...S.quotes.map(q=>[qnum(q.num),fdate(q.date),q.customerName,q.title,(QST[q.status]||[q.status])[0],qTotal(q).toFixed(2)])])],
  csvs:()=>['ventas.csv',csv([['ticket','fecha','cliente','vendido por','pago','estado','pieza','cantidad','precio','importe'],...S.sales.flatMap(s=>(s.items||[]).map(i=>[tnum(s.num),fdt(s.date),s.customerName,s.sellerName,s.method,s.status,i.name,i.qty,i.price,(i.qty*i.price).toFixed(2)]))])],
  csvg:()=>['gastos.csv',csv([['fecha','concepto','categoría','pagado por','importe','devuelto','nota'],...S.expenses.map(e=>[fdate(e.date),e.concept,e.cat,collabName(e.paidBy),(+e.amount).toFixed(2),e.settled?'sí':'no',e.note])])],
- csvp:()=>['piezas.csv',csv([['código','nombre','categoría','estado','precio','coste','stock','mínimo','material','color'],...S.products.map(p=>[p.code,p.name,p.cat,ESTADOS[p.estado||'listo'],p.price,p.cost,p.stock,p.min,p.material,p.color])])],
+ csvp:()=>['piezas.csv',csv([['código','nombre','categoría','estado','precio','coste','stock','mínimo','material','color'],...S.products.map(p=>[p.code,p.name,p.cat,ESTADOS[p.estado||'listo'],p.price,+fullCost(p).toFixed(4),p.stock,p.min,p.material,p.color])])],
  csvm:()=>['movimientos.csv',csv([['fecha','pieza','tipo','referencia','cantidad','antes','después'],...S.moves.map(m=>[fdt(m.date),m.name,MVT[m.type]||m.type,m.ref,m.qty,m.before,m.after])])]};
 
 /* ======================= BÚSQUEDA GLOBAL ======================= */

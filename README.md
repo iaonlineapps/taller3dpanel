@@ -119,6 +119,32 @@ Los dos incluyen sus trabajos con cliente y estado, **pagos a cuenta**, **fotos*
 
 ## Novedades recientes
 
+### El coste de hacer una pieza, entero y explicado (1.0.174)
+
+- El **«Coste»** de la ficha es ahora el de **hacer una**: imprimirla **+ lo que lleva** (imanes, anilla, abridor…). Los accesorios se ponen en **«Editar pieza» → «Lleva también»**, con los productos creados en **«Productos»**.
+- Debajo sale **la cuenta**: cada filamento con sus **gramos y su precio por kilo**, los cambios de color, la luz, el desgaste, los fallos y cada accesorio. Al final, a cuánto la vendes y **lo que ganas o pierdes**. El **precio sugerido** también cuenta lo que lleva.
+- Si a un accesorio le falta el coste, o un filamento no tiene precio, **sale en rojo**.
+- **Los cambios de color cuentan.** La purga, la torre, el tiempo, la luz y el desgaste de los cambios van en su propia línea, en la ficha y en la **Calculadora**. En un 3MF sin laminar es una estimación y puedes poner el número que te dé Bambu Studio. En un archivo laminado ya vienen dentro y no se suman otra vez.
+- **Pone sola tus bobinas.** Al subir un 3MF, o con **«Calcular otra vez»**, busca entre tus filamentos el que encaja por material, color y marca. Si hay varios parecidos con distinto precio, te los enseña para que toques el bueno. Los que ya habías elegido no se tocan. Un STL no dice qué filamento lleva, así que ahí lo eliges tú.
+- **Las dos fotos de una vez:** al elegir la foto de una pieza o un producto puedes marcar dos. La primera va delante y la segunda detrás, y **«⇄ Cambiar delante y detrás»** las intercambia.
+
+![La cuenta de la pieza en su ficha](docs/capturas/coste-pieza/pc-es-1-ficha.png)
+
+![La calculadora de la pieza al editarla](docs/capturas/coste-pieza/pc-es-2-editar.png)
+
+![Las bobinas puestas solas según el archivo](docs/capturas/coste-pieza/pc-es-3-bobinas.png)
+
+![La Calculadora con 200 cambios de color](docs/capturas/coste-pieza/pc-es-4-calculadora.png)
+
+![Foto de delante y de detrás a la vez](docs/capturas/coste-pieza/pc-es-5-fotos.png)
+
+| | |
+|---|---|
+| ![Móvil](docs/capturas/coste-pieza/movil-es-1-ficha.png) | ![In English](docs/capturas/coste-pieza/movil-en-1-ficha.png) |
+| Móvil: la cuenta de la pieza | In English |
+
+**What one part really costs:** the cost is now printing + everything the part includes, itemised: each filament with grams and price per kilo, colour changes (purge, time, power, wear), failed prints and each accessory. Uploading a 3MF picks your matching spools, and you can choose the front and back photos at once.
+
 ### La calculadora, también al duplicar una pieza (1.0.173)
 
 - Al **duplicar** una pieza, el coste se quedaba fijo aunque cambiaras los gramos, las horas o el archivo. Ahora **se calcula solo** con lo que cambies. Si escribes tú el coste, se respeta.
