@@ -119,6 +119,35 @@ Los dos incluyen sus trabajos con cliente y estado, **pagos a cuenta**, **fotos*
 
 ## Novedades recientes
 
+### Coste real de la cama y beneficio en el ticket (1.0.176)
+
+- **Lo que te cuesta y lo que ganas, en el ticket.** En **Vender**, debajo de las piezas del **ticket actual**, sale lo que cobras, lo que te cuesta y lo que ganas mientras las añades. Cuenta la impresión, las purgas y los accesorios, por cantidad, con los descuentos, la parte del colaborador y los precios que cambies. Si a una pieza le falta el coste, lo dice en vez de contar 0. **Solo se ve en la pantalla**: no va en el ticket impreso ni en el que se manda al cliente, y se puede ocultar.
+- **Pedidos con el coste de sus camas.** Al subir el 3MF, **«Piezas en esta cama»** se rellena sola y se puede corregir. Una pieza hecha de varias partes cuenta como una. Con eso y la cantidad salen las camas que hacen falta (30 de 10 en 10 son 3), el **coste total, el de cada pieza y el beneficio**. El 3MF se cuenta una vez por cama, no una vez por pieza. Si la última cama va a medias, el coste es una estimación y lo pone.
+- **Piezas distintas en la misma cama.** Con 3 llaveros y 2 imanes en un 3MF, la app los separa y propone la pieza de **Piezas y stock** que más se parece por el nombre. Se elige, se corrige o se crea nueva. Cada una paga **su propio filamento**; los cambios de color, el tiempo y la luz se reparten **según lo que pesa**.
+- **¿Suelta o en una cama de 10?** En **«Editar pieza»** y en la **Calculadora** se dice cuántas iguales se hacen de golpe y se compara el coste. Baja lo que se paga una vez por cama: los cambios de color y el arranque. El coste de la pieza sigue siendo el de una suelta; el de cama solo se usa si se marca. Con el 3MF laminado y la cama llena el dato de la cama es exacto; con una sola pieza es una estimación.
+- **Corregido:** una pieza nueva creada en un pedido desde un 3MF con 10 guardaba el coste de la cama entera como el de una sola. Las piezas ya guardadas no cambian solas: **«Editar» → «Volver a leer el archivo»**.
+
+![Coste y beneficio en el ticket actual](docs/capturas/cama-ticket/pc-es-1-ticket.png)
+
+![Piezas en esta cama al subir el 3MF](docs/capturas/cama-ticket/pc-es-2-pedido-3mf.png)
+
+![Coste, camas y beneficio del pedido](docs/capturas/cama-ticket/pc-es-3-pedido-coste.png)
+
+![Llaveros e imanes en la misma cama](docs/capturas/cama-ticket/pc-es-4-mezcla.png)
+
+![Una suelta o en una cama de 10](docs/capturas/cama-ticket/pc-es-5-ficha.png)
+
+![La Calculadora con la cama](docs/capturas/cama-ticket/pc-es-6-calculadora.png)
+
+| | | |
+|---|---|---|
+| ![Móvil](docs/capturas/cama-ticket/movil-es-1-ticket.png) | ![Móvil](docs/capturas/cama-ticket/movil-es-3-pedido-coste.png) | ![Móvil](docs/capturas/cama-ticket/movil-es-4-mezcla.png) |
+| Móvil: el ticket | Móvil: el coste del pedido | Móvil: piezas distintas |
+| ![Móvil](docs/capturas/cama-ticket/movil-es-5-ficha.png) | ![In English](docs/capturas/cama-ticket/movil-en-1-ticket.png) | ![In English](docs/capturas/cama-ticket/movil-en-4-mezcla.png) |
+| Móvil: suelta o en cama | In English: the ticket | In English: mixed plate |
+
+**In English:** the current ticket now shows what the sale costs you and what you earn, only on your screen. Orders use the real cost of each plate: «Parts on this plate» fills in from the 3MF, and the app works out plates, total cost, cost per part and profit. A plate can mix different parts, such as keyrings and magnets; each pays for its own filament and shares the rest by weight. The part page and the Calculator compare one part made on its own with a full plate.
+
 ### Solo los filamentos que la pieza usa, Sakata 3D y fotos de Smartfil (1.0.175)
 
 - **Fuera los filamentos que sobran.** Un 3MF puede tener en su lista filamentos que la pieza no lleva. Al subirlo, o con **«Volver a leer el archivo»**, se quedan **solo los que se usan**, y con ellos se calculan los gramos, los cambios de color y el coste. Debajo dice cuáles no ha contado. Vale en la pieza y en la **Calculadora**. El archivo no se modifica.
