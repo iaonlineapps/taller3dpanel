@@ -52,7 +52,7 @@ una base de datos SQLite propia, dentro de tu instalación.
   que **ganas** por unidad, su **stock**, el aviso de reponer y «+ Compré otro pack». Se venden desde
   «Vender» y salen aparte en el Panel y en el `/stock` del bot.
 - **Diseños 3D:** ideas por diseñar, modelos en marcha y piezas terminadas.
-- **Filamentos:** catálogo de Bambu Lab, Prusament, Smart Materials 3D, Winkle, Polymaker, eSun, Sunlu,
+- **Filamentos:** catálogo de Bambu Lab, Prusament, Smart Materials 3D, Sakata 3D, Winkle, Polymaker, eSun, Sunlu,
   Elegoo (completo: 27 tipos y 288 colores), Creality, SainSmart, Fiberlogy y genéricos, con la **foto oficial
   de cada bobina** y de cada color sacada de la web de la marca. Lo que queda de cada bobina y **alta leyendo el
   QR de la bobina**.
@@ -118,6 +118,31 @@ Los dos incluyen sus trabajos con cliente y estado, **pagos a cuenta**, **fotos*
 **Optional modules: computer repair and handyman services.** Taller 3D Panel is an app for **3D printing workshops**. It also includes two **optional modules that are not part of the 3D printing workshop**, for people who also do other jobs: **computer repair services** (formatting, cleaning, data recovery, builds…) and **handyman services** (carpentry, plumbing, electrics…). Both include jobs with customer and status, **payments on account**, **photos** of each job, a barcode receipt and **Telegram bot alerts** (new jobs, completed, paid and what you are owed). Each job is **Pending**, **In progress** or **Completed**, and separately **paid** or not. On a **new install they come disabled**: if you only do 3D printing you don't need to do anything. You **turn them on or off in Administration → Services** (each one separately). **Disabling them deletes nothing**: your jobs, payments and photos stay saved and come back when you enable them. If you update an install that already had jobs of that kind, they stay enabled as before.
 
 ## Novedades recientes
+
+### Solo los filamentos que la pieza usa, Sakata 3D y fotos de Smartfil (1.0.175)
+
+- **Fuera los filamentos que sobran.** Un 3MF puede tener en su lista filamentos que la pieza no lleva. Al subirlo, o con **«Volver a leer el archivo»**, se quedan **solo los que se usan**, y con ellos se calculan los gramos, los cambios de color y el coste. Debajo dice cuáles no ha contado. Vale en la pieza y en la **Calculadora**. El archivo no se modifica.
+- **No se deja ninguno que sí se usa:** mira lo pintado a mano, los modificadores, los cambios por altura o por capa y los soportes con su propio filamento. No cuenta lo que está fuera de la cama o marcado como no imprimible. Si la pieza tiene pausas para cambiar el filamento a mano, respeta los que hayas puesto tú.
+- Las piezas ya guardadas no cambian solas: **«Editar» → «Volver a leer el archivo»**.
+- **Sakata 3D en el catálogo:** 28 líneas y 171 colores con su foto oficial, sacados de [sakata3d.com](https://sakata3d.com/es/). La marca no publica los códigos de color, así que los tonos salen de sus fotos. Tampoco dice el material ni las temperaturas del POLYCROSS ULTRA Impact, ni el peso del carrete vacío: eso va sin poner.
+- **Smartfil (Smart Materials 3D), color por color:** 268 de sus 270 colores tienen foto, con el tono de [su tienda](https://www.smartmaterials3d.com/). Faltan PLA 3D850 Natural y PETG Ruby, que allí no tienen foto propia. Pulsa **«Poner fotos oficiales»** en Filamentos. También se reconocen «Smartfit» y «Sakata» y los colores en español.
+
+![Los filamentos de la pieza, sin los que sobran](docs/capturas/filamentos-pieza/pc-es-1-pieza.png)
+
+![La Calculadora con los filamentos que se usan](docs/capturas/filamentos-pieza/pc-es-2-calculadora.png)
+
+![Fotos oficiales de Sakata y Smartfil](docs/capturas/filamentos-pieza/pc-es-3-fotos.png)
+
+![Los colores de Sakata 3D al crear una bobina](docs/capturas/filamentos-pieza/pc-es-4-sakata.png)
+
+| | |
+|---|---|
+| ![Móvil](docs/capturas/filamentos-pieza/movil-es-1-pieza.png) | ![Móvil](docs/capturas/filamentos-pieza/movil-es-3-fotos.png) |
+| Móvil: filamentos de la pieza | Móvil: fotos oficiales |
+| ![Móvil](docs/capturas/filamentos-pieza/movil-es-4-sakata.png) | ![In English](docs/capturas/filamentos-pieza/movil-en-1-pieza.png) |
+| Móvil: colores de Sakata 3D | In English |
+
+**Only the filaments the part uses:** a 3MF may list filaments the part doesn't need. They are now left out when you upload or re-read it, and grams, colour changes and cost use the real ones only. The catalogue adds the whole **Sakata 3D** range (171 colours) and per-colour photos for **Smartfil / Smart Materials 3D**.
 
 ### El coste de hacer una pieza, entero y explicado (1.0.174)
 
