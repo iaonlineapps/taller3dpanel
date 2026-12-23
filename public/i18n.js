@@ -17,6 +17,8 @@ window.setLang=function(l){if(l!=='es'&&l!=='en')return;try{localStorage.setItem
  try{window.T3DApp&&T3DApp.setLang&&T3DApp.setLang(l)}catch(e){}
  if(l!==LANG){var u=location.href.replace(/([?&])lang=(es|en)&?/,'$1').replace(/[?&]$/,'');location.replace(u)}};
 var EN={
+"🗑 **Buscar color: botón «Vaciar todo».** Quita la imagen, el color, los resultados y los filtros para empezar de cero. **Tus bobinas no se tocan.**":"🗑 **Find a colour: «Clear all» button.** Removes the image, the colour, the results and the filters so you can start afresh. **Your spools aren't touched.**",
+"🗑 Vaciar todo":"🗑 Clear all",
 "El que más se parece":"Closest match",
 "🎨 **Buscar color, con cuentagotas.** Nuevo apartado en el menú **Taller** (en el móvil, en **Más**). Abre una imagen, pégala con **Ctrl + V** o haz una foto, toca el color y te digo **qué filamento se parece más** de todas las marcas del catálogo.":"🎨 **Find a colour with an eyedropper.** New section in the **Workshop** menu (on your phone, under **More**). Open an image, paste it with **Ctrl + V** or take a photo, tap the colour and I'll tell you **which filament is closest** across every brand in the catalogue.",
 "✅ **Primero, lo que ya tienes.** Si tienes la bobina, lo pone, con lo que le queda. También sale la más parecida de las tuyas, y puedes ver **solo tus bobinas**, una marca, un material o **el mejor de cada marca**.":"✅ **What you already have comes first.** If you own the spool, it says so and shows what's left. You also see the closest of your own spools, and you can view **only your spools**, one brand, one material or **the best from each brand**.",

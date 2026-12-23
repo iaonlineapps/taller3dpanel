@@ -9,11 +9,11 @@
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="i18n.js?v=1.0.177"></script>
+<script src="i18n.js?v=1.0.178"></script>
 <script>window.T=window.T||(s=>s);window.TL=window.TL||(s=>s);window.T3D_LANG=window.T3D_LANG||'es';window.T3D_LOCALE=window.T3D_LOCALE||T3D_LOCALE;window.setLang=window.setLang||(()=>{})</script>
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/JsBarcode.all.min.js"></script>
-<script src="filcat.js?v=1.0.177"></script>
+<script src="filcat.js?v=1.0.178"></script>
 <script src="vendor/jsQR.js"></script>
 <style>
 /* VOICE: panel de gestión personal, limpio y tranquilo, cifras grandes y claras
@@ -3851,7 +3851,7 @@ function estimate(m,pr,dens,supp){ // gramos y horas aproximados a partir del vo
    Se abre una imagen (archivo, foto, pegada o arrastrada), se toca un punto y salen los filamentos del catálogo y las
    bobinas propias que más se parecen. La imagen no sale del navegador ni se guarda. El parecido es CIEDE2000, que mide
    la diferencia como la ve el ojo (con RGB a secas, dos azules muy distintos pueden dar una distancia pequeña). */
-const CP={img:null,x:.5,y:.5,hex:'',area:'m',brand:'',mat:'',own:false,mode:'all',n:12};
+const CP0={img:null,x:.5,y:.5,hex:'',area:'m',brand:'',mat:'',own:false,mode:'all',n:12},CP={...CP0};
 const hexOf=c=>'#'+c.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
 function rgbLab(c){const [r,g,b]=c.map(v=>{v/=255;return v>.04045?((v+.055)/1.055)**2.4:v/12.92}),f=t=>t>216/24389?Math.cbrt(t):(24389/27*t+16)/116,
  x=f((.4124564*r+.3575761*g+.1804375*b)/.95047),y=f(.2126729*r+.7151522*g+.072175*b),z=f((.0193339*r+.119192*g+.9503041*b)/1.08883);return [116*y-16,500*(x-y),200*(y-z)]}
@@ -3881,7 +3881,7 @@ function cpFind(hex,items){const c=hexRGB(hex);if(!c)return [];const l=rgbLab(c)
  return items.map(i=>{const d=Math.max(...i.labs.map(x=>dE00(l,x)));return {...i,d,s:d+(i.kind?4:0)-(i.mine?1:0)}}).sort((a,b)=>a.s-b.s)}
 const cpWord=d=>d<=2?['Casi idéntico','var(--inc)']:d<=5?['Muy parecido','var(--inc)']:d<=10?['Parecido','var(--warn)']:d<=18?['Se nota la diferencia','var(--or)']:['Bastante distinto','var(--exp)'];
 function vColor(){const mats=[...new Set(cpCat().map(i=>i.material))].sort(),brs=[...new Set(cpCat().map(i=>i.brand))].sort((a,b)=>a.localeCompare(b,'es')),o=(v,l,c)=>`<option value="${esc(v)}" ${v===c?'selected':''}>${esc(l)}</option>`;
- return `<div class="ph"><div><h1>Buscar color</h1><div class="sub">Toca un color en una imagen y te digo qué filamento se parece más</div></div><div class="btns"><button class="btn gh" data-go="filamentos">${ico('spool')}Mis filamentos</button></div></div>
+ return `<div class="ph"><div><h1>Buscar color</h1><div class="sub">Toca un color en una imagen y te digo qué filamento se parece más</div></div><div class="btns"><button class="btn gh" type="button" id="cpclr">🗑 Vaciar todo</button><button class="btn gh" data-go="filamentos">${ico('spool')}Mis filamentos</button></div></div>
  <div class="cpg"><div class="card cpl" id="cpdrop">
   <div class="btns"><span class="btn filebtn">${ico('up')}Elegir imagen<input type="file" accept="image/*" id="cpfile" aria-label="Elegir imagen"></span><span class="btn sf filebtn cpcam">${ico('cam')}Hacer foto<input type="file" accept="image/*" capture="environment" id="cpshot" aria-label="Hacer foto"></span>${navigator.clipboard&&navigator.clipboard.read?'<button class="btn sf" type="button" id="cppaste">Pegar imagen</button>':''}${'EyeDropper' in window?`<button class="btn sf cpscr" type="button" id="cpeye">${ico('drop')}Color de la pantalla</button>`:''}</div>
   <div id="cpstage"></div>
@@ -3938,7 +3938,7 @@ function cpDetail(i){const [w,c]=cpWord(i.d),f=i.f;
  <div class="acts">${i.mine?`<button class="btn" id="cpopen">Abrir mi bobina</button>`:'<button class="btn" id="cpadd">Añadir a mis bobinas</button>'}</div>`);
  const a=$('#cpadd'),o=$('#cpopen');if(o)o.onclick=()=>editSpool(i.mine[0].id);
  if(a)a.onclick=()=>{const k=taraFor(i.brand,i.line);editSpool('',{brand:i.brand,line:i.line,material:i.material,density:f.density,tNozzle:f.tn,tBed:f.tb,tareKey:k,tare:taraBy(k)[3],color:i.name,hex:i.hexes[0],hex2:i.hexes[1]||'',hex3:i.hexes[2]||''})}}
-function cpMount(){cpStage();cpPaint();const set=(k,v)=>{CP[k]=v;CP.n=12;cpPaint()};
+function cpMount(){$('#cpclr').onclick=()=>{Object.assign(CP,CP0);render()};cpStage();cpPaint();const set=(k,v)=>{CP[k]=v;CP.n=12;cpPaint()};
  ['cpfile','cpshot'].forEach(id=>{$('#'+id).onchange=e=>{cpLoad(e.target.files[0]);e.target.value=''}});
  $('#cpmode').onchange=e=>set('mode',e.target.value);$('#cpbrand').onchange=e=>set('brand',e.target.value);$('#cpmat').onchange=e=>set('mat',e.target.value);$('#cpown').onchange=e=>set('own',e.target.checked);
  $('#cparea').onchange=e=>{CP.area=e.target.value;cpSample();cpStage();cpPaint()};
@@ -4934,7 +4934,7 @@ function editUser(u){const isNew=!u;u=u||{name:'',username:'',role:'editor',acti
  const d=$('#delu');if(d)d.onclick=()=>confirmBox('¿Borrar el usuario @'+u.username+'?',async()=>{if(IN_ARTIFACT){if(u.role==='admin'&&S.appusers.filter(x=>x.role==='admin').length<=1){toast('Tiene que quedar al menos un administrador');return}await del('appusers',u.id);return}await api('DELETE','api/users/'+encodeURIComponent(u.id))})}
 
 /* ======================= AJUSTES ======================= */
-const WEB_VERSION='1.0.177';
+const WEB_VERSION='1.0.178';
 const appVersion=()=>(navigator.userAgent.match(/Taller3DPanelAndroid\/([\d.]+)/)||[])[1];
 const REPO_URL='https://github.com/iaonlineapps/taller3dpanel',APK_URL='app/Taller3DPanel.apk';
 /* La APK viaja con la web (public/app/): version.json dice cuál es la última. Si abres la web desde una app
@@ -4947,6 +4947,7 @@ async function appUpdateCheck(){const mine=appVersion();if(!mine)return;let v=''
 const webVer=()=>SRV.version||WEB_VERSION;
 /* Novedades de la web (las de la app Android van en android/NOVEDADES.md) */
 const NEWS=[
+ ['1.0.178',["🗑 **Buscar color: botón «Vaciar todo».** Quita la imagen, el color, los resultados y los filtros para empezar de cero. **Tus bobinas no se tocan.**"]],
  ['1.0.177',["🎨 **Buscar color, con cuentagotas.** Nuevo apartado en el menú **Taller** (en el móvil, en **Más**). Abre una imagen, pégala con **Ctrl + V** o haz una foto, toca el color y te digo **qué filamento se parece más** de todas las marcas del catálogo.", "✅ **Primero, lo que ya tienes.** Si tienes la bobina, lo pone, con lo que le queda. También sale la más parecida de las tuyas, y puedes ver **solo tus bobinas**, una marca, un material o **el mejor de cada marca**.", "🔍 **Compara antes de elegir.** Una lupa te ayuda a acertar el punto. Toca un filamento para ver los dos colores juntos y añadirlo a tus bobinas. La imagen no se guarda ni sale de tu equipo."]],
  ['1.0.176',["🧾 **Lo que te cuesta y lo que ganas, en el ticket.** En **Vender**, debajo de las piezas del **ticket actual**, ves lo que te cuesta todo y lo que ganas mientras las añades. Cuenta la impresión, las purgas y los accesorios, con los descuentos y el precio que cambies. Si a una pieza le falta el coste, te lo dice. **Solo lo ves tú**: no sale en el ticket impreso ni en el que mandas al cliente, y se puede ocultar.","🛏 **Pedidos con el coste real de la cama.** Al subir el 3MF, la casilla **«Piezas en esta cama»** se rellena sola y puedes corregirla. Una pieza hecha de varias partes cuenta como una. Si te piden 30 y caben 10, son **3 camas**, y ves el **coste total, el de cada pieza y tu beneficio**. Antes, una pieza nueva creada desde un 3MF con 10 guardaba el coste de la cama entera como si fuera el de una.","🧲 **Imanes y llaveros en la misma cama.** Si el 3MF trae piezas distintas, la app las separa, cuenta cuántas hay de cada una y te propone la de **Piezas y stock** que más se parece. Tú la eliges o la corriges. Cada pieza paga **su propio filamento**; los cambios de color, el tiempo y la luz se reparten **según lo que pesa**.","🔟 **¿Suelta o de 10 en 10?** En **«Editar pieza»** y en la **Calculadora** puedes decir cuántas iguales haces en una cama y comparar lo que cuesta cada una. El coste de la pieza sigue siendo el de una suelta; el de cama solo se usa si lo marcas. **Las piezas que ya tienes no cambian.**"]],
  ['1.0.175',["🧵 **Solo los filamentos que la pieza usa.** Un 3MF de Bambu Studio puede tener en su lista filamentos que la pieza no lleva. Ahora, al subirlo o al pulsar **«Volver a leer el archivo»**, la app **quita los que sobran** y calcula los gramos, los cambios de color y el coste solo con los de verdad. Debajo te dice cuáles no ha contado. Tu archivo no se toca.","🔎 **No se deja ninguno que sí se usa.** También mira lo pintado a mano, los modificadores, los cambios de filamento por altura o por capa y los soportes con su propio filamento. Lo que está fuera de la cama o marcado como no imprimible ya no cuenta.","🎨 **Sakata 3D, en el catálogo.** Toda su gama: 28 líneas y 171 colores con su foto oficial. Los tonos salen de las fotos de la marca, porque no publica los códigos.","📷 **Fotos de Smartfil, color por color.** Casi toda la gama de Smart Materials 3D tiene ya la foto y el tono de cada color. Pulsa **«Poner fotos oficiales»** en Filamentos y salen en tus bobinas. También se reconoce si escribiste «Smartfit»."]],
