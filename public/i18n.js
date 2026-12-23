@@ -17,6 +17,12 @@ window.setLang=function(l){if(l!=='es'&&l!=='en')return;try{localStorage.setItem
  try{window.T3DApp&&T3DApp.setLang&&T3DApp.setLang(l)}catch(e){}
  if(l!==LANG){var u=location.href.replace(/([?&])lang=(es|en)&?/,'$1').replace(/[?&]$/,'');location.replace(u)}};
 var EN={
+"Gasolina":"Fuel",
+"Precio del litro ese día (€/L)":"Price per litre that day (€/L)",
+"Litros":"Litres",
+"Con el importe y el precio, los litros salen solos. Se queda guardado en este gasto aunque la gasolina cambie después.":"With the amount and the price, the litres are worked out for you. It stays with this expense even if fuel prices change later.",
+"⛽ **Gasolina, con el precio del litro de ese día.** En **Gastos** hay una categoría nueva, **«Gasolina»**. Pones el importe y **a cuánto estaba el litro**, y los **litros salen solos**. Se queda guardado en ese gasto: si la gasolina sube o baja después, lo ya apuntado no cambia.":"⛽ **Fuel, with that day's price per litre.** **Expenses** has a new category, **«Fuel»**. Enter the amount and **the price per litre**, and the **litres are worked out for you**. It stays with that expense: if fuel goes up or down later, what you've already logged doesn't change.",
+"✏️ **También en los gastos que ya tienes.** Toca el gasto, elige la categoría «Gasolina», pon el precio del litro y guarda. En la lista se ve debajo del concepto, y sale en el Excel (CSV).":"✏️ **Also for expenses you already have.** Tap the expense, choose the «Fuel» category, enter the price per litre and save. It shows under the description in the list, and is included in the Excel export (CSV).",
 "🗑 **Buscar color: botón «Vaciar todo».** Quita la imagen, el color, los resultados y los filtros para empezar de cero. **Tus bobinas no se tocan.**":"🗑 **Find a colour: «Clear all» button.** Removes the image, the colour, the results and the filters so you can start afresh. **Your spools aren't touched.**",
 "🗑 Vaciar todo":"🗑 Clear all",
 "El que más se parece":"Closest match",
