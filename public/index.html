@@ -9,11 +9,11 @@
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="i18n.js?v=1.0.176"></script>
+<script src="i18n.js?v=1.0.177"></script>
 <script>window.T=window.T||(s=>s);window.TL=window.TL||(s=>s);window.T3D_LANG=window.T3D_LANG||'es';window.T3D_LOCALE=window.T3D_LOCALE||T3D_LOCALE;window.setLang=window.setLang||(()=>{})</script>
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/JsBarcode.all.min.js"></script>
-<script src="filcat.js?v=1.0.176"></script>
+<script src="filcat.js?v=1.0.177"></script>
 <script src="vendor/jsQR.js"></script>
 <style>
 /* VOICE: panel de gestión personal, limpio y tranquilo, cifras grandes y claras
@@ -74,6 +74,19 @@ aside.side{background:var(--side);border-right:1px solid var(--line);position:st
 .tb{display:flex;gap:8px;margin-left:auto;align-items:center}
 .vchip{height:30px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--mut);font-size:12px;font-weight:600;white-space:nowrap}.vchip:hover{color:var(--pri)}
 @media(max-width:560px){.vchip{display:none}}
+/* Buscar color (cuentagotas) */
+.cpg{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}.cpl,.cpr{display:grid;gap:14px}.cpl.over{outline:3px dashed var(--pri);outline-offset:-6px}
+.cpemp{display:grid;place-items:center;gap:10px;text-align:center;color:var(--mute);border:2px dashed var(--line);border-radius:14px;padding:44px 20px}.cpemp svg.i{width:36px;height:36px}
+.cpw{position:relative;width:fit-content;max-width:100%;margin:0 auto}.cpimg{display:block;max-width:100%;max-height:56vh;width:auto;height:auto;border-radius:12px;cursor:crosshair;touch-action:none}
+.cpmk{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #111,inset 0 0 0 1px #111;pointer-events:none}
+.cplp{position:absolute;z-index:3;width:116px;height:116px;border:5px solid;border-radius:50%;box-shadow:0 0 0 2px #fff,0 8px 24px rgba(0,0,0,.45);pointer-events:none}.cplp[hidden]{display:none}
+.cpsel{display:grid;grid-template-columns:56px minmax(0,1fr) 116px 64px;gap:12px;align-items:end}.cpsel>*{align-self:end}.cpsw{width:56px;height:56px;border-radius:14px;border:1px solid var(--line);background:var(--soft)}.cpsel input{width:100%}#cphex{padding-left:10px;padding-right:6px}
+.cpf{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cpf label:first-child{grid-column:1/-1}#cpbest{display:none}#cpbest .cpit{border:0;padding:0}#cpres h3{margin:12px 0 2px}#cpres h3:first-child{margin-top:0}
+.cpit{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:10px 0;border-bottom:1px solid var(--line)}.cpit:hover b{color:var(--pri)}.cpsp{flex:none;display:flex;border-radius:12px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line);border:1px solid var(--line)}.cpsp i{flex:1}
+.cpt{flex:1;display:grid}.cpt small{color:var(--mute)}.cptags{display:flex;flex-wrap:wrap;gap:0 12px}.cptag{font-size:13px;font-weight:600;color:var(--mute)}
+.cpcmp{display:grid;grid-template-columns:1fr 1fr;text-align:center;font-size:13px;color:var(--mute);row-gap:6px}.cpcmp div{height:120px}.cpcmp div:first-child{border-radius:14px 0 0 14px}.cpcmp div:nth-child(2){border-radius:0 14px 14px 0}
+@media(max-width:1000px){.cpg{grid-template-columns:minmax(0,1fr)}#cpbest:not(:empty){display:block}}@media(max-width:560px){.cpsel{grid-template-columns:48px minmax(0,1fr) 104px 52px;gap:10px}.cpsw{width:48px;height:48px}.cpimg{max-height:46vh}}
+@media(hover:hover) and (pointer:fine){.cpcam{display:none}}@media(pointer:coarse){.cpscr{display:none}}
 .kiosk .side,.kiosk header.top,.kiosk #bnav,.kiosk .pfoot{display:none!important}.kiosk .app{grid-template-columns:minmax(0,1fr)!important}.kiosk #main{padding:14px!important;max-width:none!important}
 .kz{display:grid;gap:14px}.kz-top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 16px}
 .kz-brand{display:flex;align-items:center;gap:10px}.kz-brand img{width:42px;height:42px;border-radius:10px;object-fit:cover}.kz-brand b{display:block;font-size:18px}.kz-brand span{font-size:12px;color:var(--mut)}
@@ -344,6 +357,8 @@ tr.ck{cursor:pointer}tr.ck:hover td{background:var(--soft)}
  <symbol id="i-ig" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></symbol>
  <symbol id="i-bat" viewBox="0 0 24 24"><rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 11v2M6 10v4M10 10v4"/></symbol>
  <symbol id="i-reload" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5"/></symbol>
+ <symbol id="i-drop" viewBox="0 0 24 24"><path d="M13.5 6.5l4 4M11 9l-6.5 6.5V19H8l6.5-6.5M12 5l7 7M15.5 8.5l1.9-1.9a2.1 2.1 0 0 0-3-3L12.5 5.5"/></symbol>
+ <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></symbol>
  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></symbol>
 </svg>
 <div class="app">
@@ -359,6 +374,7 @@ tr.ck{cursor:pointer}tr.ck:hover td{background:var(--soft)}
  <button class="nv" id="navlow" hidden><svg class="i"><use href="#i-bell"/></svg>Por reponer<span class="cnt" id="lowc"></span></button>
  <button class="nv" data-v="disenos"><svg class="i"><use href="#i-pen"/></svg>Diseños 3D</button>
  <button class="nv" data-v="filamentos"><svg class="i"><use href="#i-spool"/></svg>Filamentos</button>
+ <button class="nv" data-v="color"><svg class="i"><use href="#i-drop"/></svg>Buscar color</button>
  <button class="nv" data-v="impresoras"><svg class="i"><use href="#i-farm"/></svg>Impresoras 3D</button>
  <button class="nv" data-v="litofania"><svg class="i"><use href="#i-sphere"/></svg>Esferas litofanía</button>
  <button class="nv" data-v="granja" id="navfarm" hidden><svg class="i"><use href="#i-farm"/></svg>Granja</button>
@@ -1884,7 +1900,7 @@ function vFilamentos(){
  const used=S.prints.filter(p=>p.date>=Date.now()-30*D).reduce((t,p)=>t+(+p.grams||0),0);
  const L=sortL('filamentos',S.spools),op=L.filter(spOpen),cl=L.filter(s=>spSealed(s)>0),em=L.filter(s=>!spUnits(s));
  const nCl=cl.reduce((t,s)=>t+spSealed(s),0),G='display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px';
- return `<div class="ph"><div><h1>Filamentos</h1><div class="sub">Tus bobinas: marca, tipo, color, cuántas tienes, cuáles están empezadas y lo que queda</div></div><div class="btns">${S.spools.length>1?sortSel('filamentos'):''}<button class="btn sf" id="scansp">${ico('qr')}Leer código de bobina</button><button class="btn" id="newsp">+ Nueva bobina</button><button class="btn gh" id="newspo">+ Bobina empezada</button>${S.spools.length?`<button class="btn gh" id="sppics">📷 ${esc(T('Poner fotos oficiales'))}</button>`:''}</div></div>
+ return `<div class="ph"><div><h1>Filamentos</h1><div class="sub">Tus bobinas: marca, tipo, color, cuántas tienes, cuáles están empezadas y lo que queda</div></div><div class="btns">${S.spools.length>1?sortSel('filamentos'):''}<button class="btn sf" data-go="color">${ico('drop')}Buscar color en una imagen</button><button class="btn sf" id="scansp">${ico('qr')}Leer código de bobina</button><button class="btn" id="newsp">+ Nueva bobina</button><button class="btn gh" id="newspo">+ Bobina empezada</button>${S.spools.length?`<button class="btn gh" id="sppics">📷 ${esc(T('Poner fotos oficiales'))}</button>`:''}</div></div>
  <div class="sum"><div class="sm"><div class="l">Filamento disponible</div><div class="v">${num(tot/1000,2)} kg</div><div class="note">≈ ${num(S.spools.reduce((t,s)=>t+fMeters(spTotal(s),spoolDens(s),s.diameter),0))} m</div></div><div class="sm" style="border-left-color:var(--pri)"><div class="l">Bobinas</div><div class="v">${op.length+nCl}</div><div class="note">${op.length} empezadas · ${nCl} cerradas</div></div><div class="sm" style="border-left-color:var(--or)"><div class="l">Gastado en 30 días</div><div class="v">${num(used/1000,2)} kg</div></div><div class="sm" style="border-left-color:var(--inc)"><div class="l">Valor del filamento</div><div class="v">${money(val)}</div></div></div>
  <p class="note" style="margin:0">Pasa tu lector por el código de barras o el QR de una bobina: si ya tienes esa bobina, te suma <b>una cerrada más</b> (llena) con todos sus datos; si es nueva, se crea con lo que traiga el código.</p>
  <p class="note" style="margin:0">¿Se ha terminado una bobina? Ábrela y pulsa <b>«Se ha gastado una»</b>. ¿Tienes bobinas ya abiertas en el AMS o en una caja antihumedad? Pulsa <b>«+ Bobina empezada»</b>, elige dónde está, pésala (sola o dentro de su caja) y escribe el peso: te resto la caja y el carrete vacío de su marca.</p>
@@ -3831,6 +3847,110 @@ function estimate(m,pr,dens,supp){ // gramos y horas aproximados a partir del vo
   shell=Math.min(m.vol,m.ha>0?(m.area-m.ha)*wallT+m.ha*tbT:m.area*wallT),inf=Math.max(0,m.vol-shell)*infill/100;
  const g=(shell+inf)/1000*(dens||1.24)*(1+(supp?0.15:0.04)),h=pr.gh?g/pr.gh+0.15:0;return {grams:g,hours:h}}
 
+/* ======================= BUSCAR COLOR (cuentagotas) =======================
+   Se abre una imagen (archivo, foto, pegada o arrastrada), se toca un punto y salen los filamentos del catálogo y las
+   bobinas propias que más se parecen. La imagen no sale del navegador ni se guarda. El parecido es CIEDE2000, que mide
+   la diferencia como la ve el ojo (con RGB a secas, dos azules muy distintos pueden dar una distancia pequeña). */
+const CP={img:null,x:.5,y:.5,hex:'',area:'m',brand:'',mat:'',own:false,mode:'all',n:12};
+const hexOf=c=>'#'+c.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
+function rgbLab(c){const [r,g,b]=c.map(v=>{v/=255;return v>.04045?((v+.055)/1.055)**2.4:v/12.92}),f=t=>t>216/24389?Math.cbrt(t):(24389/27*t+16)/116,
+ x=f((.4124564*r+.3575761*g+.1804375*b)/.95047),y=f(.2126729*r+.7151522*g+.072175*b),z=f((.0193339*r+.119192*g+.9503041*b)/1.08883);return [116*y-16,500*(x-y),200*(y-z)]}
+function dE00(p,q){const R=Math.PI/180,[L1,a1,b1]=p,[L2,a2,b2]=q,cm=(Math.hypot(a1,b1)+Math.hypot(a2,b2))/2,G=.5*(1-Math.sqrt(cm**7/(cm**7+25**7))),
+ A1=a1*(1+G),A2=a2*(1+G),C1=Math.hypot(A1,b1),C2=Math.hypot(A2,b2),hu=(b,a)=>a||b?(Math.atan2(b,a)/R+360)%360:0,h1=hu(b1,A1),h2=hu(b2,A2),z=C1*C2===0;
+ let dh=z?0:h2-h1;if(dh>180)dh-=360;else if(dh<-180)dh+=360;
+ const dL=L2-L1,dC=C2-C1,dH=2*Math.sqrt(C1*C2)*Math.sin(dh/2*R),L=(L1+L2)/2,C=(C1+C2)/2;
+ let h=h1+h2;if(!z){if(Math.abs(h1-h2)>180)h+=h<360?360:-360;h/=2}
+ const t=1-.17*Math.cos((h-30)*R)+.24*Math.cos(2*h*R)+.32*Math.cos((3*h+6)*R)-.2*Math.cos((4*h-63)*R),
+ sl=1+.015*(L-50)**2/Math.sqrt(20+(L-50)**2),sc=1+.045*C,sh=1+.015*C*t,rt=-Math.sin(60*Math.exp(-(((h-275)/25)**2))*R)*2*Math.sqrt(C**7/(C**7+25**7));
+ return Math.sqrt((dL/sl)**2+(dC/sc)**2+(dH/sh)**2+rt*(dC/sc)*(dH/sh))}
+/* Un filamento translúcido o que brilla en la oscuridad no se ve como su tono: a igual parecido, va detrás de uno normal */
+const cpKind=t=>/transpar|translu|clear|krystal|cristal/i.test(t)?'Translúcido':/glow|luminous|fosfor|noctiluc/i.test(t)?'Brilla en la oscuridad':'';
+const cpItem=o=>({...o,labs:o.hexes.map(h=>rgbLab(hexRGB(h))),kind:cpKind(o.line+' '+o.name)});
+let _cpCat=null;
+const cpCat=()=>_cpCat||(_cpCat=FCAT.flatMap(f=>(f.colors||[]).map(c=>{const hexes=String(c[1]||'').split('/').map(h=>'#'+h).filter(okHex);return hexes.length?cpItem({f,brand:f.brand,line:f.line,material:f.material,name:c[0],hexes,pic:c[2]||''}):null}).filter(Boolean)));
+/* Catálogo + tus bobinas. La que coincide con un color del catálogo se apunta en él; si no, sale como una más con su tono */
+function cpItems(){const by=new Map(),k=(b,l,c)=>[b,l,cWords(c)].join('|'),own=[];cpCat().forEach(i=>by.set(k(i.brand,i.line,i.name),i));const mine=new Map();
+ S.spools.filter(s=>spUnits(s)>0).forEach(s=>{const m=spMatch(s),i=m.line&&m.color&&cWords(m.color)===cWords(s.color)?by.get(k(m.brand,m.line,m.color)):null;
+  if(i){mine.set(i,[...(mine.get(i)||[]),s]);return}
+  let hexes=spHexes(s);if(!hexes.length||hexes[0].toLowerCase()==='#5750f1'){const h=colorHex({color:s.color});hexes=okHex(h)?[h]:[]}
+  if(hexes.length)own.push(cpItem({brand:s.brand||'',line:s.line||s.material||'',material:s.material||'',name:s.color||'',hexes,pic:spPic(s),mine:[s]}))});
+ return [...own,...cpCat().map(i=>mine.has(i)?{...i,mine:mine.get(i)}:i)]}
+/* En una bobina de varios colores cuenta el que menos se parece: solo encaja si encajan todos.
+   Una diferencia de 1 no se aprecia a simple vista: en ese margen va delante la que ya tienes */
+function cpFind(hex,items){const c=hexRGB(hex);if(!c)return [];const l=rgbLab(c);
+ return items.map(i=>{const d=Math.max(...i.labs.map(x=>dE00(l,x)));return {...i,d,s:d+(i.kind?4:0)-(i.mine?1:0)}}).sort((a,b)=>a.s-b.s)}
+const cpWord=d=>d<=2?['Casi idéntico','var(--inc)']:d<=5?['Muy parecido','var(--inc)']:d<=10?['Parecido','var(--warn)']:d<=18?['Se nota la diferencia','var(--or)']:['Bastante distinto','var(--exp)'];
+function vColor(){const mats=[...new Set(cpCat().map(i=>i.material))].sort(),brs=[...new Set(cpCat().map(i=>i.brand))].sort((a,b)=>a.localeCompare(b,'es')),o=(v,l,c)=>`<option value="${esc(v)}" ${v===c?'selected':''}>${esc(l)}</option>`;
+ return `<div class="ph"><div><h1>Buscar color</h1><div class="sub">Toca un color en una imagen y te digo qué filamento se parece más</div></div><div class="btns"><button class="btn gh" data-go="filamentos">${ico('spool')}Mis filamentos</button></div></div>
+ <div class="cpg"><div class="card cpl" id="cpdrop">
+  <div class="btns"><span class="btn filebtn">${ico('up')}Elegir imagen<input type="file" accept="image/*" id="cpfile" aria-label="Elegir imagen"></span><span class="btn sf filebtn cpcam">${ico('cam')}Hacer foto<input type="file" accept="image/*" capture="environment" id="cpshot" aria-label="Hacer foto"></span>${navigator.clipboard&&navigator.clipboard.read?'<button class="btn sf" type="button" id="cppaste">Pegar imagen</button>':''}${'EyeDropper' in window?`<button class="btn sf cpscr" type="button" id="cpeye">${ico('drop')}Color de la pantalla</button>`:''}</div>
+  <div id="cpstage"></div>
+  <div class="cpsel"><span id="cpsw" class="cpsw" aria-hidden="true"></span><div><div class="note">Color elegido</div><b id="cpname"></b></div><label>Código<input id="cphex" value="${esc(CP.hex)}" placeholder="#FF6A13" maxlength="7" autocomplete="off" spellcheck="false"></label><label>A mano<input id="cpcol" type="color" value="${esc(CP.hex||'#888888')}" style="padding:4px"></label></div>
+  <div id="cpbest"></div>
+  <label id="cpareal" ${CP.img?'':'hidden'}>Cuánto coge el cuentagotas<select id="cparea">${o('s','Un punto exacto',CP.area)}${o('m','Zona pequeña (recomendado)',CP.area)}${o('l','Zona grande (fotos con brillos o textura)',CP.area)}</select></label>
+  <p class="note" style="margin:0">La imagen no se guarda ni se envía a ningún sitio. En una foto, la luz cambia el color: elige una parte bien iluminada, sin sombra ni brillo.</p>
+ </div>
+ <div class="card cpr"><div class="cpf"><label>Ver<select id="cpmode">${o('all','Los más parecidos',CP.mode)}${o('brand','El mejor de cada marca',CP.mode)}</select></label><label>Marca<select id="cpbrand">${o('','Todas las marcas',CP.brand)}${brs.map(b=>o(b,b,CP.brand)).join('')}</select></label><label>Material<select id="cpmat">${o('','Todos',CP.mat)}${mats.map(m=>o(m,m,CP.mat)).join('')}</select></label></div>
+  <label style="flex-direction:row;display:flex;gap:8px;align-items:center"><input type="checkbox" id="cpown" ${CP.own?'checked':''} style="width:18px;height:18px;min-height:0">Solo las bobinas que tengo</label>
+  <div id="cpres"></div></div></div>`}
+let _cpList=[];
+const cpSplit=(i,px)=>`<span class="cpsp" aria-hidden="true" style="width:${px}px;height:${px}px"><i style="background:${esc(CP.hex)}"></i><i style="background:${i.hexes.length>1?dotBg(i.hexes):i.hexes[0]}"></i></span>`;
+const cpHave=i=>i.mine?`<span class="cptag" style="color:var(--inc)">✓ <span>${esc(T('La tienes'))}</span> · ${i.mine.map(spStockHTML).join(' + ')}</span>`:'';
+const cpRow=(i,k)=>{const [w,c]=cpWord(i.d);return `<button type="button" class="cpit" data-cpi="${k}">${cpSplit(i,52)}${i.pic?picTag(i.pic,52,120):''}<span class="cpt"><b translate="no">${esc(i.name||'—')}</b><small translate="no">${esc([i.brand,i.line].filter(Boolean).join(' · '))}</small><span class="cptags"><span class="cptag" style="color:${c}">${esc(T(w))}</span>${i.kind?`<span class="cptag">${esc(T(i.kind))}</span>`:''}${cpHave(i)}</span></span></button>`};
+function cpPaint(){const box=$('#cpres');if(!box)return;const hx=$('#cphex'),ok=okHex(CP.hex);
+ $('#cpsw').style.background=ok?CP.hex:'';$('#cpname').textContent=ok?T(colName(CP.hex)):'—';if(ok){if(document.activeElement!==hx)hx.value=CP.hex.toUpperCase();$('#cpcol').value=CP.hex}
+ const bs=$('#cpbest');bs.innerHTML='';
+ if(!ok){box.innerHTML='<div class="empty">Elige una imagen y toca el color que buscas. Aquí saldrán los filamentos que más se parecen.</div>';return}
+ const all=cpFind(CP.hex,cpItems().filter(i=>(!CP.brand||i.brand===CP.brand)&&(!CP.mat||i.material===CP.mat)));
+ let l=CP.own?all.filter(i=>i.mine):all;if(CP.mode==='brand'){const seen=new Set();l=l.filter(i=>!seen.has(i.brand)&&seen.add(i.brand))}
+ _cpList=l.slice(0,CP.n);const best=!CP.own&&all.find(i=>i.mine),show=best&&!_cpList.slice(0,3).includes(best);
+ if(show)_cpList=[..._cpList,best];
+ box.innerHTML=l.length?`${show?`<h3>De las que tienes, la más parecida</h3>${cpRow(best,_cpList.length-1)}`:''}<h3>${CP.own?'De las que tienes':CP.mode==='brand'?'El mejor de cada marca':'Los más parecidos'}</h3>${l.slice(0,CP.n).map(cpRow).join('')}${l.length>CP.n?'<button type="button" class="btn gh" id="cpmore" style="width:100%;margin-top:10px">Ver más</button>':''}`:`<div class="empty">${CP.own?'No tienes ninguna bobina con ese filtro.':'No hay filamentos con ese filtro.'}</div>`;
+ /* En el móvil la lista queda debajo: el primero se ve también junto a la imagen */
+ if(l.length)bs.innerHTML=`<h3>${esc(T('El que más se parece'))}</h3>${cpRow(l[0],0)}`;
+ const m=$('#cpmore');if(m)m.onclick=()=>{CP.n+=24;cpPaint()}}
+/* Media del color alrededor del punto: una foto o un JPG tienen ruido y un solo píxel puede engañar */
+function cpSample(){const c=CP.img;if(!c)return;const r=CP.area==='s'?0:Math.max(1,Math.round(Math.max(c.width,c.height)*(CP.area==='l'?.02:.004))),px=Math.min(c.width-1,Math.floor(CP.x*c.width)),py=Math.min(c.height-1,Math.floor(CP.y*c.height)),
+ x0=Math.max(0,px-r),y0=Math.max(0,py-r),w=Math.min(c.width,px+r+1)-x0,h=Math.min(c.height,py+r+1)-y0,d=c.getContext('2d').getImageData(x0,y0,w,h).data,t=[0,0,0];
+ for(let i=0;i<d.length;i+=4){t[0]+=d[i];t[1]+=d[i+1];t[2]+=d[i+2]}CP.hex=hexOf(t.map(v=>v/(w*h)));CP.n=12}
+function cpStage(){const st=$('#cpstage');if(!st)return;const c=CP.img;$('#cpareal').hidden=!c;
+ if(!c){st.innerHTML=`<div class="cpemp">${ico('drop')}<div>${matchMedia('(pointer:fine)').matches?'Arrastra aquí una imagen o pégala con Ctrl + V':'Elige una imagen o haz una foto'}</div></div>`;return}
+ st.innerHTML='<div class="cpw"><span id="cpmk" class="cpmk"></span><canvas id="cplp" class="cplp" width="110" height="110" hidden></canvas></div>';
+ const w=st.firstChild,mk=$('#cpmk'),lp=$('#cplp'),L=lp.getContext('2d');c.className='cpimg';c.tabIndex=0;c.setAttribute('role','img');c.setAttribute('aria-label',T('Imagen: toca el color que buscas o muévete con las flechas'));w.prepend(c);
+ const mark=()=>{mk.style.left=CP.x*100+'%';mk.style.top=CP.y*100+'%';mk.style.background=CP.hex};
+ const loupe=()=>{const n=11,k=110/n,b=c.getBoundingClientRect(),z=Math.max(1,c.width/b.width/2),sx=CP.x*c.width-n*z/2,sy=CP.y*c.height-n*z/2;L.imageSmoothingEnabled=false;L.fillStyle='#fff';L.fillRect(0,0,110,110);L.drawImage(c,sx,sy,n*z,n*z,0,0,110,110);
+  L.lineWidth=2;L.strokeStyle='#000';L.strokeRect(55-k/2-1,55-k/2-1,k+2,k+2);L.strokeStyle='#fff';L.strokeRect(55-k/2-3,55-k/2-3,k+6,k+6);
+  const X=CP.x*b.width,Y=CP.y*b.height;lp.style.left=(Y<76?(X<b.width/2?X+44:X-160):Math.max(0,Math.min(b.width-116,X-58)))+'px';lp.style.top=Math.max(-60,Y-146)+'px';lp.style.borderColor=CP.hex};
+ const at=e=>{const b=c.getBoundingClientRect();CP.x=Math.max(0,Math.min(.9999,(e.clientX-b.left)/b.width));CP.y=Math.max(0,Math.min(.9999,(e.clientY-b.top)/b.height));cpSample();mark();loupe();$('#cpsw').style.background=CP.hex;$('#cpname').textContent=T(colName(CP.hex));$('#cphex').value=CP.hex.toUpperCase();$('#cpcol').value=CP.hex};
+ let down=false;c.onpointerdown=e=>{if(e.button)return;e.preventDefault();c.focus({preventScroll:true});down=true;try{c.setPointerCapture(e.pointerId)}catch(_){}lp.hidden=false;at(e)};
+ c.onpointermove=e=>{if(down)at(e)};c.onpointerup=c.onpointercancel=()=>{if(!down)return;down=false;lp.hidden=true;cpPaint()};
+ c.onkeydown=e=>{const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!m)return;e.preventDefault();const s=(e.shiftKey?20:3);CP.x=Math.max(0,Math.min(.9999,CP.x+m[0]*s/c.width));CP.y=Math.max(0,Math.min(.9999,CP.y+m[1]*s/c.height));cpSample();mark();cpPaint()};
+ mark()}
+function cpLoad(file){if(!file)return;if(file.type&&!/^image\//.test(file.type)){toast('Eso no es una imagen');return}
+ const im=new Image(),u=URL.createObjectURL(file);im.onerror=()=>{URL.revokeObjectURL(u);toast('No se pudo abrir la imagen. Prueba con una captura de pantalla o un JPG')};
+ im.onload=()=>{const W=im.naturalWidth||800,H=im.naturalHeight||800,k=Math.min(1,2000/Math.max(W,H)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(W*k));c.height=Math.max(1,Math.round(H*k));
+  const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);CP.img=c;CP.x=CP.y=.5;cpSample();cpStage();cpPaint()};im.src=u}
+function cpDetail(i){const [w,c]=cpWord(i.d),f=i.f;
+ modal(`<div class="ch" style="margin:0"><h2 translate="no">${esc(i.name||'—')}</h2><button class="btn gh" data-close>Cerrar</button></div>
+ <div class="cpcmp"><div style="background:${esc(CP.hex)}"></div><div style="background:${i.hexes.length>1?dotBg(i.hexes):i.hexes[0]}"></div><span>El que buscas</span><span>Este filamento</span></div>
+ <div style="display:flex;gap:12px;align-items:center">${i.pic?picTag(i.pic,96,240):''}<div><b translate="no">${esc([i.brand,i.line].filter(Boolean).join(' · '))}</b><div class="note">${esc(i.material)} · <span translate="no">${esc(i.hexes.join(' / ').toUpperCase())}</span></div><div style="color:${c};font-weight:600">${esc(T(w))} <span class="note" translate="no">(ΔE ${num(i.d,1)})</span></div>${i.kind?`<div class="note">${esc(T(i.kind))}</div>`:''}${cpHave(i)}</div></div>
+ <p class="note" style="margin:0">Los tonos son los del catálogo y la pantalla no es exacta. Si el cliente es exigente con el color, compáralo con una muestra impresa.</p>
+ <div class="acts">${i.mine?`<button class="btn" id="cpopen">Abrir mi bobina</button>`:'<button class="btn" id="cpadd">Añadir a mis bobinas</button>'}</div>`);
+ const a=$('#cpadd'),o=$('#cpopen');if(o)o.onclick=()=>editSpool(i.mine[0].id);
+ if(a)a.onclick=()=>{const k=taraFor(i.brand,i.line);editSpool('',{brand:i.brand,line:i.line,material:i.material,density:f.density,tNozzle:f.tn,tBed:f.tb,tareKey:k,tare:taraBy(k)[3],color:i.name,hex:i.hexes[0],hex2:i.hexes[1]||'',hex3:i.hexes[2]||''})}}
+function cpMount(){cpStage();cpPaint();const set=(k,v)=>{CP[k]=v;CP.n=12;cpPaint()};
+ ['cpfile','cpshot'].forEach(id=>{$('#'+id).onchange=e=>{cpLoad(e.target.files[0]);e.target.value=''}});
+ $('#cpmode').onchange=e=>set('mode',e.target.value);$('#cpbrand').onchange=e=>set('brand',e.target.value);$('#cpmat').onchange=e=>set('mat',e.target.value);$('#cpown').onchange=e=>set('own',e.target.checked);
+ $('#cparea').onchange=e=>{CP.area=e.target.value;cpSample();cpStage();cpPaint()};
+ $('#cpcol').oninput=e=>set('hex',e.target.value);
+ $('#cphex').oninput=e=>{let v=e.target.value.trim().replace(/^#?/,'#');if(/^#[0-9a-f]{3}$/i.test(v))return;if(okHex(v))set('hex',v.toLowerCase())};
+ $('#cphex').onchange=e=>{const v=e.target.value.trim().replace(/^#?/,'#');if(/^#[0-9a-f]{3}$/i.test(v))set('hex','#'+[...v.slice(1)].map(x=>x+x).join('').toLowerCase());e.target.value=CP.hex.toUpperCase()};
+ $('#cpres').onclick=$('#cpbest').onclick=e=>{const b=e.target.closest('[data-cpi]');if(b)cpDetail(_cpList[+b.dataset.cpi])};
+ const d=$('#cpdrop');d.ondragover=e=>{e.preventDefault();d.classList.add('over')};d.ondragleave=()=>d.classList.remove('over');d.ondrop=e=>{e.preventDefault();d.classList.remove('over');const f=e.dataTransfer.files[0];if(f)cpLoad(f);else toast('Guarda la imagen o haz una captura y pégala aquí')};
+ const y=$('#cpeye');if(y)y.onclick=async()=>{try{const r=await new EyeDropper().open(),h=okHex(r.sRGBHex)?r.sRGBHex:hexOf((r.sRGBHex.match(/\d+/g)||[]).slice(0,3).map(Number));if(okHex(h))set('hex',h.toLowerCase())}catch(_){}};
+ const p=$('#cppaste');if(p)p.onclick=async()=>{try{for(const it of await navigator.clipboard.read()){const t=it.types.find(x=>/^image\//.test(x));if(t){cpLoad(await it.getType(t));return}}toast('No hay ninguna imagen copiada')}catch(_){toast('No pude leer lo copiado. Prueba con Ctrl + V')}}}
+document.addEventListener('paste',e=>{if(S.view!=='color'||$('#ov').classList.contains('show'))return;const f=[...((e.clipboardData&&e.clipboardData.files)||[])].find(x=>/^image\//.test(x.type));if(f){e.preventDefault();cpLoad(f)}});
+
 /* ======================= VARIOS COLORES (hasta 16: dos AMS) =======================
    Cada color con su bobina y sus gramos. Si el archivo viene laminado (3MF / G-code de Bambu Studio) los gramos de
    cada filamento ya traen la purga y la torre, y el tiempo los cambios. Si no (STL, a mano), se suma la purga y el
@@ -4814,7 +4934,7 @@ function editUser(u){const isNew=!u;u=u||{name:'',username:'',role:'editor',acti
  const d=$('#delu');if(d)d.onclick=()=>confirmBox('¿Borrar el usuario @'+u.username+'?',async()=>{if(IN_ARTIFACT){if(u.role==='admin'&&S.appusers.filter(x=>x.role==='admin').length<=1){toast('Tiene que quedar al menos un administrador');return}await del('appusers',u.id);return}await api('DELETE','api/users/'+encodeURIComponent(u.id))})}
 
 /* ======================= AJUSTES ======================= */
-const WEB_VERSION='1.0.176';
+const WEB_VERSION='1.0.177';
 const appVersion=()=>(navigator.userAgent.match(/Taller3DPanelAndroid\/([\d.]+)/)||[])[1];
 const REPO_URL='https://github.com/iaonlineapps/taller3dpanel',APK_URL='app/Taller3DPanel.apk';
 /* La APK viaja con la web (public/app/): version.json dice cuál es la última. Si abres la web desde una app
@@ -4827,6 +4947,7 @@ async function appUpdateCheck(){const mine=appVersion();if(!mine)return;let v=''
 const webVer=()=>SRV.version||WEB_VERSION;
 /* Novedades de la web (las de la app Android van en android/NOVEDADES.md) */
 const NEWS=[
+ ['1.0.177',["🎨 **Buscar color, con cuentagotas.** Nuevo apartado en el menú **Taller** (en el móvil, en **Más**). Abre una imagen, pégala con **Ctrl + V** o haz una foto, toca el color y te digo **qué filamento se parece más** de todas las marcas del catálogo.", "✅ **Primero, lo que ya tienes.** Si tienes la bobina, lo pone, con lo que le queda. También sale la más parecida de las tuyas, y puedes ver **solo tus bobinas**, una marca, un material o **el mejor de cada marca**.", "🔍 **Compara antes de elegir.** Una lupa te ayuda a acertar el punto. Toca un filamento para ver los dos colores juntos y añadirlo a tus bobinas. La imagen no se guarda ni sale de tu equipo."]],
  ['1.0.176',["🧾 **Lo que te cuesta y lo que ganas, en el ticket.** En **Vender**, debajo de las piezas del **ticket actual**, ves lo que te cuesta todo y lo que ganas mientras las añades. Cuenta la impresión, las purgas y los accesorios, con los descuentos y el precio que cambies. Si a una pieza le falta el coste, te lo dice. **Solo lo ves tú**: no sale en el ticket impreso ni en el que mandas al cliente, y se puede ocultar.","🛏 **Pedidos con el coste real de la cama.** Al subir el 3MF, la casilla **«Piezas en esta cama»** se rellena sola y puedes corregirla. Una pieza hecha de varias partes cuenta como una. Si te piden 30 y caben 10, son **3 camas**, y ves el **coste total, el de cada pieza y tu beneficio**. Antes, una pieza nueva creada desde un 3MF con 10 guardaba el coste de la cama entera como si fuera el de una.","🧲 **Imanes y llaveros en la misma cama.** Si el 3MF trae piezas distintas, la app las separa, cuenta cuántas hay de cada una y te propone la de **Piezas y stock** que más se parece. Tú la eliges o la corriges. Cada pieza paga **su propio filamento**; los cambios de color, el tiempo y la luz se reparten **según lo que pesa**.","🔟 **¿Suelta o de 10 en 10?** En **«Editar pieza»** y en la **Calculadora** puedes decir cuántas iguales haces en una cama y comparar lo que cuesta cada una. El coste de la pieza sigue siendo el de una suelta; el de cama solo se usa si lo marcas. **Las piezas que ya tienes no cambian.**"]],
  ['1.0.175',["🧵 **Solo los filamentos que la pieza usa.** Un 3MF de Bambu Studio puede tener en su lista filamentos que la pieza no lleva. Ahora, al subirlo o al pulsar **«Volver a leer el archivo»**, la app **quita los que sobran** y calcula los gramos, los cambios de color y el coste solo con los de verdad. Debajo te dice cuáles no ha contado. Tu archivo no se toca.","🔎 **No se deja ninguno que sí se usa.** También mira lo pintado a mano, los modificadores, los cambios de filamento por altura o por capa y los soportes con su propio filamento. Lo que está fuera de la cama o marcado como no imprimible ya no cuenta.","🎨 **Sakata 3D, en el catálogo.** Toda su gama: 28 líneas y 171 colores con su foto oficial. Los tonos salen de las fotos de la marca, porque no publica los códigos.","📷 **Fotos de Smartfil, color por color.** Casi toda la gama de Smart Materials 3D tiene ya la foto y el tono de cada color. Pulsa **«Poner fotos oficiales»** en Filamentos y salen en tus bobinas. También se reconoce si escribiste «Smartfit»."]],
  ['1.0.174',["🧮 **El «Coste» de cada pieza ya es el de hacer una entera.** Suma **imprimirla + lo que lleva** (imanes, anilla, abridor…) y debajo ves la cuenta: cada filamento con sus **gramos y su precio por kilo**, la luz, el desgaste y cada accesorio. Al final, a cuánto la vendes y lo que ganas. Si a algo le falta el coste, sale en rojo. El **precio sugerido** también cuenta lo que lleva.","🎨 **Los cambios de color cuentan.** No cuesta lo mismo una pieza con 20 cambios que con 200: la **purga**, el **tiempo**, la **luz** y el **desgaste** de esos cambios salen en su propia línea, en la ficha y en la Calculadora. Si Bambu Studio te dice otro número, lo cambias y se recalcula.","🧵 **Pone sola tus bobinas.** Al subir un 3MF, o con «Calcular otra vez», la app busca entre tus filamentos el que encaja con el del archivo (material, color y marca) y lo pone. Si hay varios parecidos con distinto precio, te los enseña para que toques el bueno. Los que ya habías elegido no se tocan.","📷 **Las dos fotos de una vez.** Al elegir la foto de una pieza o un producto puedes marcar **dos a la vez**: la primera va delante y la segunda detrás. Si salen al revés, pulsa **«⇄ Cambiar delante y detrás»**."]],
@@ -5139,7 +5260,7 @@ const CSV={
  csvm:()=>['movimientos.csv',csv([['fecha','pieza','tipo','referencia','cantidad','antes','después'],...S.moves.map(m=>[fdt(m.date),m.name,MVT[m.type]||m.type,m.ref,m.qty,m.before,m.after])])]};
 
 /* ======================= BÚSQUEDA GLOBAL ======================= */
-const PAGES=[['litofania','Esferas litofanía'],['admin','Administración'],['usuarios','Usuarios'],['presupuestos','Calculadora y presupuestos'],['servicios','Servicios (informática y manitas)'],['productos','Productos de reventa'],['panel','Panel'],['vender','Vender'],['tickets','Tickets'],['pedidos','Pedidos'],['piezas','Piezas y stock'],['disenos','Diseños 3D'],['filamentos','Filamentos'],['movimientos','Movimientos'],['clientes','Clientes'],['colaboradores','Colaboradores'],['gastos','Gastos'],['ajustes','Ajustes']];
+const PAGES=[['litofania','Esferas litofanía'],['admin','Administración'],['usuarios','Usuarios'],['presupuestos','Calculadora y presupuestos'],['servicios','Servicios (informática y manitas)'],['productos','Productos de reventa'],['panel','Panel'],['vender','Vender'],['tickets','Tickets'],['pedidos','Pedidos'],['piezas','Piezas y stock'],['disenos','Diseños 3D'],['filamentos','Filamentos'],['color','Buscar color'],['movimientos','Movimientos'],['clientes','Clientes'],['colaboradores','Colaboradores'],['gastos','Gastos'],['ajustes','Ajustes']];
 let gsel=0;
 function searchAll(q){q=String(q||'').trim();if(!q)return [];const r=[],add=(sc,o)=>{if(sc>0)r.push({...o,sc})};
  PAGES.filter(([k])=>k!=='servicios'||svcOn()).forEach(([k,l])=>add(fzScore(q,l),{t:'Página',l,a:()=>go(k)}));
@@ -5192,7 +5313,7 @@ addEventListener('popstate',e=>{if(skipPop){skipPop--;return}
  if($('#side').classList.contains('open')){closeSide()}
  const v=(e.state&&e.state.v)||location.hash.slice(1)||'panel';if(V[v]&&v!==S.view){S.view=v;S.q='';render();scrollTo(0,0)}});
 function confirmBox(msg,fn){modal(`<h2>¿Seguro?</h2><p style="margin:0">${esc(msg)}</p><div class="acts"><button class="btn gh" data-close>Cancelar</button><button class="btn" id="yes" style="background:var(--exp)">Sí, continuar</button></div>`);$('#yes').onclick=async()=>{$('#yes').disabled=true;try{await fn()}finally{closeModal();render()}}}
-function moreSheet(){modal(`<div class="ch" style="margin:0"><h2>Más secciones</h2><button class="btn gh" data-close>Cerrar</button></div><div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">${[['presupuestos','calc','Calculadora'],['presu','rcpt','Presupuestos'],...(svcOn()?[['servicios','pc','Servicios']]:[]),['productos','bat','Productos'],['tickets','rcpt','Tickets'],['pedidos','clock','Pedidos'],['disenos','pen','Diseños 3D'],['filamentos','spool','Filamentos'],['impresoras','farm','Impresoras 3D'],['litofania','sphere','Esferas litofanía'],['taller','farm','Modo taller'],...(S.cfg.farmOn?[['granja','farm','Granja']]:[]),['movimientos','swap','Movimientos'],['clientes','user','Clientes'],['colaboradores','team','Colaboradores'],...(ME&&ME.role==='admin'?[['admin','shield','Administración']]:[]),['ajustes','cog','Ajustes']].map(([v,i,l])=>`<button class="card" data-go="${v}" style="display:flex;gap:10px;align-items:center;padding:14px;font-weight:600">${ico(i)}${l}</button>`).join('')}<button class="card" id="mth" style="display:flex;gap:10px;align-items:center;padding:14px;font-weight:600">${ico(isDark()?'sun':'moon')}${isDark()?'Modo claro':'Modo oscuro'}</button></div>`)}
+function moreSheet(){modal(`<div class="ch" style="margin:0"><h2>Más secciones</h2><button class="btn gh" data-close>Cerrar</button></div><div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">${[['presupuestos','calc','Calculadora'],['presu','rcpt','Presupuestos'],...(svcOn()?[['servicios','pc','Servicios']]:[]),['productos','bat','Productos'],['tickets','rcpt','Tickets'],['pedidos','clock','Pedidos'],['disenos','pen','Diseños 3D'],['filamentos','spool','Filamentos'],['color','drop','Buscar color'],['impresoras','farm','Impresoras 3D'],['litofania','sphere','Esferas litofanía'],['taller','farm','Modo taller'],...(S.cfg.farmOn?[['granja','farm','Granja']]:[]),['movimientos','swap','Movimientos'],['clientes','user','Clientes'],['colaboradores','team','Colaboradores'],...(ME&&ME.role==='admin'?[['admin','shield','Administración']]:[]),['ajustes','cog','Ajustes']].map(([v,i,l])=>`<button class="card" data-go="${v}" style="display:flex;gap:10px;align-items:center;padding:14px;font-weight:600">${ico(i)}${l}</button>`).join('')}<button class="card" id="mth" style="display:flex;gap:10px;align-items:center;padding:14px;font-weight:600">${ico(isDark()?'sun':'moon')}${isDark()?'Modo claro':'Modo oscuro'}</button></div>`)}
 const closeSide=()=>{$('#side').classList.remove('open');$('#scrim').classList.remove('show')};
 
 /* ======================= RENDER ======================= */
@@ -5200,12 +5321,12 @@ const closeSide=()=>{$('#side').classList.remove('open');$('#scrim').classList.r
    Va en un marco de la misma web; el marco avisa de su altura para que no haya doble scroll. */
 function vLitofania(){return `<iframe id="litof" src="litofania.html" title="Esferas litofanía" style="width:100%;height:1600px;border:0;display:block;background:transparent"></iframe>`}
 addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||!e.data.litoH)return;const f=document.getElementById('litof');if(f)f.style.height=Math.max(600,+e.data.litoH|0)+'px'});
-const V={litofania:vLitofania,panel:vPanel,vender:vVender,tickets:vTickets,piezas:vPiezas,disenos:vDisenos,filamentos:vFilamentos,movimientos:vMovimientos,clientes:vClientes,colaboradores:vColaboradores,gastos:vGastos,ajustes:vAjustes,admin:vAdmin,usuarios:vUsuariosPage,servicios:vServicios,productos:vProductos,presupuestos:vPresupuestos,pedidos:vPedidos,presu:vPresupuestos,impresoras:vImpresoras,taller:vTaller,granja:vGranja};
+const V={litofania:vLitofania,panel:vPanel,vender:vVender,tickets:vTickets,piezas:vPiezas,disenos:vDisenos,filamentos:vFilamentos,color:vColor,movimientos:vMovimientos,clientes:vClientes,colaboradores:vColaboradores,gastos:vGastos,ajustes:vAjustes,admin:vAdmin,usuarios:vUsuariosPage,servicios:vServicios,productos:vProductos,presupuestos:vPresupuestos,pedidos:vPedidos,presu:vPresupuestos,impresoras:vImpresoras,taller:vTaller,granja:vGranja};
 let rq=0;const render=()=>{if(rq)return;rq=requestAnimationFrame(()=>{rq=0;doRender()})};
 function doRender(){
  /* Si estás escribiendo la fecha de la venta, se repinta al salir del campo: si no, se perdería lo que estás escribiendo */
  {const a=document.activeElement;if(a&&(a.id==='sdate'||(a.dataset&&a.dataset.lpr!=null))&&S.view==='vender'){if(!a._rb){a._rb=1;a.addEventListener('blur',()=>setTimeout(render,0),{once:true})}return}}
- const a=document.activeElement,fid=a&&a.id,pos=a&&a.selectionStart,keep=['q','tkq','scan','cash','fmq','cq'].includes(fid)?fid:'';if(S.view==='presupuestos'&&a&&a.closest&&a.closest('#calcf'))return;
+ const a=document.activeElement,fid=a&&a.id,pos=a&&a.selectionStart,keep=['q','tkq','scan','cash','fmq','cq','cphex'].includes(fid)?fid:'';if(S.view==='presupuestos'&&a&&a.closest&&a.closest('#calcf'))return;
  const scanVal=$('#scan')?.value||'',tkOpen=S.view==='vender'&&S.cart.length&&$('#ticket')?.classList.contains('open');
  document.body.classList.toggle('kiosk',S.view==='taller');$('#main').innerHTML=S.view==='taller'?vTaller():backBtn()+V[S.view]()+footHTML();{const bb=$('#backb');if(bb)bb.onclick=()=>history.back()}
  /* en el móvil el ticket abierto sigue abierto al repintar (por ejemplo al cambiar la fecha) */
@@ -5219,6 +5340,7 @@ function doRender(){
  {const adm=!!(ME&&ME.role==='admin');$('#navusers').hidden=!adm;const pend=IN_ARTIFACT?S.appusers.filter(u=>u.active===false).length:0,pc=$('#penc');pc.hidden=!(adm&&pend);pc.textContent=pend}
  $('#navfarm').hidden=!S.cfg.farmOn;
  document.querySelectorAll('.side [data-v="servicios"]').forEach(b=>b.hidden=!svcOn());
+ if(S.view==='color')cpMount();
  syncCart();themeIcon();paintBarcodes($('#main'));
  if($('#scan')&&scanVal)$('#scan').value=scanVal;
  if(keep){const el=$('#'+keep);if(el){el.focus();try{el.setSelectionRange(pos,pos)}catch(e){}}}
