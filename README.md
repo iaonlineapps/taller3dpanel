@@ -56,6 +56,7 @@ una base de datos SQLite propia, dentro de tu instalación.
   Elegoo (completo: 27 tipos y 288 colores), Creality, SainSmart, Fiberlogy y genéricos, con la **foto oficial
   de cada bobina** y de cada color sacada de la web de la marca. Lo que queda de cada bobina y **alta leyendo el
   QR de la bobina**.
+- **Buscar color:** toca un color en una imagen o una foto y te dice qué filamento del catálogo, o de tus bobinas, se parece más.
 - **Calculadora de impresión:** sube un **STL, 3MF o STEP** (el de Fusion 360). Si el 3MF está laminado en Bambu Studio usa sus
   gramos y su tiempo exactos; si no, los estima con el **perfil de tu impresora** (consumo, velocidad,
   boquilla, relleno, paredes, precio y vida útil). Calcula filamento, desperdicio, luz, desgaste,
@@ -118,6 +119,26 @@ Los dos incluyen sus trabajos con cliente y estado, **pagos a cuenta**, **fotos*
 **Optional modules: computer repair and handyman services.** Taller 3D Panel is an app for **3D printing workshops**. It also includes two **optional modules that are not part of the 3D printing workshop**, for people who also do other jobs: **computer repair services** (formatting, cleaning, data recovery, builds…) and **handyman services** (carpentry, plumbing, electrics…). Both include jobs with customer and status, **payments on account**, **photos** of each job, a barcode receipt and **Telegram bot alerts** (new jobs, completed, paid and what you are owed). Each job is **Pending**, **In progress** or **Completed**, and separately **paid** or not. On a **new install they come disabled**: if you only do 3D printing you don't need to do anything. You **turn them on or off in Administration → Services** (each one separately). **Disabling them deletes nothing**: your jobs, payments and photos stay saved and come back when you enable them. If you update an install that already had jobs of that kind, they stay enabled as before.
 
 ## Novedades recientes
+
+### Buscar el filamento por el color de una imagen (1.0.177)
+
+- **Cuentagotas.** En el menú **Taller → Buscar color** (en el móvil, **Más → Buscar color**) se abre una imagen, se pega con **Ctrl + V**, se arrastra o se hace una foto. Se toca el color y salen los filamentos que más se parecen, de **todas las marcas del catálogo** (más de 3.600 colores). Una lupa ayuda a acertar el punto, y se puede elegir cuánta zona coge. También vale escribir el código del color (`#FF6A13`).
+- **Color de la pantalla.** En Chrome o Edge de ordenador, entrando por **https**, hay un botón para coger el color de cualquier ventana, por ejemplo un correo, sin guardar la imagen.
+- **Lo que ya tienes.** Si tienes la bobina, lo pone con lo que le queda. Si ninguna de las primeras es tuya, sale aparte la más parecida de las tuyas. Hay filtros por marca, material y **solo las bobinas que tengo**, y la vista **el mejor de cada marca**.
+- **Comparar.** Al tocar un filamento salen los dos colores juntos, su foto oficial si la hay y un botón para añadirlo a las bobinas (o abrir la tuya).
+- **Cómo se mide.** Con la diferencia de color CIEDE2000, que se acerca a lo que ve el ojo. En las bobinas de varios colores cuenta el que menos se parece. Los translúcidos y los que brillan en la oscuridad van algo por detrás, porque impresos no se ven como su tono.
+- **Límites.** La luz de una foto cambia el color y los tonos del catálogo son orientativos: para un encargo exigente, compara con una muestra impresa. La imagen no se guarda ni sale del navegador.
+
+![Buscar color en una imagen](docs/capturas/buscar-color/pc-es-1-buscar.png)
+
+![Comparar los dos colores](docs/capturas/buscar-color/pc-es-2-comparar.png)
+
+| | | |
+|---|---|---|
+| ![Móvil](docs/capturas/buscar-color/movil-es-1-buscar.png) | ![Móvil](docs/capturas/buscar-color/movil-es-2-comparar.png) | ![In English](docs/capturas/buscar-color/movil-en-1-marcas.png) |
+| Móvil: buscar | Móvil: comparar | In English: best from each brand |
+
+**In English:** the new «Find a colour» section works like an eyedropper. Open, paste or photograph an image, tap a colour, and the app lists the closest filaments across every brand in the catalogue, marking the spools you already have. Filter by brand, material or your own spools, or see the best match from each brand. The image never leaves your browser.
 
 ### Coste real de la cama y beneficio en el ticket (1.0.176)
 
