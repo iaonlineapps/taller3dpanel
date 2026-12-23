@@ -126,6 +126,7 @@ Los dos incluyen sus trabajos con cliente y estado, **pagos a cuenta**, **fotos*
 - **Color de la pantalla.** En Chrome o Edge de ordenador, entrando por **https**, hay un botón para coger el color de cualquier ventana, por ejemplo un correo, sin guardar la imagen.
 - **Lo que ya tienes.** Si tienes la bobina, lo pone con lo que le queda. Si ninguna de las primeras es tuya, sale aparte la más parecida de las tuyas. Hay filtros por marca, material y **solo las bobinas que tengo**, y la vista **el mejor de cada marca**.
 - **Comparar.** Al tocar un filamento salen los dos colores juntos, su foto oficial si la hay y un botón para añadirlo a las bobinas (o abrir la tuya).
+- **Vaciar todo** (1.0.178). Quita la imagen, el color, los resultados y los filtros para empezar de cero. Las bobinas no se tocan.
 - **Cómo se mide.** Con la diferencia de color CIEDE2000, que se acerca a lo que ve el ojo. En las bobinas de varios colores cuenta el que menos se parece. Los translúcidos y los que brillan en la oscuridad van algo por detrás, porque impresos no se ven como su tono.
 - **Límites.** La luz de una foto cambia el color y los tonos del catálogo son orientativos: para un encargo exigente, compara con una muestra impresa. La imagen no se guarda ni sale del navegador.
 
