@@ -9,11 +9,11 @@
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="i18n.js?v=1.0.178"></script>
+<script src="i18n.js?v=1.0.179"></script>
 <script>window.T=window.T||(s=>s);window.TL=window.TL||(s=>s);window.T3D_LANG=window.T3D_LANG||'es';window.T3D_LOCALE=window.T3D_LOCALE||T3D_LOCALE;window.setLang=window.setLang||(()=>{})</script>
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/JsBarcode.all.min.js"></script>
-<script src="filcat.js?v=1.0.178"></script>
+<script src="filcat.js?v=1.0.179"></script>
 <script src="vendor/jsQR.js"></script>
 <style>
 /* VOICE: panel de gestión personal, limpio y tranquilo, cifras grandes y claras
@@ -634,7 +634,7 @@ function depBox(id,list,totFn,onChg){const box=$('#'+id);if(!box)return;
  box.onclick=e=>{const x=e.target.closest('[data-depx]');if(x){list.splice(+x.dataset.depx,1);paint();if(onChg)onChg();return}
   if(e.target.closest('[data-depok]')){const a=+(+box.querySelector('[data-depa]').value||0).toFixed(2);if(!(a>0)){toast('Escribe cuánto te ha pagado');box.querySelector('[data-depa]').focus();return}list.push({d:Date.now(),a,m:box.querySelector('[data-depm]').value});paint();if(onChg)onChg()}};
  paint();return paint}
-const GCATS=['Filamento','Recambios','Herramientas','Electricidad','Envíos','Embalaje','Software','Piezas de ordenador','Licencias','Reventa','Otros'];
+const GCATS=['Filamento','Gasolina','Recambios','Herramientas','Electricidad','Envíos','Embalaje','Software','Piezas de ordenador','Licencias','Reventa','Otros'];
 
 /* ======================= TEMA ======================= */
 const isDark=()=>document.documentElement.classList.contains('dark');
@@ -2973,19 +2973,36 @@ function vGastos(){
  <div class="card"><div class="ch"><h2>Listado</h2><button class="btn gh" id="csvg">${ico('down')}Exportar (CSV)</button></div>
  <div class="tabs" style="margin-bottom:10px">${[['todas','Todas las áreas'],['3d','Impresión 3D'],['reventa','Reventa'],['informatica','Servicios']].map(([k,t])=>`<button data-garea="${k}" class="${S.garea===k?'on':''}">${t}</button>`).join('')}</div><div class="chips" style="margin-bottom:10px">${['Todas',...GCATS].map(c=>`<button class="chip ${c===S.gcat?'on':''}" data-gcat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
  <div class="scroll"><table class="stack"><thead><tr><th>Fecha</th><th>Concepto</th><th>Categoría</th><th>Pagado por</th><th class="n">Importe</th><th>Estado</th></tr></thead><tbody>
- ${l.map(e=>`<tr class="ck" data-eg="${esc(e.id)}"><td>${fdate(e.date)}</td><td><b>${esc(e.concept)}</b>${e.note?`<div class="note">${esc(e.note)}</div>`:''}</td><td><span class="tag">${esc(e.cat)}</span>${e.area==='informatica'?' <span class="tag y">Informática</span>':e.area==='reventa'?' <span class="tag g">Reventa</span>':''}</td><td>${esc(collabName(e.paidBy))}</td><td class="n"><b class="dn">−${money(e.amount)}</b></td><td>${e.paidBy?(e.settled?'<span class="tag g">Devuelto</span>':'<span class="tag y">Le debes</span>'):'<span class="tag g">Pagado</span>'}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">Sin gastos en este periodo</td></tr>'}</tbody></table></div></div>`}
+ ${l.map(e=>`<tr class="ck" data-eg="${esc(e.id)}"><td>${fdate(e.date)}</td><td><b>${esc(e.concept)}</b>${fuelTxt(e)?`<div class="note">⛽ ${fuelTxt(e)}</div>`:''}${e.note?`<div class="note">${esc(e.note)}</div>`:''}</td><td><span class="tag">${esc(e.cat)}</span>${e.area==='informatica'?' <span class="tag y">Informática</span>':e.area==='reventa'?' <span class="tag g">Reventa</span>':''}</td><td>${esc(collabName(e.paidBy))}</td><td class="n"><b class="dn">−${money(e.amount)}</b></td><td>${e.paidBy?(e.settled?'<span class="tag g">Devuelto</span>':'<span class="tag y">Le debes</span>'):'<span class="tag g">Pagado</span>'}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">Sin gastos en este periodo</td></tr>'}</tbody></table></div></div>`}
+/* Gasolina: cada gasto guarda el precio del litro de ese día (fuelPrice) y los litros (fuelLitres); no hay un precio
+   general, así que lo que cambie después no toca los gastos ya apuntados. */
+const isFuel=(cat,txt)=>cat==='Gasolina'||/gasolin|gas[oó]leo|di[eé]sel|carburante|combustible|repostaje|\bfuel\b|\bpetrol\b/i.test((cat||'')+' '+(txt||''));
+const fuelTxt=e=>[+e.fuelPrice>0?money3(e.fuelPrice)+'/L':'',+e.fuelLitres>0?num(e.fuelLitres,2)+' L':''].filter(Boolean).join(' · ');
+function fuelMount(f){const box=$('#fuelbox'),A=f.amount,P=f.fuelPrice,L=f.fuelLitres,v=x=>+x.value||0;
+ // se calcula sola la casilla que no ha escrito la persona; los litros ya guardados que salen del importe se siguen calculando
+ const mine=new Set([A,P,L].filter(x=>v(x)>0));if(v(A)&&v(P)&&Math.abs(v(A)/v(P)-v(L))<.006)mine.delete(L);
+ const show=()=>{box.hidden=!(isFuel(f.cat.value,f.concept.value)||v(P)||v(L))};
+ const calc=()=>{const has=x=>mine.has(x)&&v(x)>0;
+  if(!mine.has(L)){L.value=has(A)&&has(P)?+(v(A)/v(P)).toFixed(2):''}
+  else if(!mine.has(A)){A.value=has(P)&&has(L)?(v(P)*v(L)).toFixed(2):''}
+  else if(!mine.has(P)){P.value=has(A)&&has(L)?+(v(A)/v(L)).toFixed(3):''}};
+ [A,P,L].forEach(x=>x.oninput=()=>{x.value===''?mine.delete(x):mine.add(x);if(!box.hidden)calc()});
+ f.cat.onchange=f.concept.oninput=()=>{show();if(!box.hidden)calc()};show()}
 function editExpense(id,pre={}){const e=Object.assign({date:Date.now(),concept:'',cat:'Filamento',amount:'',paidBy:'',settled:false,note:'',spool:'',area:'3d'},S.expenses.find(x=>x.id===id)||{},pre);
  const dstr=new Date(e.date-new Date(e.date).getTimezoneOffset()*6e4).toISOString().slice(0,10);
  modal(`<h2>${id?'Editar gasto':'Nuevo gasto'}</h2><form id="fg" style="display:grid;gap:12px">
  <label>Concepto<input name="concept" required value="${esc(e.concept)}" placeholder="Bobina PLA negro, boquilla 0.4…"></label>
- <div class="f3"><label>Importe<input name="amount" type="number" step="0.01" min="0" inputmode="decimal" required value="${esc(e.amount)}"></label><label>Categoría<select name="cat">${sel(e.cat,GCATS.map(c=>[c,c]))}</select></label><label>Fecha<input name="date" type="date" value="${dstr}"></label></div>
+ <div class="f3"><label>Importe<input name="amount" type="number" step="0.01" min="0" inputmode="decimal" required value="${esc(e.amount)}"></label><label>Categoría<select name="cat">${sel(e.cat,(e.cat&&!GCATS.includes(e.cat)?[e.cat,...GCATS]:GCATS).map(c=>[c,c]))}</select></label><label>Fecha<input name="date" type="date" value="${dstr}"></label></div>
+ <div id="fuelbox" hidden><div class="f2"><label>Precio del litro ese día (€/L)<input name="fuelPrice" type="number" step="0.001" min="0" inputmode="decimal" value="${esc(e.fuelPrice||'')}" placeholder="1,459"></label><label>Litros<input name="fuelLitres" type="number" step="0.01" min="0" inputmode="decimal" value="${esc(e.fuelLitres||'')}"></label></div>
+ <div class="note" style="margin-top:6px">Con el importe y el precio, los litros salen solos. Se queda guardado en este gasto aunque la gasolina cambie después.</div></div>
  <div class="f2"><label>Pagado por<select name="paidBy">${sel(e.paidBy,[['',S.cfg.owner||'Yo'],...S.collabs.map(c=>[c.id,c.name])])}</select></label>
  <label>Si lo pagó un colaborador<select name="settled">${sel(e.settled?'1':'0',[['0','Pendiente de devolverle'],['1','Ya se lo he devuelto']])}</select></label></div>
  <div class="f2"><label>Área<select name="area">${sel(e.area||'3d',[['3d','Impresión 3D'],['reventa','Productos de reventa'],['informatica','Servicios (informática y manitas)']])}</select></label><label>Nota<input name="note" value="${esc(e.note)}"></label></div>
  <div class="acts">${id?'<button type="button" class="btn rd" id="delg">Borrar</button><button type="button" class="btn gh" id="dupg" style="margin-right:auto">⧉ '+T('Duplicar')+'</button>':''}<button type="button" class="btn gh" data-close>Cancelar</button><button class="btn">Guardar</button></div></form>`);
- const f=$('#fg');{const b=$('#dupg');if(b)b.onclick=()=>{const c=JSON.parse(JSON.stringify(e));delete c.id;Object.assign(c,{date:Date.now(),settled:false});closeModal();setTimeout(()=>editExpense('',c),250)}}
- f.onsubmit=async ev=>{ev.preventDefault();const [y,m,d]=f.date.value.split('-').map(Number);const dt=f.date.value?new Date(y,m-1,d,12).getTime():Date.now();
-  await put('expenses',id,{date:id||f.date.value!==new Date().toISOString().slice(0,10)?dt:Date.now(),concept:f.concept.value.trim(),cat:f.cat.value,amount:+(+f.amount.value||0).toFixed(2),paidBy:f.paidBy.value,settled:!f.paidBy.value||f.settled.value==='1',note:f.note.value.trim(),area:f.area.value});closeModal();toast('Gasto guardado')};
+ const f=$('#fg');{const b=$('#dupg');if(b)b.onclick=()=>{const c=JSON.parse(JSON.stringify(e));delete c.id;Object.assign(c,{date:Date.now(),settled:false});if(c.fuelPrice||c.fuelLitres){c.fuelPrice=c.fuelLitres=0;c.amount=''}closeModal();setTimeout(()=>editExpense('',c),250)}}
+ fuelMount(f);
+ f.onsubmit=async ev=>{ev.preventDefault();const [y,m,d]=f.date.value.split('-').map(Number);const dt=f.date.value?new Date(y,m-1,d,12).getTime():Date.now(),fu=!$('#fuelbox').hidden;
+  await put('expenses',id,{fuelPrice:fu?+(+f.fuelPrice.value||0).toFixed(3):0,fuelLitres:fu?+(+f.fuelLitres.value||0).toFixed(2):0,date:id||f.date.value!==new Date().toISOString().slice(0,10)?dt:Date.now(),concept:f.concept.value.trim(),cat:f.cat.value,amount:+(+f.amount.value||0).toFixed(2),paidBy:f.paidBy.value,settled:!f.paidBy.value||f.settled.value==='1',note:f.note.value.trim(),area:f.area.value});closeModal();toast('Gasto guardado')};
  const dg=$('#delg');if(dg)dg.onclick=()=>confirmBox('¿Borrar este gasto?',async()=>{await del('expenses',id)})}
 
 /* ======================= IMPRESORAS: CATÁLOGO Y PERFILES ======================= */
@@ -4934,7 +4951,7 @@ function editUser(u){const isNew=!u;u=u||{name:'',username:'',role:'editor',acti
  const d=$('#delu');if(d)d.onclick=()=>confirmBox('¿Borrar el usuario @'+u.username+'?',async()=>{if(IN_ARTIFACT){if(u.role==='admin'&&S.appusers.filter(x=>x.role==='admin').length<=1){toast('Tiene que quedar al menos un administrador');return}await del('appusers',u.id);return}await api('DELETE','api/users/'+encodeURIComponent(u.id))})}
 
 /* ======================= AJUSTES ======================= */
-const WEB_VERSION='1.0.178';
+const WEB_VERSION='1.0.179';
 const appVersion=()=>(navigator.userAgent.match(/Taller3DPanelAndroid\/([\d.]+)/)||[])[1];
 const REPO_URL='https://github.com/iaonlineapps/taller3dpanel',APK_URL='app/Taller3DPanel.apk';
 /* La APK viaja con la web (public/app/): version.json dice cuál es la última. Si abres la web desde una app
@@ -4947,6 +4964,7 @@ async function appUpdateCheck(){const mine=appVersion();if(!mine)return;let v=''
 const webVer=()=>SRV.version||WEB_VERSION;
 /* Novedades de la web (las de la app Android van en android/NOVEDADES.md) */
 const NEWS=[
+ ['1.0.179',["⛽ **Gasolina, con el precio del litro de ese día.** En **Gastos** hay una categoría nueva, **«Gasolina»**. Pones el importe y **a cuánto estaba el litro**, y los **litros salen solos**. Se queda guardado en ese gasto: si la gasolina sube o baja después, lo ya apuntado no cambia.", "✏️ **También en los gastos que ya tienes.** Toca el gasto, elige la categoría «Gasolina», pon el precio del litro y guarda. En la lista se ve debajo del concepto, y sale en el Excel (CSV)."]],
  ['1.0.178',["🗑 **Buscar color: botón «Vaciar todo».** Quita la imagen, el color, los resultados y los filtros para empezar de cero. **Tus bobinas no se tocan.**"]],
  ['1.0.177',["🎨 **Buscar color, con cuentagotas.** Nuevo apartado en el menú **Taller** (en el móvil, en **Más**). Abre una imagen, pégala con **Ctrl + V** o haz una foto, toca el color y te digo **qué filamento se parece más** de todas las marcas del catálogo.", "✅ **Primero, lo que ya tienes.** Si tienes la bobina, lo pone, con lo que le queda. También sale la más parecida de las tuyas, y puedes ver **solo tus bobinas**, una marca, un material o **el mejor de cada marca**.", "🔍 **Compara antes de elegir.** Una lupa te ayuda a acertar el punto. Toca un filamento para ver los dos colores juntos y añadirlo a tus bobinas. La imagen no se guarda ni sale de tu equipo."]],
  ['1.0.176',["🧾 **Lo que te cuesta y lo que ganas, en el ticket.** En **Vender**, debajo de las piezas del **ticket actual**, ves lo que te cuesta todo y lo que ganas mientras las añades. Cuenta la impresión, las purgas y los accesorios, con los descuentos y el precio que cambies. Si a una pieza le falta el coste, te lo dice. **Solo lo ves tú**: no sale en el ticket impreso ni en el que mandas al cliente, y se puede ocultar.","🛏 **Pedidos con el coste real de la cama.** Al subir el 3MF, la casilla **«Piezas en esta cama»** se rellena sola y puedes corregirla. Una pieza hecha de varias partes cuenta como una. Si te piden 30 y caben 10, son **3 camas**, y ves el **coste total, el de cada pieza y tu beneficio**. Antes, una pieza nueva creada desde un 3MF con 10 guardaba el coste de la cama entera como si fuera el de una.","🧲 **Imanes y llaveros en la misma cama.** Si el 3MF trae piezas distintas, la app las separa, cuenta cuántas hay de cada una y te propone la de **Piezas y stock** que más se parece. Tú la eliges o la corriges. Cada pieza paga **su propio filamento**; los cambios de color, el tiempo y la luz se reparten **según lo que pesa**.","🔟 **¿Suelta o de 10 en 10?** En **«Editar pieza»** y en la **Calculadora** puedes decir cuántas iguales haces en una cama y comparar lo que cuesta cada una. El coste de la pieza sigue siendo el de una suelta; el de cama solo se usa si lo marcas. **Las piezas que ya tienes no cambian.**"]],
@@ -5256,7 +5274,7 @@ const CSV={
  csvj:()=>['servicios.csv',csv([['nº','fecha','cliente','tipo','equipo','estado','precio','coste','beneficio','cobrado'],...S.jobs.map(j=>[jnum(j.num),fdate(j.date),j.customerName,j.type,[j.device,j.brand].filter(Boolean).join(' '),jStL(j)[0],j.price,j.cost,((+j.price||0)-(+j.cost||0)).toFixed(2),j.paid?'sí':'no'])])],
  csvq:()=>['presupuestos.csv',csv([['nº','fecha','cliente','título','estado','total'],...S.quotes.map(q=>[qnum(q.num),fdate(q.date),q.customerName,q.title,(QST[q.status]||[q.status])[0],qTotal(q).toFixed(2)])])],
  csvs:()=>['ventas.csv',csv([['ticket','fecha','cliente','vendido por','pago','estado','pieza','cantidad','precio','importe'],...S.sales.flatMap(s=>(s.items||[]).map(i=>[tnum(s.num),fdt(s.date),s.customerName,s.sellerName,s.method,s.status,i.name,i.qty,i.price,(i.qty*i.price).toFixed(2)]))])],
- csvg:()=>['gastos.csv',csv([['fecha','concepto','categoría','pagado por','importe','devuelto','nota'],...S.expenses.map(e=>[fdate(e.date),e.concept,e.cat,collabName(e.paidBy),(+e.amount).toFixed(2),e.settled?'sí':'no',e.note])])],
+ csvg:()=>['gastos.csv',csv([['fecha','concepto','categoría','pagado por','importe','devuelto','nota','precio litro','litros'],...S.expenses.map(e=>[fdate(e.date),e.concept,e.cat,collabName(e.paidBy),(+e.amount).toFixed(2),e.settled?'sí':'no',e.note,+e.fuelPrice||'',+e.fuelLitres||''])])],
  csvp:()=>['piezas.csv',csv([['código','nombre','categoría','estado','precio','coste','stock','mínimo','material','color'],...S.products.map(p=>[p.code,p.name,p.cat,ESTADOS[p.estado||'listo'],p.price,+fullCost(p).toFixed(4),p.stock,p.min,p.material,p.color])])],
  csvm:()=>['movimientos.csv',csv([['fecha','pieza','tipo','referencia','cantidad','antes','después'],...S.moves.map(m=>[fdt(m.date),m.name,MVT[m.type]||m.type,m.ref,m.qty,m.before,m.after])])]};
 

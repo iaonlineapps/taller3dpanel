@@ -120,6 +120,18 @@ Los dos incluyen sus trabajos con cliente y estado, **pagos a cuenta**, **fotos*
 
 ## Novedades recientes
 
+### Gasolina, con el precio del litro de ese día (1.0.179)
+
+- **Categoría «Gasolina» en Gastos.** Pones el importe y **a cuánto estaba el litro** (con tres decimales, por ejemplo 1,459 €), y los **litros salen solos**. Si escribes el precio y los litros, sale el importe.
+- **Se guarda en cada gasto.** No hay un precio general: si la gasolina sube o baja después, lo que ya tienes apuntado no cambia. Al duplicar un gasto de gasolina, el importe y el precio se quedan vacíos para poner los de ese día.
+- **También en los gastos que ya tienes.** Toca el gasto, elige la categoría «Gasolina», pon el precio del litro y guarda.
+- **Dónde se ve.** En la lista de Gastos, debajo del concepto (⛽ 1,459 €/L · 27,42 L), y en dos columnas del CSV.
+
+| PC | Móvil |
+|---|---|
+| ![Gasto de gasolina en el PC](docs/capturas/gasolina/pc-es-1-gasto.png) | ![Gasto de gasolina en el móvil](docs/capturas/gasolina/movil-es-1-gasto.png) |
+| ![Lista de gastos en el PC](docs/capturas/gasolina/pc-es-2-lista.png) | ![Lista de gastos en el móvil](docs/capturas/gasolina/movil-es-2-lista.png) |
+
 ### Buscar el filamento por el color de una imagen (1.0.177)
 
 - **Cuentagotas.** En el menú **Taller → Buscar color** (en el móvil, **Más → Buscar color**) se abre una imagen, se pega con **Ctrl + V**, se arrastra o se hace una foto. Se toca el color y salen los filamentos que más se parecen, de **todas las marcas del catálogo** (más de 3.600 colores). Una lupa ayuda a acertar el punto, y se puede elegir cuánta zona coge. También vale escribir el código del color (`#FF6A13`).
